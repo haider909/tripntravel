@@ -39,7 +39,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
   };
   const update = (fields) => change('bookings?id=eq.' + booking.id, 'PATCH', fields);
 
-  const status = el('select', { ariaLabel: 'Status' }, ...STATUSES.map((s) => el('option', { value: s }, s.replace(/_/g, ' '))));
+  const status = el('select', { ariaLabel: 'Status' }, ...STATUSES.map((s) => el('option', { value: s }, s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' '))));
   status.value = booking.status;
   const price = moneyInput(booking.amount);
   // The price is the total for the whole booking. This updates as it is typed.

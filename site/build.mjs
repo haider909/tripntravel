@@ -26,8 +26,8 @@ const NAV = [
 // What each page script imports, so the browser can fetch them together.
 const MODULES = {
   'book.js': ['trip.js', 'supabase.js', 'config.js', 'auth.js'],
-  'account.js': ['supabase.js', 'config.js', 'auth.js', 'my-booking.js', 'files.js'],
-  'portal.js': ['supabase.js', 'config.js', 'package-picture.js', 'staff-booking.js', 'files.js', 'portal-chat.js'],
+  'account.js': ['supabase.js', 'config.js', 'auth.js', 'my-booking.js', 'files.js', 'avatar.js'],
+  'portal.js': ['supabase.js', 'config.js', 'avatar.js', 'package-picture.js', 'staff-booking.js', 'files.js', 'portal-chat.js'],
   'track.js': ['supabase.js', 'config.js'],
 };
 
@@ -96,6 +96,8 @@ function layout(page) {
   const url = SITE.url + (page.path || '/');
   const nav = [['/', 'Home'], ...NAV].map(([href, label]) =>
     `<a href="${href}"${href === page.path ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  // The staff portal has its own tabs, so it leaves out the customer menu and footer.
+  const staff = page === PORTAL;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -126,20 +128,19 @@ ${indexed ? `<link rel="canonical" href="${url}">
 <script type="application/ld+json">${jsonLd(page)}</script>
 ${/data-places=|type="date"/.test(page.body) ? '<script src="/places.js" defer></script>\n' : ''}<script src="/app.js" defer></script>${page.script ? `${(MODULES[page.script] || []).map((m) => `<link rel="modulepreload" href="/${m}">`).join('')}<script type="module" src="/${page.script}"></script>` : ''}
 </head>
-<body>
+<body${staff ? ' class="staff"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><a href="/account/" rel="nofollow" data-account>Sign in</a><a href="/track/" rel="nofollow">Track request</a><a href="/admin/" rel="nofollow">Staff portal</a></div></div>
-<header class="head">
+${staff ? '' : '<div class="topbar"><div class="wrap"><a href="/account/" rel="nofollow" data-account>Sign in</a><a href="/account/?register" rel="nofollow" data-register>Register</a><a href="/track/" rel="nofollow">Track request</a><a href="/admin/" rel="nofollow">Staff portal</a></div></div>\n'}<header class="head">
 <div class="wrap head-in">
 <a class="logo" href="${page === PORTAL ? '/admin/' : '/'}"><img src="/img/logo.webp" width="139" height="44" alt="${page === PORTAL ? 'Staff portal home' : 'TripnTravel.pk home'}"></a>
-<nav class="nav" aria-label="Main">${nav}</nav>
-<div class="cta"><a class="btn ghost" href="tel:+${SITE.phoneDigits}">Call</a><a class="btn" href="${SITE.wa('Salam TripnTravel. I would like a price.')}">WhatsApp us</a></div>
+${staff ? '<a class="btn ghost view-site" href="/" target="_blank" rel="noopener">View website</a>' : `<nav class="nav" aria-label="Main">${nav}</nav>
+<div class="cta"><a class="btn ghost" href="tel:+${SITE.phoneDigits}">Call</a><a class="btn" href="${SITE.wa('Salam TripnTravel. I would like a price.')}">WhatsApp us</a></div>`}
 </div>
 </header>
 <main id="main">
 ${page.body}${packageSection(page.path, packages)}${related(page.path)}
 </main>
-<footer class="foot">
+${staff ? '' : `<footer class="foot">
 <div class="wrap foot-in">
 <div><img class="foot-logo" src="/img/logo.webp" width="139" height="44" alt="TripnTravel.pk" loading="lazy">${page.path === '/about/' ? '' : '<p>A travel agency in PECHS, Karachi, open since 2024. Flights, hotels, Umrah, visas and tours, booked in English or Urdu.</p>'}</div>
 <div><b>Services</b>${NAV.slice(0, 6).map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
@@ -147,7 +148,7 @@ ${page.body}${packageSection(page.path, packages)}${related(page.path)}
 ${page.path === '/contact/' ? '' : `<div><b>Contact</b><span>${esc(SITE.address)}</span><span>Mon–Sat 10am–9pm · Sun closed</span><a href="tel:+${SITE.phoneDigits}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.facebook}" rel="noopener">Facebook</a><a href="${SITE.instagram}" rel="noopener">Instagram</a></div>`}
 </div>
 <div class="wrap foot-end"><span>© TripnTravel.pk · Since 2024</span><span>Visa decisions rest with the embassy or authority.</span></div>
-</footer>
+</footer>`}
 </body>
 </html>
 `;
@@ -234,5 +235,5 @@ ${ALL.map((p) => `<url><loc>${SITE.url}${p.path}</loc></url>`).join('\n')}
 </urlset>
 `);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js', 'avatar.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
 console.log(`Built ${ALL.length} pages into ${dist}`);

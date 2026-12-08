@@ -1,8 +1,9 @@
 // Customer account: sign in, create account, reset password, my bookings.
-import { request, el, button } from './supabase.js';
+import { request, el, button, revealable, plainError, busyButton, focusFirst, profileHead, profileFields, detailsFrom, memberSince } from './supabase.js';
 import { current, keep, asCustomer, signOut } from './auth.js';
 import { bookingCard } from './my-booking.js';
 import { removeAll } from './files.js';
+import { addPhotoPicker } from './avatar.js';
 
 const app = document.getElementById('account');
 const message = document.getElementById('message');
@@ -21,21 +22,24 @@ function form(children, submitLabel, action) {
   f.onsubmit = async (e) => {
     e.preventDefault();
     message.textContent = '';
-    submit.disabled = true;
+    const restore = busyButton(submit);
     try {
       await action(new FormData(f));
     } catch (err) {
-      message.textContent = err.status === 429 ? 'Too many tries or emails. Please wait a while and try again.'
-        : err.code === 'invalid_credentials' || /invalid login/i.test(err.message) ? 'Wrong email or password.'
-          : /not confirmed/i.test(err.message) ? 'Please open the confirmation link we emailed you first.'
-            : err.message;
+      message.textContent = plainError(err);
     }
-    submit.disabled = false;
+    restore();
   };
   return f;
 }
 const emailField = (value = '') => field('Email', { name: 'email', type: 'email', required: true, autocomplete: 'email', value });
-const passwordField = (label, autocomplete) => field(label, { name: 'password', type: 'password', required: true, autocomplete, ...(autocomplete === 'new-password' ? { minLength: 8 } : {}) });
+const passwordField = (label, autocomplete, name = 'password') => el('label', {}, label,
+  revealable(el('input', { name, type: 'password', required: true, autocomplete, ariaLabel: label, ...(autocomplete === 'new-password' ? { minLength: 8 } : {}) })));
+
+const nameField = (value = '') => field('Full name', { name: 'full_name', required: true, maxLength: 100, autocomplete: 'name', value });
+const phoneField = (value = '') => field('Mobile / WhatsApp', { name: 'phone', type: 'tel', required: true, maxLength: 30, autocomplete: 'tel', placeholder: '03xx xxxxxxx', value });
+const saveProfile = (fullName, phone) => asCustomer('/rest/v1/rpc/update_my_profile', { method: 'POST', body: { p_full_name: fullName, p_phone: phone } });
+const checkPhone = (phone) => { if (phone.replace(/\D/g, '').length < 10) throw new Error('Enter a mobile number with at least 10 digits.'); };
 
 function show(...nodes) {
   message.textContent = '';
@@ -55,20 +59,25 @@ async function entered(data) {
 }
 
 function signIn() {
-  show(tabs('in'), form([emailField(), passwordField('Password', 'current-password'), link('Forgot password?', forgot)], 'Sign in', async (v) => {
+  show(tabs('in'), form([el('h2', {}, 'Welcome back'), emailField(), passwordField('Password', 'current-password'), link('Forgot password?', forgot), el('p', { className: 'note' }, 'New customer? ', link('Register here', signUp))], 'Sign in', async (v) => {
     await entered(await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: v.get('email'), password: v.get('password') } }));
   }));
+  focusFirst(app.querySelector('form'));
 }
 
 function signUp() {
-  show(tabs('up'), form([emailField(), passwordField('Password (at least 8 characters)', 'new-password')], 'Create account', async (v) => {
-    const data = await request('/auth/v1/signup?redirect_to=' + encodeURIComponent(here), { method: 'POST', body: { email: v.get('email'), password: v.get('password') } });
+  show(tabs('up'), form([el('h2', {}, 'Create your account'), note('Keep your bookings, payments and e-tickets in one place.'), nameField(), phoneField(), emailField(), passwordField('Password (at least 8 characters)', 'new-password'), passwordField('Confirm password', 'new-password', 'confirm')], 'Create account', async (v) => {
+    checkPhone(v.get('phone'));
+    if (v.get('password') !== v.get('confirm')) throw new Error('The two passwords do not match.');
+    // Name and phone wait with the new account until the first sign-in copies them to the profile.
+    const data = await request('/auth/v1/signup?redirect_to=' + encodeURIComponent(here), { method: 'POST', body: { email: v.get('email'), password: v.get('password'), data: { full_name: v.get('full_name').trim(), phone: v.get('phone').trim() } } });
     if (data.access_token) return entered(data);
     show(el('div', { className: 'panel-card narrow', role: 'status' },
       el('h2', {}, 'Check your email'),
       el('p', {}, `If ${v.get('email')} is new to us, we have sent a confirmation link. Open it, then sign in.`),
       button('Go to sign in', signIn)));
   }));
+  focusFirst(app.querySelector('form'));
 }
 
 function forgot() {
@@ -90,18 +99,30 @@ function newPassword() {
 // The customer's own name and phone. The database only lets them change these two.
 async function profileCard() {
   const user = await asCustomer('/auth/v1/user');
-  const [me = {}] = await asCustomer('/rest/v1/profiles?select=full_name,phone&id=eq.' + user.id);
+  const [me = {}] = await asCustomer('/rest/v1/profiles?select=full_name,phone,details,created_at&id=eq.' + user.id);
+  // First visit after registering: copy the name and phone given on the form.
+  const given = user.user_metadata || {};
+  if (!me.full_name && !me.phone && (given.full_name || given.phone)) {
+    me.full_name = String(given.full_name || '');
+    me.phone = String(given.phone || '');
+    await saveProfile(me.full_name, me.phone);
+  }
   const saved = el('p', { className: 'note', role: 'status' });
   const card = form([
     el('h2', {}, 'My profile'),
-    field('Full name', { name: 'full_name', maxLength: 100, autocomplete: 'name', value: me.full_name || '' }),
-    field('Mobile / WhatsApp', { name: 'phone', type: 'tel', maxLength: 30, autocomplete: 'tel', value: me.phone || '' }),
+    addPhotoPicker(profileHead(me.full_name, user.email, memberSince(me.created_at)), user.id,
+      async () => { await asCustomer('/auth/v1/user'); return current().token; }),
+    el('div', { className: 'two' }, nameField(me.full_name || ''), phoneField(me.phone || '')),
+    profileFields(me.details),
     saved,
   ], 'Save profile', async (v) => {
     saved.textContent = '';
-    await asCustomer('/rest/v1/rpc/update_my_profile', { method: 'POST', body: { p_full_name: v.get('full_name'), p_phone: v.get('phone') } });
+    checkPhone(v.get('phone'));
+    await saveProfile(v.get('full_name'), v.get('phone'));
+    await asCustomer('/rest/v1/rpc/update_my_profile_details', { method: 'POST', body: { p_details: detailsFrom(v) } });
     saved.textContent = 'Profile saved.';
   });
+  card.classList.replace('narrow', 'profile-card');
   return card;
 }
 
@@ -173,7 +194,8 @@ async function start() {
     if (hash.get('type') === 'recovery') return newPassword();
   }
   if (current()) return home();
-  signIn();
+  // The "Register" link at the top of the site opens the new-account form.
+  if (params.has('register')) signUp(); else signIn();
 }
 
 start();

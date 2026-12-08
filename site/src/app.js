@@ -10,7 +10,12 @@
   });
 
   const account = document.querySelector('[data-account]');
-  const label = () => { if (account) account.textContent = localStorage.getItem('tt-customer') ? 'My account' : 'Sign in'; };
+  const register = document.querySelector('[data-register]');
+  const label = () => {
+    const signedIn = Boolean(localStorage.getItem('tt-customer'));
+    if (account) account.textContent = signedIn ? 'My account' : 'Sign in';
+    if (register) register.hidden = signedIn;
+  };
   label();
   window.addEventListener('storage', label);
   window.addEventListener('tt-auth', label);

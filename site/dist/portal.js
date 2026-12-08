@@ -1,8 +1,9 @@
 // Staff portal on Supabase: requests, bookings, packages, tasks and chat.
 // Only accounts with profiles.is_admin = true can read or change anything (enforced by the database).
-import { request, el, button } from './supabase.js';
+import { request, el, button, revealable, plainError, busyButton, focusFirst, profileHead, profileFields, detailsFrom, memberSince } from './supabase.js';
 import { staffBookingCard, moneyInput, amountOf } from './staff-booking.js';
 import { uploadPicture } from './package-picture.js';
+import { addPhotoPicker } from './avatar.js';
 import { chatView, startChat, stopChat } from './portal-chat.js';
 
 const app = document.getElementById('portal');
@@ -76,11 +77,22 @@ async function change(path, method, body) {
   const rows = await db(path, { method, body, prefer: 'return=representation' });
   if (!rows.length) throw new Error('Nothing was changed. You may not have permission.');
 }
-const log = (action, ref) => db('staff_activity', { method: 'POST', body: { actor: session.email, action, ref } }).catch(() => {});
+// A short message confirming that something was saved.
+function saved(text = 'Saved') {
+  document.querySelector('.saved-toast')?.remove();
+  const toast = el('div', { className: 'saved-toast', role: 'status' }, '✓ ' + text);
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+// Called after each successful change, so it also confirms it on screen.
+const log = (action, ref) => {
+  saved(action.charAt(0).toUpperCase() + action.slice(1).replace('quote_requests', 'request').replace(/_/g, ' '));
+  return db('staff_activity', { method: 'POST', body: { actor: session.email, action, ref } }).catch(() => {});
+};
 
 const run = async (action) => {
   message.textContent = '';
-  try { await action(); } catch (e) { message.textContent = e.message; }
+  try { await action(); } catch (e) { message.textContent = plainError(e); }
 };
 const onSubmit = (form, action) => {
   let busy = false;
@@ -88,7 +100,10 @@ const onSubmit = (form, action) => {
     e.preventDefault();
     if (busy) return;
     busy = true;
-    await run(() => action(new FormData(form)));
+    const data = new FormData(form);
+    const restore = busyButton(e.submitter);
+    await run(() => action(data));
+    restore();
     busy = false;
   };
   return form;
@@ -133,12 +148,39 @@ async function watch() {
 
 function signIn() {
   app.replaceChildren(onSubmit(el('form', { className: 'box narrow' },
+    el('h3', {}, 'Staff sign in'),
+    el('p', { className: 'note' }, 'For TripnTravel staff only.'),
     field('Staff email', { name: 'email', type: 'email', required: true, autocomplete: 'username' }),
-    field('Password', { name: 'password', type: 'password', required: true, autocomplete: 'current-password' }),
+    el('label', {}, 'Password', revealable(el('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password', ariaLabel: 'Password' }))),
     el('button', { className: 'btn' }, 'Sign in'),
+    button('Forgot password?', forgotPassword, 'textlink'),
+    el('p', { className: 'note' }, 'Are you a customer? ', el('a', { href: '/account/' }, 'Go to My account')),
   ), async (v) => {
     keep(await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: v.get('email'), password: v.get('password') } }));
     await boot();
+  }));
+  focusFirst(app);
+}
+
+// The emailed link opens the account page, which asks for the new password.
+function forgotPassword() {
+  message.textContent = '';
+  const back = () => { message.textContent = ''; signIn(); };
+  app.replaceChildren(onSubmit(el('form', { className: 'box narrow' },
+    el('h3', {}, 'Reset your password'),
+    field('Staff email', { name: 'email', type: 'email', required: true, autocomplete: 'username' }),
+    el('button', { className: 'btn' }, 'Email me a reset link'),
+    button('Back to sign in', back, 'textlink'),
+  ), async (v) => {
+    try {
+      await request('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + '/account/'), { method: 'POST', body: { email: v.get('email') } });
+    } catch (e) {
+      throw e.status === 429 ? new Error('Too many emails. Please wait a while and try again.') : e;
+    }
+    app.replaceChildren(el('div', { className: 'box narrow', role: 'status' },
+      el('h3', {}, 'Check your email'),
+      el('p', {}, 'If that address has an account, a reset link is on its way. After choosing a new password, come back here to sign in.'),
+      button('Back to sign in', back)));
   }));
 }
 
@@ -304,6 +346,7 @@ function taskCard(t) {
         && !confirm('No price has been sent for this booking, so it stays on the Bookings badge. Mark the task done anyway?')) return;
     }
     await change('staff_tasks?id=eq.' + t.id, 'PATCH', { status });
+    saved('Task moved to ' + TASK_COLUMNS.find(([id]) => id === status)[1]);
     // Close the booking opened from this task.
     if (status === 'done' && opened && t.title.includes(opened)) opened = null;
     await draw();
@@ -409,19 +452,20 @@ const views = {
   },
 
   async profile(box) {
-    const [me = {}] = await db('profiles?select=full_name,phone,position&id=eq.' + session.id);
-    const saved = el('p', { className: 'note', role: 'status' });
-    box.replaceChildren(onSubmit(el('form', { className: 'box narrow' },
+    const [me = {}] = await db('profiles?select=full_name,phone,position,details,created_at&id=eq.' + session.id);
+    box.replaceChildren(onSubmit(el('form', { className: 'box profile-card' },
       el('h3', {}, 'My profile'),
-      el('p', { className: 'note' }, `${session.email} · ${me.position || 'No position set'}`),
-      field('Full name', { name: 'full_name', maxLength: 100, autocomplete: 'name', value: me.full_name || '' }),
-      field('Mobile / WhatsApp', { name: 'phone', type: 'tel', maxLength: 30, autocomplete: 'tel', value: me.phone || '' }),
+      addPhotoPicker(profileHead(me.full_name, session.email, [me.position || 'No position set', memberSince(me.created_at)].filter(Boolean).join(' · ')), session.id, token),
+      el('div', { className: 'two' },
+        field('Full name', { name: 'full_name', maxLength: 100, autocomplete: 'name', value: me.full_name || '' }),
+        field('Mobile / WhatsApp', { name: 'phone', type: 'tel', maxLength: 30, autocomplete: 'tel', placeholder: '03xx xxxxxxx', value: me.phone || '' })),
+      profileFields(me.details, true),
       el('button', { className: 'btn' }, 'Save profile'),
-      saved,
     ), async (v) => {
-      saved.textContent = '';
       await db('rpc/update_my_profile', { method: 'POST', body: { p_full_name: v.get('full_name'), p_phone: v.get('phone') } });
-      saved.textContent = 'Profile saved.';
+      await db('rpc/update_my_profile_details', { method: 'POST', body: { p_details: detailsFrom(v) } });
+      saved('Profile saved');
+      await draw();
     }));
   },
 };

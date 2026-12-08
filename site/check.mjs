@@ -42,7 +42,8 @@ if (process.argv.includes('--serve')) {
       try { JSON.parse(json); } catch { bad('invalid structured data'); }
     }
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
-      const [file, hash] = url.split('#');
+      const [address, hash] = url.split('#');
+      const file = address.split('?')[0]; // "?name" is read by the page, not part of the file
       if (!fs.existsSync(resolve(file))) bad(`broken link ${url}`);
       else if (hash && !fs.readFileSync(resolve(file), 'utf8').includes(`id="${hash}"`)) bad(`missing anchor ${url}`);
     }
