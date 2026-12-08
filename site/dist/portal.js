@@ -308,6 +308,23 @@ const views = {
   async chat(box) {
     await chatView(box, (id) => { clearInterval(timer); timer = id; });
   },
+
+  async profile(box) {
+    const [me = {}] = await db('profiles?select=full_name,phone,position&id=eq.' + session.id);
+    const saved = el('p', { className: 'note', role: 'status' });
+    box.replaceChildren(onSubmit(el('form', { className: 'box narrow' },
+      el('h3', {}, 'My profile'),
+      el('p', { className: 'note' }, `${session.email} · ${me.position || 'No position set'}`),
+      field('Full name', { name: 'full_name', maxLength: 100, autocomplete: 'name', value: me.full_name || '' }),
+      field('Mobile / WhatsApp', { name: 'phone', type: 'tel', maxLength: 30, autocomplete: 'tel', value: me.phone || '' }),
+      el('button', { className: 'btn' }, 'Save profile'),
+      saved,
+    ), async (v) => {
+      saved.textContent = '';
+      await db('rpc/update_my_profile', { method: 'POST', body: { p_full_name: v.get('full_name'), p_phone: v.get('phone') } });
+      saved.textContent = 'Profile saved.';
+    }));
+  },
 };
 
 async function draw() {

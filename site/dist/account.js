@@ -87,9 +87,28 @@ function newPassword() {
   }));
 }
 
+// The customer's own name and phone. The database only lets them change these two.
+async function profileCard() {
+  const user = await asCustomer('/auth/v1/user');
+  const [me = {}] = await asCustomer('/rest/v1/profiles?select=full_name,phone&id=eq.' + user.id);
+  const saved = el('p', { className: 'note', role: 'status' });
+  const card = form([
+    el('h2', {}, 'My profile'),
+    field('Full name', { name: 'full_name', maxLength: 100, autocomplete: 'name', value: me.full_name || '' }),
+    field('Mobile / WhatsApp', { name: 'phone', type: 'tel', maxLength: 30, autocomplete: 'tel', value: me.phone || '' }),
+    saved,
+  ], 'Save profile', async (v) => {
+    saved.textContent = '';
+    await asCustomer('/rest/v1/rpc/update_my_profile', { method: 'POST', body: { p_full_name: v.get('full_name'), p_phone: v.get('phone') } });
+    saved.textContent = 'Profile saved.';
+  });
+  return card;
+}
+
 async function home() {
   const session = current();
   const list = el('div', { className: 'stack' }, note('Loading your bookings…'));
+  const profile = el('div');
   show(
     el('div', { className: 'summary' },
       el('div', {}, el('b', {}, 'Signed in'), el('span', {}, session.email)),
@@ -97,6 +116,7 @@ async function home() {
         button('Sign out', async () => { await signOut(); signIn(); }, 'btn ghost'))),
     el('h2', {}, 'My bookings'),
     list,
+    profile,
     el('p', {}, link('Delete my account', removeAccount)),
   );
   const load = async () => {
@@ -114,6 +134,16 @@ async function home() {
     }
   };
   await load();
+  // After the bookings, so two requests never renew an expired sign-in at once.
+  if (!current()) return;
+  try {
+    // form() clears the page message, so keep any message already shown.
+    const shown = message.textContent;
+    profile.replaceChildren(await profileCard());
+    message.textContent = shown;
+  } catch {
+    profile.replaceChildren(note('We could not load your profile. Please refresh the page.'));
+  }
 }
 
 async function removeAccount() {

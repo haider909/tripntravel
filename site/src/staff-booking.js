@@ -11,7 +11,7 @@ const withCommas = (text) => {
   return digits ? Number(digits).toLocaleString('en-US') : '';
 };
 function moneyInput(value) {
-  const input = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', value: withCommas(value) });
+  const input = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', value: withCommas(value), maxLength: 11 }); // up to 999,999,999
   // No decimals: otherwise "1500.50" would turn into 150,050.
   input.addEventListener('beforeinput', (e) => { if (e.data === '.') e.preventDefault(); });
   input.addEventListener('input', () => {

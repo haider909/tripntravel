@@ -257,7 +257,8 @@ ${section('Office details', `<dl class="details">
 <dt>Phone and WhatsApp</dt><dd><a href="tel:+${phoneDigits}">${SITE.phone}</a></dd>
 <dt>Email</dt><dd><a href="mailto:${SITE.email}">${SITE.email}</a></dd>
 <dt>Languages</dt><dd>English, ${ur}</dd>
-<dt>Follow us</dt><dd><a href="${SITE.facebook}" rel="noopener">Facebook</a> · <a href="${SITE.instagram}" rel="noopener">Instagram</a></dd></dl>`)}`,
+<dt>Follow us</dt><dd><a href="${SITE.facebook}" rel="noopener">Facebook</a> · <a href="${SITE.instagram}" rel="noopener">Instagram</a></dd></dl>
+<iframe class="map" title="Map to the TripnTravel office" src="https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`)}`,
 };
 
 export const PAGES = [home, tickets, umrah, visas, tours, corporate, about, contact];
