@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { SITE, PAGES, NOT_FOUND, BOOK, PORTAL, TRACK, ACCOUNT, packageSection } from './src/content.mjs';
+import { SITE, PAGES, NOT_FOUND, BOOK, PORTAL, TRACK, ACCOUNT, REQUEST, packageSection } from './src/content.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const assets = path.join(root, '..', 'assets');
@@ -18,6 +18,7 @@ const NAV = [
   ['/umrah-packages/', 'Umrah'],
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
+  ['/packages/', 'All packages'],
   ['/corporate-travel/', 'Company travel'],
   ['/about/', 'About'],
   ['/contact/', 'Contact'],
@@ -29,6 +30,7 @@ const MODULES = {
   'account.js': ['supabase.js', 'config.js', 'auth.js', 'my-booking.js', 'files.js', 'avatar.js'],
   'portal.js': ['supabase.js', 'config.js', 'avatar.js', 'package-picture.js', 'staff-booking.js', 'files.js', 'portal-chat.js'],
   'track.js': ['supabase.js', 'config.js'],
+  'request.js': ['supabase.js', 'config.js', 'auth.js'],
 };
 
 // Service pages: [name for search engines, link text, related pages].
@@ -91,11 +93,62 @@ function jsonLd(page) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }
 
+// Shown by app.js, which also sets its icon and label.
+const THEME_BUTTON = '<button type="button" class="theme-btn" data-theme-toggle hidden></button>';
+
+// Not on pages with personal details (they have their own script), because Urdu is translated by Google.
+const LANG_BUTTON = '<button type="button" class="theme-btn lang-btn notranslate" translate="no" data-lang-toggle hidden><span></span></button>';
+
+const icon = (shape) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+// The three social buttons share one style: a round brand-colour badge with a white mark.
+const badge = (fill, mark, defs = '') => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">${defs}<circle cx="12" cy="12" r="12" fill="${fill}"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${mark}</g></svg>`;
+const FACEBOOK_ICON = badge('#1877F2', '<path fill="#fff" stroke="none" d="M13.4 23.9v-8.3h2.8l.5-3.5h-3.3V9.9c0-1 .5-1.9 2-1.9h1.5V5s-1.4-.2-2.7-.2c-2.7 0-4.5 1.700-4.500 4.700v2.600H6.700v3.500h3v8.300c1.200.2 2.500.2 3.700 0z"/>');
+const INSTAGRAM_ICON = badge('url(#tt-insta)', '<rect x="5.8" y="5.8" width="12.4" height="12.4" rx="3.8"/><circle cx="12" cy="12" r="3"/><path d="M15.7 8.3h.01"/>',
+  '<defs><linearGradient id="tt-insta" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".3" stop-color="#FA7E1E"/><stop offset=".55" stop-color="#D62976"/><stop offset=".8" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>');
+const WHATSAPP_MARK = '<path d="M5.4 18.600l1-3.400a7.200 7.200 0 1 1 2.600 2.500z"/><path fill="#fff" stroke="none" d="M9.300 8.400c.3-.3.900-.3 1.100.1l.8 1.800c.1.3-.4.8-.6 1.100.7 1.400 1.800 2.400 3.200 3.100.3-.3.7-.9 1-.9l1.8.9c.2.2.1 1-.3 1.4-.5.6-1.400.9-2.300.7-2.700-.7-5-3-5.600-5.200-.2-1.200.3-2.300.9-3z"/>';
+const WHATSAPP_BADGE = badge('#25D366', WHATSAPP_MARK);
+// Same mark as the footer badge, for the floating button (its circle comes from CSS).
+const WHATSAPP_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${WHATSAPP_MARK}</svg>`;
+
+function footer(page) {
+  const links = (items) => items.map(([h, l]) => `<a href="${h}">${l}</a>`).join('');
+  return `<footer class="foot">
+<div class="wrap foot-in">
+<div class="foot-brand"><img class="foot-logo" src="/img/logo.webp" width="139" height="44" alt="TripnTravel.pk" loading="lazy">${page.path === '/about/' ? '' : '<p>A travel agency in PECHS, Karachi, open since 2024. Flights, hotels, Umrah, visas and tours, booked in English or Urdu.</p>'}
+<p class="social"><a href="${SITE.facebook}" rel="noopener" aria-label="Facebook" title="Facebook">${FACEBOOK_ICON}</a><a href="${SITE.instagram}" rel="noopener" aria-label="Instagram" title="Instagram">${INSTAGRAM_ICON}</a><a href="${SITE.wa('Salam TripnTravel.')}" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${WHATSAPP_BADGE}</a></p></div>
+<div><b>Explore</b>${links(NAV.slice(0, 7))}</div>
+<div><b>Support</b>${links([['/track/', 'Track request'], ['/account/', 'My account'], ['/#faq', 'Help'], ['/contact/', 'Contact']])}</div>
+<div><b>Company</b>${links([['/about/', 'About'], ['/corporate-travel/', 'Corporate travel']])}</div>
+${`<div><b>Talk to us</b><a href="tel:+${SITE.phoneDigits}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><span>${esc(SITE.address)}</span><span>Mon–Sat 10am–9pm · Sun closed</span></div>`}
+</div>
+<div class="wrap"><div class="foot-pay"><div><b>How you pay</b><span>By online bank transfer, only after you approve the price. Upload your receipt in My account.</span></div><a class="btn" href="/request/">Book now</a></div></div>
+<div class="wrap foot-end"><span>© TripnTravel.pk · Since 2024</span><span>Visa decisions rest with the embassy or authority.</span><a href="#main">Back to top ↑</a></div>
+</footer>
+<a class="wa-float" href="${SITE.wa('Salam TripnTravel. I would like a price.')}" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">${WHATSAPP_ICON}</a>`;
+}
+
+// Four main links with icons; the rest sit under "More".
+const MAIN = [
+  // Flights: airplane. Umrah: mosque. Visas: passport. Tours: suitcase.
+  ['/book/', 'Flights', '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'],
+  ['/umrah-packages/', 'Umrah', '<path d="M2 21h20M4 21V9M20 21V9M4 6v.01M20 6v.01M7 21v-6c0-3 3-4 5-6 2 2 5 3 5 6v6M12 9V5M10.5 21v-3a1.5 1.5 0 0 1 3 0v3"/>'],
+  ['/visa-services/', 'Visas', '<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M12 6c2 2 2 6 0 8M12 6c-2 2-2 6 0 8M9 18h6"/>'],
+  ['/tours/', 'Tours', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 7v13M16 7v13"/>'],
+];
+
+function menu(page) {
+  const link = ([href, label], cls = '', picture = '') => `<a href="${href}"${cls ? ` class="${cls}"` : ''}${href === page.path ? ' aria-current="page"' : ''}>${picture}${label}</a>`;
+  const rest = [['/packages/', 'All packages'], ['/air-tickets/', 'Air tickets'], ['/corporate-travel/', 'Company travel'], ['/about/', 'About'], ['/contact/', 'Contact']];
+  const inRest = rest.some(([href]) => href === page.path);
+  return `<nav class="nav" id="menu" aria-label="Main">${MAIN.map(([href, label, shape]) => link([href, label], 'main-link', icon(shape))).join('')}
+<details class="more-menu"><summary${inRest ? ' class="here"' : ''}>More ${icon('<path d="M6 9l6 6 6-6"/>')}</summary><div>
+${link(['/', 'Home'], 'narrow-only')}${rest.map((r) => link(r)).join('')}
+<a href="/track/" rel="nofollow">Track request</a><a href="/account/?register" rel="nofollow" class="narrow-only">Register</a></div></details></nav>`;
+}
+
 function layout(page) {
   const indexed = Boolean(page.path);
   const url = SITE.url + (page.path || '/');
-  const nav = [['/', 'Home'], ...NAV].map(([href, label]) =>
-    `<a href="${href}"${href === page.path ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   // The staff portal has its own tabs, so it leaves out the customer menu and footer.
   const staff = page === PORTAL;
   return `<!doctype html>
@@ -104,6 +157,7 @@ function layout(page) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5D000">
+<script>/* Apply the saved theme before the page is drawn, so it does not flash. */try{var t=localStorage.getItem('tt-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
 ${indexed ? `<link rel="canonical" href="${url}">
@@ -130,34 +184,31 @@ ${/data-places=|type="date"/.test(page.body) ? '<script src="/places.js" defer><
 </head>
 <body${staff ? ' class="staff"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-${staff ? '' : '<div class="topbar"><div class="wrap"><a href="/account/" rel="nofollow" data-account>Sign in</a><a href="/account/?register" rel="nofollow" data-register>Register</a><a href="/track/" rel="nofollow">Track request</a><a href="/admin/" rel="nofollow">Staff portal</a></div></div>\n'}<header class="head">
+${staff ? '' : '<div class="topbar"><div class="wrap"><a href="/admin/" rel="nofollow">Staff portal</a></div></div>\n'}<header class="head">
 <div class="wrap head-in">
 <a class="logo" href="${page === PORTAL ? '/admin/' : '/'}"><img src="/img/logo.webp" width="139" height="44" alt="${page === PORTAL ? 'Staff portal home' : 'TripnTravel.pk home'}"></a>
-${staff ? '<a class="btn ghost view-site" href="/" target="_blank" rel="noopener">View website</a>' : `<nav class="nav" aria-label="Main">${nav}</nav>
-<div class="cta"><a class="btn ghost" href="tel:+${SITE.phoneDigits}">Call</a><a class="btn" href="${SITE.wa('Salam TripnTravel. I would like a price.')}">WhatsApp us</a></div>`}
+${staff ? THEME_BUTTON + '<a class="btn ghost view-site" href="/" target="_blank" rel="noopener">View website</a>' :`${menu(page)}
+<div class="cta">${page.script ? '' : LANG_BUTTON}${THEME_BUTTON}<a class="account-link" href="/account/" rel="nofollow">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}<span data-account>Sign in</span></a><a class="btn ghost register-btn" href="/account/?register" rel="nofollow" data-register>Register</a><a class="btn wa-btn" href="/request/">Book now</a><button type="button" class="theme-btn menu-btn" data-menu-toggle aria-controls="menu" aria-expanded="false" aria-label="Menu" hidden>${icon('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button></div>`}
 </div>
 </header>
 <main id="main">
-${page.body}${packageSection(page.path, packages)}${related(page.path)}
+${page.body.replace('</section>', () => '</section>' + packageSection(page.path, packages))}${related(page.path)}
 </main>
-${staff ? '' : `<footer class="foot">
-<div class="wrap foot-in">
-<div><img class="foot-logo" src="/img/logo.webp" width="139" height="44" alt="TripnTravel.pk" loading="lazy">${page.path === '/about/' ? '' : '<p>A travel agency in PECHS, Karachi, open since 2024. Flights, hotels, Umrah, visas and tours, booked in English or Urdu.</p>'}</div>
-<div><b>Services</b>${NAV.slice(0, 6).map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
-<div><b>Company</b><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/#faq">Help</a></div>
-${page.path === '/contact/' ? '' : `<div><b>Contact</b><span>${esc(SITE.address)}</span><span>Mon–Sat 10am–9pm · Sun closed</span><a href="tel:+${SITE.phoneDigits}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.facebook}" rel="noopener">Facebook</a><a href="${SITE.instagram}" rel="noopener">Instagram</a></div>`}
-</div>
-<div class="wrap foot-end"><span>© TripnTravel.pk · Since 2024</span><span>Visa decisions rest with the embassy or authority.</span></div>
-</footer>`}
+${staff ? '' : footer(page)}
 </body>
 </html>
 `;
 }
 
 // Active packages are read from Supabase at build time, so they are part of the page for search engines.
-const res = await fetch(`${SITE.supabaseUrl}/rest/v1/products?select=type,title,location,duration,price,includes,image_url&active=eq.true&order=price`, { headers: { apikey: SITE.supabaseKey } });
+const res = await fetch(`${SITE.supabaseUrl}/rest/v1/products?select=id,type,title,location,duration,price,departures,highlights,includes,image_url&active=eq.true&order=price`, { headers: { apikey: SITE.supabaseKey } });
 if (!res.ok) throw new Error(`Could not read packages from Supabase (${res.status}).`);
 const packages = await res.json();
+// Poster sizes, so the page does not jump while they load. A missing poster file is left out.
+for (const p of packages) {
+  if (!/^\/posters\/[\w-]+\.webp$/.test(p.image_url || '')) continue;
+  p.size = await sharp(path.join(root, 'src', p.image_url)).metadata().catch(() => null);
+}
 
 async function images() {
   await fs.mkdir(img, { recursive: true });
@@ -168,7 +219,7 @@ async function images() {
 
   await Promise.all([
     webp(logo, 'logo.webp', { width: 417 }, 90),
-    webp('1f01b09061cf328e417c68b8f9aea06e.png', 'airlines.webp', { width: 1296 }, 82),
+    sharp(src('1f01b09061cf328e417c68b8f9aea06e.png')).resize({ width: 1296 }).flatten({ background: '#fff' }).webp({ lossless: true }).toFile(path.join(img, 'airlines.webp')),
     webp('ac0497c7e792eb3d8ee06f6909088d45.jpg', 'travellers.webp', { width: 800 }),
     sharp(src('dab3c31a7cc2b4ae8d37a64abbf9ef5c.jpg')).extract({ left: 0, top: 660, width: 800, height: 500 }).webp({ quality: 62 }).toFile(path.join(img, 'makkah.webp')),
     webp('02120bf5297713d5b10f7d89ae9e48b1.jpg', 'istanbul.webp', { width: 800, height: 500, fit: 'cover' }),
@@ -220,6 +271,23 @@ async function write(rel, text) {
   await fs.writeFile(file, text, 'utf8');
 }
 
+// Each logo has different blank space inside its cell on the sheet. Trim the moving line's cells
+// to the logo's real edges so the gap between any two logos is the same.
+async function evenLogoSpacing() {
+  const css = await fs.readFile(path.join(dist, 'styles.css'), 'utf8');
+  const { data, info } = await sharp(path.join(img, 'airlines.webp')).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const w = info.width / 6, h = info.height / 5; // six logos across, five down, shown at half size
+  const rules = [...css.matchAll(/\.lg-(\w\w)\{background-position:(\d+)% (\d+)%\}/g)].map(([, code, x, y]) => {
+    const left = (x / 20) * w, top = (y / 25) * h;
+    let min = w, max = 0;
+    for (let row = top; row < top + h; row++) for (let col = 0; col < w; col++) {
+      if (data[(row * info.width + left + col) * info.channels] < 244) { min = Math.min(min, col); max = Math.max(max, col + 1); }
+    }
+    return `.marquee .lg-${code}{width:${(max - min) / 2}px;background-position:${-(left + min) / 2}px ${-top / 2}px}`;
+  });
+  await fs.appendFile(path.join(dist, 'styles.css'), `\n.marquee .lg{background-size:${info.width / 2}px ${info.height / 2}px}\n${rules.join('\n')}\n`);
+}
+
 await fs.rm(dist, { recursive: true, force: true });
 await images();
 const ALL = [...PAGES, BOOK];
@@ -228,6 +296,7 @@ await write('404.html', layout(NOT_FOUND));
 await write('admin/index.html', layout(PORTAL));
 await write('track/index.html', layout(TRACK));
 await write('account/index.html', layout(ACCOUNT));
+await write('request/index.html', layout(REQUEST));
 await write('config.js', `export const SUPABASE_URL = '${SITE.supabaseUrl}';\nexport const SUPABASE_KEY = '${SITE.supabaseKey}';\nexport const SITE_WHATSAPP = '${SITE.phoneDigits}';\n`);
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -235,5 +304,7 @@ ${ALL.map((p) => `<url><loc>${SITE.url}${p.path}</loc></url>`).join('\n')}
 </urlset>
 `);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js', 'avatar.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js', 'avatar.js', 'request.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
+await evenLogoSpacing();
+await fs.cp(path.join(root, 'src', 'posters'), path.join(dist, 'posters'), { recursive: true });
 console.log(`Built ${ALL.length} pages into ${dist}`);

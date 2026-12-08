@@ -66,12 +66,12 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
 
   if (offersReady && ['quote_requested', 'pending_payment'].includes(booking.status)) {
     const rows = [0, 1, 2].map((i) => ({
-      text: el('textarea', { rows: 2, maxLength: 300, value: offer?.options?.[i]?.text || '', placeholder: 'Airline, flight, times, baggage' }),
+      text: el('textarea', { rows: 2, maxLength: 300, value: offer?.options?.[i]?.text || '', placeholder: booking.product_type === 'flight' ? 'Airline, flight, times, baggage' : 'What this price covers' }),
       price: moneyInput(offer?.options?.[i]?.price || ''),
     }));
     const instructions = el('textarea', { rows: 3, maxLength: 600, value: offer?.payment_instructions || lastInstructions, placeholder: 'Bank name, account title, account number' });
     parts.push(el('details', { className: 'staff-offer', open: !offer },
-      el('summary', {}, offer ? `Flight options sent${offer.chosen === null ? '' : ` · customer chose option ${offer.chosen + 1}`}` : 'Send flight options'),
+      el('summary', {}, offer ? `${booking.product_type === 'flight' ? 'Flight options' : 'Price'} sent${offer.chosen === null ? '' : ` · customer chose option ${offer.chosen + 1}`}` : booking.product_type === 'flight' ? 'Send flight options' : 'Send price and bank details'),
       ...rows.map((r, i) => el('div', { className: 'offer-edit' }, el('label', {}, `Option ${i + 1}`, r.text), el('label', {}, 'Total price (PKR)', r.price))),
       el('label', {}, 'How to pay (shown to this customer only)', instructions),
       button('Send options to customer', () => run(async () => {
@@ -80,7 +80,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
         await saveOffer({ options, payment_instructions: instructions.value.trim(), chosen: null });
         // New options replace any earlier choice.
         await update({ status: 'quote_requested', amount: 0 });
-        await log('flight options sent', booking.ref);
+        await log(booking.product_type === 'flight' ? 'flight options sent' : 'price sent', booking.ref);
         await tools.finishTasks(booking.ref, 'options_sent');
         await redraw();
       }))));

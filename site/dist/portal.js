@@ -270,6 +270,8 @@ function packageForm(p) {
       field('Duration', { name: 'duration', value: p.duration || '', placeholder: '15 days' }),
       el('label', {}, 'Price per person (PKR)', price)),
     field('What is included (separate with commas)', { name: 'includes', value: (p.includes || []).join(', ') }),
+    field('Departure dates (like 2027-01-23, separate with commas; leave empty if any date)', { name: 'departures', value: (p.departures || []).join(', ') }),
+    el('label', {}, 'Extra details, one per line (room prices, hotels, notes)', el('textarea', { name: 'highlights', rows: 4, value: (p.highlights || []).join('\n') })),
     el('label', {}, 'Picture (JPG, PNG or WebP, wide photos look best)', picture),
     preview,
     p.image_url ? el('label', { className: 'check' }, remove, 'Remove this picture') : '',
@@ -279,8 +281,11 @@ function packageForm(p) {
     const body = {
       type: v.get('type'), title: v.get('title').trim(), location: v.get('location').trim(), duration: v.get('duration').trim(),
       price: amountOf(price), includes: v.get('includes').split(',').map((s) => s.trim()).filter(Boolean), active: v.has('active'),
+      departures: v.get('departures').split(',').map((s) => s.trim()).filter(Boolean).sort(),
+      highlights: v.get('highlights').split('\n').map((s) => s.trim()).filter(Boolean),
     };
     if (!(body.price > 0)) throw new Error('Enter a price above zero.');
+    if (body.departures.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) throw new Error('Write each date as year-month-day, like 2027-01-23.');
     if (picture.files[0]) body.image_url = await uploadPicture(token, picture.files[0]);
     else if (remove.checked) body.image_url = null;
     await change(p.id ? 'products?id=eq.' + p.id : 'products', p.id ? 'PATCH' : 'POST', body);
@@ -326,6 +331,8 @@ function packageCard(p) {
     el('p', {}, el('b', {}, 'PKR ' + Number(p.price).toLocaleString('en-PK')), ' per person'),
     el('p', { className: 'note' }, [capital(p.type), p.location, p.duration].filter(Boolean).join(' · ')),
     el('p', {}, (p.includes || []).join(', ')),
+    p.departures?.length ? el('p', { className: 'note' },
+      (p.departures.every((d) => d < new Date().toLocaleDateString('en-CA')) ? 'Dates passed (not shown on the website): ' : 'Departs: ') + p.departures.join(', ')) : '',
     el('div', { className: 'row' },
       iconButton('edit', `Edit ${p.title}`, () => { editing = p.id; return run(draw); }, 'edit'),
       iconButton('delete', `Delete ${p.title}`, () => confirm(`Delete "${p.title}"?`) && run(async () => {

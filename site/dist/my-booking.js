@@ -31,7 +31,7 @@ export function bookingCard(booking, offer, reload) {
   const open = ['quote_requested', 'pending_payment'].includes(booking.status);
   const options = offer?.options || [];
   const optionList = open && options.length ? el('div', { className: 'offers' },
-    el('h4', {}, 'Choose your flight'),
+    el('h4', {}, booking.product_type === 'flight' ? 'Choose your flight' : 'Confirm your price'),
     ...options.map((o, i) => {
       const chosen = booking.status === 'pending_payment' && offer.chosen === i;
       const pick = button(chosen ? 'Chosen' : 'Choose', () => act(pick, () => asCustomer('/rest/v1/rpc/choose_option', { method: 'POST', body: { p_booking: booking.id, p_index: i } })), chosen ? 'btn' : 'btn ghost');
@@ -51,15 +51,15 @@ export function bookingCard(booking, offer, reload) {
       await asCustomer('/rest/v1/rpc/submit_receipt', { method: 'POST', body: { p_booking: booking.id, p_path: path, p_method: 'Bank transfer' } });
     }));
     payment = el('div', { className: 'pay' },
-      el('h4', {}, 'Pay ' + money(booking.amount)),
-      el('p', { className: 'pre' }, offer?.payment_instructions || 'We will send you our bank details on WhatsApp.'),
+      el('h4', {}, 'Pay ' + money(booking.amount) + ' by bank transfer'),
+      el('p', { className: 'pre' }, offer?.payment_instructions || 'Contact us for our bank details.'),
       el('label', {}, 'Upload your payment receipt (PDF or photo, up to 5 MB)', file),
       send);
   }
 
   let ticket = null;
   if (booking.status === 'confirmed' && offer?.ticket_path) {
-    const get = button('Download e-ticket', async () => {
+    const get = button(booking.product_type === 'flight' ? 'Download e-ticket' : 'Download your documents', async () => {
       error.textContent = '';
       try {
         await asCustomer('/auth/v1/user');

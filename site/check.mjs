@@ -16,7 +16,8 @@ if (process.argv.includes('--serve')) {
     const found = fs.existsSync(file) && fs.statSync(file).isFile();
     if (!found) file = path.join(dist, '404.html');
     res.writeHead(found ? 200 : 404, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    // A rebuild empties dist for a moment; that must not stop the server.
+    fs.createReadStream(file).on('error', () => res.end('The site is rebuilding. Refresh in a few seconds.')).pipe(res);
   }).listen(8080, '127.0.0.1', () => console.log('http://127.0.0.1:8080'));
 } else {
   const pages = fs.readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
@@ -33,7 +34,7 @@ if (process.argv.includes('--serve')) {
     if (plain(title).length > 65) bad(`title is ${plain(title).length} characters`);
     if (!desc || plain(desc).length > 160) bad(`description is ${plain(desc).length} characters`);
     if ((html.match(/<h1[ >]/g) || []).length !== 1) bad('needs exactly one h1');
-    if (rel !== '404.html' && !rel.startsWith('admin') && !rel.startsWith('track') && !rel.startsWith('account') && !html.includes('rel="canonical"')) bad('no canonical');
+    if (rel !== '404.html' && !rel.startsWith('admin') && !rel.startsWith('track') && !rel.startsWith('account') && !rel.startsWith('request') && !html.includes('rel="canonical"')) bad('no canonical');
     if (/\[(PACKAGE|YOUR|FOUNDER|COUNTRY|DAYS)|Design preview|Sample results|href="#"/.test(html)) bad('placeholder or preview text');
     for (const [tag] of html.matchAll(/<img [^>]*>/g)) {
       for (const a of ['alt=', 'width=', 'height=']) if (!tag.includes(a)) bad(`image without ${a.slice(0, -1)}`);

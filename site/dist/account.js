@@ -10,7 +10,7 @@ const message = document.getElementById('message');
 const here = location.origin + '/account/';
 const params = new URLSearchParams(location.search);
 // Only return to a page on this website.
-const next = /^\/(?!\/)[\w\-/]*$/.test(params.get('next') || '') ? params.get('next') : '';
+const next = /^\/(?!\/)[\w\-/]*(\?[\w\-=&%.+]*)?$/.test(params.get('next') || '') ? params.get('next') : '';
 
 const field = (label, props) => el('label', {}, label, el('input', props));
 const note = (text) => el('p', { className: 'note' }, text);
@@ -143,7 +143,7 @@ async function home() {
   const load = async () => {
     try {
       const user = await asCustomer('/auth/v1/user');
-      const rows = await asCustomer('/rest/v1/bookings?select=id,ref,product_title,travel_date,amount,status,details,created_at&order=created_at.desc&user_id=eq.' + user.id);
+      const rows = await asCustomer('/rest/v1/bookings?select=id,ref,product_type,product_title,travel_date,amount,status,details,created_at&order=created_at.desc&user_id=eq.' + user.id);
       // Offers are optional: without them the booking still shows.
       const offers = rows.length ? await asCustomer('/rest/v1/booking_offers?select=*').catch((e) => { if (e.status === 401) throw e; return []; }) : [];
       list.replaceChildren(...(rows.length

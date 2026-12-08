@@ -19,10 +19,15 @@ export const SITE = {
 
 const ur = '<span class="ur" lang="ur" dir="rtl">اردو</span>';
 
-const ask = (label, message, cls = 'btn') => `<a class="${cls}" href="${SITE.wa('Salam TripnTravel. ' + message)}">${label}</a>`;
+// A request form on this website. "subject. what to tell us" fills in its heading and hint.
+const requestLink = (message) => {
+  const [subject, ...rest] = message.split('. ');
+  return '/request/?' + new URLSearchParams({ about: subject.replace(/[.:]$/, ''), hint: rest.join('. ').replace(/:$/, '') }).toString().replace(/&/g, '&amp;');
+};
+const ask = (label, message, cls = 'btn') => `<a class="${cls}" href="${requestLink(message)}">${label}</a>`;
 
 const cards = (items) => `<div class="grid">${items.map(([title, text, href, link, picture = '']) => `
-<div class="box">${picture}<h3>${title}</h3><p>${text}</p>${href ? `<a class="more" href="${href}">${link} →</a>` : ''}</div>`).join('')}
+<div class="box">${picture}<h3>${title}</h3><p>${text}</p>${href ? `<a class="more" href="${href}">${link}</a>` : ''}</div>`).join('')}
 </div>`;
 
 const section = (heading, inner, cls = '') => `<section class="sec ${cls}"><div class="wrap"><h2>${heading}</h2>${inner}</div></section>`;
@@ -40,13 +45,13 @@ const photo = (file, alt, w, h, lazy = true) => {
 
 const steps = section('How booking works', `<ol class="steps">
 <li><b>Send a request</b>Send your route or destination, dates and number of travellers.</li>
-<li><b>Get a quote on WhatsApp</b>We check availability and send you the price. Nothing is booked yet.</li>
-<li><b>Pay and send the receipt</b>Pay by bank transfer to the account we give you, then upload the receipt in My account or send it on WhatsApp.</li>
+<li><b>Get a confirmed price</b>We check availability and send you the price. Nothing is booked yet.</li>
+<li><b>Pay and send the receipt</b>Pay by bank transfer to the account we give you, then upload the receipt in My account.</li>
 <li><b>Get your documents</b>We confirm and send your e-ticket, visa or hotel voucher.</li>
 </ol>`, 'ink');
 
-const PAY = ['Do I pay before I see the price?', 'No. You send a request, we reply with the price on WhatsApp, and you pay only after you say yes.'];
-const HOW = ['How do I pay?', 'By bank transfer to the account we send you with your quote. If you booked while signed in, upload the receipt under My account. Otherwise send it to us on WhatsApp.'];
+const PAY = ['Do I pay before I see the price?', 'No. You send a request, we confirm the price in My account or by phone, and you pay only after you say yes.'];
+const HOW = ['How do I pay?', 'By bank transfer to the account we send you with your quote. Sign in, then upload the receipt under My account. Card payment is not available yet.'];
 const CHANGE = ['Can I change or cancel?', "Yes, within the airline's, hotel's or embassy's rules, which can include fees. Ask us for the rules before you pay."];
 
 // Inner page: heading, intro, quote button, optional photo.
@@ -74,8 +79,11 @@ const contactFields = `<label>Your name<input name="lead_name" data-label="Name"
 
 const AIRLINES = [['PK', 'PIA', 'PIA'], ['PA', 'Airblue', 'ABQ'], ['PF', 'AirSial', 'SIF'], ['9P', 'Fly Jinnah', 'FJL'], ['ER', 'Serene Air', 'SEP'], ['EK', 'Emirates', 'UAE'], ['FZ', 'flydubai', 'FDB'], ['QR', 'Qatar Airways', 'QTR'], ['EY', 'Etihad', 'ETD'], ['SV', 'Saudia', 'SVA'], ['XY', 'flynas', 'KNE'], ['G9', 'Air Arabia', 'ABY'], ['TK', 'Turkish Airlines', 'THY'], ['GF', 'Gulf Air', 'GFA'], ['WY', 'Oman Air', 'OMA'], ['OV', 'SalamAir', 'OMS'], ['KU', 'Kuwait Airways', 'KAC'], ['J2', 'Azerbaijan Airlines', 'AHY'], ['RJ', 'Royal Jordanian', 'RJA'], ['MS', 'EgyptAir', 'MSR'], ['ME', 'Middle East Airlines', 'MEA'], ['UL', 'SriLankan', 'ALK'], ['TG', 'Thai Airways', 'THA'], ['MH', 'Malaysia Airlines', 'MAS'], ['CZ', 'China Southern', 'CSN'], ['BA', 'British Airways', 'BAW'], ['VS', 'Virgin Atlantic', 'VIR'], ['LH', 'Lufthansa', 'DLH'], ['KL', 'KLM', 'KLM'], ['AF', 'Air France', 'AFR']];
 
-const airlineStrip = `<section class="sec white"><div class="wrap center"><h2 class="small">Airlines we book include</h2><ul class="airlines">${
-  AIRLINES.map(([c, n]) => `<li><span class="lg lg-${c}" role="img" aria-label="${n}" title="${n}"></span></li>`).join('')}</ul></div></section>`;
+// The list is written twice so the moving line loops with no gap; screen readers get it once.
+const airlineList = (extra = '') => `<ul class="airlines"${extra}>${
+  AIRLINES.map(([c, n]) => `<li><span class="lg lg-${c}" role="img" aria-label="${n}" title="${n}"></span></li>`).join('')}</ul>`;
+const airlineStrip = `<section class="sec white"><div class="wrap center"><h2 class="small">Airlines we book include</h2>
+<div class="marquee"><div class="marquee-track">${airlineList()}${airlineList(' aria-hidden="true"')}</div></div></div></section>`;
 
 const quoteBox = `<div class="wrap"><div class="quote">
 <div class="tabs" role="group" aria-label="What to book" hidden>${
@@ -89,22 +97,22 @@ ${FORMS.map(([id, label, go, service, fields]) => `<form class="panel" id="panel
 </form>`).join('\n')}
 <form class="panel" id="panel-status" data-status>
 <h2 class="panel-title">Flight status</h2>
-<div class="fields"><label>Airline<select name="airline">${AIRLINES.map(([c, n, icao]) => `<option value="${icao}">${n} (${c})</option>`).join('')}</select></label>
+<div class="fields"><label>Airline<select name="airline" translate="no">${AIRLINES.map(([c, n, icao]) => `<option value="${icao}">${n} (${c})</option>`).join('')}</select></label>
 <label>Flight number<input name="number" inputmode="numeric" maxlength="4" placeholder="e.g. 301" required></label>
 <button class="btn" type="submit">Check live status</button></div>
 <p class="note">Opens live times on FlightAware, a flight-tracking site. Check with the airline before you leave.</p>
 </form>
-<p class="note">Flights continue to our booking page. Other requests are saved for our team and open in WhatsApp: press send there and we reply with a price.</p>
+<p class="note">Flights continue to our booking page. Other requests are sent to our team and you get a reference.</p>
 </div></div>`;
 
 const home = {
   path: '/',
   title: 'Travel Agency in Karachi | Umrah, Tickets & Visas | TripnTravel',
-  description: 'TripnTravel is a travel agency in PECHS, Karachi. Umrah, air tickets, visas, hotels and tours. Get a quote on WhatsApp in English or Urdu.',
+  description: 'TripnTravel is a travel agency in PECHS, Karachi. Umrah, air tickets, visas, hotels and tours. Book online, in English or Urdu.',
   body: `<section class="hero"><div class="wrap hero-in split"><div>
 <p class="eyebrow">Travel agency · PECHS, Karachi · since 2024</p>
 <h1>Umrah, air tickets, visas and tours. <span>Booked from Karachi.</span></h1>
-<p class="lead">Tell us where you want to go and when. We reply on WhatsApp with fares or packages, and book it once you say yes. English or ${ur}.</p></div>
+<p class="lead">Tell us where you want to go and when. Book here, we confirm the price, and you pay once you say yes. English or ${ur}.</p></div>
 ${photo('travellers.webp', 'A group of travellers at sunset', 800, 533, false)}</div>
 ${quoteBox}</section>
 ${airlineStrip}
@@ -119,16 +127,16 @@ ${section('What we book', `<p>For individuals, families, groups and companies.</
     ['Umrah &amp; Hajj', 'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.', '/umrah-packages/', 'Umrah packages from Karachi'],
     ['Visas', 'Requirements, document checklist, appointments and submission for tourist, business and visit visas. The embassy decides.', '/visa-services/', 'Visa services in Karachi'],
     ['Tours', 'Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget.', '/tours/', 'Tour planning'],
-    ['Hotels', 'Hotels for holidays, business visits, delegations and events, including group room blocks.', SITE.wa('Salam TripnTravel. I need hotel prices. City, dates, rooms:'), 'Get hotel prices'],
-    ['Travel insurance', 'Medical and Schengen-compliant cover where the trip or visa needs it.', SITE.wa('Salam TripnTravel. I need travel insurance. Travel dates:'), 'Get cover'],
-    ['Transport', 'Airport transfers, intercity travel, private cars and group coaches.', SITE.wa('Salam TripnTravel. I need transport. Pickup point, date and time:'), 'Book transport'],
+    ['Hotels', 'Hotels for holidays, business visits, delegations and events, including group room blocks.', requestLink('Hotel booking. City, dates, rooms'), 'Book a hotel'],
+    ['Travel insurance', 'Medical and Schengen-compliant cover where the trip or visa needs it.', requestLink('Travel insurance. Travel dates'), 'Get cover'],
+    ['Transport', 'Airport transfers, intercity travel, private cars and group coaches.', requestLink('Transport booking. Pickup point, date and time'), 'Book transport'],
     ['MICE', 'Meetings, incentives, conferences and exhibitions, including international exhibition participation.', '/corporate-travel/', 'Company travel and events'],
   ])}`)}
 ${steps}
 ${faq([
     ['What can I book with you?', 'Air tickets, hotels, Umrah and Hajj, visas, tours, travel insurance, transport, company travel and MICE. For individuals, families, groups and companies.'],
     PAY, HOW,
-    ['How do I know my booking is confirmed?', 'Once your payment is checked, we send your e-ticket, visa or hotel voucher on WhatsApp.'],
+    ['How do I know my booking is confirmed?', 'Once your payment is checked, your e-ticket, visa or hotel voucher is sent to you.'],
     CHANGE,
     ['How do I check on my request?', 'If you booked while signed in, open <a href="/account/">My account</a>. As a guest, use <a href="/track/">Track request</a> with your reference and mobile number. You can also WhatsApp or call us.'],
     ['Can I talk to you in Urdu?', 'Yes. English or Urdu, on WhatsApp, by phone or at our office in PECHS.'],
@@ -142,7 +150,7 @@ const tickets = {
   description: 'Domestic and international air tickets from Karachi, plus group fares, date changes, reissues and refunds. Ask TripnTravel for a fare on WhatsApp.',
   body: `${hero('Air tickets', 'Air tickets from Karachi',
     'Domestic and international fares, group fares, date changes, reissues and refunds. Airline fare rules apply.',
-    '<a class="btn" href="/book/">Book a flight</a> ' + ask('Ask on WhatsApp', 'I need a flight. From, to, dates, travellers:', 'btn ghost light'))}
+    '<a class="btn" href="/book/">Book a flight</a> ' + ask('Group or special fare', 'Flight fare request. From, to, dates, travellers', 'btn ghost light'))}
 ${section('What we need to quote your fare', list([
     'Where you are flying from and to', 'Travel dates, and a return date if you need one',
     'Number of adults, children and infants', 'Cabin class', 'Names as written on the passport, when you book',
@@ -160,7 +168,7 @@ const umrah = {
   description: 'Umrah from Karachi with visa, flights, hotels near the Haram, transport and ziyarat. For individuals, families and groups. Ask for a quote.',
   body: `${hero('Umrah packages', 'Umrah packages from Karachi',
     'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.',
-    ask('Ask for Umrah packages', 'I want Umrah packages. Month, days, number of people:'),
+    ask('Request an Umrah package', 'Umrah package request. Month, days, number of people'),
     photo('makkah.webp', 'Pilgrims around the Kaaba in Makkah', 800, 500, false))}
 ${section('What we can arrange', cards([
     ['Visa', 'We handle your Umrah visa request. The decision rests with the authority.'],
@@ -169,7 +177,14 @@ ${section('What we can arrange', cards([
     ['Transport and ziyarat', 'Transfers between cities and visits to the holy sites.'],
   ]))}
 ${section('What to tell us', list(['The month you want to travel', 'The city you fly from', 'How many days', 'How many people, with ages of any children']))}
-${section('Group Umrah', `<p>Travelling with 10 or more people? One plan and one point of contact.</p><p>${ask('Ask for group rates', 'I want group Umrah rates. Month and group size:')}</p>`)}
+${section('Ziyarat on our group packages', cards([
+    ['Makkah', 'Ziyarat of the holy sites in Makkah.'],
+    ['Madinah', 'Ziyarat in Madinah Munawara.'],
+    ['Taif', 'A visit to Taif.'],
+    ['Badr and Jaranah', 'Visits to Badr and Jaranah.'],
+  ]) + '<p class="note">Check the package you choose for what it includes.</p>')}
+${section('Choosing your room', list(['Sharing bed: the lowest price', 'Quad: four to a room', 'Triple: three to a room', 'Double: two to a room']))}
+${section('Group Umrah', `<p>Travelling with 10 or more people? One plan and one point of contact.</p><p>${ask('Request group rates', 'Group Umrah rates. Month and group size')}</p>`)}
 ${steps}
 ${faq([PAY, HOW, CHANGE])}`,
 };
@@ -181,14 +196,16 @@ const visas = {
   description: 'Help with tourist, business and visit visas in Karachi: requirements, document checklist, appointments and submission. The embassy decides.',
   body: `${hero('Visa services', 'Visa services in Karachi',
     'Help with tourist, business and visit visas. The embassy or authority makes the decision.',
-    ask('Ask about a visa', 'I want to ask about a visa. Country, visa type, travel date:'))}
+    ask('Apply for a visa', 'Visa application. Country, visa type, travel date'))}
 ${section('How we help', cards([
     ['Requirements', 'We tell you what the visa you need asks for.'],
     ['Document checklist', 'We send you a list so your file is complete.'],
     ['Appointments', 'We help arrange your appointment where one is needed.'],
     ['Submission', 'We handle the file and its submission.'],
   ]))}
+${section('Countries we help with', '<p>Ask us about visas for the UAE, Saudi Arabia, Turkey, Azerbaijan, Uzbekistan, Malaysia, Thailand, Singapore, Indonesia, Sri Lanka, Cambodia, the Philippines, South Korea, Hong Kong, China, the UK, the USA, Canada, Australia, Spain, Morocco and Egypt.</p>')}
 ${section('What to send us first', list(['The country you want to visit', 'Type of visa: tourist, business or visit', 'Your travel dates', 'Number of travellers', 'A passport copy']))}
+${section('First international trip? Check these five things', list(['Passport validity', 'Visa requirements', 'Travel insurance', 'Baggage rules', 'Local currency']))}
 ${section('Travel insurance', '<p>We also arrange medical and Schengen-compliant cover where the trip or visa needs it.</p>')}
 ${faq([
     ['Can you guarantee my visa?', 'No. The embassy or authority decides every visa application.'],
@@ -203,7 +220,7 @@ const tours = {
   description: 'Tours to Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned from Karachi around your days and budget.',
   body: `${hero('Tours', 'Tours planned from Karachi',
     'Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget.',
-    ask('Plan a tour', 'I want to plan a tour. Destination, days, budget:'),
+    ask('Plan a tour', 'Tour planning. Destination, days, budget'),
     photo('istanbul.webp', 'The Blue Mosque in Istanbul', 800, 500, false))}
 ${section('Where we plan tours', cards([
     ['Northern Pakistan', 'Hunza and other northern destinations.'],
@@ -211,8 +228,26 @@ ${section('Where we plan tours', cards([
     ['Central Asia', 'Including Baku and the wider region.'],
     ['Far East and Europe', 'Including Turkey. Planned around your dates.'],
   ]))}
+${section('Popular destinations and what to see', cards([
+    ['Turkey', 'Istanbul city tour and Bosphorus cruise, Bursa, Antalya and Cappadocia.'],
+    ['Azerbaijan', 'Baku Old City, Flame Towers, Heydar Aliyev Center and Shahdag.'],
+    ['Malaysia', 'Kuala Lumpur, Putrajaya, Genting Highlands, Langkawi and Penang.'],
+    ['Indonesia', 'Bali: Ubud, Mount Batur, Gili Island, Seminyak and Nusa Penida.'],
+    ['Japan', 'Tokyo, Mount Fuji, Osaka, Kyoto and Nara.'],
+    ['China', 'Beijing, Xi’an, Chongqing, Zhangjiajie, Furong and Shanghai.'],
+    ['Uzbekistan', 'Tashkent, Samarkand and Bukhara.'],
+    ['Egypt', 'Sharm el Sheikh, the Red Sea and Cairo.'],
+  ]))}
+${section('Five countries to put on your list', cards([
+    ['France', 'Romance, culture and history.'],
+    ['UAE', 'Luxury, modern cities and adventure.'],
+    ['Turkey', 'History, food and nature.'],
+    ['Switzerland', 'The Alps, lakes and scenery.'],
+    ['Malaysia', 'Beaches, cities and variety.'],
+  ]))}
+${section('Winter destinations', '<p>For snow and mountain views, ask us about Switzerland, Finland, Austria, Norway and Canada.</p>')}
 ${section('What to tell us', `<div class="split-2">${list(['Destination', 'Month or dates', 'Number of days', 'Number of travellers', 'Your budget'])}${photo('mountain-lake.webp', 'A person sitting on a wooden jetty facing a mountain lake', 800, 500)}</div>`)}
-${section('Group tours', `<p>Groups of 10 or more: students, delegations, families and company teams.</p><p>${ask('Ask for group rates', 'I want group tour rates. Destination and group size:')}</p>`)}
+${section('Group tours', `<p>Groups of 10 or more: students, delegations, families and company teams.</p><p>${ask('Request group rates', 'Group tour rates. Destination and group size')}</p>`)}
 ${steps}
 ${faq([PAY, HOW, CHANGE])}`,
 };
@@ -224,7 +259,7 @@ const corporate = {
   description: "One coordinator in Karachi for your staff's flights, hotels and visas, plus group travel, conferences and exhibitions. Ask for a proposal.",
   body: `${hero('Company travel', 'Corporate travel agency in Karachi',
     "One coordinator for your staff's flights, hotels and visas. We keep each traveller's passport, visa and seat preferences on file, handle changes and reissues, and give you the full trip history.",
-    ask('Ask for a company proposal', 'We want a company travel proposal. Company, travellers per year, usual routes:'))}
+    ask('Request a company proposal', 'Company travel proposal. Company, travellers per year, usual routes'))}
 ${section('What you get', list([
     'Business itineraries planned around your meetings', 'Hotels close to offices, plants and venues',
     'Teams moved together for trainings and conferences', 'Changes, reissues and updates with a record of every trip',
@@ -261,7 +296,17 @@ ${section('Office details', `<dl class="details">
 <iframe class="map" title="Map to the TripnTravel office" src="https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`)}`,
 };
 
-export const PAGES = [home, tickets, umrah, visas, tours, corporate, about, contact];
+const allPackages = {
+  path: '/packages/',
+  crumb: 'All packages',
+  title: 'All Packages & Prices: Umrah, Tours, Visas | TripnTravel',
+  description: 'Every current TripnTravel package in one place: Umrah, tours and visas from Karachi, with prices and departure dates.',
+  body: hero('All packages', 'All packages and prices',
+    'Every Umrah, tour and visa offer we have open now. Filter by type, search a country, and book online.',
+    ask('Ask for something else', 'Custom trip. Where, when and how many people')),
+};
+
+export const PAGES = [home, tickets, umrah, visas, tours, allPackages, corporate, about, contact];
 
 export const NOT_FOUND = {
   title: 'Page not found | TripnTravel',
@@ -272,19 +317,57 @@ export const NOT_FOUND = {
 const clean = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Package cards, from packages marked "Show to customers" in the staff portal.
-export function packageSection(pagePath, packages) {
-  const [type, heading] = { '/umrah-packages/': ['umrah', 'Umrah packages and prices'], '/tours/': ['tour', 'Tour packages and prices'], '/visa-services/': ['visa', 'Visa fees'] }[pagePath] || [];
-  const mine = packages.filter((p) => p.type === type);
+const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function packageCard(p, today) {
+    const dates = (p.departures || []).filter((d) => d >= today).sort();
+    const meta = [p.location, p.duration].filter(Boolean).join(' · ');
+    const lines = [...(p.includes || []), ...(p.highlights || [])];
+    // Pictures come from the staff portal uploads or from the posters kept with the site.
+    let picture = '';
+    if (p.size) picture = `<a class="package-frame" href="${p.image_url}" target="_blank" data-poster><img src="${p.image_url}" alt="Poster: ${clean(p.title)}" width="${p.size.width}" height="${p.size.height}" loading="lazy"><span>View poster</span></a>`;
+    else if (p.image_url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/')) picture = `<img class="package-pic" src="${clean(p.image_url)}" alt="${clean(p.title)}" width="800" height="500" loading="lazy">`;
+    return `
+<article class="box package" data-type="${clean(p.type)}" data-price="${Number(p.price)}" data-date="${dates[0] || ''}"${dates.length ? ` data-last="${dates[dates.length - 1]}"` : ''} data-find="${clean([p.title, meta, ...lines].join(' ').toLowerCase())}">${picture}
+<h3>${clean(p.title)}</h3>
+<p class="price"><small>From</small> PKR ${Number(p.price).toLocaleString('en-PK')}</p>
+${meta ? `<p class="meta">${clean(meta)}</p>` : ''}${dates.length ? `<p class="departs">Departs ${dates.map(day).join(', ')}</p>` : ''}
+${lines.length ? `<details><summary>Full details</summary>${[['Included', p.includes], ['Good to know', p.highlights]].map(([name, items]) => (items?.length ? `<h4>${name}</h4><ul>${items.map((l) => `<li>${clean(l)}</li>`).join('')}</ul>` : '')).join('')}</details>` : ''}
+<a class="btn" href="/request/?package=${clean(p.id)}">Book now</a></article>`;
+}
+
+// A dated package drops off once its last departure has passed.
+const current = (packages, today) => packages.filter((p) => !p.departures?.length || p.departures.some((d) => d >= today));
+
+// Home page: the next departures first, then the lowest-priced tours.
+function featuredSection(packages, today) {
+  const next = (p) => (p.departures || []).filter((d) => d >= today).sort()[0];
+  const open = current(packages, today).filter((p) => p.type !== 'visa');
+  const picks = [...open.filter(next).sort((a, b) => next(a).localeCompare(next(b))), ...open.filter((p) => !next(p) && p.type === 'tour')].slice(0, 4);
+  if (!picks.length) return '';
+  return section('Featured packages', `<p>Next departures and popular prices.</p>
+<div class="grid packages">${picks.map((p) => packageCard(p, today)).join('')}</div>
+<p class="row view-all"><a class="btn" href="/packages/">See all ${current(packages, today).length} packages</a><a class="btn ghost" href="/tours/">All tours</a><a class="btn ghost" href="/umrah-packages/">Umrah packages</a><a class="btn ghost" href="/visa-services/">Visa fees</a></p>`);
+}
+
+export function packageSection(pagePath, packages, today = new Date().toLocaleDateString('en-CA')) {
+  if (pagePath === '/') return featuredSection(packages, today);
+  const [type, heading] = { '/umrah-packages/': ['umrah', 'Umrah packages and prices'], '/tours/': ['tour', 'Tour packages and prices'], '/visa-services/': ['visa', 'Visa fees'], '/packages/': ['all', 'Every package we have open'] }[pagePath] || [];
+  if (!type) return '';
+  const mine = current(packages, today).filter((p) => type === 'all' || p.type === type);
   if (!mine.length) return '';
-  return section(heading, `<p>Prices are per person.</p>${cards(mine.map((p) => [
-    clean(p.title),
-    `<b>From PKR ${Number(p.price).toLocaleString('en-PK')}</b><br>${clean([p.location, p.duration].filter(Boolean).join(' · '))}<br>${clean((p.includes || []).join(', '))}`,
-    clean(SITE.wa(`Salam TripnTravel. I am interested in the package: ${p.title}.`)),
-    'Ask about this package',
-    // Only pictures uploaded through the staff portal are shown.
-    p.image_url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/')
-      ? `<img class="package-pic" src="${clean(p.image_url)}" alt="${clean(p.title)}" width="800" height="500" loading="lazy">` : '',
-  ]))}`);
+  // On the all-packages page, buttons filter by type. Only types with packages get a button.
+  const TYPES = [['umrah', 'Umrah'], ['tour', 'Tours'], ['visa', 'Visas'], ['hotel', 'Hotels'], ['insurance', 'Insurance']];
+  const chips = type === 'all' ? `<div class="tabs type-filter" role="group" aria-label="Package type"><button type="button" data-type="" aria-pressed="true">All <small>${mine.length}</small></button>${
+    TYPES.map(([t, label]) => [t, label, mine.filter((p) => p.type === t).length]).filter(([, , n]) => n).map(([t, label, n]) => `<button type="button" data-type="${t}" aria-pressed="false">${label} <small>${n}</small></button>`).join('')}</div>` : '';
+  // The search and sort controls appear only when app.js is running.
+  return section(heading, `<p>Prices are per person unless a package says otherwise. Ask us to confirm the price and seats before you pay.</p>
+${chips}<div class="package-tools" hidden>
+<label>Search<input type="search" placeholder="${{ umrah: 'Hotel or month', all: 'Country, city or hotel' }[type] || 'Country or city'}" autocomplete="off"></label>
+<label>Sort by<select><option value="price">Price: low to high</option><option value="high">Price: high to low</option>${mine.some((p) => p.departures?.length) ? '<option value="date">Next departure</option>' : ''}</select></label>
+<p class="note" role="status"></p></div>
+<div class="grid packages">${mine.map((p) => packageCard(p, today)).join('')}</div>
+<p class="package-none" hidden>Nothing matches that. <a href="${requestLink('Tour planning. Where would you like to go?')}">Send a request</a> and we will plan it.</p>`);
 }
 
 const appPage = (title, heading, inner) => `<section class="sec"><div class="wrap"><h1>${heading}</h1>${inner}<p id="message" class="error" role="alert"></p></div></section>`;
@@ -328,6 +411,13 @@ ${stepper('adults', 'Adults', '12 years and over', 1)}${stepper('children', 'Chi
 </div></section>`,
 };
 
+export const REQUEST = {
+  title: 'Book or send a request | TripnTravel',
+  description: 'Book a package or send a travel request to TripnTravel.',
+  script: 'request.js',
+  body: '<section class="sec booking"><div class="wrap"><h1 id="request-title">Book or send a request</h1><div id="stage"><p class="note">Loading…</p></div><p id="message" class="error" role="alert"></p></div></section>',
+};
+
 export const PORTAL = {
   title: 'Staff portal | TripnTravel',
   description: 'For TripnTravel staff.',
@@ -341,8 +431,9 @@ export const TRACK = {
   description: 'Check the status of your TripnTravel request.',
   script: 'track.js',
   body: appPage('Track', 'Track your request', `<form id="track" class="box narrow">
-<label>Reference<input name="ref" placeholder="TT-XXXXXX" required></label>
-<label>Mobile number you used<input name="phone" type="tel" required></label>
+<p class="note">Enter the reference you got when you sent your request. Signed in? Your bookings are under <a href="/account/">My account</a>.</p>
+<label>Reference<input name="ref" placeholder="TT-XXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label>
+<label>Mobile number you used<input name="phone" type="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required></label>
 <button class="btn">Check status</button></form><div id="result" class="stack"></div>`),
 };
 export const ACCOUNT = {

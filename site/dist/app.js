@@ -1,4 +1,4 @@
-// Quick request tabs, WhatsApp messages and flight status. Pages work without this file.
+// Quick request tabs and flight status. Pages work without this file.
 (() => {
   // Count contact clicks once analytics is added (Google Tag Manager or gtag reads dataLayer).
   const track = (event) => (window.dataLayer = window.dataLayer || []).push({ event });
@@ -8,6 +8,78 @@
     if (link.href.startsWith('https://wa.me/')) track('whatsapp_click');
     else if (link.protocol === 'tel:') track('phone_click');
   });
+
+  // Light and dark button. Without a saved choice the page follows the device.
+  const themeButton = document.querySelector('[data-theme-toggle]');
+  if (themeButton) {
+    const device = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : device.matches);
+    const icon = (shape) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shape + '</svg>';
+    const SUN = icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+    const MOON = icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
+    // The icon shows what a press will switch to.
+    const draw = () => {
+      themeButton.innerHTML = isDark() ? SUN : MOON;
+      themeButton.title = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
+      themeButton.setAttribute('aria-label', themeButton.title);
+    };
+    themeButton.addEventListener('click', () => {
+      root.dataset.theme = isDark() ? 'light' : 'dark';
+      try { localStorage.setItem('tt-theme', root.dataset.theme); } catch { /* private browsing: lasts for this page */ }
+      draw();
+    });
+    device.addEventListener('change', draw);
+    // Other open tabs follow along.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== 'tt-theme') return;
+      if (e.newValue === 'dark' || e.newValue === 'light') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+      draw();
+    });
+    draw();
+    themeButton.hidden = false;
+  }
+
+  // The header gains a shadow once the page is scrolled.
+  const head = document.querySelector('.head');
+  if (head) {
+    const lift = () => head.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', lift, { passive: true });
+    lift();
+  }
+
+  // Narrow screens: the links fold into a menu. Without this script they stay on show.
+  const menuButton = document.querySelector('[data-menu-toggle]');
+  if (head && menuButton) {
+    const open = (yes) => {
+      head.classList.toggle('open', yes);
+      menuButton.setAttribute('aria-expanded', String(yes));
+    };
+    head.classList.add('has-menu');
+    menuButton.hidden = false;
+    menuButton.addEventListener('click', () => open(!head.classList.contains('open')));
+    document.addEventListener('click', (e) => { if (!head.contains(e.target) || e.target.closest('.nav a')) open(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !head.classList.contains('open')) return;
+      open(false);
+      menuButton.focus();
+    });
+  }
+
+  // "More" closes like a menu. In the narrow-screen menu its links are simply listed.
+  const more = document.querySelector('.more-menu');
+  if (more) {
+    const narrow = matchMedia('(max-width:1199px)');
+    const reset = () => { more.open = narrow.matches; };
+    narrow.addEventListener('change', reset);
+    reset();
+    document.addEventListener('click', (e) => { if (!narrow.matches && !more.contains(e.target)) more.open = false; });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || narrow.matches || !more.open) return;
+      more.open = false;
+      more.querySelector('summary').focus();
+    });
+  }
 
   const account = document.querySelector('[data-account]');
   const register = document.querySelector('[data-register]');
@@ -20,7 +92,122 @@
   window.addEventListener('storage', label);
   window.addEventListener('tt-auth', label);
 
-  const tabs = document.querySelector('.tabs');
+  // Remember the English wording of each choice before any translation, so staff receive English.
+  document.querySelectorAll('option').forEach((o) => { o.dataset.en = o.text; });
+
+  // English / Urdu. Urdu is machine-translated by Google, which is loaded only when chosen.
+  // Pages with personal details (booking, account, tracking, staff) have no button and never load it.
+  const langButton = document.querySelector('[data-lang-toggle]');
+  if (langButton) {
+    let urdu = false;
+    try { urdu = localStorage.getItem('tt-lang') === 'ur'; } catch { /* private browsing */ }
+    const cookie = (value, expires = '') => {
+      for (const domain of ['', '; domain=.' + location.hostname.replace(/^www\./, '')]) document.cookie = `googtrans=${value}; path=/${domain}${expires}`;
+    };
+    langButton.querySelector('span').textContent = urdu ? 'English' : 'اردو';
+    langButton.title = urdu ? 'Show the page in English' : 'Read this page in Urdu (translated by Google)';
+    langButton.hidden = false;
+    langButton.addEventListener('click', () => {
+      try { localStorage.setItem('tt-lang', urdu ? 'en' : 'ur'); } catch { return; }
+      if (urdu) cookie('', '; expires=Thu, 01 Jan 1970 00:00:00 GMT');
+      location.reload();
+    });
+    if (urdu) {
+      cookie('/en/ur');
+      document.documentElement.dir = 'rtl';
+      // Used when the visitor does not have Jameel Noori Nastaleeq installed.
+      const font = document.createElement('link');
+      font.rel = 'stylesheet';
+      font.href = 'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap';
+      document.head.append(font);
+      const holder = document.createElement('div');
+      holder.id = 'translator';
+      holder.hidden = true;
+      document.body.append(holder);
+      window.ttTranslate = () => new window.google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'ur', autoDisplay: false }, 'translator');
+      const script = document.createElement('script');
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=ttTranslate';
+      script.onerror = () => { document.documentElement.dir = 'ltr'; };
+      document.head.append(script);
+    } else if (document.cookie.includes('googtrans=')) {
+      cookie('', '; expires=Thu, 01 Jan 1970 00:00:00 GMT');
+    }
+  }
+
+  // A page built earlier may still list a package whose last departure has now passed. Remove it,
+  // and keep the type-button counts right.
+  const today = new Date().toLocaleDateString('en-CA');
+  document.querySelectorAll('.package[data-last]').forEach((c) => { if (c.dataset.last < today) c.remove(); });
+  document.querySelectorAll('.type-filter button').forEach((b) => {
+    const n = document.querySelectorAll(b.dataset.type ? `.package[data-type="${b.dataset.type}"]` : '.packages .package').length;
+    b.querySelector('small').textContent = n;
+    b.hidden = !n && Boolean(b.dataset.type);
+  });
+
+  // Package lists: search and sort.
+  const tools = document.querySelector('.package-tools');
+  if (tools) {
+    const grid = document.querySelector('.packages');
+    const search = tools.querySelector('input');
+    const sort = tools.querySelector('select');
+    const count = tools.querySelector('[role="status"]');
+    const none = document.querySelector('.package-none');
+    const cards = [...grid.children];
+    const order = {
+      price: (a, b) => a.dataset.price - b.dataset.price,
+      high: (a, b) => b.dataset.price - a.dataset.price,
+      // Packages without a date go last.
+      date: (a, b) => (a.dataset.date || '9999').localeCompare(b.dataset.date || '9999'),
+    };
+    const draw = () => {
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const kind = typeButtons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.type || '';
+      const shown = cards.filter((c) => !kind || c.dataset.type === kind);
+      const found = shown.filter((c) => words.every((w) => c.dataset.find.includes(w))).sort(order[sort.value]);
+      cards.forEach((c) => { c.hidden = !found.includes(c); });
+      grid.append(...found);
+      count.textContent = words.length ? `${found.length} of ${shown.length} found` : `${shown.length} packages`;
+      none.hidden = found.length > 0;
+    };
+    // Type buttons on the all-packages page. ?type=tour in the link opens that type.
+    const typeButtons = [...document.querySelectorAll('.type-filter button')];
+    const pick = (b) => { typeButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+    const wanted = typeButtons.find((b) => b.dataset.type && b.dataset.type === new URLSearchParams(location.search).get('type'));
+    if (wanted) pick(wanted);
+    typeButtons.forEach((b) => b.addEventListener('click', () => {
+      pick(b);
+      const url = new URL(location.href);
+      if (b.dataset.type) url.searchParams.set('type', b.dataset.type); else url.searchParams.delete('type');
+      history.replaceState(null, '', url);
+      draw();
+    }));
+    // A short list needs no controls.
+    tools.hidden = cards.length < 5;
+    search.addEventListener('input', draw);
+    sort.addEventListener('change', draw);
+    draw();
+  }
+
+  // Posters open over the page; Escape, the button or a click outside closes them.
+  if (document.querySelector('[data-poster]')) {
+    const viewer = document.createElement('dialog');
+    viewer.className = 'poster-view';
+    viewer.innerHTML = '<button type="button" class="btn">Close</button><img alt="">';
+    document.body.append(viewer);
+    viewer.addEventListener('click', (e) => { if (e.target.tagName !== 'IMG') viewer.close(); });
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-poster]');
+      if (!link || !viewer.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const picture = viewer.querySelector('img');
+      picture.src = link.getAttribute('href');
+      picture.alt = link.querySelector('img').alt;
+      viewer.showModal();
+    });
+  }
+
+  // Only the home page search box has these tabs (the package type buttons look alike but are separate).
+  const tabs = document.querySelector('.quote .tabs');
   if (!tabs) return;
   const panels = document.querySelectorAll('.panel');
   const show = (id) => {
@@ -32,7 +219,7 @@
   tabs.addEventListener('click', (e) => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
   show('flights');
 
-  // Save the lead for staff. WhatsApp still opens if saving fails or is slow.
+  // Save the request for staff. Gives up after eight seconds.
   const saveLead = async (form, details) => {
     try {
       const { request, newRef } = await import('/supabase.js');
@@ -43,7 +230,7 @@
           prefer: 'return=minimal',
           body: { ref, name: form.elements.lead_name.value.trim(), phone: form.elements.lead_phone.value.trim(), service: form.dataset.service, details: details.join('\n') },
         }),
-        new Promise((_, reject) => setTimeout(reject, 5000)),
+        new Promise((_, reject) => setTimeout(reject, 8000)),
       ]);
       return ref;
     } catch {
@@ -69,13 +256,25 @@
     const details = [...form.querySelectorAll('[data-label]')]
       .filter((i) => i.value.trim())
       .map((i) => i.dataset.label + ': ' + (i.type === 'date' ? new Date(i.value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-        : i.tagName === 'SELECT' ? i.selectedOptions[0].text : i.value.trim()));
+        : i.tagName === 'SELECT' ? i.selectedOptions[0].dataset.en || i.selectedOptions[0].text : i.value.trim()));
     const send = form.querySelector('[type="submit"]');
     send.disabled = true;
     const ref = await saveLead(form, details);
     send.disabled = false;
-    const text = ['Salam TripnTravel. ' + form.dataset.service + ' request.', ...details, ...(ref ? ['Reference: ' + ref] : [])].join('\n');
-    track('whatsapp_click');
-    window.location.href = 'https://wa.me/923332990779?text=' + encodeURIComponent(text);
+    // The answer is shown under the form; the visitor stays on the website.
+    let reply = form.querySelector('[role="status"]');
+    if (!reply) {
+      reply = document.createElement('p');
+      reply.setAttribute('role', 'status');
+      form.append(reply);
+    }
+    reply.className = ref ? 'sent' : 'error';
+    reply.textContent = ref
+      ? 'Request sent. Your reference is ' + ref + '. We will contact you, and you can check it under Track request.'
+      : 'Not sent. Check your connection and try again, or call us.';
+    if (ref) {
+      track('lead_sent');
+      form.reset();
+    }
   }));
 })();

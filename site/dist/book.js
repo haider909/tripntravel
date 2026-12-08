@@ -1,7 +1,6 @@
 // Flight booking request in three steps: trip, travellers, review.
 import { readTrip, travellerText, CABINS } from './trip.js';
 import { request, newRef, el, button } from './supabase.js';
-import { SITE_WHATSAPP } from './config.js';
 import { current, asCustomer } from './auth.js';
 
 const form = document.getElementById('search');
@@ -175,7 +174,7 @@ function reviewStep() {
       send.textContent = 'Send booking request';
       // The database explains a refusal (spam limit or too long); anything else is likely the network.
       say(/^(Too many requests|That request is too long)/.test(e.message) ? `Your request was not sent. ${e.message}.`
-        : 'Your request was not sent. Check your connection and try again, or message us on WhatsApp.');
+        : 'Your request was not sent. Check your connection and try again, or call us.');
       return;
     }
     done(ref, signedIn);
@@ -196,7 +195,6 @@ function reviewStep() {
 }
 
 function done(ref, signedIn) {
-  const message = `Salam TripnTravel. I sent flight request ${ref}.`;
   trip = null;
   details = { ...NO_DETAILS };
   steps.forEach((li) => { li.classList.add('done'); li.removeAttribute('aria-current'); });
@@ -207,7 +205,6 @@ function done(ref, signedIn) {
     el('p', { className: 'ref' }, ref),
     el('p', { className: 'note' }, signedIn ? 'Our price and your next step will appear under My account.' : 'Keep it to check your request under Track request.'),
     el('div', { className: 'actions middle' }, copy,
-      el('a', { className: 'btn', href: `https://wa.me/${SITE_WHATSAPP}?text=${encodeURIComponent(message)}` }, 'Message us on WhatsApp'),
       signedIn ? el('a', { className: 'btn ghost', href: '/account/' }, 'My account') : el('a', { className: 'btn ghost', href: '/track/' }, 'Track request'),
       el('a', { className: 'btn ghost', href: '/book/' }, 'New request'))));
 }
