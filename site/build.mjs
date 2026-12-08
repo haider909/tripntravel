@@ -75,8 +75,40 @@ const agency = {
   sameAs: [SITE.facebook, SITE.instagram],
 };
 
+// Package pages also list their packages and starting prices for search engines.
+const PACKAGE_PAGES = { '/umrah-packages/': 'umrah', '/tours/': 'tour', '/visa-services/': 'visa', '/packages/': 'all' };
+
+function packageList(page) {
+  const type = PACKAGE_PAGES[page.path];
+  if (!type) return null;
+  const today = new Date().toLocaleDateString('en-CA');
+  const open = packages.filter((p) => (type === 'all' || p.type === type) && (!p.departures?.length || p.departures.some((d) => d >= today)));
+  if (!open.length) return null;
+  return {
+    '@type': 'ItemList',
+    name: page.title,
+    numberOfItems: open.length,
+    itemListElement: open.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: p.title,
+        description: [p.location, p.duration, ...(p.includes || [])].filter(Boolean).join('. ') || p.title,
+        ...(p.image_url ? { image: p.image_url.startsWith('/') ? SITE.url + p.image_url : p.image_url } : {}),
+        url: `${SITE.url}${page.path}#p-${p.id}`,
+        brand: { '@id': agency['@id'] },
+        // Listed prices are starting prices, so they are given as the lowest price.
+        offers: { '@type': 'AggregateOffer', priceCurrency: 'PKR', lowPrice: Number(p.price), offerCount: 1, seller: { '@id': agency['@id'] } },
+      },
+    })),
+  };
+}
+
 function jsonLd(page) {
   const graph = [agency];
+  const list = packageList(page);
+  if (list) graph.push(list);
   if (page.path === '/') graph.push({ '@type': 'WebSite', '@id': SITE.url + '/#website', url: SITE.url + '/', name: SITE.name, publisher: { '@id': agency['@id'] } });
   if (SERVICES[page.path]) {
     graph.push({ '@type': 'Service', name: SERVICES[page.path][0], url: SITE.url + page.path, description: page.description, provider: { '@id': agency['@id'] }, areaServed: agency.areaServed });
@@ -300,8 +332,26 @@ await write('request/index.html', layout(REQUEST));
 await write('config.js', `export const SUPABASE_URL = '${SITE.supabaseUrl}';\nexport const SUPABASE_KEY = '${SITE.supabaseKey}';\nexport const SITE_WHATSAPP = '${SITE.phoneDigits}';\n`);
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${ALL.map((p) => `<url><loc>${SITE.url}${p.path}</loc></url>`).join('\n')}
+${ALL.map((p) => `<url><loc>${SITE.url}${p.path}</loc><lastmod>${new Date().toLocaleDateString('en-CA')}</lastmod></url>`).join('\n')}
 </urlset>
+`);
+// Settings for cPanel / Apache hosting; other hosts ignore this file and use 404.html by themselves.
+await write('.htaccess', `ErrorDocument 404 /404.html
+Options -Indexes
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType text/css "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
+  ExpiresByType text/javascript "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+# After the SSL certificate works, remove the # from the next three lines to force https.
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 `);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js', 'avatar.js', 'request.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));

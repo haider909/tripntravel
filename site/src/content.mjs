@@ -344,10 +344,10 @@ function packageCard(p, today) {
     const lines = [...(p.includes || []), ...(p.highlights || [])];
     // Pictures come from the staff portal uploads or from the posters kept with the site.
     let picture = '';
-    if (p.size) picture = `<a class="package-frame" href="${p.image_url}" target="_blank" data-poster><img src="${p.image_url}" alt="Poster: ${clean(p.title)}" width="${p.size.width}" height="${p.size.height}" loading="lazy"></a>`;
+    if (p.size) picture = `<a class="package-frame" href="${p.image_url}" target="_blank" data-poster><img src="${p.image_url}" alt="${clean([p.title, p.location, p.duration].filter(Boolean).join(', '))}: from PKR ${Number(p.price).toLocaleString('en-PK')}" width="${p.size.width}" height="${p.size.height}" loading="lazy"></a>`;
     else if (p.image_url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/')) picture = `<img class="package-pic" src="${clean(p.image_url)}" alt="${clean(p.title)}" width="800" height="500" loading="lazy">`;
     return `
-<article class="box package" data-type="${clean(p.type)}" data-price="${Number(p.price)}" data-date="${dates[0] || ''}"${dates.length ? ` data-last="${dates[dates.length - 1]}" data-dates="${dates.join(',')}"` : ''} data-find="${clean([p.title, meta, ...lines].join(' ').toLowerCase())}">${picture}
+<article id="p-${clean(p.id)}" class="box package" data-type="${clean(p.type)}" data-price="${Number(p.price)}" data-date="${dates[0] || ''}"${dates.length ? ` data-last="${dates[dates.length - 1]}" data-dates="${dates.join(',')}"` : ''} data-find="${clean([p.title, meta, ...lines].join(' ').toLowerCase())}">${picture}
 <h3>${clean(p.title)}</h3>
 <p class="price"><small>From</small> PKR ${Number(p.price).toLocaleString('en-PK')}</p>
 ${meta ? `<p class="meta">${clean(meta)}</p>` : ''}${dates.length ? `<p class="departs">Departs ${dates.map(day).join(', ')}</p>` : ''}
