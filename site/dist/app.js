@@ -144,6 +144,32 @@
     b.hidden = !n && Boolean(b.dataset.type);
   });
 
+  // Days left until the next departure, counted on the visitor's own date so it never goes stale.
+  document.querySelectorAll('.package[data-dates]').forEach((card) => {
+    const next = card.dataset.dates.split(',').find((d) => d >= today);
+    const badge = card.querySelector('.departs');
+    if (!next || !badge) return;
+    const days = Math.round((Date.parse(next) - Date.parse(today)) / 864e5);
+    const left = document.createElement('p');
+    left.className = days <= 14 ? 'days-left soon' : 'days-left';
+    left.textContent = days === 0 ? 'Departs today' : `${days} ${days === 1 ? 'day' : 'days'} left to departure`;
+    badge.after(left);
+  });
+
+  // Say what the colours mean, only where there are day counts to explain.
+  document.querySelectorAll('.grid.packages').forEach((grid) => {
+    if (!grid.querySelector('.days-left')) return;
+    const key = document.createElement('p');
+    key.className = 'days-key';
+    [['soon', 'Red: leaves within 14 days, book soon'], ['later', 'Grey: more than 14 days left']].forEach(([cls, text]) => {
+      const item = document.createElement('span');
+      item.className = cls;
+      item.textContent = text;
+      key.append(item);
+    });
+    grid.before(key);
+  });
+
   // Package lists: search and sort.
   const tools = document.querySelector('.package-tools');
   if (tools) {
@@ -226,7 +252,7 @@
         const title = Object.assign(document.createElement('h2'), { id: 'info-title', textContent: card.querySelector('h3').textContent });
         const body = document.createElement('div');
         body.className = 'info-body';
-        card.querySelectorAll('.price, .meta, .departs').forEach((e) => body.append(e.cloneNode(true)));
+        card.querySelectorAll('.price, .meta, .departs, .days-left').forEach((e) => body.append(e.cloneNode(true)));
         [...details.children].filter((e) => e.tagName !== 'SUMMARY').forEach((e) => body.append(e.cloneNode(true)));
         const book = card.querySelector('.card-actions a').cloneNode(true);
         const inner = document.createElement('div');
@@ -245,7 +271,7 @@
     peek.className = 'poster-peek';
     peek.hidden = true;
     peek.setAttribute('aria-hidden', 'true');
-    peek.append(document.createElement('img'));
+    peek.append(document.createElement('img'), Object.assign(document.createElement('span'), { textContent: 'Click to enlarge' }));
     document.body.append(peek);
     let timer;
     const hide = () => { clearTimeout(timer); peek.hidden = true; };
@@ -259,15 +285,15 @@
           const ratio = picture.width && picture.getAttribute('width') / picture.getAttribute('height') || 1;
           const left = box.left > innerWidth - box.right;
           const room = (left ? box.left : innerWidth - box.right) - 32;
-          const width = Math.min(460, room, (innerHeight - 100) * ratio);
+          const width = Math.min(460, room, (innerHeight - 130) * ratio);
           if (width < 240) return;
-          const height = width / ratio;
+          const height = width / ratio + 30; // room for the caption
           peek.firstChild.src = link.getAttribute('href');
           peek.style.width = width + 'px';
           peek.style.left = (left ? box.left - width - 24 : box.right + 24) + 'px';
           peek.style.top = Math.max(80, Math.min(box.top + box.height / 2 - height / 2, innerHeight - height - 16)) + 'px';
           peek.hidden = false;
-        }, 250);
+        }, 400);
       });
       link.addEventListener('mouseleave', hide);
       link.addEventListener('click', hide);

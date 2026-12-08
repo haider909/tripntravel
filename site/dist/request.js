@@ -13,6 +13,10 @@ const hint = (params.get('hint') || '').slice(0, 120);
 
 const today = new Date().toLocaleDateString('en-CA');
 const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const daysLeft = (d) => {
+  const n = Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+  return n === 0 ? 'today' : `${n} ${n === 1 ? 'day' : 'days'} left`;
+};
 const money = (n) => 'PKR ' + Number(n).toLocaleString('en-PK');
 const field = (label, props, tag = 'input') => el('label', {}, label, el(tag, props));
 const choose = (label, name, values) => el('label', {}, label, el('select', { name }, ...values.map(([value, text]) => el('option', { value }, text))));
@@ -89,7 +93,7 @@ function draw(item, me = {}) {
   const form = el('form', { className: 'panel-card' },
     item ? el('p', {}, el('b', {}, 'From ' + money(item.price)), ' ', [item.location, item.duration].filter(Boolean).join(' · ')) : '',
     el('div', { className: 'two' },
-      dates.length ? choose('Departure date', 'date', dates.map((d) => [d, day(d)])) : field('Travel date (if you know it)', { name: 'date', type: 'date', min: today }),
+      dates.length ? choose('Departure date', 'date', dates.map((d) => [d, day(d) + ' (' + daysLeft(d) + ')'])) : field('Travel date (if you know it)', { name: 'date', type: 'date', min: today }),
       field('Number of travellers', { name: 'travellers', type: 'number', min: 1, max: 50, value: 1, required: true }),
       item?.type === 'umrah' ? choose('Room', 'room', ['Sharing', 'Quad', 'Triple', 'Double'].map((r) => [r, r])) : '',
       field('Your full name (as on passport)', { name: 'lead', required: true, maxLength: 80, autocomplete: 'name', value: me.full_name || '' }),
