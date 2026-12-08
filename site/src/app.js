@@ -206,6 +206,75 @@
     });
   }
 
+  // "Info" on a package card opens its details over the page (a bottom sheet on phones).
+  const infoButtons = document.querySelectorAll('.package [data-info]');
+  if (infoButtons.length && window.HTMLDialogElement) {
+    const sheet = document.createElement('dialog');
+    sheet.className = 'info-view';
+    sheet.setAttribute('aria-labelledby', 'info-title');
+    document.body.append(sheet);
+    sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('[data-close]')) sheet.close(); });
+    infoButtons.forEach((button) => {
+      const card = button.closest('.package');
+      const details = card.querySelector('details');
+      button.hidden = false;
+      details.hidden = true;
+      button.addEventListener('click', () => {
+        const close = Object.assign(document.createElement('button'), { type: 'button', className: 'info-close', textContent: '×' });
+        close.dataset.close = '';
+        close.setAttribute('aria-label', 'Close');
+        const title = Object.assign(document.createElement('h2'), { id: 'info-title', textContent: card.querySelector('h3').textContent });
+        const body = document.createElement('div');
+        body.className = 'info-body';
+        card.querySelectorAll('.price, .meta, .departs').forEach((e) => body.append(e.cloneNode(true)));
+        [...details.children].filter((e) => e.tagName !== 'SUMMARY').forEach((e) => body.append(e.cloneNode(true)));
+        const book = card.querySelector('.card-actions a').cloneNode(true);
+        const inner = document.createElement('div');
+        inner.className = 'info-inner package';
+        inner.append(close, title, body, book);
+        sheet.replaceChildren(inner);
+        sheet.showModal();
+        body.scrollTop = 0;
+      });
+    });
+  }
+
+  // With a mouse, resting on a poster shows the whole of it beside the card.
+  if (document.querySelector('[data-poster]') && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const peek = document.createElement('div');
+    peek.className = 'poster-peek';
+    peek.hidden = true;
+    peek.setAttribute('aria-hidden', 'true');
+    peek.append(document.createElement('img'));
+    document.body.append(peek);
+    let timer;
+    const hide = () => { clearTimeout(timer); peek.hidden = true; };
+    document.querySelectorAll('[data-poster]').forEach((link) => {
+      link.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const picture = link.querySelector('img');
+          const box = link.getBoundingClientRect();
+          // Size it from the poster's own shape, then put it on the side of the card with more room.
+          const ratio = picture.width && picture.getAttribute('width') / picture.getAttribute('height') || 1;
+          const left = box.left > innerWidth - box.right;
+          const room = (left ? box.left : innerWidth - box.right) - 32;
+          const width = Math.min(460, room, (innerHeight - 100) * ratio);
+          if (width < 240) return;
+          const height = width / ratio;
+          peek.firstChild.src = link.getAttribute('href');
+          peek.style.width = width + 'px';
+          peek.style.left = (left ? box.left - width - 24 : box.right + 24) + 'px';
+          peek.style.top = Math.max(80, Math.min(box.top + box.height / 2 - height / 2, innerHeight - height - 16)) + 'px';
+          peek.hidden = false;
+        }, 250);
+      });
+      link.addEventListener('mouseleave', hide);
+      link.addEventListener('click', hide);
+    });
+    addEventListener('scroll', hide, { passive: true });
+  }
+
   // Only the home page search box has these tabs (the package type buttons look alike but are separate).
   const tabs = document.querySelector('.quote .tabs');
   if (!tabs) return;
@@ -218,6 +287,36 @@
   document.querySelector('.quote').classList.add('has-tabs');
   tabs.addEventListener('click', (e) => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
   show('flights');
+
+  // Flight status: a drop-down of numbers recently checked for the chosen airline (kept in this
+  // browser only), and a link to that airline's live flight list.
+  const status = document.getElementById('panel-status');
+  const readFlights = () => {
+    try { return JSON.parse(localStorage.getItem('tt-flights')) || {}; } catch { return {}; }
+  };
+  const showFlights = () => {
+    if (!status) return;
+    const { airline, recent } = status.elements;
+    const code = airline.value;
+    const name = airline.selectedOptions[0].textContent.replace(/\s*\(\w\w\)$/, '');
+    const link = status.querySelector('[data-fleet]');
+    link.href = 'https://www.flightaware.com/live/fleet/' + code;
+    link.textContent = `See ${name} flights now`;
+    const numbers = (readFlights()[code] || []).filter((n) => /^\d{1,4}$/.test(n));
+    recent.replaceChildren(new Option('Choose a flight', ''), ...numbers.map((n) => new Option(`${name} ${n}`, n)));
+    recent.closest('label').hidden = !numbers.length;
+  };
+  if (status) {
+    status.elements.airline.addEventListener('change', () => { status.elements.number.value = ''; showFlights(); });
+    status.elements.recent.addEventListener('change', (e) => { if (e.target.value) status.elements.number.value = e.target.value; });
+    showFlights();
+  }
+  const rememberFlight = (code, number) => {
+    const all = readFlights();
+    all[code] = [number, ...(all[code] || []).filter((n) => n !== number)].slice(0, 6);
+    try { localStorage.setItem('tt-flights', JSON.stringify(all)); } catch { /* private browsing */ }
+    showFlights();
+  };
 
   // Save the request for staff. Gives up after eight seconds.
   const saveLead = async (form, details) => {
@@ -244,6 +343,7 @@
       const number = form.elements.number.value.replace(/\D/g, '').replace(/^0+/, '');
       if (!number) return form.elements.number.focus();
       window.open('https://www.flightaware.com/live/flight/' + form.elements.airline.value + number, '_blank', 'noopener');
+      rememberFlight(form.elements.airline.value, number);
       return;
     }
     // The flight form continues on the booking page.

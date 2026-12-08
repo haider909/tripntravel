@@ -138,12 +138,12 @@ const MAIN = [
 
 function menu(page) {
   const link = ([href, label], cls = '', picture = '') => `<a href="${href}"${cls ? ` class="${cls}"` : ''}${href === page.path ? ' aria-current="page"' : ''}>${picture}${label}</a>`;
-  const rest = [['/packages/', 'All packages'], ['/air-tickets/', 'Air tickets'], ['/corporate-travel/', 'Company travel'], ['/about/', 'About'], ['/contact/', 'Contact']];
+  const rest = [['/packages/', 'All packages'], ['/contact/', 'Contact']];
   const inRest = rest.some(([href]) => href === page.path);
-  return `<nav class="nav" id="menu" aria-label="Main">${MAIN.map(([href, label, shape]) => link([href, label], 'main-link', icon(shape))).join('')}
+  return `<nav class="nav" id="menu" aria-label="Main">${link(['/', 'Home'], 'main-link narrow-only', icon('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'))}${MAIN.map(([href, label, shape]) => link([href, label], 'main-link', icon(shape))).join('')}
 <details class="more-menu"><summary${inRest ? ' class="here"' : ''}>More ${icon('<path d="M6 9l6 6 6-6"/>')}</summary><div>
-${link(['/', 'Home'], 'narrow-only')}${rest.map((r) => link(r)).join('')}
-<a href="/track/" rel="nofollow">Track request</a><a href="/account/?register" rel="nofollow" class="narrow-only">Register</a></div></details></nav>`;
+${rest.map((r) => link(r)).join('')}
+<a href="/track/" rel="nofollow">Track request</a><a href="/account/?register" rel="nofollow" class="narrow-only">Register</a></div></details><a class="btn narrow-only menu-book" href="/request/">Book now</a></nav>`;
 }
 
 function layout(page) {

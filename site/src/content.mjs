@@ -30,12 +30,29 @@ const cards = (items) => `<div class="grid">${items.map(([title, text, href, lin
 <div class="box">${picture}<h3>${title}</h3><p>${text}</p>${href ? `<a class="more" href="${href}">${link}</a>` : ''}</div>`).join('')}
 </div>`;
 
+// Small line icons for the home page cards.
+const glyph = (shape) => `<span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg></span>`;
+const GLYPH = {
+  wallet: glyph('<path d="M3 7a2 2 0 0 1 2-2h12v3M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3M3 7a2 2 0 0 0 2 2h14a1 1 0 0 1 1 1v2"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>'),
+  chat: glyph('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+  pin: glyph('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  group: glyph('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5.2a3 3 0 0 1 0 5.6M17.5 14.8c2.1.6 3.5 2.4 3.5 5.2"/>'),
+  plane: glyph('<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M21 3l-11 10"/>'),
+  mosque: glyph('<path d="M2 21h20M4 21V9M20 21V9M7 21v-6c0-3 3-4 5-6 2 2 5 3 5 6v6M12 9V5"/>'),
+  passport: glyph('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M9 17h6"/>'),
+  suitcase: glyph('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M8 7v13M16 7v13"/>'),
+  hotel: glyph('<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>'),
+  shield: glyph('<path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.600-1.600-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+  bus: glyph('<rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v2.500M16 17v2.500M8 14h.01M16 14h.01"/>'),
+  briefcase: glyph('<path d="M4 4h16v11H4zM12 15v5M8 20h8M8 11l3-3 2 2 3-3"/>'),
+};
+
 const section = (heading, inner, cls = '') => `<section class="sec ${cls}"><div class="wrap"><h2>${heading}</h2>${inner}</div></section>`;
 
 const list = (items) => `<ul class="ticks">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
 const faq = (items, id = '') => `<section class="sec faq"${id ? ` id="${id}"` : ''}><div class="wrap"><h2>Questions people ask us</h2>${
-  items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
+  items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}<p class="faq-more">Still have a question? ${ask('Ask us', 'Question. What would you like to know?', 'btn ghost')}</p></div></section>`;
 
 const photo = (file, alt, w, h, lazy = true) => {
   const img = `<img class="photo" src="/img/${file}" width="${w}" height="${h}" alt="${alt}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'}>`;
@@ -98,8 +115,10 @@ ${FORMS.map(([id, label, go, service, fields]) => `<form class="panel" id="panel
 <form class="panel" id="panel-status" data-status>
 <h2 class="panel-title">Flight status</h2>
 <div class="fields"><label>Airline<select name="airline" translate="no">${AIRLINES.map(([c, n, icao]) => `<option value="${icao}">${n} (${c})</option>`).join('')}</select></label>
-<label>Flight number<input name="number" inputmode="numeric" maxlength="4" placeholder="e.g. 301" required></label>
+<label>Flight number<input name="number" inputmode="numeric" maxlength="4" placeholder="e.g. 301" autocomplete="off" required></label>
+<label class="recent-flights" hidden>Recently checked<select name="recent" translate="no"></select></label>
 <button class="btn" type="submit">Check live status</button></div>
+<p class="note"><a data-fleet href="https://www.flightaware.com/live/fleet/${AIRLINES[0][2]}" target="_blank" rel="noopener">See ${AIRLINES[0][1]} flights now</a></p>
 <p class="note">Opens live times on FlightAware, a flight-tracking site. Check with the airline before you leave.</p>
 </form>
 <p class="note">Flights continue to our booking page. Other requests are sent to our team and you get a reference.</p>
@@ -117,21 +136,21 @@ ${photo('travellers.webp', 'A group of travellers at sunset', 800, 533, false)}<
 ${quoteBox}</section>
 ${airlineStrip}
 ${section('Why book with us', cards([
-    ['Ask first, pay later', 'A request costs nothing. You pay after you approve the quote.'],
-    [`English or ${ur}`, 'Call, WhatsApp, or come to the office.'],
-    ['Walk-in office', 'Plot 68E, Block 2, PECHS, Kashmir Road, Karachi.'],
-    ['Groups of 10 or more', 'Umrah groups, students, delegations and company teams.'],
-  ]))}
+    ['Ask first, pay later', 'A request costs nothing. You pay after you approve the quote.', '', '', GLYPH.wallet],
+    [`English or ${ur}`, 'Call, WhatsApp, or come to the office.', '', '', GLYPH.chat],
+    ['Walk-in office', 'Plot 68E, Block 2, PECHS, Kashmir Road, Karachi.', '', '', GLYPH.pin],
+    ['Groups of 10 or more', 'Umrah groups, students, delegations and company teams.', '', '', GLYPH.group],
+  ]), 'feature why')}
 ${section('What we book', `<p>For individuals, families, groups and companies.</p>${cards([
-    ['Air tickets', 'Domestic and international fares, group fares, date changes, reissues and refunds. Airline fare rules apply.', '/air-tickets/', 'Air tickets from Karachi'],
-    ['Umrah &amp; Hajj', 'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.', '/umrah-packages/', 'Umrah packages from Karachi'],
-    ['Visas', 'Requirements, document checklist, appointments and submission for tourist, business and visit visas. The embassy decides.', '/visa-services/', 'Visa services in Karachi'],
-    ['Tours', 'Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget.', '/tours/', 'Tour planning'],
-    ['Hotels', 'Hotels for holidays, business visits, delegations and events, including group room blocks.', requestLink('Hotel booking. City, dates, rooms'), 'Book a hotel'],
-    ['Travel insurance', 'Medical and Schengen-compliant cover where the trip or visa needs it.', requestLink('Travel insurance. Travel dates'), 'Get cover'],
-    ['Transport', 'Airport transfers, intercity travel, private cars and group coaches.', requestLink('Transport booking. Pickup point, date and time'), 'Book transport'],
-    ['MICE', 'Meetings, incentives, conferences and exhibitions, including international exhibition participation.', '/corporate-travel/', 'Company travel and events'],
-  ])}`)}
+    ['Air tickets', 'Domestic and international fares, group fares, date changes, reissues and refunds. Airline fare rules apply.', '/air-tickets/', 'Air tickets from Karachi', GLYPH.plane],
+    ['Umrah &amp; Hajj', 'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.', '/umrah-packages/', 'Umrah packages from Karachi', GLYPH.mosque],
+    ['Visas', 'Requirements, document checklist, appointments and submission for tourist, business and visit visas. The embassy decides.', '/visa-services/', 'Visa services in Karachi', GLYPH.passport],
+    ['Tours', 'Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget.', '/tours/', 'Tour planning', GLYPH.suitcase],
+    ['Hotels', 'Hotels for holidays, business visits, delegations and events, including group room blocks.', requestLink('Hotel booking. City, dates, rooms'), 'Book a hotel', GLYPH.hotel],
+    ['Travel insurance', 'Medical and Schengen-compliant cover where the trip or visa needs it.', requestLink('Travel insurance. Travel dates'), 'Get cover', GLYPH.shield],
+    ['Transport', 'Airport transfers, intercity travel, private cars and group coaches.', requestLink('Transport booking. Pickup point, date and time'), 'Book transport', GLYPH.bus],
+    ['MICE', 'Meetings, incentives, conferences and exhibitions, including international exhibition participation.', '/corporate-travel/', 'Company travel and events', GLYPH.briefcase],
+  ])}`, 'feature services')}
 ${steps}
 ${faq([
     ['What can I book with you?', 'Air tickets, hotels, Umrah and Hajj, visas, tours, travel insurance, transport, company travel and MICE. For individuals, families, groups and companies.'],
@@ -325,7 +344,7 @@ function packageCard(p, today) {
     const lines = [...(p.includes || []), ...(p.highlights || [])];
     // Pictures come from the staff portal uploads or from the posters kept with the site.
     let picture = '';
-    if (p.size) picture = `<a class="package-frame" href="${p.image_url}" target="_blank" data-poster><img src="${p.image_url}" alt="Poster: ${clean(p.title)}" width="${p.size.width}" height="${p.size.height}" loading="lazy"><span>View poster</span></a>`;
+    if (p.size) picture = `<a class="package-frame" href="${p.image_url}" target="_blank" data-poster><img src="${p.image_url}" alt="Poster: ${clean(p.title)}" width="${p.size.width}" height="${p.size.height}" loading="lazy"></a>`;
     else if (p.image_url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/')) picture = `<img class="package-pic" src="${clean(p.image_url)}" alt="${clean(p.title)}" width="800" height="500" loading="lazy">`;
     return `
 <article class="box package" data-type="${clean(p.type)}" data-price="${Number(p.price)}" data-date="${dates[0] || ''}"${dates.length ? ` data-last="${dates[dates.length - 1]}"` : ''} data-find="${clean([p.title, meta, ...lines].join(' ').toLowerCase())}">${picture}
@@ -333,7 +352,7 @@ function packageCard(p, today) {
 <p class="price"><small>From</small> PKR ${Number(p.price).toLocaleString('en-PK')}</p>
 ${meta ? `<p class="meta">${clean(meta)}</p>` : ''}${dates.length ? `<p class="departs">Departs ${dates.map(day).join(', ')}</p>` : ''}
 ${lines.length ? `<details><summary>Full details</summary>${[['Included', p.includes], ['Good to know', p.highlights]].map(([name, items]) => (items?.length ? `<h4>${name}</h4><ul>${items.map((l) => `<li>${clean(l)}</li>`).join('')}</ul>` : '')).join('')}</details>` : ''}
-<a class="btn" href="/request/?package=${clean(p.id)}">Book now</a></article>`;
+<div class="card-actions">${lines.length ? '<button type="button" class="btn ghost" data-info hidden>Info</button>' : ''}<a class="btn" href="/request/?package=${clean(p.id)}">Book now</a></div></article>`;
 }
 
 // A dated package drops off once its last departure has passed.
@@ -347,8 +366,10 @@ function featuredSection(packages, today) {
   if (!picks.length) return '';
   return section('Featured packages', `<p>Next departures and popular prices.</p>
 <div class="grid packages">${picks.map((p) => packageCard(p, today)).join('')}</div>
-<p class="row view-all"><a class="btn" href="/packages/">See all ${current(packages, today).length} packages</a><a class="btn ghost" href="/tours/">All tours</a><a class="btn ghost" href="/umrah-packages/">Umrah packages</a><a class="btn ghost" href="/visa-services/">Visa fees</a></p>`);
+<p class="view-all"><a class="btn" href="/packages/">See all packages</a></p>`);
 }
+
+const soonest = (p, today) => (p.departures || []).filter((d) => d >= today).sort()[0] || '9999';
 
 export function packageSection(pagePath, packages, today = new Date().toLocaleDateString('en-CA')) {
   if (pagePath === '/') return featuredSection(packages, today);
@@ -364,9 +385,9 @@ export function packageSection(pagePath, packages, today = new Date().toLocaleDa
   return section(heading, `<p>Prices are per person unless a package says otherwise. Ask us to confirm the price and seats before you pay.</p>
 ${chips}<div class="package-tools" hidden>
 <label>Search<input type="search" placeholder="${{ umrah: 'Hotel or month', all: 'Country, city or hotel' }[type] || 'Country or city'}" autocomplete="off"></label>
-<label>Sort by<select><option value="price">Price: low to high</option><option value="high">Price: high to low</option>${mine.some((p) => p.departures?.length) ? '<option value="date">Next departure</option>' : ''}</select></label>
+<label>Sort by<select>${mine.some((p) => p.departures?.length) ? '<option value="date">Next departure</option>' : ''}<option value="price">Price: low to high</option><option value="high">Price: high to low</option></select></label>
 <p class="note" role="status"></p></div>
-<div class="grid packages">${mine.map((p) => packageCard(p, today)).join('')}</div>
+<div class="grid packages">${[...mine].sort((a, b) => soonest(a, today).localeCompare(soonest(b, today))).map((p) => packageCard(p, today)).join('')}</div>
 <p class="package-none" hidden>Nothing matches that. <a href="${requestLink('Tour planning. Where would you like to go?')}">Send a request</a> and we will plan it.</p>`);
 }
 
