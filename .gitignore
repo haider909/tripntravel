@@ -1,0 +1,15 @@
+# Installed and generated files (rebuild with npm)
+node_modules/
+site/dist/
+
+# Settings for editors and tools on this computer
+.vs/
+.claude/
+.mcp.json
+
+# Internal notes, not for a public repository
+CLIENT-QUESTIONS.md
+
+# Secrets
+.env
+.env.*

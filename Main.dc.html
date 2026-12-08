@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TripnTravel home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Noto+Nastaliq+Urdu:wght@500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F4EE}
+a{color:#161616}a:hover{color:#161616}
+header nav a,header .tel{padding:4px 8px;border-radius:6px;transition:background-color .2s ease,color .2s ease}
+header nav a:hover,header .tel:hover{background:#F5D000;color:#161616}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-0.02em}
+.ur{font-family:"Noto Nastaliq Urdu",serif}
+@media (max-width:760px){.stack{grid-template-columns:minmax(0,1fr) !important}.stack>*{grid-column:auto !important}.hide-s{display:none !important}h1{font-size:40px !important}}
+@media (prefers-color-scheme: dark){
+body,.root,[style*="background:#F6F4EE"],[style*="background: rgb(246, 244, 238)"],[style*="background: #F6F4EE"],[style*="background: rgb(246, 244, 238)"],[style*="background:#FCFBF8"],[style*="background: rgb(252, 251, 248)"],[style*="background: #FCFBF8"],[style*="background: rgb(252, 251, 248)"]{background:#121212 !important;color:#EDEDED !important}
+.root,.root *{border-color:#333333 !important}
+.card,header,[style*="background:#FFFFFF"],[style*="background: rgb(255, 255, 255)"],[style*="background: #FFFFFF"],[style*="background: rgb(255, 255, 255)"],[style*="background:#ECE9E0"],[style*="background: rgb(236, 233, 224)"],[style*="background: #EFECE3"],[style*="background: rgb(239, 236, 227)"],[style*="background:#EFECE3"],[style*="background: rgb(239, 236, 227)"]{background:#1E1E1E !important;color:#EDEDED !important}
+.inp,.ghost,.chip{background:#262626 !important;color:#EDEDED !important}
+.chip.on,.dark{background:#EDEDED !important;color:#121212 !important}
+.muted,.lbl,.ph,table.t th,.sec{color:#A8A8A8 !important}
+a,h1,h2,h3,b,dd{color:#EDEDED}
+.btn:not(.ghost):not(.dark):not(.red):not(.wa),.navb.on,[style*="background:#F5D000"],[style*="background: rgb(245, 208, 0)"],[style*="background: #F5D000"],[style*="background: rgb(245, 208, 0)"]{background:#F5D000 !important;color:#161616 !important}
+.b-y{background:#3A3100 !important;color:#FFE36B !important}.b-b{background:#0E2A4D !important;color:#9CC4FF !important}.b-g{background:#123B1C !important;color:#8FDCA0 !important}.b-o{background:#3D2210 !important;color:#FFB98A !important}.b-r,.red{background:#3D1420 !important;color:#FF9DB0 !important}.b-n{background:#2A2A2A !important;color:#CFCFCF !important}
+[style*="background:#FFF1A8"],
+[style*="background: rgb(255, 241, 168)"],[style*="background:#FFF4B8"],[style*="background: rgb(255, 244, 184)"],[style*="background: #FFF4B8"],[style*="background: rgb(255, 244, 184)"]{background:#3A3100 !important;color:#FFF1A8 !important}
+img[alt="tripntravel.pk"]{background:#FFFFFF;border-radius:4px;padding:3px}
+}
+.tab{font:700 14px 'IBM Plex Sans';padding:10px 16px;border-radius:999px;border:0;background:#F6F4EE;color:#161616;cursor:pointer}
+.tab.on{background:#161616;color:#FFFFFF}
+.fl{font-size:13px;font-weight:600;color:#5E5E5E;display:block}
+.fi{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:50px;padding:0 12px;border:1px solid #D9D5C9;border-radius:6px;font:500 16px 'IBM Plex Sans';color:#161616;background:#FFFFFF}
+textarea.fi{height:96px;padding:10px 12px;resize:vertical}
+.go{cursor:pointer;border:0;font:700 16px 'IBM Plex Sans'}
+.rad{display:inline-flex;align-items:center;gap:7px;border:0;background:none;font:600 14px 'IBM Plex Sans';color:inherit;cursor:pointer;padding:4px 0}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid #8A8A8A;box-sizing:border-box}.dot.on{border:4px solid #161616}
+.pxb{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:50px;padding:0 12px;border:1px solid #D9D5C9;border-radius:6px;font:500 15px 'IBM Plex Sans';color:#161616;background:#FFFFFF;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp{width:34px;height:34px;border-radius:50%;border:1px solid #D9D5C9;background:#FFFFFF;font-size:18px;cursor:pointer;color:#161616}
+.pill{border:1px solid #D9D5C9;background:#FFFFFF;border-radius:999px;padding:6px 11px;font:600 13px 'IBM Plex Sans';cursor:pointer;color:#161616}.pill.on{background:#161616;color:#FFFFFF;border-color:#161616}
+.faq details{border-bottom:1px solid #DDD9CE;padding:16px 0}.faq summary{cursor:pointer;font-weight:700;font-size:17px}.faq p{margin:10px 0 0;color:#5E5E5E;max-width:70ch}
+@media (prefers-color-scheme: dark){.tab{background:#262626 !important;color:#EDEDED !important}.tab.on{background:#F5D000 !important;color:#161616 !important}.fi{background:#262626 !important;color:#EDEDED !important}}
+.tab,.pill,.go,.stp,.rad .dot{transition:background-color .2s ease,color .2s ease,border-width .15s ease,transform .15s ease}
+.go:active,.tab:active,.pill:active,.stp:active{transform:scale(.97)}
+.card{transition:transform .25s ease,box-shadow .25s ease}.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(22,22,22,.10)}
+img{transition:transform .6s ease}a:hover>img:not([alt="tripntravel.pk"]){transform:scale(1.03)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.mnav a{white-space:nowrap}
+@media (max-width:1180px){.tel{display:none}}
+@media (max-width:980px){.mnav{order:3;flex-basis:100% !important;overflow-x:auto;gap:18px !important;padding:2px 0 4px;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}.cta{margin-left:auto}}
+.fh{display:block;font-size:15px;margin-bottom:8px}
+.fgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid #D9D5C9;background:#FFFFFF;border-radius:8px;padding:8px 10px;font:600 14px 'IBM Plex Sans';color:#161616;cursor:pointer;text-align:left;transition:background-color .2s ease,border-color .2s ease}
+.opt small{font-weight:500;font-size:12px;color:#5E5E5E}.opt.on{border-color:#161616;box-shadow:inset 0 0 0 1px #161616;background:#FFF4B8}
+.aopt{flex-direction:row;align-items:center;gap:10px}.aopt img{width:40px;height:24px;object-fit:contain;background:#fff;border-radius:4px;flex:none}.aopt span{flex:1}
+.sort{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #E4E1D8;background:#FFFFFF;border-radius:10px;padding:12px;cursor:pointer;font:500 14px 'IBM Plex Sans';color:#161616;transition:border-color .2s ease}
+.sort b{display:block;font-size:15px}.sort small{color:#5E5E5E}.sort.on{border-color:#161616;box-shadow:inset 0 0 0 1px #161616}
+.si{width:36px;height:36px;border-radius:50%;background:#F6F4EE;display:grid;place-items:center;font-size:17px;flex:none}
+.fc{background:#FFFFFF;border:1px solid #E4E1D8;border-radius:10px;padding:16px;transition:border-color .2s ease,box-shadow .2s ease}.fc.on{border-color:#161616}.fc:hover{box-shadow:0 8px 24px rgba(22,22,22,.08)}
+.fr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:center}
+.fa{display:flex;gap:10px;align-items:center}.fa img{width:52px;height:36px;object-fit:contain;background:#fff;border-radius:6px;flex:none}.fa b,.ft b{display:block}
+.fa small,.ft small,.fp small{color:#5E5E5E;font-size:13px}
+.ft{display:flex;align-items:center;gap:10px;justify-content:space-between}.ft b{font-size:20px}
+.fd{flex:1;text-align:center;font-size:12px;font-weight:600;color:#5E5E5E;border-top:1px dashed #BDB8AA;padding-top:4px;min-width:56px}
+.fp{display:grid;justify-items:end;gap:4px}.fp b{font-size:20px}
+.tagc{display:inline-block;font-size:11px;font-weight:700;background:#E7F5EA;color:#1D6B35;border-radius:4px;padding:2px 6px;margin-bottom:8px}
+.fares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;background:#F6F4EE;border-radius:8px;padding:10px}
+.fare{background:#FFFFFF;border:1px solid #E4E1D8;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fare ul{margin:0;padding-left:18px;font-size:13px;color:#333333;display:grid;gap:4px;flex:1}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bp{margin-left:8px;font-size:11px;background:#E7F5EA;color:#1D6B35;border-radius:4px;padding:2px 6px}
+.yb{background:#F5D000;color:#161616;border-radius:6px;height:42px;padding:0 18px}
+.ob{background:#FFFFFF;color:#161616;border:1px solid #161616 !important;border-radius:6px;height:42px;padding:0 16px}
+.alr{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.alr img{width:84px;height:36px;object-fit:contain;background:#fff;border:1px solid #E4E1D8;border-radius:8px;padding:6px 10px;transition:transform .2s ease}.alr img:hover{transform:translateY(-2px)}
+.fsr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#F6F4EE;border-radius:8px;padding:12px 14px;margin-top:12px}.fsr img{width:64px;height:40px;object-fit:contain;background:#fff;border-radius:6px;padding:4px}.fsr span{flex:1;min-width:140px}.fsr b{display:block;font-size:18px}.fsr small{color:#5E5E5E}
+@media (max-width:760px){.fr{grid-template-columns:minmax(0,1fr)}.fp{justify-items:stretch;grid-template-columns:minmax(0,1fr) auto;align-items:center}.fares{grid-template-columns:minmax(0,1fr)}.sorts{grid-template-columns:minmax(0,1fr) !important}.filt{order:2}}
+@media (prefers-color-scheme: dark){.opt,.sort,.fc,.fare,.ob{background:#1E1E1E !important;color:#EDEDED !important}.fares,.si,.fsr{background:#262626 !important}.opt.on{background:#3A3100 !important}.opt small,.sort small,.fa small,.ft small,.fp small,.fsr small,.fd{color:#A8A8A8 !important}.fare ul{color:#D6D6D6 !important}.ob{border-color:#EDEDED !important}}
+@media (prefers-color-scheme: dark){
+[style*="color: #5E5E5E"],
+[style*="color: rgb(94, 94, 94)"],[style*="color: #333333"],[style*="color: rgb(51, 51, 51)"],.fl{color:#BDBDBD !important}
+[style*="color: #161616"]:not([style*="background: #F5D000"]):not([style*="background: #FFF4B8"]):not([style*="background: rgb(245, 208, 0)"]):not([style*="background: rgb(255, 244, 184)"]),
+[style*="color: rgb(22, 22, 22)"]:not([style*="background: #F5D000"]):not([style*="background: #FFF4B8"]):not([style*="background: rgb(245, 208, 0)"]):not([style*="background: rgb(255, 244, 184)"]){color:#EDEDED !important}
+[style*="color: #6B5A00"]:not([style*="background: #FFF4B8"]),
+[style*="color: rgb(107, 90, 0)"]:not([style*="background: #FFF4B8"]):not([style*="background: rgb(255, 244, 184)"]){color:#F5D000 !important}
+[style*="color: #6B5A00"][style*="background: #FFF4B8"],[style*="color: rgb(107, 90, 0)"][style*="background: rgb(255, 244, 184)"],
+[style*="color: rgb(107, 90, 0)"][style*="background: #FFF4B8"]{background:#3A3100 !important;color:#FFE36B !important}
+.go[style*="background: #F6F4EE"],
+.go[style*="background: rgb(246, 244, 238)"]{background:#262626 !important;color:#EDEDED !important}
+}
+.lg{display:inline-block;flex:none;background:#FFFFFF url(./assets/1f01b09061cf328e417c68b8f9aea06e.png) no-repeat;background-size:600% 500%;border-radius:6px}
+.lg-PK{background-position:0% 0%}.lg-PA{background-position:20% 0%}.lg-PF{background-position:40% 0%}.lg-9P{background-position:60% 0%}.lg-ER{background-position:80% 0%}.lg-EK{background-position:100% 0%}.lg-FZ{background-position:0% 25%}.lg-QR{background-position:20% 25%}.lg-EY{background-position:40% 25%}.lg-SV{background-position:60% 25%}.lg-XY{background-position:80% 25%}.lg-G9{background-position:100% 25%}.lg-TK{background-position:0% 50%}.lg-GF{background-position:20% 50%}.lg-WY{background-position:40% 50%}.lg-OV{background-position:60% 50%}.lg-KU{background-position:80% 50%}.lg-J2{background-position:100% 50%}.lg-RJ{background-position:0% 75%}.lg-MS{background-position:20% 75%}.lg-ME{background-position:40% 75%}.lg-UL{background-position:60% 75%}.lg-TG{background-position:80% 75%}.lg-MH{background-position:100% 75%}.lg-CZ{background-position:0% 100%}.lg-BA{background-position:20% 100%}.lg-VS{background-position:40% 100%}.lg-LH{background-position:60% 100%}.lg-KL{background-position:80% 100%}.lg-AF{background-position:100% 100%}
+.alr .lg{width:108px;height:54px;border:1px solid #E4E1D8;border-radius:8px;transition:transform .2s ease}.alr .lg{cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease}.alr .lg:hover{transform:translateY(-6px) scale(1.1);box-shadow:0 12px 24px rgba(22,22,22,.18);border-color:#F5D000;position:relative;z-index:2}.alr .lg:active{transform:translateY(-2px) scale(1.03)}
+.aopt .lg{width:60px;height:30px;border-radius:4px}.fa .lg{width:84px;height:42px}.fsr .lg{width:104px;height:52px}
+@media (prefers-color-scheme: dark){.lg{background-color:#FFFFFF !important}footer a:hover{color:#F5D000 !important}}
+footer a:hover{color:#F5D000 !important}
+.ftc a{display:block;margin-bottom:8px;text-decoration:none}.ftc a:hover{text-decoration:underline}
+.ftc span{display:block;margin-bottom:8px}
+.nav-in,.bnow{box-sizing:border-box;height:44px;padding:0 20px;border-radius:6px;font:700 15px 'IBM Plex Sans';line-height:1;border:0;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .2s,border-color .2s,transform .15s}.bnow{background:#F5D000;color:#161616}.bnow:hover{background:#FFE033;transform:translateY(-1px)}.bnow:active,.nav-in:active{transform:translateY(0)}.nav-in.ghost:hover{background:#F5D000;border-color:#F5D000;color:#161616}.tel{white-space:nowrap}
+.nav-in.ghost{background:transparent;color:#161616;border:1px solid #BDB8AA}
+.cta{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.topbar a:hover{color:#F5D000 !important;text-decoration:underline !important}
+@media (max-width:760px){.topbar>div{justify-content:center !important;gap:14px !important;padding:0 12px !important}}
+.svg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media (max-width:980px){.svg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.svg-grid{grid-template-columns:minmax(0,1fr)}}.svc{background:#FFFFFF;border:1px solid #E4E1D8;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease}.svc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(22,22,22,.10);border-color:#F5D000}.sic{width:46px;height:46px;border-radius:10px;background-color:#F5D000;background-repeat:no-repeat;background-position:center;background-size:24px 24px;display:block}.svc-n{font-family:'Bricolage Grotesque';font-size:20px;font-weight:800}.svc-w{margin:0;font-size:14px;line-height:1.5;color:#333333;flex:1}.svc-need{font-size:13px;color:#5E5E5E;background:#F6F4EE;border-radius:8px;padding:8px 10px}.svc-need span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#161616;margin-bottom:2px}.svc-b{align-self:flex-start;margin-top:4px;background:#161616;color:#FFFFFF;border:0;border-radius:6px;height:42px;padding:0 16px;font:700 14px 'IBM Plex Sans';cursor:pointer;transition:background .2s,color .2s}.svc-b:hover{background:#F5D000;color:#161616}@media (prefers-color-scheme: dark){.svc{background:#1E1E1E !important;border-color:#333333 !important}.svc-w{color:#D6D6D6 !important}.svc-n{color:#EDEDED}.svc-need{background:#262626 !important;color:#CFCFCF !important}.svc-need span{color:#F5D000 !important}.svc-b{background:#F5D000 !important;color:#161616 !important}}.ic-air{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E")}.ic-umr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10'/%3E%3C/svg%3E")}.ic-htl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20V7 M2 13h20v7 M2 17h20 M6 13v-3h5v3'/%3E%3C/svg%3E")}.ic-vis{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M9 17h6'/%3E%3C/svg%3E")}.ic-tur{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20l6-10 4 6 3-4 5 8z'/%3E%3C/svg%3E")}.ic-ins{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4'/%3E%3C/svg%3E")}.ic-trn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17h14v-5l-2-5H7l-2 5z M5 12h14 M7 17v2 M17 17v2'/%3E%3C/svg%3E")}.ic-mic{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18 M4 4v10h16V4 M12 14v4 M8 21l4-3 4 3'/%3E%3C/svg%3E")}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', sans-serif; color: #161616; background: #F6F4EE; min-width: 0">
+
+<div class="topbar" style="background: #161616; color: #FFFFFF; font-size: 13px; font-weight: 600"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 34px; display: flex; justify-content: flex-end; align-items: center; gap: 22px"><a href="#book" onClick="{{openTrack}}" style="color: #FFFFFF; text-decoration: none; cursor: pointer">Track request</a><a href="#book" onClick="{{openAcct}}" style="color: #FFFFFF; text-decoration: none; cursor: pointer">My bookings</a><a href="#faq" style="color: #FFFFFF; text-decoration: none">Help</a><a href="admin/" onClick="{{openStaff}}" style="color: #F5D000; text-decoration: none; cursor: pointer">Staff portal</a></div></div>
+<header style="background: #FFFFFF; border-bottom: 1px solid #E4E1D8; position: {{navPos}}; top: 0; z-index: 20">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+<img src="./assets/bfea01a42eaa1efcc8fb933a86f69eda.png" alt="tripntravel.pk" style="height: 44px; width: auto">
+<nav class="mnav" aria-label="Main" style="display: flex; gap: 22px; flex: 1; flex-wrap: nowrap; font-weight: 600; font-size: 15px">
+<a href="#book" style="text-decoration: none">Book a trip</a><a href="#services" style="text-decoration: none">Services</a><a href="#packages" style="text-decoration: none">Packages</a><a href="#company" style="text-decoration: none">Company travel</a><a href="#book" onClick="{{openTrack}}" style="text-decoration: none; cursor: pointer">Track request</a><a href="#contact" style="text-decoration: none">Contact</a>
+</nav>
+<a class="tel" href="https://wa.me/923332990779" style="font-weight: 600; font-size: 15px">+92 333 2990779</a>
+<div class="cta"><button type="button" class="nav-in ghost" onClick="{{openAcct}}">{{acctLabel}}</button>
+<button type="button" class="bnow" onClick="{{openGeneral}}">Book now</button></div>
+</div>
+</header>
+
+<section id="book" style="background: #161616; color: #FFFFFF">
+<div class="stack" style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px">
+<div style="grid-column: span 8">
+<p style="margin: 0 0 14px; color: #F5D000; font-weight: 700; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase">Travel agency · PECHS, Karachi · since 2024</p>
+<h1 style="font-size: 64px; line-height: 1.02; font-weight: 800">Umrah, air tickets, visas and tours. <span style="color: #F5D000">Booked from Karachi.</span></h1>
+<p style="margin: 20px 0 0; font-size: 19px; line-height: 1.55; color: #D6D6D6; max-width: 620px">Tell us where you want to go and when. We reply on WhatsApp with fares or packages, and book it once you say yes. English or <span class="ur">اردو</span>.</p>
+</div>
+<sc-if value="{{showPhotos}}" hint-placeholder-val="{{ true }}"><img class="hide-s" src="./assets/ac0497c7e792eb3d8ee06f6909088d45.jpg" alt="A group of travellers at sunset" style="grid-column: span 4; align-self: end; width: 100%; height: 240px; object-fit: cover; border-radius: 4px; display: block"></sc-if>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 40px 32px 0">
+<form style="background: #FFFFFF; color: #161616; border: 4px solid #F5D000; border-radius: 10px; padding: 16px; transform: translateY(48px); box-shadow: 0 20px 50px rgba(0,0,0,0.25)">
+<div role="tablist" aria-label="What to book" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+</div>
+<sc-if value="{{isFlights}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Trip type" style="display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 10px"><sc-for list="{{trips}}" as="r" hint-placeholder-count="3"><button type="button" role="radio" class="rad" onClick="{{r.pick}}"><span class="{{r.dot}}"></span>{{r.label}}</button></sc-for></div>
+<div class="stack" style="display: grid; grid-template-columns: {{fCols}}; gap: 10px; align-items: end">
+<label class="fl">From<input class="fi" placeholder="Karachi (KHI)" onInput="{{fFrom}}"></label>
+<label class="fl">To<input class="fi" placeholder="Jeddah, Dubai, Lahore…" onInput="{{fTo}}"></label>
+<label class="fl">Depart<input class="fi" placeholder="14 Dec" onInput="{{fDate}}"></label>
+<sc-if value="{{isReturn}}" hint-placeholder-val="{{ false }}"><label class="fl">Return<input class="fi" placeholder="21 Dec" value="{{retVal}}" onInput="{{fRet}}"></label></sc-if>
+<div style="position: relative"><span class="fl">Travellers &amp; class</span><button type="button" class="pxb" onClick="{{togglePax}}">{{paxText}}</button>
+<sc-if value="{{paxOpen}}" hint-placeholder-val="{{ false }}"><div class="card" style="position: absolute; z-index: 30; top: 78px; left: 0; width: 290px; max-width: 86vw; background: #FFFFFF; border: 1px solid #D9D5C9; border-radius: 10px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.18); display: grid; gap: 12px">
+<sc-for list="{{paxRows}}" as="x" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span><b style="display: block; font-size: 15px">{{x.label}}</b><span style="color: #5E5E5E; font-size: 12px">{{x.hint}}</span></span><span style="display: flex; align-items: center; gap: 10px"><button type="button" class="stp" aria-label="Fewer" onClick="{{x.dec}}">−</button><b>{{x.n}}</b><button type="button" class="stp" aria-label="More" onClick="{{x.inc}}">+</button></span></div></sc-for>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{cabins}}" as="c" hint-placeholder-count="4"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+<button type="button" class="go" onClick="{{togglePax}}" style="height: 42px; border-radius: 6px; background: #F5D000; color: #161616">Done</button>
+</div></sc-if></div>
+<button type="button" class="go" onClick="{{openFlight}}" style="height: 50px; border-radius: 6px; background: #F5D000; color: #161616">Get fares</button>
+</div>
+<sc-if value="{{isMulti}}" hint-placeholder-val="{{ false }}"><div class="stack" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 10px"><label class="fl">2nd flight from<input class="fi" placeholder="Dubai (DXB)" value="{{v2from}}" onInput="{{fFrom2}}"></label><label class="fl">To<input class="fi" placeholder="Karachi (KHI)" value="{{v2to}}" onInput="{{fTo2}}"></label><label class="fl">Date<input class="fi" placeholder="21 Dec" value="{{v2date}}" onInput="{{fDate2}}"></label></div></sc-if>
+<p role="status" style="color: #FF9A8A; font-weight: 600; margin: 10px 0 0; font-size: 14px">{{flErr}}</p>
+</sc-if>
+<sc-if value="{{notFlights}}" hint-placeholder-val="{{ false }}">
+<div class="stack" style="display: grid; grid-template-columns: {{cols}}; gap: 10px; align-items: end">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="4"><label class="fl">{{f.label}}<input class="fi" placeholder="{{f.ph}}" onInput="{{f.set}}"></label></sc-for>
+<button type="button" class="go" onClick="{{openSearch}}" style="height: 50px; border-radius: 6px; background: #F5D000; color: #161616">{{goLabel}}</button>
+</div>
+<sc-if value="{{hint}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; color: #5E5E5E; font-size: 13px">{{hint}}</p></sc-if>
+</sc-if>
+<sc-if value="{{isStatus}}" hint-placeholder-val="{{ false }}">
+<div class="stack" style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: 10px; align-items: end">
+<label class="fl">Airline<select class="fi" onInput="{{sAir}}"><sc-for list="{{alList}}" as="a" hint-placeholder-count="5"><option value="{{a.v}}">{{a.label}}</option></sc-for></select></label>
+<label class="fl">Flight number<input class="fi" placeholder="e.g. 301" inputmode="numeric" maxlength="4" onInput="{{sNum}}"></label>
+<button type="button" class="go" onClick="{{checkStatus}}" style="height: 50px; border-radius: 6px; background: #F5D000; color: #161616">Check live status</button>
+</div>
+<sc-if value="{{stErr}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; color: #B42318; font-size: 14px">{{stErr}}</p></sc-if>
+<sc-if value="{{stRes}}" hint-placeholder-val="{{ false }}"><div class="fsr"><span class="{{stLogo}}" aria-hidden="true"></span><span><b>{{stCode}}</b><small>{{stName}}</small></span><a href="{{stUrl}}" target="_blank" rel="noopener" class="go yb" style="display: inline-flex; align-items: center; text-decoration: none">Open live status ↗</a></div></sc-if>
+<p style="margin: 10px 0 0; color: #5E5E5E; font-size: 13px">Opens live departure, arrival and delay times on FlightAware, a flight-tracking site. Check with the airline before you leave.</p>
+</sc-if>
+</form>
+</div>
+</section>
+
+<sc-if value="{{hasRes}}" hint-placeholder-val="{{ false }}">
+<section id="results" style="background: #F6F4EE; padding: 96px 0 40px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px"><div><h2 style="font-size: 28px">{{resTitle}}</h2><p style="margin: 4px 0 0; color: #5E5E5E">{{resSub}}</p></div><button type="button" class="go ob" onClick="{{closeRes}}">Change search</button></div>
+<p style="margin: 0 0 18px; background: #FFF4B8; border-radius: 6px; padding: 10px 12px; font-size: 14px; color: #161616"><b>Sample results.</b> Real fares and seats appear here once the airline fare connection is set up. Until then, Book sends us a request and we confirm the price on WhatsApp.</p>
+<div class="stack" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start">
+<aside class="card filt" style="grid-column: span 3; background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 10px; padding: 16px; display: grid; gap: 18px">
+<div><b class="fh">Number of stops</b><div class="fgrid2"><sc-for list="{{stopOpts}}" as="o" hint-placeholder-count="2"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div><b class="fh">Departure time</b><div class="fgrid2"><sc-for list="{{timeOpts}}" as="o" hint-placeholder-count="4"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}<small>{{o.hint}}</small></button></sc-for></div></div>
+<div><b class="fh">Airlines</b><div style="display: grid; gap: 6px"><sc-for list="{{airOpts}}" as="o" hint-placeholder-count="4"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}"><span class="{{o.logo}}" aria-hidden="true"></span><span>{{o.label}}</span><small>{{o.from}}</small></button></sc-for></div></div>
+<button type="button" class="go" onClick="{{clearF}}" style="height: 40px; border-radius: 6px; background: #F6F4EE; color: #161616">Clear filters</button>
+</aside>
+<div style="grid-column: span 9; display: grid; gap: 14px; min-width: 0">
+<div class="sorts" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{sorts}}" as="o" hint-placeholder-count="3"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}"><span class="si">{{o.icon}}</span><span><b>{{o.label}}</b><small>{{o.sub}}</small></span></button></sc-for></div>
+<sc-if value="{{noRes}}" hint-placeholder-val="{{ false }}"><div class="fc"><b>No flights match these filters.</b> <button type="button" class="go" onClick="{{clearF}}" style="background: none; text-decoration: underline; color: inherit">Clear filters</button></div></sc-if>
+<sc-for list="{{flights}}" as="f" hint-placeholder-count="3"><div class="{{f.cls}}">
+<sc-if value="{{f.tag}}" hint-placeholder-val="{{ false }}"><span class="tagc">{{f.tag}}</span></sc-if>
+<div class="fr">
+<div class="fa"><span class="{{f.logo}}" aria-hidden="true"></span><span><b>{{f.name}}</b><small>{{f.stopTxt}}</small></span></div>
+<div class="ft"><span><b>{{f.dep}}</b><small>{{f.from}}</small></span><span class="fd">{{f.dur}}</span><span style="text-align: right"><b>{{f.arr}}</b><small>{{f.to}}</small></span></div>
+<div class="fp"><span style="text-align: right"><small>From, {{f.per}}</small><b style="display: block">{{f.price}}</b></span><button type="button" class="go yb" onClick="{{f.toggle}}">{{f.btn}}</button></div>
+</div>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}"><div class="fares"><sc-for list="{{f.fares}}" as="x" hint-placeholder-count="3"><div class="fare"><b>{{x.name}}<sc-if value="{{x.best}}" hint-placeholder-val="{{ false }}"><span class="bp">Best price</span></sc-if></b><ul><sc-for list="{{x.lines}}" as="l" hint-placeholder-count="4"><li>{{l}}</li></sc-for></ul><div class="fb"><b>{{x.price}}</b><button type="button" class="go ob" onClick="{{x.book}}">Book</button></div></div></sc-for></div></sc-if>
+</div></sc-for>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+
+<section style="background: #FFFFFF; border-bottom: 1px solid #E4E1D8">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 28px; text-align: center"><p style="margin: 0 0 14px; color: #5E5E5E; font-size: 14px">Airlines we book include</p><div class="alr"><sc-for list="{{alStrip}}" as="a" hint-placeholder-count="12"><span class="{{a.logo}}" role="img" aria-label="{{a.name}}" title="{{a.name}}"></span></sc-for></div></div>
+</section>
+
+<section style="background: #FFFFFF; border-bottom: 1px solid #E4E1D8">
+<div class="stack" style="max-width: 1200px; margin: 0 auto; padding: 28px 32px 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<div style="border-left: 3px solid #F5D000; padding-left: 12px"><b style="display: block">Ask first, pay later</b><span style="font-size: 14px; color: #5E5E5E">A request costs nothing. You pay after you approve the quote.</span></div>
+<div style="border-left: 3px solid #F5D000; padding-left: 12px"><b style="display: block">English or <span class="ur">اردو</span></b><span style="font-size: 14px; color: #5E5E5E">Call, WhatsApp, or come to the office.</span></div>
+<div style="border-left: 3px solid #F5D000; padding-left: 12px"><b style="display: block">Walk-in office</b><span style="font-size: 14px; color: #5E5E5E">Plot 68E, Block 2, PECHS, Kashmir Road, Karachi.</span></div>
+<div style="border-left: 3px solid #F5D000; padding-left: 12px"><b style="display: block">Groups of 10 or more</b><span style="font-size: 14px; color: #5E5E5E">Umrah groups, students, delegations and company teams.</span></div>
+</div>
+</section>
+
+<section id="services" style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 24px">
+<h2 style="font-size: 36px; font-weight: 800">What we book</h2>
+<p style="margin: 6px 0 24px; color: #5E5E5E">For individuals, families, groups and companies. Pick a service and tell us what you need. We reply with a price on WhatsApp.</p>
+<div class="svg-grid">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div class="svc">
+<span class="{{r.ic}}" aria-hidden="true"></span>
+<b class="svc-n">{{r.name}}</b>
+<p class="svc-w">{{r.what}}</p>
+<div class="svc-need"><span>You'll need</span>{{r.need}}</div>
+<button type="button" class="svc-b" onClick="{{r.open}}">{{r.cta}} <span aria-hidden="true">→</span></button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #161616; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 56px 32px">
+<h2 style="font-size: 36px; font-weight: 800">How booking works</h2>
+<ol class="stack" style="list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<li style="border-left: 3px solid #F5D000; padding-left: 16px; color: #C9C9C9; font-size: 15px"><span style="display: block; font: 800 36px 'Bricolage Grotesque'; color: #F5D000">1</span><b style="display: block; color: #FFFFFF; font-size: 17px">Send a request</b>Pick a package, or send your route, dates and number of travellers.</li>
+<li style="border-left: 3px solid #F5D000; padding-left: 16px; color: #C9C9C9; font-size: 15px"><span style="display: block; font: 800 36px 'Bricolage Grotesque'; color: #F5D000">2</span><b style="display: block; color: #FFFFFF; font-size: 17px">Get a quote on WhatsApp</b>We check availability and send you the price. Nothing is booked yet.</li>
+<li style="border-left: 3px solid #F5D000; padding-left: 16px; color: #C9C9C9; font-size: 15px"><span style="display: block; font: 800 36px 'Bricolage Grotesque'; color: #F5D000">3</span><b style="display: block; color: #FFFFFF; font-size: 17px">Pay and send the receipt</b>Pay by bank transfer to the account we give you, then send the receipt.</li>
+<li style="border-left: 3px solid #F5D000; padding-left: 16px; color: #C9C9C9; font-size: 15px"><span style="display: block; font: 800 36px 'Bricolage Grotesque'; color: #F5D000">4</span><b style="display: block; color: #FFFFFF; font-size: 17px">Get your documents</b>We confirm and send your e-ticket, visa or hotel voucher.</li>
+</ol>
+</div>
+</section>
+
+<section id="company" style="background: #FFFFFF; border-top: 1px solid #E4E1D8; border-bottom: 1px solid #E4E1D8">
+<div class="stack" style="max-width: 1200px; margin: 0 auto; padding: 64px 32px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start">
+<div style="grid-column: span 5"><h2 style="font-size: 36px">Company travel</h2><p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #333333">One coordinator for your staff's flights, hotels and visas. We keep each traveller's passport, visa and seat preferences on file, handle changes and reissues, and give you the full trip history.</p>
+<button type="button" class="go" onClick="{{openCompany}}" style="margin-top: 20px; height: 48px; padding: 0 20px; border-radius: 6px; background: #F5D000; color: #161616">Ask for a company proposal</button></div>
+<div style="grid-column: span 7; display: grid; gap: 10px">
+<div class="card" style="background: #FFFFFF; border: 1px solid #E4E1D8; border-left: 3px solid #F5D000; border-radius: 8px; padding: 14px 16px; font-weight: 600">Business itineraries planned around your meetings</div>
+<div class="card" style="background: #FFFFFF; border: 1px solid #E4E1D8; border-left: 3px solid #F5D000; border-radius: 8px; padding: 14px 16px; font-weight: 600">Hotels close to offices, plants and venues</div>
+<div class="card" style="background: #FFFFFF; border: 1px solid #E4E1D8; border-left: 3px solid #F5D000; border-radius: 8px; padding: 14px 16px; font-weight: 600">Teams moved together for trainings and conferences</div>
+<div class="card" style="background: #FFFFFF; border: 1px solid #E4E1D8; border-left: 3px solid #F5D000; border-radius: 8px; padding: 14px 16px; font-weight: 600">Changes, reissues and updates with a record of every trip</div>
+<p style="margin: 6px 0 0; color: #5E5E5E; font-size: 14px">Sectors we work with: FMCG, pharmaceuticals, banking, technology, engineering, insurance and education.</p>
+</div></div>
+</section>
+
+<sc-if value="{{showPackages}}" hint-placeholder-val="{{ true }}"><section id="packages" style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 24px">
+<h2 style="font-size: 36px; font-weight: 800">Packages</h2>
+<p style="margin: 6px 0 20px; color: #5E5E5E">Set by our team for the current season. Prices are per person.</p>
+<div class="stack" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{pkgs}}" as="p" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 8px; overflow: hidden">
+<sc-if value="{{showPhotos}}" hint-placeholder-val="{{ true }}"><img src="{{p.img}}" alt="{{p.alt}}" style="width: 100%; height: 170px; object-fit: cover; display: block"></sc-if>
+<div style="padding: 18px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A00">{{p.kind}}</p>
+<h3 style="font-size: 22px; margin: 4px 0">{{p.title}}</h3>
+<p style="margin: 0; color: #5E5E5E; font-size: 14px">{{p.where}}</p>
+<p style="margin: 14px 0 0; font: 800 22px 'Bricolage Grotesque'">From {{p.price}}</p>
+<a href="#book" onClick="{{p.open}}" style="cursor: pointer; display: inline-block; margin-top: 12px; background: #F5D000; padding: 11px 18px; border-radius: 6px; font-weight: 700; text-decoration: none">View and book</a>
+</div>
+</article>
+</sc-for>
+</div>
+<div style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border: 2px solid #161616; border-radius: 8px; padding: 22px 26px; background: #FFFFFF">
+<div><h3 style="font-size: 22px">Travelling with 10 or more people?</h3><p style="margin: 4px 0 0; color: #5E5E5E">Group travel (GIT) is a large part of our work: corporate teams, students, delegations and Umrah groups. One plan and one point of contact.</p></div>
+<a href="#book" onClick="{{openGroup}}" style="cursor: pointer; background: #161616; color: #FFFFFF; padding: 12px 20px; border-radius: 6px; font-weight: 700; text-decoration: none">Ask for group rates</a>
+</div>
+</section></sc-if>
+
+<section id="faq" class="faq" style="max-width: 1200px; margin: 0 auto; padding: 56px 32px 8px">
+<h2 style="font-size: 36px; font-weight: 800">Questions people ask us</h2>
+<div style="margin-top: 14px"><sc-for list="{{faqs}}" as="q" hint-placeholder-count="7"><details><summary>{{q.q}}</summary><p>{{q.a}}</p></details></sc-for></div>
+</section>
+
+<section id="contact" class="stack" style="max-width: 1200px; margin: 0 auto; padding: 56px 32px 72px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px">
+<div style="grid-column: span 7">
+<h2 style="font-size: 36px; font-weight: 800">Who you'll be dealing with</h2>
+<p style="margin: 12px 0 0; font-size: 18px; line-height: 1.6; color: #333333">TripnTravel.pk is a travel agency on Kashmir Road in PECHS, Karachi, open since 2024. We book flights, hotels, visas, Umrah and Hajj, tours and company travel. Our logo is a tick that takes off, and our line is the job in three steps: <span style="background: #F5D000; padding: 0 4px">Booked. Confirmed. Airborne.</span></p>
+<p style="margin: 16px 0 0; font-size: 15px; color: #5E5E5E">[FOUNDER NAME and one line about their background]</p>
+</div>
+<dl style="grid-column: span 5; margin: 0; padding: 22px; background: #FFFFFF; border: 2px solid #161616; border-radius: 6px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px">
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5E5E5E">OFFICE</dt><dd style="margin: 0">Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi</dd>
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5E5E5E">HOURS</dt><dd style="margin: 0">Monday to Saturday, 10am to 9pm · Sunday closed</dd>
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5E5E5E">PHONE</dt><dd style="margin: 0"><a href="https://wa.me/923332990779">+92 333 2990779</a></dd>
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5E5E5E">EMAIL</dt><dd style="margin: 0"><a href="mailto:info@tripntravel.pk">info@tripntravel.pk</a></dd>
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5E5E5E">LANGUAGES</dt><dd style="margin: 0">English, <span class="ur">اردو</span></dd>
+</dl>
+</section>
+
+<footer style="background: #161616; color: #BDBDBD; font-size: 14px">
+<div class="stack" style="max-width: 1200px; margin: 0 auto; padding: 48px 32px 24px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 32px">
+<div><img src="./assets/bfea01a42eaa1efcc8fb933a86f69eda.png" alt="tripntravel.pk" style="height: 44px; width: auto; background: #FFFFFF; border-radius: 6px; padding: 4px 8px"><p style="margin: 14px 0 0; line-height: 1.6">A travel agency in PECHS, Karachi, open since 2024. Flights, hotels, Umrah, visas and tours, booked in English or Urdu.</p></div>
+<div class="ftc"><b style="color: #FFFFFF; display: block; margin-bottom: 12px">Company</b><a href="#about" style="color: #E0E0E0">About</a><a href="#services" style="color: #E0E0E0">Services</a><a href="#packages" style="color: #E0E0E0">Packages</a><a href="#company" style="color: #E0E0E0">Company travel</a><a href="#faq" style="color: #E0E0E0">Help</a></div>
+<div class="ftc"><b style="color: #FFFFFF; display: block; margin-bottom: 12px">Legal</b><a href="{{lp}}" style="color: #E0E0E0">Privacy</a><a href="{{lt}}" style="color: #E0E0E0">Terms</a><a href="{{lr}}" style="color: #E0E0E0">Refunds</a><a href="{{ld}}" style="color: #E0E0E0">Delete account</a></div>
+<div class="ftc"><b style="color: #FFFFFF; display: block; margin-bottom: 12px">Contact</b><span>Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi</span><span>Mon–Sat 10am–9pm · Sun closed</span><a href="https://wa.me/923332990779" style="color: #E0E0E0">+92 333 2990779</a><a href="mailto:info@tripntravel.pk" style="color: #E0E0E0">info@tripntravel.pk</a><a href="https://www.facebook.com/tripntravel.pakistan/" style="color: #E0E0E0">Facebook</a><a href="https://www.instagram.com/tripntravel.pakistan/" style="color: #E0E0E0">Instagram</a></div>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 18px 32px 28px; border-top: 1px solid #333333; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px"><span>© TripnTravel.pk · Since 2024</span><span>Visa decisions rest with the embassy or authority.</span></div>
+</footer>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Booking request" style="position: fixed; inset: 0; z-index: 50; background: rgba(22,22,22,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 48px 12px; overflow-y: auto">
+<div class="card" style="background: #FFFFFF; color: #161616; width: 560px; max-width: 100%; box-sizing: border-box; border-radius: 10px; padding: 26px">
+<div style="display: flex; justify-content: space-between; align-items: start; gap: 12px">
+<div><div style="color: #5E5E5E; font-size: 13px">{{mService}}</div><h2 style="font-size: 28px; font-weight: 800">{{mTitle}}</h2></div>
+<button type="button" aria-label="Close" onClick="{{close}}" style="border: 0; background: none; font-size: 26px; cursor: pointer; color: inherit">×</button>
+</div>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 6px 0 16px; color: #5E5E5E; font-size: 14px">{{mSummary}}</p>
+<div style="display: grid; gap: 14px">
+<label class="fl">Your name *<input class="fi" autocomplete="name" onInput="{{setName}}"></label>
+<label class="fl">Mobile / WhatsApp *<input class="fi" inputmode="tel" placeholder="03xx xxxxxxx" onInput="{{setPhone}}"></label>
+<label class="fl">Details<textarea class="fi" placeholder="Dates, budget, hotel or seat preferences, anything else" onInput="{{setDetails}}"></textarea></label>
+</div>
+<p role="alert" style="color: #C62828; font-weight: 600; min-height: 22px; margin: 10px 0 0; font-size: 14px">{{err}}</p>
+<div style="display: flex; gap: 10px; margin-top: 8px"><button type="button" class="go" onClick="{{send}}" style="flex: 1; height: 50px; border-radius: 6px; background: #F5D000; color: #161616">Send request</button><button type="button" class="go ghost" onClick="{{close}}" style="height: 50px; padding: 0 18px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9D5CA; color: #161616">Cancel</button></div>
+<p style="margin: 14px 0 0; color: #5E5E5E; font-size: 13px">We reply on WhatsApp or by phone. Nothing is booked or charged until you agree the price.</p>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 10px 0 6px; font-size: 17px">Thanks, {{name}}. We'll contact you on {{phone}}.</p>
+<div style="background: #F6F4EE; border: 1px dashed #D9D5C9; border-radius: 8px; padding: 12px 14px; margin: 12px 0">Your reference <b style="font: 800 22px 'Bricolage Grotesque'; letter-spacing: 0.04em">{{ref}}</b><div style="color: #5E5E5E; font-size: 13px">Keep it to check your request under Track request.</div></div>
+<p style="margin: 0; color: #5E5E5E; font-size: 14px">For a faster answer, send the same details on WhatsApp.</p>
+<p style="margin: 12px 0 0; color: #6B5A00; font-size: 13px; background: #FFF4B8; padding: 8px 10px; border-radius: 6px">Design preview: this form doesn't save anything. On the live website it goes to your staff portal.</p>
+<div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap"><a href="{{waLink}}" style="flex: 1; text-align: center; background: #25D366; color: #FFFFFF; padding: 14px 18px; border-radius: 6px; font-weight: 700; text-decoration: none">Continue on WhatsApp</a><button type="button" class="go" onClick="{{close}}" style="height: 50px; padding: 0 18px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9D5CA; color: #161616">Close</button></div>
+</sc-if>
+</div></div>
+</sc-if>
+<sc-if value="{{trackOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Track your request" style="position: fixed; inset: 0; z-index: 50; background: rgba(22,22,22,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 48px 12px; overflow-y: auto">
+<div class="card" style="background: #FFFFFF; color: #161616; width: 520px; max-width: 100%; box-sizing: border-box; border-radius: 10px; padding: 26px">
+<div style="display: flex; justify-content: space-between; align-items: start"><h2 style="font-size: 26px; font-weight: 800">Track your request</h2><button type="button" aria-label="Close" onClick="{{closeTrack}}" style="border: 0; background: none; font-size: 26px; cursor: pointer; color: inherit">×</button></div>
+<p style="margin: 6px 0 16px; color: #5E5E5E; font-size: 14px">Enter the reference from your confirmation and the mobile number you used.</p>
+<div class="stack" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label class="fl">Reference<input class="fi" placeholder="TT-XXXXXX" onInput="{{tRef}}"></label>
+<label class="fl">Mobile number<input class="fi" placeholder="03xx xxxxxxx" onInput="{{tPhone}}"></label>
+</div>
+<button type="button" class="go" onClick="{{check}}" style="width: 100%; height: 50px; border-radius: 6px; background: #F5D000; color: #161616; margin-top: 14px">Check status</button>
+<sc-if value="{{tFound}}" hint-placeholder-val="{{ false }}"><div style="background: #F6F4EE; border: 1px dashed #D9D5C9; border-radius: 8px; padding: 12px 14px; margin-top: 14px"><div style="color: #5E5E5E; font-size: 13px">{{tRefShown}} · sent today</div><b style="font: 800 22px 'Bricolage Grotesque'">Received</b><p style="margin: 4px 0 0">Your request is with our team. We will reply on WhatsApp or by phone.</p></div></sc-if>
+<p role="status" style="color: #C62828; font-weight: 600; margin: 12px 0 0; font-size: 14px">{{tMsg}}</p>
+<p style="margin: 10px 0 0; color: #6B5A00; font-size: 13px; background: #FFF4B8; padding: 8px 10px; border-radius: 6px">Design preview: only requests sent on this page can be found here. The live website checks your database.</p>
+</div></div>
+</sc-if>
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Sign in" style="position: fixed; inset: 0; z-index: 50; background: rgba(22,22,22,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 48px 12px; overflow-y: auto">
+<div class="card" style="background: #FFFFFF; color: #161616; width: 460px; max-width: 100%; box-sizing: border-box; border-radius: 10px; padding: 26px">
+<div style="display: flex; justify-content: space-between; align-items: start"><h2 style="font-size: 26px; font-weight: 800">{{acctTitle}}</h2><button type="button" aria-label="Close" onClick="{{closeAcct}}" style="border: 0; background: none; font-size: 26px; cursor: pointer; color: inherit">×</button></div>
+<sc-if value="{{acctEmail}}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0 14px; color: #5E5E5E; font-size: 14px">We email you a 6-digit code. No password needed. Your bookings stay in your account.</p>
+<label class="fl">Email<input class="fi" type="email" placeholder="you@example.com" onInput="{{aEmail}}"></label>
+<button type="button" class="go" onClick="{{aSend}}" style="width: 100%; height: 50px; border-radius: 6px; background: #F5D000; color: #161616; margin-top: 14px">Email me a code</button></sc-if>
+<sc-if value="{{acctCode}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 14px; color: #5E5E5E; font-size: 14px">We sent a code to <b>{{acctMail}}</b>.</p>
+<label class="fl">6-digit code<input class="fi" inputmode="numeric" maxlength="6" placeholder="123456" onInput="{{aCode}}"></label>
+<button type="button" class="go" onClick="{{aVerify}}" style="width: 100%; height: 50px; border-radius: 6px; background: #F5D000; color: #161616; margin-top: 14px">Sign in</button></sc-if>
+<sc-if value="{{acctIn}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 14px; color: #5E5E5E; font-size: 14px">Signed in as <b>{{acctMail}}</b></p>
+<b>My bookings</b>
+<sc-if value="{{noBook}}" hint-placeholder-val="{{ false }}"><p style="color: #5E5E5E; margin: 8px 0">No bookings yet. Pick a flight, hotel or package and press Book.</p></sc-if>
+<sc-for list="{{myRefs}}" as="r" hint-placeholder-count="2"><div class="fc" style="margin-top: 8px"><b>{{r.ref}}</b><div style="color: #5E5E5E; font-size: 13px">{{r.what}}</div><span class="tagc" style="margin: 6px 0 0">Waiting for our price</span></div></sc-for>
+<button type="button" class="go ob" onClick="{{aOut}}" style="margin-top: 16px">Sign out</button></sc-if>
+<p role="status" style="color: #C62828; font-weight: 600; margin: 12px 0 0; font-size: 14px">{{acctErr}}</p>
+<p style="margin: 10px 0 0; color: #6B5A00; font-size: 13px; background: #FFF4B8; padding: 8px 10px; border-radius: 6px">Design preview: any 6 digits work. On the live website the code arrives by email.</p>
+</div></div>
+</sc-if>
+<sc-if value="{{stOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Staff portal" style="position: fixed; inset: 0; z-index: 50; background: rgba(22,22,22,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 48px 12px; overflow-y: auto">
+<div class="card" style="background: #FFFFFF; color: #161616; width: 460px; max-width: 100%; box-sizing: border-box; border-radius: 10px; padding: 26px">
+<div style="display: flex; justify-content: space-between; align-items: start"><h2 style="font-size: 26px; font-weight: 800">Staff portal</h2><button type="button" aria-label="Close" onClick="{{closeStaff}}" style="border: 0; background: none; font-size: 26px; cursor: pointer; color: inherit">×</button></div>
+<sc-if value="{{stEmail}}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0 14px; color: #5E5E5E; font-size: 14px">For TripnTravel staff only. We email you a 6-digit code.</p>
+<label class="fl">Staff email<input class="fi" type="email" placeholder="you@tripntravel.pk" onInput="{{stMailIn}}"></label>
+<button type="button" class="go" onClick="{{stSend}}" style="width: 100%; height: 50px; border-radius: 6px; background: #F5D000; color: #161616; margin-top: 14px">Email me a code</button></sc-if>
+<sc-if value="{{sfCode}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 14px; color: #5E5E5E; font-size: 14px">We sent a code to <b>{{stMail}}</b>.</p>
+<label class="fl">6-digit code<input class="fi" inputmode="numeric" maxlength="6" placeholder="123456" onInput="{{stCodeIn}}"></label>
+<button type="button" class="go" onClick="{{stVerify}}" style="width: 100%; height: 50px; border-radius: 6px; background: #F5D000; color: #161616; margin-top: 14px">Sign in to portal</button></sc-if>
+<sc-if value="{{stDone}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 6px; font-size: 17px">Signed in as <b>{{stMail}}</b>.</p><p style="margin: 0; color: #5E5E5E; font-size: 14px">You land on the staff dashboard: requests, bookings, packages, tasks and chat.</p>
+<a href="admin/" style="display: block; text-align: center; margin-top: 16px; background: #161616; color: #FFFFFF; padding: 14px 18px; border-radius: 6px; font-weight: 700; text-decoration: none">Open staff dashboard</a></sc-if>
+<p role="status" style="color: #C62828; font-weight: 600; margin: 12px 0 0; font-size: 14px">{{sfErr}}</p>
+<p style="margin: 10px 0 0; color: #6B5A00; font-size: 13px; background: #FFF4B8; padding: 8px 10px; border-radius: 6px">Design preview: any 6 digits work. On the live website this button opens the real portal at your-site/admin/.</p>
+</div></div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300},"showPhotos":{"editor":"boolean","default":true},"showPackages":{"editor":"boolean","default":true},"stickyNav":{"editor":"boolean","default":true}}'>
+const ROWS = [
+        { name: 'Air tickets', ic: 'sic ic-air', what: 'Domestic and international fares on all major airlines, group fares, date changes, reissues and refunds. Airline fare rules apply.', need: 'Route, dates, names as on the passport', cta: 'Get fares' },
+        { name: 'Umrah & Hajj', ic: 'sic ic-umr', what: 'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.', need: 'Month, city you fly from, number of people', cta: 'Packages' },
+        { name: 'Hotels', ic: 'sic ic-htl', what: 'Hotels for holidays, business visits, delegations and events, including group room blocks.', need: 'City, dates, rooms', cta: 'Get prices' },
+        { name: 'Visas', ic: 'sic ic-vis', what: 'Requirements, document checklist, appointments and submission for tourist, business and visit visas. The embassy decides.', need: 'Passport copy and travel dates', cta: 'Ask about a visa' },
+        { name: 'Tours', ic: 'sic ic-tur', what: 'Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget.', need: 'Destination, days, budget', cta: 'Plan a tour' },
+        { name: 'Travel insurance', ic: 'sic ic-ins', what: 'Medical and Schengen-compliant cover where the trip or visa needs it.', need: 'Passport copy, travel dates', cta: 'Get cover' },
+        { name: 'Transport', ic: 'sic ic-trn', what: 'Airport transfers, intercity travel, private cars and group coaches.', need: 'Pickup point, date and time', cta: 'Book' },
+        { name: 'MICE', ic: 'sic ic-mic', what: 'Meetings, incentives, conferences and exhibitions, including international exhibition participation.', need: 'City, dates, headcount', cta: 'Ask for a quote' }
+      ];
+const AL = [['PK', 'PIA', 'PIA'], ['PA', 'Airblue', 'ABQ'], ['PF', 'AirSial', 'SIF'], ['9P', 'Fly Jinnah', 'FJL'], ['ER', 'Serene Air', 'SEP'], ['EK', 'Emirates', 'UAE'], ['FZ', 'flydubai', 'FDB'], ['QR', 'Qatar Airways', 'QTR'], ['EY', 'Etihad', 'ETD'], ['SV', 'Saudia', 'SVA'], ['XY', 'flynas', 'KNE'], ['G9', 'Air Arabia', 'ABY'], ['TK', 'Turkish Airlines', 'THY'], ['GF', 'Gulf Air', 'GFA'], ['WY', 'Oman Air', 'OMA'], ['OV', 'SalamAir', 'OMS'], ['KU', 'Kuwait Airways', 'KAC'], ['J2', 'Azerbaijan Airlines', 'AHY'], ['RJ', 'Royal Jordanian', 'RJA'], ['MS', 'EgyptAir', 'MSR'], ['ME', 'Middle East Airlines', 'MEA'], ['UL', 'SriLankan', 'ALK'], ['TG', 'Thai Airways', 'THA'], ['MH', 'Malaysia Airlines', 'MAS'], ['CZ', 'China Southern', 'CSN'], ['BA', 'British Airways', 'BAW'], ['VS', 'Virgin Atlantic', 'VIR'], ['LH', 'Lufthansa', 'DLH'], ['KL', 'KLM', 'KLM'], ['AF', 'Air France', 'AFR']];
+const PKGS = [
+        { kind: 'Umrah', title: '[PACKAGE NAME]', where: 'Makkah · Madinah · [DAYS] days', price: '[YOUR PRICE]', img: './assets/dab3c31a7cc2b4ae8d37a64abbf9ef5c.jpg', alt: 'The Kaaba and Makkah clock tower' },
+        { kind: 'Tour', title: '[PACKAGE NAME]', where: '[COUNTRY] · [DAYS] days', price: '[YOUR PRICE]', img: './assets/02120bf5297713d5b10f7d89ae9e48b1.jpg', alt: 'Blue Mosque, Istanbul' },
+        { kind: 'Tour', title: '[PACKAGE NAME]', where: '[COUNTRY] · [DAYS] days', price: '[YOUR PRICE]', img: './assets/3fc521eea38aacc0b4524d8211c7bc1c.jpg', alt: 'Mountain lake' }
+      ];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.st = { al: 'PK|PIA', num: '' }; this.state = { st: null, stStep: 'email', stMail: '', sfErr: '', acct: null, acctStep: 'email', acctMail: '', acctErr: '', res: null, fStops: null, fTime: null, fAir: [], sort: 'rec', openF: -1, stRes: null, stErr: '', tab: 0, modal: null, sent: false, err: '', trip: 'oneway', pax: { ad: 1, ch: 0, in: 0 }, cabin: 'Economy', paxOpen: false, ref: '', refs: [], track: false, tFound: '', tMsg: '' }; this.t = {}; this.f = {}; this.q = {}; }
+  open(service, title, summary) { this.f = {}; this.setState({ modal: { service, title, summary }, sent: false, err: '' }); }
+  renderVals() {
+    const s = this.state, P = this.props;
+    const TABS = [
+      { label: 'Flights', go: 'Get fares', fields: [['From', 'Karachi (KHI)'], ['To', 'Jeddah, Dubai, Lahore…'], ['Depart', 'Date'], ['Travellers', '1 traveller']] },
+      { label: 'Hotels', go: 'Get prices', fields: [['City', 'Makkah, Dubai, Istanbul…'], ['Check-in', 'Date'], ['Nights', '3'], ['Rooms', '1 room, 2 adults']] },
+      { label: 'Umrah & Hajj', go: 'Get packages', fields: [['Month', 'Ramadan, March…'], ['Flying from', 'Karachi'], ['Days', '15'], ['Travellers', '4']] },
+      { label: 'Visa', go: 'Ask about this visa', hint: 'We send you the document checklist and handle the file. The embassy makes the decision.', fields: [['Country', 'UAE, Saudi Arabia, Turkey…'], ['Visa type', 'Tourist / visit'], ['Travel date', 'Date'], ['Travellers', '1']] },
+      { label: 'Tour', go: 'Plan my tour', fields: [['Destination', 'Turkey, Baku, Hunza…'], ['Date', 'Month or dates'], ['Days', '7'], ['Travellers', '2']] },
+      { label: 'Flight status', status: true, fields: [] }
+    ];
+    const T = TABS[s.tab];
+    const X = s.pax, paxText = [X.ad + (X.ad === 1 ? ' adult' : ' adults'), X.ch ? X.ch + (X.ch === 1 ? ' child' : ' children') : '', X.in ? X.in + (X.in === 1 ? ' infant' : ' infants') : ''].filter(Boolean).join(', ');
+    const setPax = (k, d) => () => { const p = { ...s.pax }; const n = p[k] + d; if (n < (k === 'ad' ? 1 : 0)) return; if (k !== 'in' && n + (k === 'ad' ? p.ch : p.ad) > 9) return; if (k === 'in' && n > p.ad) return; p[k] = n; if (p.in > p.ad) p.in = p.ad; this.setState({ pax: p }); };
+    const q = this.q;
+    const FAQS = [
+      ['What can I book with you?', 'Air tickets, hotels, Umrah and Hajj, visas, tours, travel insurance, transport, company travel and MICE. For individuals, families, groups and companies.'],
+      ['Do I pay before I see the price?', 'No. You send a request, we reply with the price on WhatsApp, and you pay only after you say yes.'],
+      ['How do I pay?', 'By bank transfer to the account we send you with your quote. Then send us the receipt on WhatsApp.'],
+      ['How do I know my booking is confirmed?', 'Once your payment is checked, we send your e-ticket, visa or hotel voucher on WhatsApp.'],
+      ['Can I change or cancel?', "Yes, within the airline's, hotel's or embassy's rules, which can include fees. See our refund and cancellation policy."],
+      ['How do I check on my request?', 'Use Track request with the reference we gave you and your mobile number, or message us on WhatsApp.'],
+      ['Can I talk to you in Urdu?', 'Yes. English or Urdu, on WhatsApp, by phone or at our office in PECHS.']
+    ];
+    const m = s.modal || {};
+    const wa = 'https://wa.me/923332990779?text=' + encodeURIComponent('Salam TripnTravel. ' + (s.ref ? 'Reference ' + s.ref + '. ' : '') + (m.title || 'Request') + '. ' + (m.summary || '') + ' ' + (this.f.details || '') + ' Name: ' + (this.f.name || ''));
+    const map = (o) => () => this.open(o.service, o.title, o.summary);
+    const phone = false;
+    const ALN = Object.fromEntries(AL.map(([c, n]) => [c, n]));
+    const pkr = (n) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
+    const dur = (m) => Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+    const t12 = (min) => { const d = Math.floor(min / 1440), m = ((min % 1440) + 1440) % 1440, h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); return ((h + 11) % 12 + 1) + ':' + mm + (h < 12 ? ' AM' : ' PM') + (d > 0 ? ' +1' : ''); };
+    const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    const R = s.res, nPax = X.ad + X.ch + X.in * 0.1;
+    let RV = { hasRes: false, flights: [], stopOpts: [], timeOpts: [], airOpts: [], sorts: [], noRes: false, resTitle: '', resSub: '' };
+    if (R) {
+      const bucket = (t) => { const h = +t.slice(0, 2); return h < 6 ? 'x' : h < 12 ? 'm' : h < 18 ? 'n' : 'e'; };
+      const L0 = R.list, score = (f) => f.price + f.mins * 80;
+      const pass = (f) => (s.fStops === null || f.stops === s.fStops) && (!s.fTime || bucket(f.dep) === s.fTime) && (!s.fAir.length || s.fAir.includes(f.al));
+      const best = (k) => [...L0].sort(k)[0];
+      const K = { cheap: (a, b) => a.price - b.price, rec: (a, b) => score(a) - score(b), quick: (a, b) => a.mins - b.mins };
+      const top = { cheap: best(K.cheap), rec: best(K.rec), quick: best(K.quick) };
+      const L = L0.filter(pass).sort(K[s.sort]);
+      const fareRows = [['Basic', 1, ['7kg hand carry', 'No checked bag', 'Refundable, charges apply', 'Changes, charges apply']], ['Standard', 1.06, ['7kg hand carry', '20kg checked bag', 'Refundable, charges apply', 'Changes, charges apply']], ['Flex', 1.18, ['7kg hand carry', '30kg checked bag', 'Lower refund charges', 'Lower change charges']]];
+      RV = {
+        hasRes: true, noRes: !L.length,
+        resTitle: R.title || (R.from + ' → ' + R.to), resSub: R.kind + ' · ' + R.date + ' · ' + R.pax + ' · ' + R.cabin + (R.kind !== 'One way' ? ' · sample fares cover all flights' : ''),
+        closeRes: () => { this.setState({ res: null }); setTimeout(() => document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' }), 30); },
+        clearF: () => this.setState({ fStops: null, fTime: null, fAir: [] }),
+        stopOpts: [[0, 'Non-stop'], [1, '1 stop']].map(([v, label]) => ({ label, cls: 'opt' + (s.fStops === v ? ' on' : ''), pick: () => this.setState({ fStops: s.fStops === v ? null : v }) })),
+        timeOpts: [['m', 'Morning', '6 AM – 12 PM'], ['n', 'Noon', '12 PM – 6 PM'], ['e', 'Evening', '6 PM – 12 AM'], ['x', 'Night', '12 AM – 6 AM']].map(([v, label, hint]) => ({ label, hint, cls: 'opt' + (s.fTime === v ? ' on' : ''), pick: () => this.setState({ fTime: s.fTime === v ? null : v }) })),
+        airOpts: [...new Set(L0.map((f) => f.al))].map((c) => ({ label: ALN[c], logo: 'lg lg-' + c, from: pkr(Math.min(...L0.filter((f) => f.al === c).map((f) => f.price * nPax))), cls: 'opt aopt' + (s.fAir.includes(c) ? ' on' : ''), pick: () => this.setState({ fAir: s.fAir.includes(c) ? s.fAir.filter((x) => x !== c) : [...s.fAir, c] }) })),
+        sorts: [['cheap', 'Cheapest', '✓'], ['rec', 'Recommended', '★'], ['quick', 'Quickest', '⚡']].map(([k, label, icon]) => ({ label, icon, sub: pkr(top[k].price * nPax) + ' · ' + dur(top[k].mins), cls: 'sort' + (s.sort === k ? ' on' : ''), pick: () => this.setState({ sort: k }) })),
+        flights: L.map((f) => { const open = s.openF === f.id; return {
+          cls: 'fc' + (open ? ' on' : ''), open, logo: 'lg lg-' + f.al, name: ALN[f.al], stopTxt: f.stops ? '1 stop' : 'Non-stop',
+          tag: f === top.cheap ? 'Cheapest' : f === top.quick ? 'Quickest' : '',
+          dep: t12(toMin(f.dep)), arr: t12(toMin(f.dep) + f.mins), from: R.from, to: R.to, dur: dur(f.mins), per: R.pax, price: pkr(f.price * nPax),
+          btn: open ? 'Hide fares' : 'See fares', toggle: () => this.setState({ openF: open ? -1 : f.id }),
+          fares: fareRows.map(([n, k, lines], i) => ({ name: n, best: i === 0, lines, price: pkr(f.price * k * nPax), book: () => this.open('Flight', 'Book this flight', R.kind + ': ' + ALN[f.al] + ' · ' + R.from + ' ' + t12(toMin(f.dep)) + ' → ' + R.to + ' ' + t12(toMin(f.dep) + f.mins) + ' · ' + R.date + ' · ' + n + ' fare · ' + R.pax + ' · ' + R.cabin + '. Shown (sample): ' + pkr(f.price * k * nPax) + '.') }))
+        }; })
+      };
+    }
+    const ST = s.stRes;
+    const SV = {
+      alList: AL.map(([c, n, icao]) => ({ v: c + '|' + icao, label: n + ' (' + c + ')' })),
+      sAir: (e) => { this.st.al = e.target.value; }, sNum: (e) => { this.st.num = e.target.value; },
+      checkStatus: () => { const [c, icao] = this.st.al.split('|'); const num = String(this.st.num).replace(/\D/g, '').replace(/^0+/, ''); if (!num) return this.setState({ stErr: 'Type the flight number, for example 301.', stRes: null }); this.setState({ stErr: '', stRes: { c, icao, num } }); },
+      stErr: s.stErr, stRes: !!ST, stLogo: ST ? 'lg lg-' + ST.c : '', stCode: ST ? ST.c + ' ' + ST.num : '', stName: ST ? ALN[ST.c] : '', stUrl: ST ? 'https://www.flightaware.com/live/flight/' + ST.icao + ST.num : '#',
+      alStrip: AL.map(([c, name]) => ({ name, logo: 'lg lg-' + c }))
+    };
+    return {
+      ...RV, ...SV,
+      navPos: (P.stickyNav ?? true) ? 'sticky' : 'static',
+      showPhotos: P.showPhotos ?? true,
+      showPackages: P.showPackages ?? true,
+      tabs: TABS.map((t, i) => ({ label: t.label, cls: 'tab' + (i === s.tab ? ' on' : ''), pick: () => { this.q = {}; this.setState({ tab: i }); } })),
+      fields: T.fields.map(([label, ph]) => ({ label, ph, set: (e) => { this.q[label] = e.target.value; } })),
+      cols: T.fields.length <= 1 ? 'minmax(0, 4fr) minmax(0, 1fr)' : 'repeat(5, minmax(0, 1fr))',
+      goLabel: T.go, hint: T.hint || '',
+      isFlights: s.tab === 0, notFlights: s.tab !== 0 && !T.status, isStatus: !!T.status, isMulti: s.tab === 0 && s.trip === 'multi',
+      trips: [['oneway', 'One way'], ['return', 'Round trip'], ['multi', 'Multi-city']].map(([v, label]) => ({ label, dot: 'dot' + (s.trip === v ? ' on' : ''), pick: () => this.setState({ trip: v, flErr: '' }) })),
+      isReturn: s.trip === 'return', fCols: s.trip === 'return' ? 'repeat(6, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))', retVal: q.ret || '', v2from: q.from2 || '', v2to: q.to2 || '', v2date: q.date2 || '', flErr: s.flErr || '',
+      fFrom: (e) => { q.from = e.target.value; }, fTo: (e) => { q.to = e.target.value; }, fDate: (e) => { q.date = e.target.value; }, fRet: (e) => { q.ret = e.target.value; },
+      fFrom2: (e) => { q.from2 = e.target.value; }, fTo2: (e) => { q.to2 = e.target.value; }, fDate2: (e) => { q.date2 = e.target.value; },
+      paxText: paxText + ' · ' + s.cabin, paxOpen: s.paxOpen, togglePax: () => this.setState({ paxOpen: !s.paxOpen }),
+      paxRows: [['ad', 'Adults', '12 years and over'], ['ch', 'Children', '2 to 11 years'], ['in', 'Infants', 'Under 2, on lap']].map(([k, label, hint]) => ({ label, hint, n: X[k], dec: setPax(k, -1), inc: setPax(k, 1) })),
+      cabins: ['Economy', 'Premium economy', 'Business', 'First'].map((c) => ({ label: c, cls: 'pill' + (s.cabin === c ? ' on' : ''), pick: () => this.setState({ cabin: c }) })),
+      openFlight: () => {
+        const kind = s.trip === 'return' ? 'Round trip' : s.trip === 'multi' ? 'Multi-city' : 'One way';
+        const code = (v, d) => { v = (v || d).trim(); const m = v.match(/\(([A-Za-z]{3})\)/); return m ? m[1].toUpperCase() : v.slice(0, 3).toUpperCase(); };
+        const to = q.to || 'Jeddah (JED)';
+        const ret = (q.ret || '').trim(), f2 = (q.from2 || '').trim(), t2 = (q.to2 || '').trim(), d2 = (q.date2 || '').trim();
+        if (s.trip === 'return' && !ret) return this.setState({ flErr: 'Add a return date for a round trip, or pick One way.' });
+        if (s.trip === 'multi' && (!f2 || !t2 || !d2)) return this.setState({ flErr: 'Fill the 2nd flight: from, to and date.' });
+        if (code(q.from, 'Karachi') === code(to, 'JED')) return this.setState({ flErr: 'From and To are the same place. Pick a different destination.' });
+        const mult = s.trip === 'return' ? 1.9 : s.trip === 'multi' ? 1.8 : 1;
+        const d1 = q.date || 'Your date';
+        const dateTxt = s.trip === 'return' ? d1 + ' → ' + ret : s.trip === 'multi' ? d1 + ' · ' + d2 : d1;
+        const a = code(q.from, 'Karachi'), b = code(to, 'JED');
+        const title = s.trip === 'return' ? a + ' ⇄ ' + b : s.trip === 'multi' ? a + ' → ' + b + ' + ' + code(f2, '') + ' → ' + code(t2, '') : a + ' → ' + b;
+        const dom = /lahore|lhe|islamabad|isb|peshawar|pew|quetta|uet|multan|mux|faisalabad|lyp|sialkot|skt|karachi|khi/i.test(to);
+        const base = dom
+          ? [['PK', '07:00', 115, 0, 21500], ['PA', '09:30', 110, 0, 19800], ['PF', '13:15', 115, 0, 19200], ['9P', '16:40', 110, 0, 18600], ['ER', '20:05', 115, 0, 20400], ['PK', '22:30', 120, 0, 22100]]
+          : [['PK', '03:15', 260, 0, 98000], ['SV', '05:40', 250, 0, 104000], ['FZ', '09:20', 335, 1, 86500], ['EK', '11:50', 330, 1, 95500], ['QR', '18:30', 420, 1, 91000], ['G9', '21:10', 300, 1, 83000]];
+        const list = base.map(([al, dep, mins, stops, price], id) => ({ id, al, dep, mins, stops, price: Math.round(price * mult) }));
+        this.setState({ flErr: '', paxOpen: false, res: { title, from: a, to: b, date: dateTxt, kind, pax: paxText, cabin: s.cabin, list }, fStops: null, fTime: null, fAir: [], sort: 'rec', openF: -1 });
+        setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 60);
+      },
+      faqs: FAQS.map(([q2, a]) => ({ q: q2, a })),
+      ref: s.ref,
+      stOpen: !!s.st, stEmail: s.stStep === 'email', sfCode: s.stStep === 'code', stDone: s.stStep === 'done', stMail: s.stMail, sfErr: s.sfErr,
+      openStaff: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ st: true, stStep: 'email', sfErr: '' }); }, closeStaff: () => this.setState({ st: null }),
+      stMailIn: (e) => { this.sm = this.sm || {}; this.sm.e = e.target.value; }, stCodeIn: (e) => { this.sm = this.sm || {}; this.sm.c = e.target.value; },
+      stSend: () => { const m = ((this.sm || {}).e || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return this.setState({ sfErr: 'Enter a valid email.' }); this.setState({ stStep: 'code', stMail: m, sfErr: '' }); },
+      stVerify: () => { if (!/^\d{6}$/.test(((this.sm || {}).c || '').trim())) return this.setState({ sfErr: 'Enter the 6-digit code.' }); this.setState({ stStep: 'done', sfErr: '' }); },
+      acctOpen: !!s.acct, acctEmail: s.acctStep === 'email', acctCode: s.acctStep === 'code', acctIn: s.acctStep === 'in', acctMail: s.acctMail, acctErr: s.acctErr,
+      acctTitle: s.acctStep === 'in' ? 'My account' : 'Sign in with your email', acctLabel: s.user ? 'My account' : 'Sign in',
+      openAcct: () => this.setState({ acct: true, acctErr: '', acctStep: s.user ? 'in' : 'email' }), closeAcct: () => this.setState({ acct: null }),
+      aEmail: (e) => { this.a = this.a || {}; this.a.email = e.target.value; }, aCode: (e) => { this.a = this.a || {}; this.a.code = e.target.value; },
+      aSend: () => { const m = ((this.a || {}).email || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return this.setState({ acctErr: 'Enter a valid email.' }); this.setState({ acctStep: 'code', acctMail: m, acctErr: '' }); },
+      aVerify: () => { if (!/^\d{6}$/.test(((this.a || {}).code || '').trim())) return this.setState({ acctErr: 'Enter the 6-digit code.' }); this.setState({ acctStep: 'in', user: true, acctErr: '' }); },
+      aOut: () => this.setState({ acctStep: 'email', user: false, acct: null, acctMail: '' }),
+      myRefs: s.refs.map((r) => ({ ref: r.ref, what: r.what || 'Booking request' })), noBook: !s.refs.length,
+      openTrack: () => this.setState({ track: true, tFound: '', tMsg: '' }), closeTrack: () => this.setState({ track: false }), trackOpen: s.track,
+      tRef: (e) => { this.t.ref = e.target.value; }, tPhone: (e) => { this.t.phone = e.target.value; },
+      check: () => { const r = (this.t.ref || '').trim().toUpperCase(), p = (this.t.phone || '').replace(/\D/g, '').slice(-10); const hit = s.refs.find((x) => x.ref === r && x.phone === p); this.setState(hit ? { tFound: r, tMsg: '' } : { tFound: '', tMsg: 'No request found with that reference and mobile number. Check both and try again.' }); },
+      tFound: !!s.tFound, tRefShown: s.tFound, tMsg: s.tMsg,
+      openSearch: () => { const bits = T.fields.map(([l]) => this.q[l] ? l + ': ' + this.q[l] : '').filter(Boolean).join(' · '); this.open(T.label, T.go, bits || 'Tell us your dates and number of travellers.'); },
+      openGeneral: () => this.open('Booking', 'Ask for a price', 'Tell us where, when and how many people.'),
+      openCompany: () => this.open('Company travel', 'Ask for a company proposal', 'Company name, number of travellers per year, usual routes.'),
+      openGroup: () => this.open('Group travel', 'Ask for group rates', 'Groups of 10 or more: companies, students, delegations, Umrah groups.'),
+      rows: ROWS.map((r) => ({ ...r, open: map({ service: r.name, title: r.cta, summary: 'We need: ' + r.need + '.' }) })),
+      pkgs: PKGS.map((p) => ({ ...p, open: map({ service: p.kind, title: p.title, summary: p.where + ' · ' + p.price + ' per person' }) })),
+      modalOpen: !!s.modal, notSent: !s.sent, sent: s.sent,
+      mService: m.service || '', mTitle: m.title || '', mSummary: m.summary || '', err: s.err,
+      setName: (e) => { this.f.name = e.target.value; }, setPhone: (e) => { this.f.phone = e.target.value; }, setDetails: (e) => { this.f.details = e.target.value; },
+      send: () => { const n = (this.f.name || '').trim(), ph = (this.f.phone || '').replace(/\D/g, ''); if (!n) return this.setState({ err: 'Please add your name.' }); if (ph.length < 10) return this.setState({ err: 'Please add a mobile number we can WhatsApp.' }); const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let ref = 'TT-'; for (let i = 0; i < 6; i++) ref += A[Math.floor(Math.random() * A.length)]; this.setState({ sent: true, err: '', ref, refs: [...s.refs, { ref, phone: ph.slice(-10), what: (m.title || 'Request') + (m.summary ? ' · ' + m.summary : '') }] }); },
+      close: () => this.setState({ modal: null, sent: false }),
+      name: this.f.name || '', phone: this.f.phone || '', waLink: wa,
+      lp: '#', lt: '#', lr: '#', ld: '#'
+    };
+  }
+}
+</script>
+</body>
+</html>
