@@ -155,6 +155,14 @@ function filterBar(name, statuses, rows) {
 }
 const filtered = (name, rows) => rows.filter((r) => filters[name] === 'all' || r.status === filters[name]);
 
+// Booking money by stage, from the bookings loaded (the newest 200).
+function moneyTotals(rows) {
+  return el('div', { className: 'summary' }, ...[['Confirmed', 'confirmed'], ['Receipts to check', 'payment_review'], ['Awaiting payment', 'pending_payment']].map(([label, status]) => {
+    const total = rows.filter((r) => r.status === status).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+    return el('div', {}, el('b', {}, 'PKR ' + total.toLocaleString('en-PK')), el('span', {}, label));
+  }));
+}
+
 function requestCard(row) {
   const status = choose(REQUEST_STATUS, row.status, { ariaLabel: 'Status' });
   const digits = String(row.phone || '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92');
@@ -254,6 +262,7 @@ const views = {
     const tools = { db, change, log, run, redraw: draw, token };
     const shown = filtered('bookings', rows);
     box.replaceChildren(
+      moneyTotals(rows),
       filterBar('bookings', BOOKING_STATUS, rows),
       offersReady ? '' : el('p', { className: 'note' }, 'To send flight options and e-tickets, run database/booking-offers.sql in Supabase.'),
       ...(shown.length ? shown.map((b) => staffBookingCard(b, offers.find((o) => o.booking_id === b.id) || null, offersReady, lastInstructions, tools))

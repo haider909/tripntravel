@@ -4,6 +4,27 @@ import { checkFile, upload, download } from './files.js';
 
 const STATUSES = ['quote_requested', 'pending_payment', 'payment_review', 'confirmed', 'cancelled'];
 
+// A whole-rupee box that shows commas while typing. Read it with amountOf().
+const amountOf = (input) => Number(input.value.replace(/\D/g, ''));
+const withCommas = (text) => {
+  const digits = String(text).split('.')[0].replace(/\D/g, '');
+  return digits ? Number(digits).toLocaleString('en-US') : '';
+};
+function moneyInput(value) {
+  const input = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', value: withCommas(value) });
+  // No decimals: otherwise "1500.50" would turn into 150,050.
+  input.addEventListener('beforeinput', (e) => { if (e.data === '.') e.preventDefault(); });
+  input.addEventListener('input', () => {
+    // Keep the cursor after the same digit once commas move.
+    const before = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+    input.value = withCommas(input.value);
+    let at = 0;
+    for (let seen = 0; at < input.value.length && seen < before; at++) if (/\d/.test(input.value[at])) seen++;
+    input.setSelectionRange(at, at);
+  });
+  return input;
+}
+
 // tools: { change, db, log, run, redraw, token() }. offer is null until one is saved;
 // offersReady is false until database/booking-offers.sql has been run.
 export function staffBookingCard(booking, offer, offersReady, lastInstructions, tools) {
@@ -20,7 +41,17 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
 
   const status = el('select', { ariaLabel: 'Status' }, ...STATUSES.map((s) => el('option', { value: s }, s.replace(/_/g, ' '))));
   status.value = booking.status;
-  const price = el('input', { type: 'number', min: 0, value: booking.amount });
+  const price = moneyInput(booking.amount);
+  // The price is the total for the whole booking. This updates as it is typed.
+  const sum = el('p', { className: 'note' });
+  const pkr = (n) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
+  const calculate = () => {
+    const total = amountOf(price);
+    const people = Math.max(1, booking.travellers);
+    sum.textContent = `Total ${pkr(total)}` + (people > 1 ? ` · ${pkr(total / people)} per traveller (${people})` : '');
+  };
+  price.addEventListener('input', calculate);
+  calculate();
 
   const parts = [
     el('h3', {}, `${booking.ref} · ${booking.product_title}`),
@@ -36,7 +67,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
   if (offersReady && ['quote_requested', 'pending_payment'].includes(booking.status)) {
     const rows = [0, 1, 2].map((i) => ({
       text: el('textarea', { rows: 2, maxLength: 300, value: offer?.options?.[i]?.text || '', placeholder: 'Airline, flight, times, baggage' }),
-      price: el('input', { type: 'number', min: 1, value: offer?.options?.[i]?.price || '' }),
+      price: moneyInput(offer?.options?.[i]?.price || ''),
     }));
     const instructions = el('textarea', { rows: 3, maxLength: 600, value: offer?.payment_instructions || lastInstructions, placeholder: 'Bank name, account title, account number' });
     parts.push(el('details', { className: 'staff-offer', open: !offer },
@@ -44,7 +75,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
       ...rows.map((r, i) => el('div', { className: 'offer-edit' }, el('label', {}, `Option ${i + 1}`, r.text), el('label', {}, 'Total price (PKR)', r.price))),
       el('label', {}, 'How to pay (shown to this customer only)', instructions),
       button('Send options to customer', () => run(async () => {
-        const options = rows.filter((r) => r.text.value.trim() || r.price.value).map((r) => ({ text: r.text.value.trim(), price: Math.round(Number(r.price.value)) }));
+        const options = rows.filter((r) => r.text.value.trim() || r.price.value).map((r) => ({ text: r.text.value.trim(), price: amountOf(r.price) }));
         if (!options.length || options.some((o) => !o.text || !(o.price > 0))) throw new Error('Each option needs a description and a price.');
         await saveOffer({ options, payment_instructions: instructions.value.trim(), chosen: null });
         // New options replace any earlier choice.
@@ -73,10 +104,10 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
     el('label', {}, 'Status', status),
     el('label', {}, 'Price (PKR)', price),
     button('Save', () => run(async () => {
-      await update({ status: status.value, amount: Math.max(0, Math.round(Number(price.value))) });
+      await update({ status: status.value, amount: amountOf(price) });
       await log('booking status: ' + status.value, booking.ref);
       await redraw();
-    }))));
+    }))), sum);
 
   return el('article', { className: 'box' }, ...parts);
 }
