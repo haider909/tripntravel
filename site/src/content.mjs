@@ -21,8 +21,8 @@ const ur = '<span class="ur" lang="ur" dir="rtl">اردو</span>';
 
 const ask = (label, message, cls = 'btn') => `<a class="${cls}" href="${SITE.wa('Salam TripnTravel. ' + message)}">${label}</a>`;
 
-const cards = (items) => `<div class="grid">${items.map(([title, text, href, link]) => `
-<div class="box"><h3>${title}</h3><p>${text}</p>${href ? `<a class="more" href="${href}">${link} →</a>` : ''}</div>`).join('')}
+const cards = (items) => `<div class="grid">${items.map(([title, text, href, link, picture = '']) => `
+<div class="box">${picture}<h3>${title}</h3><p>${text}</p>${href ? `<a class="more" href="${href}">${link} →</a>` : ''}</div>`).join('')}
 </div>`;
 
 const section = (heading, inner, cls = '') => `<section class="sec ${cls}"><div class="wrap"><h2>${heading}</h2>${inner}</div></section>`;
@@ -281,6 +281,9 @@ export function packageSection(pagePath, packages) {
     `<b>From PKR ${Number(p.price).toLocaleString('en-PK')}</b><br>${clean([p.location, p.duration].filter(Boolean).join(' · '))}<br>${clean((p.includes || []).join(', '))}`,
     clean(SITE.wa(`Salam TripnTravel. I am interested in the package: ${p.title}.`)),
     'Ask about this package',
+    // Only pictures uploaded through the staff portal are shown.
+    p.image_url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/')
+      ? `<img class="package-pic" src="${clean(p.image_url)}" alt="${clean(p.title)}" width="800" height="500" loading="lazy">` : '',
   ]))}`);
 }
 

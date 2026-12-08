@@ -27,7 +27,7 @@ const NAV = [
 const MODULES = {
   'book.js': ['trip.js', 'supabase.js', 'config.js', 'auth.js'],
   'account.js': ['supabase.js', 'config.js', 'auth.js', 'my-booking.js', 'files.js'],
-  'portal.js': ['supabase.js', 'config.js', 'staff-booking.js', 'files.js', 'portal-chat.js'],
+  'portal.js': ['supabase.js', 'config.js', 'package-picture.js', 'staff-booking.js', 'files.js', 'portal-chat.js'],
   'track.js': ['supabase.js', 'config.js'],
 };
 
@@ -131,7 +131,7 @@ ${/data-places=|type="date"/.test(page.body) ? '<script src="/places.js" defer><
 <div class="topbar"><div class="wrap"><a href="/account/" rel="nofollow" data-account>Sign in</a><a href="/track/" rel="nofollow">Track request</a><a href="/admin/" rel="nofollow">Staff portal</a></div></div>
 <header class="head">
 <div class="wrap head-in">
-<a class="logo" href="/"><img src="/img/logo.webp" width="139" height="44" alt="TripnTravel.pk home"></a>
+<a class="logo" href="${page === PORTAL ? '/admin/' : '/'}"><img src="/img/logo.webp" width="139" height="44" alt="${page === PORTAL ? 'Staff portal home' : 'TripnTravel.pk home'}"></a>
 <nav class="nav" aria-label="Main">${nav}</nav>
 <div class="cta"><a class="btn ghost" href="tel:+${SITE.phoneDigits}">Call</a><a class="btn" href="${SITE.wa('Salam TripnTravel. I would like a price.')}">WhatsApp us</a></div>
 </div>
@@ -154,7 +154,7 @@ ${page.path === '/contact/' ? '' : `<div><b>Contact</b><span>${esc(SITE.address)
 }
 
 // Active packages are read from Supabase at build time, so they are part of the page for search engines.
-const res = await fetch(`${SITE.supabaseUrl}/rest/v1/products?select=type,title,location,duration,price,includes&active=eq.true&order=price`, { headers: { apikey: SITE.supabaseKey } });
+const res = await fetch(`${SITE.supabaseUrl}/rest/v1/products?select=type,title,location,duration,price,includes,image_url&active=eq.true&order=price`, { headers: { apikey: SITE.supabaseKey } });
 if (!res.ok) throw new Error(`Could not read packages from Supabase (${res.status}).`);
 const packages = await res.json();
 
@@ -234,5 +234,5 @@ ${ALL.map((p) => `<url><loc>${SITE.url}${p.path}</loc></url>`).join('\n')}
 </urlset>
 `);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['styles.css', 'places.js', 'app.js', 'supabase.js', 'portal.js', 'track.js', 'book.js', 'trip.js', 'auth.js', 'account.js', 'files.js', 'my-booking.js', 'staff-booking.js', 'portal-chat.js', 'package-picture.js']) await fs.copyFile(path.join(root, 'src', f), path.join(dist, f));
 console.log(`Built ${ALL.length} pages into ${dist}`);

@@ -31,7 +31,9 @@ staff check the money arrived and upload the e-ticket > customer downloads it.
 
 ## Database scripts (`database/`)
 
-All four were run on the live project on 2026-12-08. Do not run them again there.
+The first four below were run on the live project on 2026-12-08. Do not run them again there.
+Also applied there: `lead-fields.sql`, `staff-positions.sql`, `profiles.sql` and `auto-tasks.sql`.
+`staff-list.sql` is a template to fill in when adding staff.
 For a new Supabase project they also need the base tables, which are not included here.
 
 | File | What it does |

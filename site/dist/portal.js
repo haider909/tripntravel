@@ -1,7 +1,8 @@
 // Staff portal on Supabase: requests, bookings, packages, tasks and chat.
 // Only accounts with profiles.is_admin = true can read or change anything (enforced by the database).
 import { request, el, button } from './supabase.js';
-import { staffBookingCard } from './staff-booking.js';
+import { staffBookingCard, moneyInput, amountOf } from './staff-booking.js';
+import { uploadPicture } from './package-picture.js';
 import { chatView, startChat, stopChat } from './portal-chat.js';
 
 const app = document.getElementById('portal');
@@ -13,6 +14,7 @@ let tab = sessionStorage.getItem(TAB_KEY) || 'requests';
 let timer = null;
 const filters = { requests: 'all', bookings: 'all' };
 let editing = null; // package being edited: its id, 'new', or null
+let opened = null; // reference of the booking or request opened from a task, or null
 
 const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'];
 const BOOKING_STATUS = ['quote_requested', 'pending_payment', 'payment_review', 'confirmed', 'cancelled'];
@@ -38,6 +40,9 @@ function keep(data) {
 }
 
 function leave() {
+  // The next person to sign in on this computer starts with nothing open.
+  opened = null;
+  editing = null;
   clearInterval(watcher);
   watcher = null;
   document.querySelector('.alert-toast')?.remove();
@@ -139,9 +144,28 @@ function signIn() {
 
 async function signOut() {
   leave();
-  await request('/auth/v1/logout', { method: 'POST', token: session.token }).catch(() => {});
+  // Only this browser: other devices and a customer sign-in stay signed in.
+  await request('/auth/v1/logout?scope=local', { method: 'POST', token: session.token }).catch(() => {});
   keep(null);
   signIn();
+}
+
+// Which automatic tasks are finished once a booking or request reaches a stage.
+const FINISHED = {
+  options_sent: ['Send price'],
+  quoted: ['Contact customer'],
+  paid: ['Contact customer'],
+  completed: ['Contact customer'],
+  pending_payment: ['Send price', 'Send bank details', 'Check payment'],
+  payment_review: ['Send price', 'Send bank details'],
+  confirmed: ['Send price', 'Send bank details', 'Check payment'],
+  cancelled: ['Send price', 'Send bank details', 'Check payment', 'Contact customer'],
+};
+async function finishTasks(ref, stage) {
+  if (!ref || !FINISHED[stage]) return;
+  const titles = FINISHED[stage].map((what) => `"${what}: ${ref}"`).join(',');
+  // The booking is already saved, so a task problem is not reported as a failed save.
+  await db(`staff_tasks?status=neq.done&created_by=eq.automatic&title=in.(${encodeURIComponent(titles)})`, { method: 'PATCH', body: { status: 'done' } }).catch(() => {});
 }
 
 // Status buttons above a list, with a count on each.
@@ -176,12 +200,25 @@ function requestCard(row) {
       button('Save status', () => run(async () => {
         await change('quote_requests?id=eq.' + row.id, 'PATCH', { status: status.value });
         await log('quote_requests status: ' + status.value, row.ref);
+        await finishTasks(row.ref, status.value);
         await draw();
       }))));
 }
 
 function packageForm(p) {
   const close = () => { editing = null; return run(draw); };
+  const price = moneyInput(p.price || '');
+  price.required = true;
+  const picture = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+  const preview = el('img', { className: 'package-pic', alt: 'Package picture', hidden: !p.image_url, src: p.image_url || '' });
+  const remove = el('input', { type: 'checkbox' });
+  picture.onchange = () => {
+    URL.revokeObjectURL(preview.src);
+    const file = picture.files[0];
+    preview.src = file ? URL.createObjectURL(file) : p.image_url || '';
+    preview.hidden = !file && !p.image_url;
+    remove.checked = false;
+  };
   return onSubmit(el('form', { className: 'box editor' },
     el('h3', {}, p.id ? 'Edit package' : 'New package'),
     el('div', { className: 'fields' },
@@ -189,15 +226,21 @@ function packageForm(p) {
       field('Name', { name: 'title', value: p.title || '', required: true }),
       field('Location', { name: 'location', value: p.location || '' }),
       field('Duration', { name: 'duration', value: p.duration || '', placeholder: '15 days' }),
-      field('Price per person (PKR)', { name: 'price', type: 'number', min: 1, value: p.price || '', required: true })),
+      el('label', {}, 'Price per person (PKR)', price)),
     field('What is included (separate with commas)', { name: 'includes', value: (p.includes || []).join(', ') }),
+    el('label', {}, 'Picture (JPG, PNG or WebP, wide photos look best)', picture),
+    preview,
+    p.image_url ? el('label', { className: 'check' }, remove, 'Remove this picture') : '',
     el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'active', checked: Boolean(p.active) }), 'Show to customers (website updates at the next build)'),
     el('div', { className: 'row' }, el('button', { className: 'btn' }, p.id ? 'Save changes' : 'Add package'), button('Cancel', close, 'btn ghost')),
   ), async (v) => {
     const body = {
       type: v.get('type'), title: v.get('title').trim(), location: v.get('location').trim(), duration: v.get('duration').trim(),
-      price: Math.round(Number(v.get('price'))), includes: v.get('includes').split(',').map((s) => s.trim()).filter(Boolean), active: v.has('active'),
+      price: amountOf(price), includes: v.get('includes').split(',').map((s) => s.trim()).filter(Boolean), active: v.has('active'),
     };
+    if (!(body.price > 0)) throw new Error('Enter a price above zero.');
+    if (picture.files[0]) body.image_url = await uploadPicture(token, picture.files[0]);
+    else if (remove.checked) body.image_url = null;
     await change(p.id ? 'products?id=eq.' + p.id : 'products', p.id ? 'PATCH' : 'POST', body);
     await log('package saved: ' + body.title);
     editing = null;
@@ -205,30 +248,68 @@ function packageForm(p) {
   });
 }
 
+// Line icons drawn in the button's text colour.
+const ICONS = {
+  edit: 'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  delete: 'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v5 M14 11v5',
+};
+// The label is read aloud by screen readers and shown when the mouse rests on the icon.
+function iconButton(name, label, onclick, cls) {
+  const b = button('', onclick, 'icon-btn ' + cls);
+  const draw24 = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    return node;
+  };
+  const svg = draw24('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+  svg.append(draw24('path', { d: ICONS[name] }));
+  b.append(svg);
+  b.title = label.split(' ')[0];
+  b.ariaLabel = label;
+  return b;
+}
+
 function packageCard(p) {
+  // The badge shows the state; on hover or keyboard focus it offers the change.
+  const toggle = button('', () => run(async () => {
+    await change('products?id=eq.' + p.id, 'PATCH', { active: !p.active });
+    await log(`package ${p.active ? 'hidden' : 'shown'}: ${p.title}`);
+    await draw();
+  }), p.active ? 'badge toggle' : 'badge off toggle');
+  toggle.append(el('span', { className: 'now' }, p.active ? 'Showing' : 'Hidden'), el('span', { className: 'next' }, p.active ? 'Hide' : 'Show'));
+  toggle.ariaLabel = `${p.active ? 'Showing. Hide' : 'Hidden. Show'} ${p.title}`;
   return el('article', { className: 'box' },
-    el('div', { className: 'card-head' }, el('h3', {}, p.title), el('span', { className: p.active ? 'badge' : 'badge off' }, p.active ? 'Showing' : 'Hidden')),
+    p.image_url ? el('img', { className: 'package-pic', src: p.image_url, alt: p.title, loading: 'lazy' }) : '',
+    el('div', { className: 'card-head' }, el('h3', {}, p.title), toggle),
     el('p', {}, el('b', {}, 'PKR ' + Number(p.price).toLocaleString('en-PK')), ' per person'),
     el('p', { className: 'note' }, [capital(p.type), p.location, p.duration].filter(Boolean).join(' · ')),
     el('p', {}, (p.includes || []).join(', ')),
     el('div', { className: 'row' },
-      button('Edit', () => { editing = p.id; return run(draw); }),
-      button(p.active ? 'Hide' : 'Show', () => run(async () => {
-        await change('products?id=eq.' + p.id, 'PATCH', { active: !p.active });
-        await log(`package ${p.active ? 'hidden' : 'shown'}: ${p.title}`);
-        await draw();
-      }), 'btn ghost'),
-      button('Delete', () => confirm(`Delete "${p.title}"?`) && run(async () => {
+      iconButton('edit', `Edit ${p.title}`, () => { editing = p.id; return run(draw); }, 'edit'),
+      iconButton('delete', `Delete ${p.title}`, () => confirm(`Delete "${p.title}"?`) && run(async () => {
         await change('products?id=eq.' + p.id, 'DELETE');
         await log('package deleted: ' + p.title);
         await draw();
-      }), 'btn ghost')));
+      }), 'delete')));
 }
 
 function taskCard(t) {
   const today = new Date().toLocaleDateString('en-CA');
   const late = t.due && t.due < today && t.status !== 'done';
-  const move = (status) => run(async () => { await change('staff_tasks?id=eq.' + t.id, 'PATCH', { status }); await draw(); });
+  const move = (status) => run(async () => {
+    if (status === 'done' && t.title.startsWith('Send price: ') && /^TT-[A-Z0-9]{6}$/.test(t.ref)) {
+      const [booking] = await db('bookings?select=id,status&ref=eq.' + t.ref);
+      const offers = booking?.status === 'quote_requested' ? await db('booking_offers?select=options&booking_id=eq.' + booking.id).catch(() => []) : null;
+      if (offers && !offers[0]?.options?.length
+        && !confirm('No price has been sent for this booking, so it stays on the Bookings badge. Mark the task done anyway?')) return;
+    }
+    await change('staff_tasks?id=eq.' + t.id, 'PATCH', { status });
+    // Close the booking opened from this task.
+    if (status === 'done' && opened && t.title.includes(opened)) opened = null;
+    await draw();
+  });
+  // Automatic tasks store the reference; a typed task may only mention it in the title.
+  const ref = /TT-[A-Z0-9]{6}/.exec(`${t.ref || ''} ${t.title}`.toUpperCase())?.[0];
   return el('article', { className: 'task' },
     el('b', {}, t.title),
     el('div', { className: 'task-meta' },
@@ -236,8 +317,33 @@ function taskCard(t) {
       t.assignee ? el('span', {}, t.assignee.split('@')[0]) : '',
       t.due ? el('span', { className: late ? 'late' : '' }, (late ? 'Overdue ' : 'Due ') + t.due) : ''),
     el('div', { className: 'row' },
+      ref ? button('Do it', () => { opened = ref; return run(draw); }, 'chip') : '',
       ...TASK_COLUMNS.filter(([id]) => id !== t.status).map(([id, label]) => button('→ ' + label, () => move(id), 'chip')),
-      button('Delete', () => confirm('Delete this task?') && run(async () => { await change('staff_tasks?id=eq.' + t.id, 'DELETE'); await draw(); }), 'textlink')));
+      iconButton('delete', 'Delete task', () => confirm('Delete this task?') && run(async () => { await change('staff_tasks?id=eq.' + t.id, 'DELETE'); await draw(); }), 'delete small')));
+}
+
+// Offers are missing until database/booking-offers.sql has been run.
+async function loadOffers() {
+  try {
+    const offers = await db('booking_offers?select=*&order=updated_at.desc&limit=500');
+    return { offers, offersReady: true, lastInstructions: offers.find((o) => o.payment_instructions)?.payment_instructions || '' };
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    return { offers: [], offersReady: false, lastInstructions: '' };
+  }
+}
+const bookingFor = (b, { offers, offersReady, lastInstructions }) =>
+  staffBookingCard(b, offers.find((o) => o.booking_id === b.id) || null, offersReady, lastInstructions, { db, change, log, run, redraw: draw, token, finishTasks });
+
+// The booking or request a task is about, so the work can be done without leaving Tasks.
+async function openedWork() {
+  const [[booking], [enquiry]] = await Promise.all([
+    db('bookings?select=*&ref=eq.' + opened),
+    db('quote_requests?select=*&ref=eq.' + opened),
+  ]);
+  return el('section', { className: 'stack opened-work' },
+    el('div', { className: 'toolbar' }, el('b', {}, 'Working on ' + opened), button('Close', () => { opened = null; return run(draw); }, 'btn ghost')),
+    booking ? bookingFor(booking, await loadOffers()) : enquiry ? requestCard(enquiry) : empty('No booking or request has this reference.'));
 }
 
 const views = {
@@ -250,22 +356,13 @@ const views = {
 
   async bookings(box) {
     const rows = await db('bookings?select=*&order=created_at.desc&limit=200');
-    let offers = [];
-    let offersReady = true;
-    try {
-      offers = await db('booking_offers?select=*&order=updated_at.desc&limit=500');
-    } catch (e) {
-      if (e.status !== 404) throw e;
-      offersReady = false;
-    }
-    const lastInstructions = offers.find((o) => o.payment_instructions)?.payment_instructions || '';
-    const tools = { db, change, log, run, redraw: draw, token };
+    const offerData = await loadOffers();
     const shown = filtered('bookings', rows);
     box.replaceChildren(
       moneyTotals(rows),
       filterBar('bookings', BOOKING_STATUS, rows),
-      offersReady ? '' : el('p', { className: 'note' }, 'To send flight options and e-tickets, run database/booking-offers.sql in Supabase.'),
-      ...(shown.length ? shown.map((b) => staffBookingCard(b, offers.find((o) => o.booking_id === b.id) || null, offersReady, lastInstructions, tools))
+      offerData.offersReady ? '' : el('p', { className: 'note' }, 'To send flight options and e-tickets, run database/booking-offers.sql in Supabase.'),
+      ...(shown.length ? shown.map((b) => bookingFor(b, offerData))
         : [empty(rows.length ? 'No bookings with this status.' : 'No bookings yet. Requests from signed-in customers appear here.')]));
   },
 
@@ -297,12 +394,14 @@ const views = {
       await change('staff_tasks', 'POST', { title: v.get('title').trim(), priority: v.get('priority'), assignee: v.get('assignee'), due: v.get('due'), created_by: session.email });
       await draw();
     });
-    box.replaceChildren(add, el('div', { className: 'board' }, ...TASK_COLUMNS.map(([id, label]) => {
+    const work = opened ? await openedWork() : '';
+    box.replaceChildren(add, work, el('div', { className: 'board' }, ...TASK_COLUMNS.map(([id, label]) => {
       const mine = rows.filter((t) => t.status === id);
       return el('section', { className: 'column ' + id },
         el('h3', {}, `${label} (${mine.length})`),
         ...(mine.length ? mine.map(taskCard) : [empty('Nothing here.')]));
     })));
+    if (work) work.scrollIntoView({ block: 'nearest' });
   },
 
   async chat(box) {
@@ -333,7 +432,7 @@ async function draw() {
   sessionStorage.setItem(TAB_KEY, tab);
   const box = el('div', { className: 'stack' });
   const tabs = Object.keys(views).map((name) => {
-    const b = button(capital(name), () => { tab = name; editing = null; return run(draw); }, 'portal-tab');
+    const b = button(capital(name), () => { tab = name; editing = null; opened = null; return run(draw); }, 'portal-tab');
     b.dataset.tab = name;
     if (name === tab) b.setAttribute('aria-current', 'page');
     return b;
@@ -366,6 +465,18 @@ async function boot() {
   check();
   watcher = setInterval(check, 30000);
 }
+
+// The logo is the portal's home button: back to the first tab, without reloading.
+document.querySelector('.head .logo').addEventListener('click', (e) => {
+  // Signed out, or opening in a new tab: let the link work as usual.
+  if (!app.querySelector('.portal-bar') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  tab = 'requests';
+  editing = null;
+  opened = null;
+  window.scrollTo({ top: 0 });
+  run(draw);
+});
 
 if (session) run(boot).then(() => { if (!app.children.length) signIn(); });
 else signIn();

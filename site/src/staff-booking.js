@@ -5,12 +5,12 @@ import { checkFile, upload, download } from './files.js';
 const STATUSES = ['quote_requested', 'pending_payment', 'payment_review', 'confirmed', 'cancelled'];
 
 // A whole-rupee box that shows commas while typing. Read it with amountOf().
-const amountOf = (input) => Number(input.value.replace(/\D/g, ''));
+export const amountOf = (input) => Number(input.value.replace(/\D/g, ''));
 const withCommas = (text) => {
   const digits = String(text).split('.')[0].replace(/\D/g, '');
   return digits ? Number(digits).toLocaleString('en-US') : '';
 };
-function moneyInput(value) {
+export function moneyInput(value) {
   const input = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', value: withCommas(value), maxLength: 11 }); // up to 999,999,999
   // No decimals: otherwise "1500.50" would turn into 150,050.
   input.addEventListener('beforeinput', (e) => { if (e.data === '.') e.preventDefault(); });
@@ -81,6 +81,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
         // New options replace any earlier choice.
         await update({ status: 'quote_requested', amount: 0 });
         await log('flight options sent', booking.ref);
+        await tools.finishTasks(booking.ref, 'options_sent');
         await redraw();
       }))));
   }
@@ -96,6 +97,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
         await saveOffer({ ticket_path: path });
         await update({ status: 'confirmed' });
         await log('e-ticket uploaded', booking.ref);
+        await tools.finishTasks(booking.ref, 'confirmed');
         await redraw();
       }))));
   }
@@ -106,6 +108,7 @@ export function staffBookingCard(booking, offer, offersReady, lastInstructions, 
     button('Save', () => run(async () => {
       await update({ status: status.value, amount: amountOf(price) });
       await log('booking status: ' + status.value, booking.ref);
+      await tools.finishTasks(booking.ref, status.value);
       await redraw();
     }))), sum);
 
