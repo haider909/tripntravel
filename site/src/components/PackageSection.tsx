@@ -66,6 +66,7 @@ export function PackageSection({
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only values are read after hydration to avoid a server/client mismatch
     setMounted(true);
     setToday(todayIso());
     if (mode === 'all') {

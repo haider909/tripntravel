@@ -38,6 +38,7 @@ function ThemeToggle() {
 
     const sync = () => setDark(checkDark());
     sync();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- theme is stored in the browser, so it is read after hydration
     setMounted(true);
 
     const onStorage = (e: StorageEvent) => {
@@ -98,6 +99,7 @@ function LangToggle() {
     } catch {
       // private browsing
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- language preference is stored in the browser, so it is read after hydration
     setUrdu(isUrdu);
     setMounted(true);
 
@@ -216,6 +218,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const moreRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- close the mobile menu when the route changes
     setMenuOpen(false);
   }, [normalizedPath]);
 

@@ -83,6 +83,7 @@ export function RequestBookingClient() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only values are read after hydration to avoid a server/client mismatch
     setToday(todayIso());
     let active = true;
 

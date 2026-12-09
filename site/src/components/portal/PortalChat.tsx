@@ -159,6 +159,7 @@ export function PortalChat({
     versionRef.current += 1;
     const v = versionRef.current;
     prevCountRef.current = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the thread when the conversation changes
     setLoadingRoom(true);
     setMessages([]);
     void run(() => refresh(other, v));
@@ -230,6 +231,7 @@ export function PortalChat({
   };
 
   const isOnline = (p: StaffPresenceRow) =>
+    // eslint-disable-next-line react-hooks/purity -- presence is relative to the current time
     Date.now() - new Date(p.last_seen).getTime() < 90000;
   const colleagues = people.filter((p) => p.email !== me);
 

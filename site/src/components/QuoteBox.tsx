@@ -134,6 +134,7 @@ export function QuoteBox() {
   const [recentFlights, setRecentFlights] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only values are read after hydration to avoid a server/client mismatch
     setToday(todayIso());
     setRecentFlights(readFlightsHistory());
   }, []);

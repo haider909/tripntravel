@@ -222,13 +222,17 @@ export function StaffPortal() {
   // Call overlay state
   const [callState, setCallState] = useState<CallState | null>(null);
   const callRef = useRef<CallState | null>(null);
-  callRef.current = callState;
+  useEffect(() => {
+    callRef.current = callState;
+  });
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
 
   const sessionRef = useRef<StaffSession | null>(null);
-  sessionRef.current = session;
+  useEffect(() => {
+    sessionRef.current = session;
+  });
   const knownAlertsRef = useRef<Set<string> | null>(null);
   const seenCallMsgsRef = useRef<Set<string>>(new Set());
   const firstCallCheckRef = useRef(true);
@@ -659,6 +663,7 @@ export function StaffPortal() {
   // Initial session load
   useEffect(() => {
     const savedTab = sessionStorage.getItem(TAB_KEY) as TabName | null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved tab and notification permission live in the browser, so they are read after hydration
     if (savedTab && TAB_NAMES.includes(savedTab)) setTab(savedTab);
     if (typeof window !== 'undefined' && 'Notification' in window) {
       setNotifPerm(Notification.permission);
@@ -684,6 +689,7 @@ export function StaffPortal() {
   useEffect(() => {
     if (!verifiedStaff || !session) return;
     sessionStorage.setItem(TAB_KEY, tab);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading a tab fetches data and flags loading state
     void run(() => loadTab(tab, openedRef));
   }, [verifiedStaff, session, tab, openedRef, loadTab, run]);
 

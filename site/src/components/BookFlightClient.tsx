@@ -68,9 +68,12 @@ export function BookFlightClient() {
   const progressRef = useRef<HTMLOListElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const tripRef = useRef<ValidatedTrip | null>(null);
-  tripRef.current = validatedTrip;
+  useEffect(() => {
+    tripRef.current = validatedTrip;
+  });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only values (today, session) are read after hydration
     setToday(todayIso());
     const syncAuth = () => setSignedInEmail(getCustomerSession()?.email ?? null);
     syncAuth();
@@ -93,6 +96,7 @@ export function BookFlightClient() {
     const qChildren = Number.parseInt(searchParams.get('children') || '', 10);
     const qInfants = Number.parseInt(searchParams.get('infants') || '', 10);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- prefill the form from the URL query when it changes
     if (qTrip === 'return' || qTrip === 'oneway') setTripType(qTrip);
     if (qFrom) setFrom(qFrom);
     if (qTo) setTo(qTo);
