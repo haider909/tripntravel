@@ -1,8 +1,14 @@
--- Emails customers about their requests and bookings, through the same Krosyn connector idea as email-alerts.sql.
--- Needs email-alerts.sql run first (for pg_net). Replace the two PASTE_ values in the Supabase SQL Editor only.
+-- Emails customers about their requests and bookings through a Krosyn connector.
+-- Needs pg_net (already on if email-alerts.sql was run). Nothing secret is stored in this file:
+-- after running it, add the connector URL and token once (see the end of this file).
+-- Until the URL is set, no email is sent and nothing else changes.
 -- Each email links to https://tripntravel.pk/notice/?e=<event>&ref=<ref> (a themed landing page).
 -- The e-ticket link is a 7 day signed link created by the staff portal when the ticket is uploaded.
 -- A mail problem must never stop a customer's request or a staff update, so every send is wrapped.
+
+create table if not exists public.mail_settings (key text primary key, value text not null);
+alter table public.mail_settings enable row level security;
+revoke all on public.mail_settings from anon, authenticated;
 
 create or replace function public.email_customer(
   p_to text, p_event text, p_ref text, p_note text default null, p_link text default null)
@@ -10,8 +16,11 @@ returns void language plpgsql security definer set search_path = public as $$
 declare
   v_subject text; v_head text; v_msg text; v_btn text := 'Open My account';
   v_url text := 'https://tripntravel.pk/notice/?e=' || p_event || '&ref=' || p_ref;
-  v_alert boolean;
+  v_alert boolean; v_mail_url text; v_mail_token text;
 begin
+  select value into v_mail_url from public.mail_settings where key = 'customer_mail_url';
+  select value into v_mail_token from public.mail_settings where key = 'customer_mail_token';
+  if v_mail_url is null or v_mail_url = '' then return; end if;
   if p_to is null or p_to !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return; end if;
   case p_event
     when 'received' then
@@ -54,8 +63,8 @@ begin
   v_alert := p_event in ('cancelled','refund_declined','flight_delayed','flight_cancelled','flight_changed');
   begin
     perform net.http_post(
-      url := 'PASTE_KROSYN_CUSTOMER_URL',
-      headers := jsonb_build_object('Content-Type', 'application/json', 'X-Secret-Token', 'PASTE_KROSYN_SECRET_TOKEN'),
+      url := v_mail_url,
+      headers := jsonb_build_object('Content-Type', 'application/json', 'X-Secret-Token', coalesce(v_mail_token, '')),
       body := jsonb_build_object('to', p_to, 'event', p_event, 'ref', p_ref, 'subject', v_subject,
         'headline', v_head, 'message', v_msg, 'button_text', v_btn, 'button_url', v_url,
         'label', case when v_alert then 'Important update' else 'TripnTravel update' end,
@@ -130,3 +139,12 @@ create trigger customer_mail_request_new after insert on public.quote_requests
   for each row execute function public.trg_request_customer_mail();
 create trigger customer_mail_request_update after update on public.quote_requests
   for each row execute function public.trg_request_customer_mail();
+
+-- Trigger functions are internal only.
+revoke all on function public.trg_booking_customer_mail() from public, anon, authenticated;
+revoke all on function public.trg_offer_customer_mail() from public, anon, authenticated;
+revoke all on function public.trg_request_customer_mail() from public, anon, authenticated;
+
+-- Turn emails on (run once in the SQL Editor with the real values; never save them in this file):
+-- insert into public.mail_settings values ('customer_mail_url', 'PASTE_KROSYN_CUSTOMER_URL'), ('customer_mail_token', 'PASTE_KROSYN_SECRET_TOKEN')
+--   on conflict (key) do update set value = excluded.value;

@@ -69,6 +69,10 @@ Every email links to the themed page `/notice/?e=<event>&ref=<ref>`, which shows
 The e-ticket link is a signed link that works for 7 days without signing in, and is created when staff upload the ticket. Anyone holding the link can open the ticket until it expires; customers can always download it from My account.
 Guests only get emails if they typed an email address. Local mode sends no emails.
 
+## E-tickets
+
+On a paid flight booking, staff fill in a short form (PNR, passengers, flights) under "Create the branded e-ticket". The site draws a TripnTravel A4 ticket in the browser, saves it as a PDF in the customer's private folder, confirms the booking and the confirmation email links to it. Uploading your own PDF or photo still works.
+
 ## Staff chat and calls
 
 Calls are one to one, ring only while the portal is open, and have no relay server, so some networks block them.

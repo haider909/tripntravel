@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { amountOf, withCommas } from '@/lib/supabase';
+import { ETicketBuilder } from './ETicketBuilder';
 import { MoneyInput } from './MoneyInput';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
@@ -58,6 +59,31 @@ export function StaffBookingCard({
 
   const updateBooking = (fields: Record<string, unknown>) =>
     tools.change(`bookings?id=eq.${booking.id}`, 'PATCH', fields);
+
+  // Stores the ticket, makes a 7 day download link for the email, and confirms the booking.
+  const publishTicket = async (file: Blob, ext: string) => {
+    const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
+    await uploadFile(await tools.token(), path, file);
+    await saveOffer({ ticket_path: path });
+    const link = await signedFileUrl(await tools.token(), path);
+    await updateBooking({
+      status: 'confirmed',
+      ...(link
+        ? {
+            details: {
+              ...(booking.details || {}),
+              ticket_link: {
+                url: link,
+                expires: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
+              },
+            },
+          }
+        : {}),
+    });
+    await tools.log('e-ticket uploaded', booking.ref);
+    await tools.finishTasks(booking.ref, 'confirmed');
+    await tools.redraw();
+  };
 
   const runBtn = (key: string, fn: () => Promise<void>) =>
     void tools.run(async () => {
@@ -197,10 +223,17 @@ export function StaffBookingCard({
 
       {offersReady && ['payment_review', 'confirmed'].includes(booking.status) ? (
         <div className="pay">
+          {booking.product_type === 'flight' ? (
+            <ETicketBuilder
+              booking={booking}
+              busy={busyAction !== null}
+              onPublish={(pdf) => publishTicket(pdf, 'pdf')}
+            />
+          ) : null}
           <label>
             {offer?.ticket_path
-              ? 'Replace the e-ticket'
-              : 'E-ticket (after you have checked the payment)'}
+              ? 'Or replace it with your own file'
+              : 'Or upload your own e-ticket file (after you have checked the payment)'}
             <input
               ref={ticketFileRef}
               type="file"
@@ -215,27 +248,7 @@ export function StaffBookingCard({
               runBtn('upload-ticket', async () => {
                 const file = ticketFileRef.current?.files?.[0];
                 const ext = checkFile(file);
-                const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
-                await uploadFile(await tools.token(), path, file!);
-                await saveOffer({ ticket_path: path });
-                const link = await signedFileUrl(await tools.token(), path);
-                await updateBooking({
-                  status: 'confirmed',
-                  ...(link
-                    ? {
-                        details: {
-                          ...(booking.details || {}),
-                          ticket_link: {
-                            url: link,
-                            expires: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
-                          },
-                        },
-                      }
-                    : {}),
-                });
-                await tools.log('e-ticket uploaded', booking.ref);
-                await tools.finishTasks(booking.ref, 'confirmed');
-                await tools.redraw();
+                await publishTicket(file!, ext);
               })
             }
           >
