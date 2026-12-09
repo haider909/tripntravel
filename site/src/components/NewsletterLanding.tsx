@@ -76,7 +76,7 @@ function FeaturedPackages({ ids }: { ids: string[] }) {
           ) : items.length === 0 ? (
             <p className="note">These packages are no longer available. See our current ones below.</p>
           ) : (
-            <div className="cards">
+            <div className="cards newsletter-cards">
               {items.map((p) => (
                 <article className="card" key={p.id}>
                   <p className="eyebrow">{p.type}</p>

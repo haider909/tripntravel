@@ -188,6 +188,13 @@ export const PAGE_META = {
     description:
       'Every current TripnTravel package in one place: Umrah, tours and visas from Karachi, with prices and departure dates.',
   },
+  featured: {
+    path: '/featured/',
+    crumb: 'Featured',
+    title: 'Featured Packages: Umrah, Tours, Visas | TripnTravel',
+    description:
+      "This month's featured TripnTravel packages from Karachi: Umrah, tours and visas with prices and departure dates.",
+  },
   corporate: {
     path: '/corporate-travel/',
     crumb: 'Company travel',

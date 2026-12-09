@@ -188,6 +188,7 @@ const MAIN_LINKS: Array<{
 ];
 
 const MORE_LINKS = [
+  { href: '/featured/', label: 'Featured' },
   { href: '/packages/', label: 'All packages' },
   { href: '/contact/', label: 'Contact' },
 ] as const;

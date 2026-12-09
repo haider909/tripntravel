@@ -892,3 +892,5 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .news-opt{display:flex;gap:10px;align-items:center;margin:6px 0}
 .news-opt input{width:auto}
 @media (max-width:560px){.news-row{flex-direction:column;max-width:none}}
+
+.newsletter-cards .card h2{font-size:20px;margin:6px 0 8px}

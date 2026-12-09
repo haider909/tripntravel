@@ -7,6 +7,7 @@ const INDEXED_PATHS = [
   '/umrah-packages/',
   '/visa-services/',
   '/tours/',
+  '/featured/',
   '/packages/',
   '/corporate-travel/',
   '/about/',
