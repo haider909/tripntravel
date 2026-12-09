@@ -9,6 +9,7 @@ import {
   asCustomer,
   getCustomerSession,
   keepCustomerSession,
+  offerToSavePassword,
   signOutCustomer,
   type AuthTokenResponse,
 } from '@/lib/auth';
@@ -240,8 +241,8 @@ export function AccountClient() {
     }
   };
 
-  const entered = async (data: AuthTokenResponse) => {
-    keepCustomerSession(data);
+  const entered = async (data: AuthTokenResponse, trust?: boolean) => {
+    keepCustomerSession(data, trust);
     if (safeNext) {
       window.location.assign(safeNext);
       return;
@@ -320,16 +321,24 @@ export function AccountClient() {
                       body: { email: v.get('email'), password: v.get('password') },
                     },
                   );
-                  await entered(data);
+                  offerToSavePassword(String(v.get('email') || ''), String(v.get('password') || ''));
+                  await entered(data, v.get('trust') === 'on');
                 })
               }
             >
               <h2>Welcome back</h2>
               <label>
                 Email
-                <input name="email" type="email" required autoComplete="email" />
+                <input name="email" type="email" required autoComplete="username" />
               </label>
               <RevealablePassword label="Password" name="password" required autoComplete="current-password" />
+              <label className="check">
+                <input type="checkbox" name="trust" defaultChecked />
+                <span>
+                  Trust this browser
+                  <small className="note">Stay signed in on this device. Untick on a shared computer.</small>
+                </span>
+              </label>
               <button type="button" className="textlink" onClick={() => switchView('forgot')}>
                 Forgot password?
               </button>

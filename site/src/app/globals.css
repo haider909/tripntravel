@@ -656,3 +656,25 @@ dialog.confirm::backdrop{background:rgba(0,0,0,.55)}
 /* Anchors and skip link must not land underneath the sticky header. */
 html{scroll-padding-top:84px}
 @media (max-width:760px){html{scroll-padding-top:12px}}
+
+/* "Trust this browser" row: whole row is the tap target, text stays readable on phones. */
+label.check{align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer;color:var(--text);font-weight:600}
+label.check input{flex:none;margin-top:2px;accent-color:var(--y)}
+label.check small{display:block;margin:2px 0 0;font-weight:400;color:var(--muted);font-size:13px;line-height:1.4}
+
+/* Phones: no empty gap under the packages heading, and the type chips show they scroll sideways. */
+@media (max-width:760px){
+  main:has(.type-filter) .hero p:has(>.btn){display:none}
+  .type-filter{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-inline-end:24px}
+}
+@media (max-width:760px){.hero+.sec:has(.type-filter){padding-top:14px}}
+
+/* Mobile menu: a full-width sheet under the header instead of a cramped list inside it.
+   One scroll area, 48px rows, and "Book now" is a normal last button that never covers a link. */
+@media (max-width:1199px){
+  .has-menu.open .head-in .nav{position:absolute;left:0;right:0;top:100%;z-index:25;margin:0;padding:8px 12px 14px;background:#fff;border-top:1px solid #E4E1D8;border-bottom:1px solid #E4E1D8;box-shadow:0 18px 30px rgba(0,0,0,.25);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain}
+  .has-menu .nav .main-link,.has-menu .nav .more-menu>div a{min-height:48px}
+}
+@media (max-width:640px){
+  .has-menu .nav .menu-book{position:static;margin-top:12px;justify-content:center;align-items:center;min-height:50px;border-radius:12px}
+}

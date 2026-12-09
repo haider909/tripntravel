@@ -26,31 +26,72 @@ export interface AuthTokenResponse {
 const CUSTOMER_KEY = 'tt-customer';
 const STAFF_KEY = 'tt-staff';
 
-export function getCustomerSession(): CustomerSession | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(CUSTOMER_KEY);
-    return raw ? (JSON.parse(raw) as CustomerSession) : null;
-  } catch {
-    return null;
+/**
+ * "Trust this browser": a trusted sign-in is kept in localStorage and survives closing the browser.
+ * An untrusted one lives in sessionStorage and ends with the tab. When `trust` is left out (token
+ * renewals), the session stays wherever it already is.
+ */
+function readStored<T>(key: string, order: Storage[]): T | null {
+  for (const store of order) {
+    try {
+      const raw = store.getItem(key);
+      if (raw) return JSON.parse(raw) as T;
+    } catch {
+      // storage blocked or corrupt value: try the next one
+    }
   }
+  return null;
 }
 
-export function keepCustomerSession(data: AuthTokenResponse | null): void {
+function writeStored(key: string, value: unknown, trust: boolean | undefined, defaultTrust: boolean): void {
+  const keptTrusted = localStorage.getItem(key) !== null;
+  const keptTab = sessionStorage.getItem(key) !== null;
+  const useLocal = trust ?? (keptTrusted ? true : keptTab ? false : defaultTrust);
+  (useLocal ? localStorage : sessionStorage).setItem(key, JSON.stringify(value));
+  (useLocal ? sessionStorage : localStorage).removeItem(key);
+}
+
+function clearStored(key: string): void {
+  localStorage.removeItem(key);
+  sessionStorage.removeItem(key);
+}
+
+export function getCustomerSession(): CustomerSession | null {
+  if (typeof window === 'undefined') return null;
+  return readStored<CustomerSession>(CUSTOMER_KEY, [localStorage, sessionStorage]);
+}
+
+/** Customers are trusted by default (as before); pass trust=false to end the session with the tab. */
+export function keepCustomerSession(data: AuthTokenResponse | null, trust?: boolean): void {
   if (typeof window === 'undefined') return;
   if (data) {
-    localStorage.setItem(
+    writeStored(
       CUSTOMER_KEY,
-      JSON.stringify({
-        token: data.access_token,
-        refresh: data.refresh_token,
-        email: data.user.email,
-      }),
+      { token: data.access_token, refresh: data.refresh_token, email: data.user.email },
+      trust,
+      true,
     );
   } else {
-    localStorage.removeItem(CUSTOMER_KEY);
+    clearStored(CUSTOMER_KEY);
   }
   window.dispatchEvent(new Event('tt-auth'));
+}
+
+/**
+ * Asks the browser to offer saving the password after an in-page sign-in. Plain forms get this prompt
+ * on their own, but a sign-in done with fetch() often does not, so this uses the Credential Management
+ * API where it exists (Chrome, Edge). Nothing is stored by the site itself.
+ */
+export function offerToSavePassword(email: string, password: string): void {
+  try {
+    const Cred = (window as unknown as {
+      PasswordCredential?: new (init: { id: string; password: string; name?: string }) => Credential;
+    }).PasswordCredential;
+    if (!Cred || !navigator.credentials || !email || !password) return;
+    void navigator.credentials.store(new Cred({ id: email, password, name: email })).catch(() => {});
+  } catch {
+    // unsupported browser: the normal form prompt still applies
+  }
 }
 
 /** Sends an authenticated request as the signed-in customer, renewing an expired token once. */
@@ -98,15 +139,11 @@ export async function signOutCustomer(): Promise<void> {
 
 export function getStaffSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(STAFF_KEY);
-    return raw ? (JSON.parse(raw) as StaffSession) : null;
-  } catch {
-    return null;
-  }
+  return readStored<StaffSession>(STAFF_KEY, [sessionStorage, localStorage]);
 }
 
-export function keepStaffSession(data: AuthTokenResponse | null): StaffSession | null {
+/** Staff sessions end with the tab unless the person trusts the browser. */
+export function keepStaffSession(data: AuthTokenResponse | null, trust?: boolean): StaffSession | null {
   if (typeof window === 'undefined') return null;
   const session: StaffSession | null = data
     ? {
@@ -116,7 +153,7 @@ export function keepStaffSession(data: AuthTokenResponse | null): StaffSession |
         email: data.user.email.toLowerCase(),
       }
     : null;
-  if (session) sessionStorage.setItem(STAFF_KEY, JSON.stringify(session));
-  else sessionStorage.removeItem(STAFF_KEY);
+  if (session) writeStored(STAFF_KEY, session, trust, false);
+  else clearStored(STAFF_KEY);
   return session;
 }
