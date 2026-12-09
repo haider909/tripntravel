@@ -20,6 +20,7 @@ Flight bookings are requests: staff reply with the fare.
 - Default local accounts (seeded on first run):
   - Staff portal (`/admin/`): `staff@tripntravel.pk` / `staff12345`
   - Customer account (`/account/`): `customer@tripntravel.pk` / `customer123` (or register a new account at `/account/?register`)
+  - These exist only in the local SQLite database. Never create them in Supabase, or give one admin rights there: the repository is public.
 - Packages: add or edit them in `/admin/`, and live pages load active packages directly from SQLite.
 
 ## Give someone staff access

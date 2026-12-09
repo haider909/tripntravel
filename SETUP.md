@@ -101,6 +101,8 @@ On first run (or automatically on the first request), `getLocalDb()` creates all
 
 #### Seeded Data & Default Accounts
 
+> **Warning:** these accounts exist only in the local SQLite database. Never create them (or any account with these passwords) in the cloud Supabase project, and never give one admin rights there. This repository is public, so anyone can read these passwords.
+
 - **Packages:** 29 active packages seeded from `site/src/lib/seed-products.json` (with poster images in `site/public/posters/`).
 - **Default Staff Account (`/admin/`):**
   - **Email:** `staff@tripntravel.pk`

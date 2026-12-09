@@ -17,7 +17,14 @@ export interface AuthContext {
 }
 
 function secret(): string {
-  return process.env.AUTH_SECRET || 'tripntravel-local-dev-secret-change-in-production';
+  const configured = process.env.AUTH_SECRET;
+  if (configured) return configured;
+  // The fallback below is public (it is in the repository), so anyone could forge login tokens with it.
+  // It is fine for local development only.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('AUTH_SECRET must be set when the local backend runs in production.');
+  }
+  return 'tripntravel-local-dev-secret-change-in-production';
 }
 
 function base64Url(input: Buffer | string): string {

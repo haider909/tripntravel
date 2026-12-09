@@ -149,7 +149,7 @@ export const SERVICE_CARDS = [
 export const PAGE_META = {
   home: {
     path: '/',
-    title: 'Travel Agency in Karachi | Umrah, Tickets & Visas | TripnTravel',
+    title: 'Karachi Travel Agency: Umrah, Tickets, Visas | TripnTravel',
     description:
       'TripnTravel is a travel agency in PECHS, Karachi. Umrah, air tickets, visas, hotels and tours. Book online, in English or Urdu.',
   },
