@@ -835,3 +835,29 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .refund-page #message{min-height:1.2em;margin:14px 0 0;text-align:center}
 .refund-page>.wrap>.note{margin-top:18px;text-align:center}
 @media (max-width:560px){.refund-page .box .two{grid-template-columns:1fr}.refund-page .box{padding:20px}}
+
+/* Customer notification landing page (/notice/) */
+.notice-page .wrap{display:flex;justify-content:center}
+.notice-card{width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 30px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.16);border-top:6px solid var(--y)}
+.notice-card h1{margin:4px 0 10px;font-size:clamp(28px,5vw,38px)}
+.notice-card .eyebrow{margin:10px 0 0}
+.notice-icon{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--y);color:#161616}
+.notice-icon svg{width:32px;height:32px}
+.notice-text{margin:0 auto 14px;max-width:46ch;color:var(--muted);font-size:17px}
+.notice-ref{display:inline-block;margin:4px 0 8px;padding:8px 16px;border:1px dashed var(--line);border-radius:999px;font-size:15px}
+.notice-ref b{letter-spacing:.06em}
+.notice-sub{margin:22px 0 8px;font-size:18px}
+.notice-steps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px;text-align:left;counter-reset:n}
+.notice-steps li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.notice-steps li::before{content:counter(n);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--y);color:#161616;font-weight:800;font-size:14px}
+.notice-page .actions{justify-content:center;flex-wrap:wrap}
+.notice-help{margin:20px 0 0;font-size:14px;color:var(--muted)}
+.tone-alert .notice-card{border-top-color:#D64545}
+.tone-alert .notice-icon{background:#FDE3E3;color:#B42323}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tone-alert .notice-icon{background:#4A1D1D;color:#FF9C9C}}
+:root[data-theme=dark] .tone-alert .notice-icon{background:#4A1D1D;color:#FF9C9C}
+@media (max-width:560px){.notice-card{padding:26px 18px}}
+
+/* Flight update shown on a customer's booking */
+.flight-notice{display:grid;gap:4px;margin:8px 0 12px;padding:12px 14px;border-radius:12px;border:1px solid #D64545;background:rgba(214,69,69,.1)}
+.flight-notice small{color:var(--muted)}

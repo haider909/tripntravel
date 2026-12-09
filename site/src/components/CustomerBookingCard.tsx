@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
 import { formatPKR } from '@/lib/site';
+import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { newRef, request } from '@/lib/supabase';
 
 export interface CustomerBooking {
@@ -16,7 +17,7 @@ export interface CustomerBooking {
   status: string;
   lead_name?: string;
   phone?: string;
-  details: { lines?: string[] } | null;
+  details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; expires: string } } | null;
   created_at: string;
 }
 
@@ -145,6 +146,13 @@ export function CustomerBookingCard({
       <p>
         <span className="badge">{BOOKING_STATUS_LABELS[booking.status] || booking.status}</span>
       </p>
+      {booking.details?.notice ? (
+        <div className="flight-notice" role="status">
+          <b>{FLIGHT_NOTICE_KINDS.find((k) => k.value === booking.details?.notice?.kind)?.label || 'Update'}</b>
+          <span className="pre">{booking.details.notice.message}</span>
+          <small>{new Date(booking.details.notice.at).toLocaleString()}</small>
+        </div>
+      ) : null}
       <p className="pre">{(booking.details?.lines || []).join('\n')}</p>
 
       {booking.amount > 0 && booking.status !== 'pending_payment' ? (

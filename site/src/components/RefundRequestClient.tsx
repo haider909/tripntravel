@@ -19,6 +19,7 @@ export function RefundRequestClient() {
   const [bookingRef, setBookingRef] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [reason, setReason] = useState<string>(REASONS[0]);
   const [details, setDetails] = useState('');
   const [sending, setSending] = useState(false);
@@ -52,6 +53,7 @@ export function RefundRequestClient() {
         body: {
           ref: newReference,
           name: name.trim() || null,
+          email: email.trim() || null,
           service: 'Refund',
           phone: phone.trim(),
           details: [
@@ -143,6 +145,17 @@ export function RefundRequestClient() {
               />
             </label>
             </div>
+            <label>
+              Email (we send updates here)
+              <input
+                name="email"
+                type="email"
+                maxLength={120}
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
             <label>
               Reason
               <select value={reason} onChange={(e) => setReason(e.target.value)}>

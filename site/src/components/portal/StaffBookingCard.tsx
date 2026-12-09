@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { checkFile, downloadFile, uploadFile } from '@/lib/files';
+import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
+import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { MoneyInput } from './MoneyInput';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
@@ -42,6 +43,8 @@ export function StaffBookingCard({
     offer?.payment_instructions || lastInstructions,
   );
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [noticeKind, setNoticeKind] = useState<string>(FLIGHT_NOTICE_KINDS[0].value);
+  const [noticeText, setNoticeText] = useState('');
   const ticketFileRef = useRef<HTMLInputElement>(null);
 
   const saveOffer = async (fields: Record<string, unknown>) => {
@@ -215,7 +218,21 @@ export function StaffBookingCard({
                 const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
                 await uploadFile(await tools.token(), path, file!);
                 await saveOffer({ ticket_path: path });
-                await updateBooking({ status: 'confirmed' });
+                const link = await signedFileUrl(await tools.token(), path);
+                await updateBooking({
+                  status: 'confirmed',
+                  ...(link
+                    ? {
+                        details: {
+                          ...(booking.details || {}),
+                          ticket_link: {
+                            url: link,
+                            expires: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
+                          },
+                        },
+                      }
+                    : {}),
+                });
                 await tools.log('e-ticket uploaded', booking.ref);
                 await tools.finishTasks(booking.ref, 'confirmed');
                 await tools.redraw();
@@ -263,6 +280,56 @@ export function StaffBookingCard({
         </button>
       </div>
       <p className="note">{perPersonText}</p>
+
+      {booking.product_type === 'flight' && booking.status !== 'quote_requested' ? (
+        <details className="staff-offer">
+          <summary>
+            {booking.details?.notice
+              ? `Flight update sent: ${booking.details.notice.kind.replace('flight_', '')}`
+              : 'Tell the customer about a flight change'}
+          </summary>
+          <label>
+            What happened
+            <select value={noticeKind} onChange={(e) => setNoticeKind(e.target.value)}>
+              {FLIGHT_NOTICE_KINDS.map((k) => (
+                <option key={k.value} value={k.value}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Message to the customer (new time, what to do)
+            <textarea
+              rows={3}
+              maxLength={400}
+              value={noticeText}
+              onChange={(e) => setNoticeText(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runBtn('notice', async () => {
+                if (noticeText.trim().length < 5) throw new Error('Write a short message for the customer.');
+                await updateBooking({
+                  details: {
+                    ...(booking.details || {}),
+                    notice: { kind: noticeKind, message: noticeText.trim(), at: new Date().toISOString() },
+                  },
+                });
+                await tools.log(`customer notified: ${noticeKind}`, booking.ref);
+                setNoticeText('');
+                await tools.redraw();
+              })
+            }
+          >
+            {busyAction === 'notice' ? 'Please wait…' : 'Send update to customer'}
+          </button>
+        </details>
+      ) : null}
     </article>
   );
 }

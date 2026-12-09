@@ -50,6 +50,7 @@ For a new Supabase project they also need the base tables, which are not include
 | `booking-offers.sql` | Flight options, choosing, e-ticket upload |
 | `fix-delete-account.sql` | Makes "Delete my account" work |
 | `spam-limit.sql` | Limits guest requests: 3 per number and 30 in total per 10 minutes |
+| `customer-alerts.sql` | Emails customers: received, price ready, payment, confirmed (with e-ticket link), cancelled, refund updates, flight delayed/cancelled/changed |
 | `email-alerts.sql` | Email alerts. Fill in the values in the SQL Editor only, never in this file |
 
 ## Email alerts
@@ -58,6 +59,15 @@ Supabase > Krosyn connector "Staff alerts" > Resend > inbox. Only the alert type
 The Resend key lives in the Krosyn header; the Krosyn token lives in the Supabase function `notify_staff`.
 With the sender `onboarding@resend.dev`, verify the domain in Resend before sending to other addresses.
 Sign-up and password emails are separate and still need SMTP settings in Supabase.
+
+## Customer emails
+
+Run `email-alerts.sql` first, then `customer-alerts.sql` (replace the two PASTE_ values in the SQL Editor only).
+Build a second Krosyn connector "Customer emails" > Resend, send the fields `to, subject, headline, message, button_text, button_url, ref, tone`
+and use `email/customer-notification.html` as the email body (`{{accent}}` is #F5D000, or #D64545 when tone is alert).
+Every email links to the themed page `/notice/?e=<event>&ref=<ref>`, which shows no personal data.
+The e-ticket link is a signed link that works for 7 days without signing in, and is created when staff upload the ticket. Anyone holding the link can open the ticket until it expires; customers can always download it from My account.
+Guests only get emails if they typed an email address. Local mode sends no emails.
 
 ## Staff chat and calls
 
