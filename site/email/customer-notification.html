@@ -8,30 +8,37 @@
 </head>
 <body style="margin:0;padding:0;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#161616">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{{message}}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:28px 12px">
 <tr><td align="center">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-    <tr><td style="background:#161616;border-radius:16px 16px 0 0;padding:18px 26px">
-      <span style="font-size:22px;font-weight:800;color:#F5D000;letter-spacing:.2px">trip<span style="color:#ffffff">N</span>travel<span style="color:#F5D000">.pk</span></span>
-      <span style="float:right;font-size:12px;color:#B5B5B5;line-height:28px">Karachi Travel Agency</span>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #E4E1D8">
+    <tr><td align="center" style="padding:26px 24px 20px;background:#ffffff">
+      <a href="https://tripntravel.pk/"><img src="https://tripntravel.pk/img/logo-email.png" width="210" alt="TripnTravel.pk - Travel Smart, Travel with Us" style="display:block;border:0;height:auto;max-width:210px"></a>
     </td></tr>
-    <tr><td style="background:#ffffff;border:1px solid #E4E1D8;border-top:0;border-radius:0 0 16px 16px;padding:0">
-      <div style="height:6px;background:{{accent}}"></div>
-      <div style="padding:34px 30px 30px;text-align:center">
-        <div style="display:inline-block;width:64px;height:64px;line-height:64px;border-radius:32px;background:{{accent}};font-size:30px">{{icon}}</div>
-        <h1 style="margin:18px 0 10px;font-size:28px;line-height:1.2;color:#161616">{{headline}}</h1>
-        <p style="margin:0 auto 18px;max-width:420px;font-size:16px;line-height:1.55;color:#5E5E5E;white-space:pre-line">{{message}}</p>
-        <p style="margin:0 0 24px"><span style="display:inline-block;padding:8px 16px;border:1px dashed #C9C5B8;border-radius:999px;font-size:14px;color:#161616">Reference <b style="letter-spacing:1px">{{ref}}</b></span></p>
-        <a href="{{button_url}}" style="display:inline-block;background:#F5D000;color:#161616;font-weight:800;font-size:16px;text-decoration:none;padding:14px 30px;border-radius:12px">{{button_text}}</a>
-        <p style="margin:22px 0 0;font-size:13px;color:#5E5E5E">Button not working? Copy this link:<br><a href="{{button_url}}" style="color:#5E5E5E;word-break:break-all">{{button_url}}</a></p>
-      </div>
-      <div style="border-top:1px solid #E4E1D8;padding:18px 30px;text-align:center;font-size:13px;color:#5E5E5E;line-height:1.6">
-        Questions? Message us on <a href="https://wa.me/923332990779" style="color:#161616;font-weight:700">WhatsApp</a> or call +92 333 2990779.<br>
-        Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi
-      </div>
+    <tr><td style="height:6px;line-height:6px;font-size:0;background:{{accent}}">&nbsp;</td></tr>
+    <tr><td align="center" style="padding:34px 32px 8px">
+      <span style="display:inline-block;background:{{accent_soft}};color:#161616;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{label}}</span>
+      <h1 style="margin:18px 0 12px;font-size:30px;line-height:1.2;color:#161616">{{headline}}</h1>
+      <p style="margin:0 auto;max-width:440px;font-size:16px;line-height:1.6;color:#5E5E5E;white-space:pre-line">{{message}}</p>
     </td></tr>
-    <tr><td style="padding:16px;text-align:center;font-size:12px;color:#8A8A8A">You got this email because of a request or booking on tripntravel.pk.</td></tr>
+    <tr><td align="center" style="padding:22px 32px 6px">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="background:#F6F4EE;border-radius:12px"><tr><td style="padding:12px 22px;text-align:center">
+        <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8A8A8A">Reference</div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:2px;color:#161616">{{ref}}</div>
+      </td></tr></table>
+    </td></tr>
+    <tr><td align="center" style="padding:20px 32px 10px">
+      <a href="{{button_url}}" style="display:inline-block;background:#F5D000;color:#161616;font-weight:800;font-size:16px;text-decoration:none;padding:15px 34px;border-radius:12px">{{button_text}}</a>
+    </td></tr>
+    <tr><td align="center" style="padding:8px 32px 32px;font-size:12px;color:#8A8A8A;line-height:1.5">
+      Button not working? Copy this link:<br><a href="{{button_url}}" style="color:#8A8A8A;word-break:break-all">{{button_url}}</a>
+    </td></tr>
+    <tr><td align="center" style="background:#161616;padding:22px 28px;font-size:13px;line-height:1.7;color:#D8D8D8">
+      <b style="color:#F5D000">Need help?</b><br>
+      <a href="https://wa.me/923332990779" style="color:#ffffff;font-weight:700">WhatsApp</a> &nbsp;|&nbsp; <a href="tel:+923332990779" style="color:#ffffff;font-weight:700">+92 333 2990779</a><br>
+      <span style="color:#9A9A9A">Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi</span>
+    </td></tr>
   </table>
+  <p style="margin:16px 0 0;font-size:12px;color:#8A8A8A">You got this email because of a request or booking on tripntravel.pk.</p>
 </td></tr>
 </table>
 </body>

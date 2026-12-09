@@ -10,6 +10,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare
   v_subject text; v_head text; v_msg text; v_btn text := 'Open My account';
   v_url text := 'https://tripntravel.pk/notice/?e=' || p_event || '&ref=' || p_ref;
+  v_alert boolean;
 begin
   if p_to is null or p_to !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return; end if;
   case p_event
@@ -50,13 +51,16 @@ begin
     else return;
   end case;
 
+  v_alert := p_event in ('cancelled','refund_declined','flight_delayed','flight_cancelled','flight_changed');
   begin
     perform net.http_post(
       url := 'PASTE_KROSYN_CUSTOMER_URL',
       headers := jsonb_build_object('Content-Type', 'application/json', 'X-Secret-Token', 'PASTE_KROSYN_SECRET_TOKEN'),
       body := jsonb_build_object('to', p_to, 'event', p_event, 'ref', p_ref, 'subject', v_subject,
         'headline', v_head, 'message', v_msg, 'button_text', v_btn, 'button_url', v_url,
-        'tone', case when p_event in ('cancelled','refund_declined','flight_delayed','flight_cancelled','flight_changed') then 'alert' else 'good' end));
+        'label', case when v_alert then 'Important update' else 'TripnTravel update' end,
+        'accent', case when v_alert then '#D64545' else '#F5D000' end,
+        'accent_soft', case when v_alert then '#FDE3E3' else '#FFF3B0' end));
   exception when others then
     null;
   end;

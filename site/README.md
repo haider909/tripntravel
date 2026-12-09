@@ -63,8 +63,8 @@ Sign-up and password emails are separate and still need SMTP settings in Supabas
 ## Customer emails
 
 Run `email-alerts.sql` first, then `customer-alerts.sql` (replace the two PASTE_ values in the SQL Editor only).
-Build a second Krosyn connector "Customer emails" > Resend, send the fields `to, subject, headline, message, button_text, button_url, ref, tone`
-and use `email/customer-notification.html` as the email body (`{{accent}}` is #F5D000, or #D64545 when tone is alert).
+Build a second Krosyn connector "Customer emails" > Resend, send the fields `to, subject, headline, message, button_text, button_url, ref, label, accent, accent_soft`
+and use `email/customer-notification.html` as the email body (the colours and the short `label` come from the same message).
 Every email links to the themed page `/notice/?e=<event>&ref=<ref>`, which shows no personal data.
 The e-ticket link is a signed link that works for 7 days without signing in, and is created when staff upload the ticket. Anyone holding the link can open the ticket until it expires; customers can always download it from My account.
 Guests only get emails if they typed an email address. Local mode sends no emails.
