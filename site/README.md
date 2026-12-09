@@ -73,6 +73,22 @@ Guests only get emails if they typed an email address. Local mode sends no email
 
 On a paid flight booking, staff fill in a short form (PNR, passengers, flights) under "Create the branded e-ticket". The site draws a TripnTravel A4 ticket in the browser, saves it as a PDF in the customer's private folder, confirms the booking and the confirmation email links to it. Uploading your own PDF or photo still works.
 
+## Backups
+
+`npm run backup` saves everything to `backups/<timestamp>/` (git-ignored, it holds customer data): every table, auth users, and every file in every storage bucket, plus a `manifest.json`.
+
+```
+SUPABASE_SERVICE_ROLE_KEY=... npm run backup        # cloud
+npm run backup -- --local                           # local SQLite data/ copy
+```
+
+Password hashes are not exported by the API. For a full database dump use `pg_dump` with the connection string from Supabase, Settings, Database.
+
+If you leave Supabase or Krosyn:
+
+- Data: the JSON files are plain rows, so they can be imported into any Postgres or SQLite. Schema is in `database/*.sql`.
+- Emails: the database only POSTs a JSON payload (to, subject, headline, message, button_text, button_url, accent, ...) to one HTTPS URL. Point `customer_mail_url` at any service that accepts it, such as your own endpoint calling Resend. The HTML template is `email/customer-notification.html`.
+
 ## Staff chat and calls
 
 Calls are one to one, ring only while the portal is open, and have no relay server, so some networks block them.
