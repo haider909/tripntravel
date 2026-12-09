@@ -162,7 +162,7 @@ begin
   v_msg := coalesce(nullif(trim(p_intro), '') || E'\n\n', '') || v_lines;
   for r in select email, token from newsletter_subscribers where confirmed and active order by created_at limit 500 loop
     perform public.send_mail(r.email, 'Featured packages from TripnTravel', 'Featured packages', v_msg,
-      'See all packages', 'https://tripntravel.pk/tours/', 'OFFERS', false,
+      'View these packages', 'https://tripntravel.pk/newsletter/?p=' || array_to_string(p_ids, ','), 'OFFERS', false,
       'You subscribed on tripntravel.pk. Unsubscribe: https://tripntravel.pk/newsletter/?u=' || r.token);
     v_n := v_n + 1;
   end loop;

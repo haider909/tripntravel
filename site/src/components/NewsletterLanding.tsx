@@ -4,13 +4,106 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { request } from '@/lib/supabase';
-import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, SITE, formatPKR } from '@/lib/site';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+interface Featured {
+  id: string;
+  title: string;
+  location: string | null;
+  duration: string | null;
+  price: number;
+  type: string;
+}
 
 type State = 'working' | 'confirmed' | 'unsubscribed' | 'invalid' | 'error';
 
 export function NewsletterLanding() {
+  const params = useSearchParams();
+  const ids = (params.get('p') || '')
+    .split(',')
+    .filter((x) => UUID.test(x))
+    .slice(0, 12);
+  if (ids.length && !IS_LOCAL_MODE && !params.get('c') && !params.get('u')) {
+    return <FeaturedPackages ids={ids} />;
+  }
+  return <Subscription />;
+}
+
+function FeaturedPackages({ ids }: { ids: string[] }) {
+  const [items, setItems] = useState<Featured[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const key = ids.join(',');
+
+  useEffect(() => {
+    let active = true;
+    request<Featured[]>(
+      `/rest/v1/products?select=id,type,title,location,duration,price&active=eq.true&id=in.(${key})&order=price`,
+    )
+      .then((rows) => {
+        if (active) setItems(rows);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap">
+          <p className="eyebrow">Newsletter</p>
+          <h1>
+            Featured <span>packages</span> this month
+          </h1>
+          <p className="crumb">Umrah, tours and visas, handled by TripnTravel.pk.</p>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap">
+          {failed ? (
+            <p className="note" role="alert">
+              We could not load the packages right now. Please try again in a few minutes.
+            </p>
+          ) : !items ? (
+            <p className="note" role="status">
+              Loading…
+            </p>
+          ) : items.length === 0 ? (
+            <p className="note">These packages are no longer available. See our current ones below.</p>
+          ) : (
+            <div className="cards">
+              {items.map((p) => (
+                <article className="card" key={p.id}>
+                  <p className="eyebrow">{p.type}</p>
+                  <h2>{p.title}</h2>
+                  <p className="note">{[p.location, p.duration].filter(Boolean).join(' · ')}</p>
+                  <p>
+                    <strong>{formatPKR(p.price)}</strong>
+                  </p>
+                  <Link className="btn" href={`/request/?package=${p.id}`}>
+                    Request this package
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="actions middle">
+            <Link className="btn ghost" href="/tours/">
+              See all packages
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Subscription() {
   const params = useSearchParams();
   const confirmToken = params.get('c') || '';
   const stopToken = params.get('u') || '';
