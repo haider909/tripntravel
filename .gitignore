@@ -20,3 +20,7 @@ site/data/
 .env
 .env.*
 !.env.example
+
+# Backups contain customer data. Never commit them.
+backups/
+site/backups/
