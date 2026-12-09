@@ -26,6 +26,7 @@ import { ProfileDetailsFields } from '../ProfileDetailsFields';
 import { RevealablePassword } from '../RevealablePassword';
 import { PortalChat, roomFor } from './PortalChat';
 import { CallPanel } from './CallPanel';
+import { ChatDock } from './ChatDock';
 import { VoiceAudio, VoicePill } from './VoiceRoom';
 import { useVoiceRoom } from './useVoiceRoom';
 import { PortalPackages } from './PortalPackages';
@@ -1552,6 +1553,17 @@ export function StaffPortal() {
         </button>
       ) : null}
 
+      {tab !== 'chat' && verifiedStaff && session ? (
+        <ChatDock
+          db={db}
+          getToken={getToken}
+          run={run}
+          me={session.email}
+          onStartCall={startCall}
+          voice={{ ...voice, join: joinVoice }}
+          onOpenFull={() => setTab('chat')}
+        />
+      ) : null}
       <VoiceAudio voice={voice} />
       <VoicePill voice={voice} onOpen={() => setTab('chat')} />
 

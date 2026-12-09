@@ -59,6 +59,12 @@ function buildWhere(
     } else if (val.startsWith('neq.')) {
       clauses.push(`${key} != ?`);
       values.push(val.slice(4));
+    } else if (val.startsWith('gt.')) {
+      clauses.push(`${key} > ?`);
+      values.push(val.slice(3));
+    } else if (val.startsWith('lt.')) {
+      clauses.push(`${key} < ?`);
+      values.push(val.slice(3));
     } else if (val.startsWith('like.')) {
       clauses.push(`${key} LIKE ?`);
       values.push(val.slice(5).replace(/\*/g, '%'));
