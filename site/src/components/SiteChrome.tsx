@@ -253,10 +253,18 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isStaff) return;
+    // On narrow screens the "More" links are always listed; on wide ones it is a dropdown.
+    // This must not depend on moreOpen, or opening the dropdown would re-run it and close it.
     const narrow = window.matchMedia('(max-width:1199px)');
     const syncMore = () => setMoreOpen(narrow.matches);
     syncMore();
     narrow.addEventListener('change', syncMore);
+    return () => narrow.removeEventListener('change', syncMore);
+  }, [isStaff]);
+
+  useEffect(() => {
+    if (isStaff) return;
+    const narrow = window.matchMedia('(max-width:1199px)');
 
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as Element | null;
@@ -281,7 +289,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      narrow.removeEventListener('change', syncMore);
       document.removeEventListener('click', onDocClick);
       document.removeEventListener('keydown', onKeyDown);
     };
