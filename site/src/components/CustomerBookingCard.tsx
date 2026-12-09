@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
 import { formatPKR } from '@/lib/site';
+import { newRef, request } from '@/lib/supabase';
 
 export interface CustomerBooking {
   id: string;
@@ -13,9 +14,22 @@ export interface CustomerBooking {
   travel_date: string | null;
   amount: number;
   status: string;
+  lead_name?: string;
+  phone?: string;
   details: { lines?: string[] } | null;
   created_at: string;
 }
+
+const REFUND_REASONS = [
+  'Change of plans',
+  'Duplicate payment',
+  'Service not delivered',
+  'Flight or trip cancelled',
+  'Visa refused',
+  'Other',
+] as const;
+
+const refundKey = (ref: string) => `tt-refund:${ref}`;
 
 export interface BookingOffer {
   booking_id: string;
@@ -61,6 +75,69 @@ export function CustomerBookingCard({
 
   const open = ['quote_requested', 'pending_payment'].includes(booking.status);
   const options = offer?.options || [];
+
+  const canRefund = ['payment_review', 'confirmed'].includes(booking.status);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundRef, setRefundRef] = useState('');
+  const [refundReason, setRefundReason] = useState<string>(REFUND_REASONS[0]);
+  const [refundNote, setRefundNote] = useState('');
+  const [refundError, setRefundError] = useState('');
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved refund reference is only readable in the browser, after hydration
+    setRefundRef(localStorage.getItem(refundKey(booking.ref)) || '');
+  }, [booking.ref]);
+
+  const sendRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRefundError('');
+    const note = refundNote.trim();
+    if (refundReason === 'Other' && note.length < 5) {
+      setRefundError('Tell us a little more about the reason.');
+      return;
+    }
+    const phone = (booking.phone || '').trim();
+    if (phone.replace(/\D/g, '').length < 10) {
+      setRefundError('Add a mobile number to your profile first so we can reach you.');
+      return;
+    }
+    setBusyKey('refund');
+    const ref = newRef();
+    try {
+      await request('/rest/v1/quote_requests', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: {
+          ref,
+          name: booking.lead_name || null,
+          email: getCustomerSession()?.email || null,
+          service: 'Refund',
+          phone,
+          details: [
+            `REFUND REQUEST for booking ${booking.ref}`,
+            booking.product_title,
+            booking.amount > 0 ? `Amount paid: ${formatPKR(booking.amount)}` : '',
+            `Reason: ${refundReason}`,
+            note ? `Details: ${note}` : '',
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        },
+      });
+      localStorage.setItem(refundKey(booking.ref), ref);
+      setRefundRef(ref);
+      setRefundOpen(false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      setRefundError(
+        /^Too many requests/.test(msg)
+          ? `Not sent. ${msg}.`
+          : 'Not sent. Check your connection and try again, or call us.',
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
 
   return (
     <article className="panel-card">
@@ -172,6 +249,66 @@ export function CustomerBookingCard({
               : 'Download your documents'}
           </button>
         </p>
+      ) : null}
+
+      {canRefund ? (
+        refundRef ? (
+          <p className="note" role="status">
+            Refund request sent. Reference <b>{refundRef}</b>. Our team will contact you. You can
+            also check it under Track request.
+          </p>
+        ) : refundOpen ? (
+          <form className="refund" onSubmit={(e) => void sendRefund(e)}>
+            <h4>Request a refund</h4>
+            <label>
+              Reason
+              <select value={refundReason} onChange={(e) => setRefundReason(e.target.value)}>
+                {REFUND_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Details {refundReason === 'Other' ? '' : '(optional)'}
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={refundNote}
+                onChange={(e) => setRefundNote(e.target.value)}
+              />
+            </label>
+            <p className="note">
+              Refunds depend on the airline, hotel or visa rules and may include fees. We will
+              confirm the amount before anything is returned to you.
+            </p>
+            <p className="error" role="alert">
+              {refundError}
+            </p>
+            <div className="actions">
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setRefundOpen(false);
+                  setRefundError('');
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn" disabled={busyKey !== null}>
+                {busyKey === 'refund' ? 'Sending…' : 'Send refund request'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p>
+            <button type="button" className="textlink" onClick={() => setRefundOpen(true)}>
+              Request a refund
+            </button>
+          </p>
+        )
       ) : null}
 
       <p className="error" role="alert">
