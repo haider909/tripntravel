@@ -1,0 +1,40 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAuthFromRequest } from '@/lib/local-auth';
+import { getLocalDb, hashPassword } from '@/lib/local-db';
+
+export async function GET(req: NextRequest) {
+  const auth = getAuthFromRequest(req);
+  if (!auth) {
+    return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
+  }
+  return NextResponse.json({
+    id: auth.id,
+    email: auth.email,
+    user_metadata: auth.userMetadata,
+  });
+}
+
+export async function PUT(req: NextRequest) {
+  const auth = getAuthFromRequest(req);
+  if (!auth) {
+    return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
+  }
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const password = String(body.password || '');
+  if (password.length < 8) {
+    return NextResponse.json(
+      { msg: 'Password must be at least 8 characters.' },
+      { status: 400 },
+    );
+  }
+  const db = getLocalDb();
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
+    hashPassword(password),
+    auth.id,
+  );
+  return NextResponse.json({
+    id: auth.id,
+    email: auth.email,
+    user_metadata: auth.userMetadata,
+  });
+}

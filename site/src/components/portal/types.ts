@@ -1,0 +1,70 @@
+import type { RequestOptions } from '@/lib/supabase';
+
+export type DbFn = <T = unknown>(path: string, options?: RequestOptions) => Promise<T>;
+
+export interface PortalTools {
+  db: DbFn;
+  change: (path: string, method: string, body?: unknown) => Promise<void>;
+  log: (action: string, ref?: string) => Promise<void>;
+  run: (action: () => Promise<void>) => Promise<void>;
+  redraw: () => Promise<void>;
+  token: () => Promise<string>;
+  finishTasks: (ref: string | null | undefined, stage: string) => Promise<void>;
+  saved: (text?: string) => void;
+}
+
+export interface StaffBookingRow {
+  id: string;
+  user_id: string;
+  ref: string;
+  product_type: string;
+  product_title: string;
+  travel_date: string | null;
+  travellers: number;
+  lead_name: string;
+  phone: string;
+  amount: number;
+  status: string;
+  receipt_path: string | null;
+  details: { lines?: string[] } | null;
+  created_at: string;
+}
+
+export interface StaffBookingOffer {
+  booking_id: string;
+  options: Array<{ text: string; price: number }> | null;
+  payment_instructions: string | null;
+  chosen: number | null;
+  ticket_path: string | null;
+  updated_at?: string;
+}
+
+export interface QuoteRequestRow {
+  id: string;
+  ref: string | null;
+  status: string;
+  service: string | null;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  company: string | null;
+  details: string | null;
+  created_at: string;
+}
+
+export interface StaffTaskRow {
+  id: string;
+  title: string;
+  status: 'todo' | 'doing' | 'done';
+  priority: 'normal' | 'high' | 'low';
+  assignee: string | null;
+  due: string | null;
+  ref: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface StaffPresenceRow {
+  email: string;
+  last_seen: string;
+}

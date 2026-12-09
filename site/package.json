@@ -1,14 +1,29 @@
 {
-    "name":  "tripntravel-site",
-    "private":  true,
-    "type":  "module",
-    "scripts":  {
-                    "build":  "node build.mjs",
-                    "check":  "node check.mjs",
-                    "test":  "node build.mjs \u0026\u0026 node test-app.mjs",
-                    "serve":  "node build.mjs \u0026\u0026 node check.mjs --serve"
-                },
-    "devDependencies":  {
-                            "sharp":  "^0.35.6"
-                        }
+  "name": "tripntravel-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "assets": "node scripts/prepare-assets.mjs",
+    "db:init": "node scripts/init-db.mjs",
+    "test": "node test-app.mjs"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "latest",
+    "sharp": "^0.35.6",
+    "typescript": "^5"
+  }
 }

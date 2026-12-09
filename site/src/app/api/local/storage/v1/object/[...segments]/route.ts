@@ -1,0 +1,177 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { NextRequest, NextResponse } from 'next/server';
+import { getAuthFromRequest } from '@/lib/local-auth';
+import { resolveUploadDir } from '@/lib/local-db';
+
+const ALLOWED_BUCKETS = new Set(['documents', 'media', 'staff-chat']);
+
+const MIME_BY_EXT: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
+
+function safeJoin(root: string, ...parts: string[]): string | null {
+  const cleaned = parts.map((p) => decodeURIComponent(p));
+  if (cleaned.some((p) => !p || p === '.' || p === '..' || p.includes('..') || p.includes('\\'))) {
+    return null;
+  }
+  const resolved = path.resolve(root, ...cleaned);
+  if (!resolved.startsWith(path.resolve(root) + path.sep) && resolved !== path.resolve(root)) {
+    return null;
+  }
+  return resolved;
+}
+
+function canAccessBucketPath(
+  auth: ReturnType<typeof getAuthFromRequest>,
+  bucket: string,
+  objectParts: string[],
+): boolean {
+  if (bucket === 'media') return true;
+  if (!auth) return false;
+  if (auth.isAdmin) return true;
+  if (bucket === 'documents') {
+    return objectParts[0] === auth.id;
+  }
+  return false;
+}
+
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ segments: string[] }> },
+) {
+  const { segments } = await context.params;
+  const uploadRoot = resolveUploadDir();
+
+  // /object/public/media/... or /object/authenticated/<bucket>/...
+  const mode = segments[0];
+  if (mode !== 'public' && mode !== 'authenticated') {
+    return NextResponse.json({ message: 'Not found' }, { status: 404 });
+  }
+  const bucket = segments[1];
+  const objectParts = segments.slice(2);
+  if (!ALLOWED_BUCKETS.has(bucket) || !objectParts.length) {
+    return NextResponse.json({ message: 'Not found' }, { status: 404 });
+  }
+
+  if (mode === 'authenticated') {
+    const auth = getAuthFromRequest(req);
+    if (!canAccessBucketPath(auth, bucket, objectParts)) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: auth ? 403 : 401 });
+    }
+  } else if (bucket !== 'media') {
+    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  }
+
+  const filePath = safeJoin(uploadRoot, bucket, ...objectParts);
+  if (!filePath) return NextResponse.json({ message: 'Invalid path' }, { status: 400 });
+
+  try {
+    const data = await fs.readFile(filePath);
+    const ext = path.extname(filePath).toLowerCase();
+    return new NextResponse(data, {
+      status: 200,
+      headers: {
+        'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
+        'Cache-Control': mode === 'public' ? 'public, max-age=31536000' : 'private, no-store',
+      },
+    });
+  } catch {
+    return NextResponse.json({ message: 'File not found' }, { status: 404 });
+  }
+}
+
+export async function POST(
+  req: NextRequest,
+  context: { params: Promise<{ segments: string[] }> },
+) {
+  const { segments } = await context.params;
+  const auth = getAuthFromRequest(req);
+  if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+  const uploadRoot = resolveUploadDir();
+
+  // List objects: POST /object/list/<bucket>
+  if (segments[0] === 'list' && segments.length === 2) {
+    const bucket = segments[1];
+    if (!ALLOWED_BUCKETS.has(bucket)) {
+      return NextResponse.json({ message: 'Bucket not found' }, { status: 404 });
+    }
+    const body = (await req.json().catch(() => ({}))) as { prefix?: string };
+    const prefix = String(body.prefix || '');
+    const prefixParts = prefix.split('/').filter(Boolean);
+
+    if (!auth.isAdmin && (bucket !== 'documents' || prefixParts[0] !== auth.id)) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
+
+    const dirPath = safeJoin(uploadRoot, bucket, ...prefixParts);
+    if (!dirPath) return NextResponse.json({ message: 'Invalid prefix' }, { status: 400 });
+
+    try {
+      const entries = await fs.readdir(dirPath, { withFileTypes: true });
+      return NextResponse.json(
+        entries.map((entry) => ({
+          id: entry.isDirectory() ? null : entry.name,
+          name: entry.name,
+        })),
+      );
+    } catch {
+      return NextResponse.json([]);
+    }
+  }
+
+  // Upload object: POST /object/<bucket>/<path...>
+  const bucket = segments[0];
+  const objectParts = segments.slice(1);
+  if (!ALLOWED_BUCKETS.has(bucket) || !objectParts.length) {
+    return NextResponse.json({ message: 'Invalid upload target' }, { status: 400 });
+  }
+
+  const allowed =
+    auth.isAdmin || (bucket === 'documents' && objectParts[0] === auth.id);
+  if (!allowed) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+
+  const filePath = safeJoin(uploadRoot, bucket, ...objectParts);
+  if (!filePath) return NextResponse.json({ message: 'Invalid path' }, { status: 400 });
+
+  const bytes = Buffer.from(await req.arrayBuffer());
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, bytes);
+  return NextResponse.json({ Key: `${bucket}/${objectParts.join('/')}` }, { status: 200 });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ segments: string[] }> },
+) {
+  const { segments } = await context.params;
+  if (segments.length !== 1 || !ALLOWED_BUCKETS.has(segments[0])) {
+    return NextResponse.json({ message: 'Bucket not found' }, { status: 404 });
+  }
+  const bucket = segments[0];
+  const auth = getAuthFromRequest(req);
+  if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+  const body = (await req.json().catch(() => ({}))) as { prefixes?: string[] };
+  const prefixes = Array.isArray(body.prefixes) ? body.prefixes : [];
+  const uploadRoot = resolveUploadDir();
+
+  for (const p of prefixes) {
+    const parts = String(p).split('/').filter(Boolean);
+    if (!parts.length) continue;
+    if (!auth.isAdmin && (bucket !== 'documents' || parts[0] !== auth.id)) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
+    const target = safeJoin(uploadRoot, bucket, ...parts);
+    if (target) {
+      await fs.rm(target, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+  return NextResponse.json([]);
+}

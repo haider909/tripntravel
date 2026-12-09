@@ -1,0 +1,1509 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  getStaffSession,
+  keepStaffSession,
+  type AuthTokenResponse,
+  type StaffSession,
+} from '@/lib/auth';
+import type { PackageRecord } from '@/lib/packages';
+import { todayIso } from '@/lib/site';
+import {
+  detailsFrom,
+  memberSince,
+  plainError,
+  request,
+  type ProfileDetails,
+  type RequestOptions,
+  type SupabaseError,
+} from '@/lib/supabase';
+import { AvatarPicker } from '../AvatarPicker';
+import { ActionIcon } from '../Icons';
+import { ProfileDetailsFields } from '../ProfileDetailsFields';
+import { RevealablePassword } from '../RevealablePassword';
+import { PortalChat, roomFor } from './PortalChat';
+import { PortalPackages } from './PortalPackages';
+import { StaffBookingCard } from './StaffBookingCard';
+import type {
+  DbFn,
+  PortalTools,
+  QuoteRequestRow,
+  StaffBookingOffer,
+  StaffBookingRow,
+  StaffPresenceRow,
+  StaffTaskRow,
+} from './types';
+
+type TabName = 'requests' | 'bookings' | 'packages' | 'tasks' | 'chat' | 'profile';
+const TAB_NAMES: TabName[] = ['requests', 'bookings', 'packages', 'tasks', 'chat', 'profile'];
+const TAB_KEY = 'tt-staff-tab';
+const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'] as const;
+const BOOKING_STATUS = [
+  'quote_requested',
+  'pending_payment',
+  'payment_review',
+  'confirmed',
+  'cancelled',
+] as const;
+const TASK_COLUMNS: ReadonlyArray<readonly [StaffTaskRow['status'], string]> = [
+  ['todo', 'To do'],
+  ['doing', 'Pending'],
+  ['done', 'Done'],
+];
+const PRIORITIES = ['normal', 'high', 'low'] as const;
+
+const FINISHED: Record<string, string[]> = {
+  options_sent: ['Send price'],
+  quoted: ['Contact customer'],
+  paid: ['Contact customer'],
+  completed: ['Contact customer'],
+  pending_payment: ['Send price', 'Send bank details', 'Check payment'],
+  payment_review: ['Send price', 'Send bank details'],
+  confirmed: ['Send price', 'Send bank details', 'Check payment'],
+  cancelled: ['Send price', 'Send bank details', 'Check payment', 'Contact customer'],
+};
+
+const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const RING_MS = 45000;
+
+const words = (s: string) => String(s).replace(/_/g, ' ');
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const shortName = (email: string) => email.split('@')[0];
+
+interface CallState {
+  id: string;
+  room: string;
+  title: string;
+  video: boolean;
+  outgoing: boolean;
+  status: string;
+  incomingOffer?: { id: string; sdp: string };
+  stream?: MediaStream;
+  pc?: RTCPeerConnection;
+  timeout?: ReturnType<typeof setTimeout>;
+  muted: boolean;
+  camOff: boolean;
+  accepted: boolean;
+}
+
+interface StaffProfile {
+  full_name?: string;
+  phone?: string;
+  position?: string;
+  details?: ProfileDetails;
+  created_at?: string;
+}
+
+function RequestCard({
+  row,
+  tools,
+}: {
+  row: QuoteRequestRow;
+  tools: PortalTools;
+}) {
+  const [status, setStatus] = useState(row.status);
+  const [busy, setBusy] = useState(false);
+
+  const digits = String(row.phone || '')
+    .replace(/\D/g, '')
+    .replace(/^00/, '')
+    .replace(/^0/, '92');
+
+  return (
+    <article className="box">
+      <div className="card-head">
+        <h3>{row.ref || 'No reference'}</h3>
+        <span className="badge">{capital(words(row.status))}</span>
+      </div>
+      {[
+        [row.service, row.name].filter(Boolean).join(' · '),
+        row.email,
+        row.company,
+        row.details,
+      ]
+        .filter(Boolean)
+        .map((line, i) => (
+          <p key={i} className="pre">
+            {line}
+          </p>
+        ))}
+      <p className="note">Received {new Date(row.created_at).toLocaleString()}</p>
+      <div className="row">
+        {digits ? (
+          <a
+            className="btn ghost"
+            href={`https://wa.me/${digits}`}
+            target="_blank"
+            rel="noopener"
+          >
+            WhatsApp {row.phone}
+          </a>
+        ) : null}
+        <select
+          aria-label="Status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          {(!REQUEST_STATUS.includes(row.status as (typeof REQUEST_STATUS)[number])
+            ? [row.status, ...REQUEST_STATUS]
+            : REQUEST_STATUS
+          ).map((s) => (
+            <option key={s} value={s}>
+              {words(s)}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="btn"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void tools
+              .run(async () => {
+                await tools.change(`quote_requests?id=eq.${row.id}`, 'PATCH', { status });
+                await tools.log(`quote_requests status: ${status}`, row.ref || undefined);
+                await tools.finishTasks(row.ref, status);
+                await tools.redraw();
+              })
+              .finally(() => setBusy(false));
+          }}
+        >
+          {busy ? 'Please wait…' : 'Save status'}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function StaffPortal() {
+  const [session, setSession] = useState<StaffSession | null>(null);
+  const [verifiedStaff, setVerifiedStaff] = useState(false);
+  const [authView, setAuthView] = useState<'signin' | 'forgot' | 'forgot_sent'>('signin');
+  const [tab, setTab] = useState<TabName>('requests');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [alertToast, setAlertToast] = useState<{ tab: TabName; text: string } | null>(null);
+  const [waiting, setWaiting] = useState({ requests: 0, bookings: 0 });
+  const [notifPerm, setNotifPerm] = useState<NotificationPermission | null>(null);
+
+  // Tab data
+  const [requestsRows, setRequestsRows] = useState<QuoteRequestRow[]>([]);
+  const [requestFilter, setRequestFilter] = useState('all');
+
+  const [bookingRows, setBookingRows] = useState<StaffBookingRow[]>([]);
+  const [bookingOffers, setBookingOffers] = useState<StaffBookingOffer[]>([]);
+  const [offersReady, setOffersReady] = useState(true);
+  const [lastInstructions, setLastInstructions] = useState('');
+  const [bookingFilter, setBookingFilter] = useState('all');
+
+  const [packageRows, setPackageRows] = useState<PackageRecord[]>([]);
+
+  const [taskRows, setTaskRows] = useState<StaffTaskRow[]>([]);
+  const [staffPeople, setStaffPeople] = useState<StaffPresenceRow[]>([]);
+  const [openedRef, setOpenedRef] = useState<string | null>(null);
+  const [openedWorkData, setOpenedWorkData] = useState<{
+    booking?: StaffBookingRow;
+    offer?: StaffBookingOffer | null;
+    offersReady: boolean;
+    lastInstructions: string;
+    enquiry?: QuoteRequestRow;
+  } | null>(null);
+
+  const [profileData, setProfileData] = useState<StaffProfile | null>(null);
+
+  // Call overlay state
+  const [callState, setCallState] = useState<CallState | null>(null);
+  const callRef = useRef<CallState | null>(null);
+  callRef.current = callState;
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteStreamRef = useRef<MediaStream | null>(null);
+
+  const sessionRef = useRef<StaffSession | null>(null);
+  sessionRef.current = session;
+  const knownAlertsRef = useRef<Set<string> | null>(null);
+  const seenCallMsgsRef = useRef<Set<string>>(new Set());
+  const firstCallCheckRef = useRef(true);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedSectionRef = useRef<HTMLElement>(null);
+  const signInFormRef = useRef<HTMLFormElement>(null);
+
+  const showSaved = useCallback((text = 'Saved') => {
+    setSavedToast(text);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setSavedToast(null), 3000);
+  }, []);
+
+  const db = useCallback<DbFn>(async <T,>(path: string, options: RequestOptions = {}) => {
+    const s = sessionRef.current;
+    if (!s) throw new Error('Please sign in again.');
+    try {
+      return await request<T>('/rest/v1/' + path, { ...options, token: s.token });
+    } catch (e) {
+      const err = e as SupabaseError;
+      if (err.status !== 401) throw e;
+      try {
+        const renewed = await request<AuthTokenResponse>('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          body: { refresh_token: s.refresh },
+        });
+        const nextSession = keepStaffSession(renewed);
+        sessionRef.current = nextSession;
+        setSession(nextSession);
+      } catch (renewError) {
+        const rErr = renewError as SupabaseError;
+        if (!(rErr.status && rErr.status >= 400 && rErr.status < 500)) throw renewError;
+        keepStaffSession(null);
+        sessionRef.current = null;
+        setSession(null);
+        setVerifiedStaff(false);
+        setAuthView('signin');
+        throw renewError;
+      }
+      return request<T>('/rest/v1/' + path, { ...options, token: sessionRef.current?.token });
+    }
+  }, []);
+
+  const getToken = useCallback(async () => {
+    await db('profiles?select=id&limit=1');
+    return sessionRef.current?.token || '';
+  }, [db]);
+
+  const change = useCallback(
+    async (path: string, method: string, body?: unknown) => {
+      const rows = await db<unknown[]>(path, {
+        method,
+        body,
+        prefer: 'return=representation',
+      });
+      if (!rows.length) {
+        throw new Error('Nothing was changed. You may not have permission.');
+      }
+    },
+    [db],
+  );
+
+  const log = useCallback(
+    async (action: string, ref?: string) => {
+      showSaved(
+        action.charAt(0).toUpperCase() +
+          action.slice(1).replace('quote_requests', 'request').replace(/_/g, ' '),
+      );
+      await db('staff_activity', {
+        method: 'POST',
+        body: { actor: sessionRef.current?.email, action, ref },
+      }).catch(() => {});
+    },
+    [db, showSaved],
+  );
+
+  const finishTasks = useCallback(
+    async (ref: string | null | undefined, stage: string) => {
+      if (!ref || !FINISHED[stage]) return;
+      const titles = FINISHED[stage].map((what) => `"${what}: ${ref}"`).join(',');
+      await db(
+        `staff_tasks?status=neq.done&created_by=eq.automatic&title=in.(${encodeURIComponent(
+          titles,
+        )})`,
+        { method: 'PATCH', body: { status: 'done' } },
+      ).catch(() => {});
+    },
+    [db],
+  );
+
+  const run = useCallback(async (action: () => Promise<void>) => {
+    setMessage('');
+    try {
+      await action();
+    } catch (e) {
+      setMessage(plainError(e));
+    }
+  }, []);
+
+  const loadOffers = useCallback(async () => {
+    try {
+      const offers = await db<StaffBookingOffer[]>(
+        'booking_offers?select=*&order=updated_at.desc&limit=500',
+      );
+      return {
+        offers,
+        offersReady: true,
+        lastInstructions:
+          offers.find((o) => o.payment_instructions)?.payment_instructions || '',
+      };
+    } catch (e) {
+      const err = e as SupabaseError;
+      if (err.status !== 404) throw e;
+      return { offers: [] as StaffBookingOffer[], offersReady: false, lastInstructions: '' };
+    }
+  }, [db]);
+
+  const watch = useCallback(async () => {
+    if (!sessionRef.current) return;
+    const [requests, open, offers] = await Promise.all([
+      db<Array<{ id: string }>>('quote_requests?select=id&status=eq.new&limit=200'),
+      db<Array<{ id: string; status: string }>>(
+        'bookings?select=id,status&status=in.(quote_requested,payment_review)&limit=200',
+      ),
+      db<Array<{ booking_id: string; options: unknown[] | null }>>(
+        'booking_offers?select=booking_id,options&limit=500',
+      ).catch(() => []),
+    ]);
+    const quoted = new Set(offers.filter((o) => o.options?.length).map((o) => o.booking_id));
+    const bookings = open.filter(
+      (b) => b.status !== 'quote_requested' || !quoted.has(b.id),
+    );
+    const now = [
+      ...requests.map((r) => `r:${r.id}`),
+      ...bookings.map((b) => `b:${b.id}:${b.status}`),
+    ];
+    const fresh = knownAlertsRef.current
+      ? now.filter((k) => !knownAlertsRef.current!.has(k))
+      : [];
+    knownAlertsRef.current = new Set(now);
+    const nextWaiting = { requests: requests.length, bookings: bookings.length };
+    setWaiting(nextWaiting);
+
+    const total = nextWaiting.requests + nextWaiting.bookings;
+    document.title = (total ? `(${total}) ` : '') + 'Staff portal | TripnTravel';
+
+    if (fresh.some((k) => k.startsWith('b:'))) {
+      const text = fresh.some((k) => k.endsWith(':payment_review'))
+        ? 'A payment receipt arrived'
+        : 'New booking request';
+      setAlertToast({ tab: 'bookings', text });
+      if (window.Notification?.permission === 'granted') {
+        new Notification('TripnTravel', { body: text });
+      }
+    } else if (fresh.length) {
+      setAlertToast({ tab: 'requests', text: 'New request' });
+      if (window.Notification?.permission === 'granted') {
+        new Notification('TripnTravel', { body: 'New request' });
+      }
+    }
+  }, [db]);
+
+  const loadTab = useCallback(
+    async (targetTab: TabName, currentOpenedRef: string | null) => {
+      if (targetTab === 'requests') {
+        const rows = await db<QuoteRequestRow[]>(
+          'quote_requests?select=*&order=created_at.desc&limit=200',
+        );
+        setRequestsRows(rows);
+      } else if (targetTab === 'bookings') {
+        const [rows, offerData] = await Promise.all([
+          db<StaffBookingRow[]>('bookings?select=*&order=created_at.desc&limit=200'),
+          loadOffers(),
+        ]);
+        setBookingRows(rows);
+        setBookingOffers(offerData.offers);
+        setOffersReady(offerData.offersReady);
+        setLastInstructions(offerData.lastInstructions);
+      } else if (targetTab === 'packages') {
+        const rows = await db<PackageRecord[]>('products?select=*&order=created_at.desc');
+        setPackageRows(rows);
+      } else if (targetTab === 'tasks') {
+        const [rows, people] = await Promise.all([
+          db<StaffTaskRow[]>('staff_tasks?select=*&order=created_at.desc'),
+          db<StaffPresenceRow[]>('staff_presence?select=email,last_seen'),
+        ]);
+        setTaskRows(rows);
+        setStaffPeople(people);
+        if (currentOpenedRef) {
+          const [[booking], [enquiry]] = await Promise.all([
+            db<StaffBookingRow[]>(`bookings?select=*&ref=eq.${currentOpenedRef}`),
+            db<QuoteRequestRow[]>(`quote_requests?select=*&ref=eq.${currentOpenedRef}`),
+          ]);
+          const offerData = booking
+            ? await loadOffers()
+            : { offers: [], offersReady: false, lastInstructions: '' };
+          setOpenedWorkData({
+            booking,
+            offer: booking
+              ? offerData.offers.find((o) => o.booking_id === booking.id) || null
+              : null,
+            offersReady: offerData.offersReady,
+            lastInstructions: offerData.lastInstructions,
+            enquiry,
+          });
+        } else {
+          setOpenedWorkData(null);
+        }
+      } else if (targetTab === 'profile' && sessionRef.current) {
+        const rows = await db<StaffProfile[]>(
+          `profiles?select=full_name,phone,position,details,created_at&id=eq.${sessionRef.current.id}`,
+        );
+        setProfileData(rows[0] || {});
+      }
+    },
+    [db, loadOffers],
+  );
+
+  const redraw = useCallback(async () => {
+    if (!sessionRef.current || !verifiedStaff) return;
+    watch().catch(() => {});
+    await loadTab(tab, openedRef);
+  }, [loadTab, openedRef, tab, verifiedStaff, watch]);
+
+  const tools: PortalTools = useMemo(
+    () => ({
+      db,
+      change,
+      log,
+      run,
+      redraw,
+      token: getToken,
+      finishTasks,
+      saved: showSaved,
+    }),
+    [db, change, log, run, redraw, getToken, finishTasks, showSaved],
+  );
+
+  /* WebRTC Call management */
+  const closeCall = useCallback(() => {
+    const c = callRef.current;
+    if (!c) return;
+    if (c.timeout) clearTimeout(c.timeout);
+    c.stream?.getTracks().forEach((t) => t.stop());
+    c.pc?.close();
+    remoteStreamRef.current = null;
+    callRef.current = null;
+    setCallState(null);
+  }, []);
+
+  const signalCall = useCallback(
+    (room: string, data: Record<string, unknown>) => {
+      const me = sessionRef.current?.email;
+      if (!me) return Promise.resolve();
+      return db('staff_messages', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: { room, sender: me, kind: 'call', body: JSON.stringify(data) },
+      });
+    },
+    [db],
+  );
+
+  const hangUp = useCallback(() => {
+    const c = callRef.current;
+    if (!c) return;
+    signalCall(c.room, { t: 'end', id: c.id }).catch(() => {});
+    closeCall();
+  }, [closeCall, signalCall]);
+
+  const connectCallMedia = useCallback(async (c: CallState) => {
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: c.video });
+    } catch {
+      throw new Error(
+        c.video
+          ? 'Allow the camera and microphone to make a video call.'
+          : 'Allow the microphone to make a call.',
+      );
+    }
+    if (callRef.current?.id !== c.id) {
+      stream.getTracks().forEach((t) => t.stop());
+      return null;
+    }
+    const pc = new RTCPeerConnection(ICE);
+    stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+    pc.ontrack = (e) => {
+      remoteStreamRef.current = e.streams[0];
+      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = e.streams[0];
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') {
+        if (callRef.current?.timeout) clearTimeout(callRef.current.timeout);
+        setCallState((prev) => (prev ? { ...prev, status: 'Connected' } : prev));
+      }
+      if (pc.connectionState === 'failed') {
+        setCallState((prev) =>
+          prev ? { ...prev, status: 'Could not connect. This network may block direct calls.' } : prev,
+        );
+      }
+    };
+    return { stream, pc };
+  }, []);
+
+  const gatherIce = (pc: RTCPeerConnection) =>
+    new Promise<void>((done) => {
+      if (pc.iceGatheringState === 'complete') {
+        done();
+        return;
+      }
+      pc.addEventListener('icegatheringstatechange', () => {
+        if (pc.iceGatheringState === 'complete') done();
+      });
+      setTimeout(done, 3000);
+    });
+
+  const startCall = useCallback(
+    async (other: string, video: boolean) => {
+      const me = sessionRef.current?.email;
+      if (!me || callRef.current) return;
+      const c: CallState = {
+        id: crypto.randomUUID(),
+        room: roomFor(me, other),
+        title: `${video ? 'Video' : 'Voice'} call with ${shortName(other)}`,
+        video,
+        outgoing: true,
+        status: 'Calling…',
+        muted: false,
+        camOff: false,
+        accepted: true,
+      };
+      callRef.current = c;
+      setCallState(c);
+      try {
+        const media = await connectCallMedia(c);
+        if (!media) return;
+        c.stream = media.stream;
+        c.pc = media.pc;
+        if (localVideoRef.current) localVideoRef.current.srcObject = media.stream;
+
+        await media.pc.setLocalDescription(await media.pc.createOffer());
+        await gatherIce(media.pc);
+        if (callRef.current?.id !== c.id) return;
+        await signalCall(c.room, {
+          t: 'offer',
+          id: c.id,
+          video,
+          sdp: media.pc.localDescription?.sdp,
+        });
+        c.timeout = setTimeout(() => {
+          if (callRef.current?.id === c.id) {
+            hangUp();
+            void run(async () => {
+              throw new Error('No answer.');
+            });
+          }
+        }, RING_MS);
+        setCallState({ ...c });
+      } catch (e) {
+        if (callRef.current?.id === c.id) closeCall();
+        throw e;
+      }
+    },
+    [closeCall, connectCallMedia, hangUp, run, signalCall],
+  );
+
+  const acceptIncomingCall = useCallback(async () => {
+    const c = callRef.current;
+    if (!c || !c.incomingOffer) return;
+    setCallState((prev) =>
+      prev ? { ...prev, accepted: true, status: 'Connecting…' } : prev,
+    );
+    try {
+      const media = await connectCallMedia(c);
+      if (!media) return;
+      c.stream = media.stream;
+      c.pc = media.pc;
+      if (localVideoRef.current) localVideoRef.current.srcObject = media.stream;
+      await media.pc.setRemoteDescription({ type: 'offer', sdp: c.incomingOffer.sdp });
+      await media.pc.setLocalDescription(await media.pc.createAnswer());
+      await gatherIce(media.pc);
+      if (callRef.current?.id === c.id) {
+        await signalCall(c.room, {
+          t: 'answer',
+          id: c.id,
+          sdp: media.pc.localDescription?.sdp,
+        });
+      }
+      setCallState((prev) => (prev ? { ...prev, stream: media.stream, pc: media.pc } : prev));
+    } catch (e) {
+      if (callRef.current?.id === c.id) hangUp();
+      throw e;
+    }
+  }, [connectCallMedia, hangUp, signalCall]);
+
+  useEffect(() => {
+    if (localVideoRef.current && callState?.stream) {
+      localVideoRef.current.srcObject = callState.stream;
+    }
+    if (remoteVideoRef.current && remoteStreamRef.current) {
+      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+    }
+  }, [callState]);
+
+  const verifyAndBoot = useCallback(
+    async (s: StaffSession) => {
+      sessionRef.current = s;
+      const [profile] = await db<Array<{ is_admin?: boolean }>>(
+        `profiles?select=is_admin&id=eq.${s.id}`,
+      );
+      if (!profile?.is_admin) {
+        await request('/auth/v1/logout?scope=local', { method: 'POST', token: s.token }).catch(
+          () => {},
+        );
+        keepStaffSession(null);
+        sessionRef.current = null;
+        setSession(null);
+        setVerifiedStaff(false);
+        throw new Error('This account does not have staff access.');
+      }
+      setSession(s);
+      setVerifiedStaff(true);
+    },
+    [db],
+  );
+
+  // Initial session load
+  useEffect(() => {
+    const savedTab = sessionStorage.getItem(TAB_KEY) as TabName | null;
+    if (savedTab && TAB_NAMES.includes(savedTab)) setTab(savedTab);
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      setNotifPerm(Notification.permission);
+    }
+
+    const existing = getStaffSession();
+    if (existing) {
+      void run(() => verifyAndBoot(existing)).catch(() => {});
+    }
+  }, [run, verifyAndBoot]);
+
+  // Logo home reset listener
+  useEffect(() => {
+    const onHome = () => {
+      setTab('requests');
+      setOpenedRef(null);
+    };
+    window.addEventListener('tt-staff-home', onHome);
+    return () => window.removeEventListener('tt-staff-home', onHome);
+  }, []);
+
+  // Load current tab data whenever verified/tab/openedRef changes
+  useEffect(() => {
+    if (!verifiedStaff || !session) return;
+    sessionStorage.setItem(TAB_KEY, tab);
+    void run(() => loadTab(tab, openedRef));
+  }, [verifiedStaff, session, tab, openedRef, loadTab, run]);
+
+  useEffect(() => {
+    if (openedWorkData && openedSectionRef.current) {
+      openedSectionRef.current.scrollIntoView({ block: 'nearest' });
+    }
+  }, [openedWorkData]);
+
+  // Background watchers: alerts + presence + WebRTC call signaling
+  useEffect(() => {
+    if (!verifiedStaff || !session) return;
+    knownAlertsRef.current = null;
+    firstCallCheckRef.current = true;
+    seenCallMsgsRef.current.clear();
+
+    const checkWatch = () => {
+      watch().catch(() => {});
+    };
+    const beat = () => {
+      const email = sessionRef.current?.email;
+      if (!email) return;
+      db('staff_presence?on_conflict=email', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        body: { email, last_seen: new Date().toISOString() },
+      }).catch(() => {});
+    };
+    const checkCalls = async () => {
+      const me = sessionRef.current?.email;
+      if (!me) return;
+      const rows = await db<
+        Array<{ id: string; room: string; sender: string; body: string; created_at: string }>
+      >(
+        'staff_messages?select=id,room,sender,body,created_at&kind=eq.call&room=like.dm*&order=created_at.desc&limit=30',
+      );
+      const parsed = rows.map((r) => {
+        try {
+          return { row: r, data: JSON.parse(r.body) as Record<string, unknown> };
+        } catch {
+          return { row: r, data: {} as Record<string, unknown> };
+        }
+      });
+      const ended = new Set(
+        parsed
+          .filter((x) => x.data.t === 'end' || x.data.t === 'answer')
+          .map((x) => String(x.data.id)),
+      );
+      for (const { row, data } of parsed.reverse()) {
+        if (seenCallMsgsRef.current.has(row.id)) continue;
+        seenCallMsgsRef.current.add(row.id);
+        if (row.sender === me) continue;
+        if (data.t === 'offer') {
+          const old = Date.now() - new Date(row.created_at).getTime() > RING_MS;
+          const offerId = String(data.id);
+          if (ended.has(offerId) || (firstCallCheckRef.current && old)) continue;
+          if (callRef.current) {
+            await signalCall(row.room, { t: 'end', id: offerId }).catch(() => {});
+          } else {
+            const incoming: CallState = {
+              id: offerId,
+              room: row.room,
+              title: `${shortName(row.sender)} is calling`,
+              video: Boolean(data.video),
+              outgoing: false,
+              status: data.video ? 'Incoming video call' : 'Incoming voice call',
+              incomingOffer: { id: offerId, sdp: String(data.sdp || '') },
+              muted: false,
+              camOff: false,
+              accepted: false,
+            };
+            incoming.timeout = setTimeout(() => {
+              if (callRef.current?.id === offerId) closeCall();
+            }, RING_MS);
+            callRef.current = incoming;
+            setCallState(incoming);
+          }
+        } else if (callRef.current && String(data.id) === callRef.current.id) {
+          if (data.t === 'answer' && callRef.current.outgoing && callRef.current.pc) {
+            await callRef.current.pc.setRemoteDescription({
+              type: 'answer',
+              sdp: String(data.sdp || ''),
+            });
+          }
+          if (data.t === 'end') closeCall();
+        }
+      }
+      firstCallCheckRef.current = false;
+    };
+
+    checkWatch();
+    beat();
+    checkCalls().catch(() => {});
+
+    const watchId = setInterval(checkWatch, 30000);
+    const beatId = setInterval(beat, 30000);
+    const callId = setInterval(() => {
+      checkCalls().catch(() => {});
+    }, 3000);
+
+    return () => {
+      clearInterval(watchId);
+      clearInterval(beatId);
+      clearInterval(callId);
+      if (callRef.current) hangUp();
+      document.title = 'Staff portal | TripnTravel';
+    };
+  }, [verifiedStaff, session, db, watch, signalCall, closeCall, hangUp]);
+
+  useEffect(() => {
+    if (!verifiedStaff && authView === 'signin' && window.matchMedia('(hover: hover)').matches) {
+      signInFormRef.current?.querySelector('input')?.focus();
+    }
+  }, [verifiedStaff, authView]);
+
+  const handleSignOut = async () => {
+    if (callRef.current) hangUp();
+    const s = sessionRef.current;
+    if (s) {
+      await request('/auth/v1/logout?scope=local', { method: 'POST', token: s.token }).catch(
+        () => {},
+      );
+    }
+    keepStaffSession(null);
+    sessionRef.current = null;
+    setSession(null);
+    setVerifiedStaff(false);
+    setOpenedRef(null);
+    setAlertToast(null);
+    setAuthView('signin');
+  };
+
+  const renderFilterBar = (
+    currentFilter: string,
+    setFilter: (s: string) => void,
+    statuses: readonly string[],
+    rows: Array<{ status: string }>,
+  ) => (
+    <div className="chips" role="group" aria-label="Show">
+      {['all', ...statuses].map((s) => {
+        const count = s === 'all' ? rows.length : rows.filter((r) => r.status === s).length;
+        return (
+          <button
+            key={s}
+            type="button"
+            className="chip"
+            aria-pressed={currentFilter === s}
+            onClick={() => setFilter(s)}
+          >
+            {capital(words(s))} {count}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const visibleRequests = requestsRows.filter(
+    (r) => requestFilter === 'all' || r.status === requestFilter,
+  );
+  const visibleBookings = bookingRows.filter(
+    (b) => bookingFilter === 'all' || b.status === bookingFilter,
+  );
+  const staffEmails = useMemo(
+    () =>
+      session
+        ? [...new Set([session.email, ...staffPeople.map((p) => p.email)])]
+        : [],
+    [session, staffPeople],
+  );
+  const today = todayIso();
+
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <h1>Staff portal</h1>
+
+        <div id="portal" className="stack">
+          {!verifiedStaff || !session ? (
+            authView === 'signin' ? (
+              <form
+                ref={signInFormRef}
+                className="box narrow"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (busy) return;
+                  setBusy(true);
+                  const data = new FormData(e.currentTarget);
+                  void run(async () => {
+                    const authData = await request<AuthTokenResponse>(
+                      '/auth/v1/token?grant_type=password',
+                      {
+                        method: 'POST',
+                        body: { email: data.get('email'), password: data.get('password') },
+                      },
+                    );
+                    const nextSession = keepStaffSession(authData);
+                    if (nextSession) await verifyAndBoot(nextSession);
+                  }).finally(() => setBusy(false));
+                }}
+              >
+                <h3>Staff sign in</h3>
+                <p className="note">For TripnTravel staff only.</p>
+                <label>
+                  Staff email
+                  <input name="email" type="email" required autoComplete="username" />
+                </label>
+                <RevealablePassword
+                  label="Password"
+                  name="password"
+                  required
+                  autoComplete="current-password"
+                />
+                <button className="btn" type="submit" disabled={busy}>
+                  {busy ? 'Please wait…' : 'Sign in'}
+                </button>
+                <button
+                  type="button"
+                  className="textlink"
+                  onClick={() => {
+                    setMessage('');
+                    setAuthView('forgot');
+                  }}
+                >
+                  Forgot password?
+                </button>
+                <p className="note">
+                  Are you a customer? <Link href="/account/">Go to My account</Link>
+                </p>
+              </form>
+            ) : authView === 'forgot' ? (
+              <form
+                className="box narrow"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (busy) return;
+                  setBusy(true);
+                  const data = new FormData(e.currentTarget);
+                  void run(async () => {
+                    try {
+                      await request(
+                        `/auth/v1/recover?redirect_to=${encodeURIComponent(
+                          `${window.location.origin}/account/`,
+                        )}`,
+                        { method: 'POST', body: { email: data.get('email') } },
+                      );
+                    } catch (err) {
+                      const sErr = err as SupabaseError;
+                      if (sErr.status === 429) {
+                        throw new Error('Too many emails. Please wait a while and try again.');
+                      }
+                      throw err;
+                    }
+                    setAuthView('forgot_sent');
+                  }).finally(() => setBusy(false));
+                }}
+              >
+                <h3>Reset your password</h3>
+                <label>
+                  Staff email
+                  <input name="email" type="email" required autoComplete="username" />
+                </label>
+                <button className="btn" type="submit" disabled={busy}>
+                  {busy ? 'Please wait…' : 'Email me a reset link'}
+                </button>
+                <button
+                  type="button"
+                  className="textlink"
+                  onClick={() => {
+                    setMessage('');
+                    setAuthView('signin');
+                  }}
+                >
+                  Back to sign in
+                </button>
+              </form>
+            ) : (
+              <div className="box narrow" role="status">
+                <h3>Check your email</h3>
+                <p>
+                  If that address has an account, a reset link is on its way. After choosing a new
+                  password, come back here to sign in.
+                </p>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setMessage('');
+                    setAuthView('signin');
+                  }}
+                >
+                  Back to sign in
+                </button>
+              </div>
+            )
+          ) : (
+            <>
+              <div className="portal-bar">
+                <nav aria-label="Portal">
+                  {TAB_NAMES.map((name) => {
+                    const badgeCount =
+                      name === 'requests'
+                        ? waiting.requests
+                        : name === 'bookings'
+                          ? waiting.bookings
+                          : 0;
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        className="portal-tab"
+                        data-tab={name}
+                        data-count={badgeCount || undefined}
+                        aria-current={tab === name ? 'page' : undefined}
+                        onClick={() => {
+                          setTab(name);
+                          setOpenedRef(null);
+                        }}
+                      >
+                        {capital(name)}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {notifPerm === 'default' ? (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={async () => {
+                      const perm = await Notification.requestPermission();
+                      setNotifPerm(perm);
+                    }}
+                  >
+                    Turn on alerts
+                  </button>
+                ) : null}
+
+                <span className="note">{session.email}</span>
+                <button
+                  type="button"
+                  className="textlink"
+                  onClick={() => void run(handleSignOut)}
+                >
+                  Sign out
+                </button>
+              </div>
+
+              <div className="stack">
+                {tab === 'requests' && (
+                  <>
+                    {renderFilterBar(
+                      requestFilter,
+                      setRequestFilter,
+                      REQUEST_STATUS,
+                      requestsRows,
+                    )}
+                    {visibleRequests.length ? (
+                      visibleRequests.map((r) => (
+                        <RequestCard key={r.id} row={r} tools={tools} />
+                      ))
+                    ) : (
+                      <p className="empty">
+                        {requestsRows.length
+                          ? 'No requests with this status.'
+                          : 'No requests yet.'}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {tab === 'bookings' && (
+                  <>
+                    <div className="summary">
+                      {(
+                        [
+                          ['Confirmed', 'confirmed'],
+                          ['Receipts to check', 'payment_review'],
+                          ['Awaiting payment', 'pending_payment'],
+                        ] as const
+                      ).map(([label, st]) => {
+                        const total = bookingRows
+                          .filter((r) => r.status === st)
+                          .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+                        return (
+                          <div key={st}>
+                            <b>PKR {total.toLocaleString('en-PK')}</b>
+                            <span>{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {renderFilterBar(
+                      bookingFilter,
+                      setBookingFilter,
+                      BOOKING_STATUS,
+                      bookingRows,
+                    )}
+
+                    {!offersReady ? (
+                      <p className="note">
+                        To send flight options and e-tickets, run database/booking-offers.sql in
+                        Supabase.
+                      </p>
+                    ) : null}
+
+                    {visibleBookings.length ? (
+                      visibleBookings.map((b) => (
+                        <StaffBookingCard
+                          key={b.id}
+                          booking={b}
+                          offer={bookingOffers.find((o) => o.booking_id === b.id) || null}
+                          offersReady={offersReady}
+                          lastInstructions={lastInstructions}
+                          tools={tools}
+                        />
+                      ))
+                    ) : (
+                      <p className="empty">
+                        {bookingRows.length
+                          ? 'No bookings with this status.'
+                          : 'No bookings yet. Requests from signed-in customers appear here.'}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {tab === 'packages' && <PortalPackages rows={packageRows} tools={tools} />}
+
+                {tab === 'tasks' && (
+                  <>
+                    <form
+                      className="box task-add"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const formEl = e.currentTarget;
+                        const data = new FormData(formEl);
+                        void run(async () => {
+                          await change('staff_tasks', 'POST', {
+                            title: String(data.get('title') || '').trim(),
+                            priority: data.get('priority'),
+                            assignee: data.get('assignee'),
+                            due: data.get('due'),
+                            created_by: session.email,
+                          });
+                          formEl.reset();
+                          await redraw();
+                        });
+                      }}
+                    >
+                      <label>
+                        New task
+                        <input
+                          name="title"
+                          required
+                          maxLength={200}
+                          placeholder="What needs doing?"
+                        />
+                      </label>
+                      <label>
+                        Priority
+                        <select name="priority" defaultValue="normal">
+                          {PRIORITIES.map((p) => (
+                            <option key={p} value={p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Assigned to
+                        <select name="assignee" defaultValue="">
+                          <option value="">No one</option>
+                          {staffEmails.map((em) => (
+                            <option key={em} value={em}>
+                              {em.split('@')[0]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Due date
+                        <input name="due" type="date" />
+                      </label>
+                      <button className="btn" type="submit">
+                        + Add task
+                      </button>
+                    </form>
+
+                    {openedRef && openedWorkData ? (
+                      <section ref={openedSectionRef} className="stack opened-work">
+                        <div className="toolbar">
+                          <b>Working on {openedRef}</b>
+                          <button
+                            type="button"
+                            className="btn ghost"
+                            onClick={() => setOpenedRef(null)}
+                          >
+                            Close
+                          </button>
+                        </div>
+                        {openedWorkData.booking ? (
+                          <StaffBookingCard
+                            booking={openedWorkData.booking}
+                            offer={openedWorkData.offer || null}
+                            offersReady={openedWorkData.offersReady}
+                            lastInstructions={openedWorkData.lastInstructions}
+                            tools={tools}
+                          />
+                        ) : openedWorkData.enquiry ? (
+                          <RequestCard row={openedWorkData.enquiry} tools={tools} />
+                        ) : (
+                          <p className="empty">No booking or request has this reference.</p>
+                        )}
+                      </section>
+                    ) : null}
+
+                    <div className="board">
+                      {TASK_COLUMNS.map(([colId, colLabel]) => {
+                        const mine = taskRows.filter((t) => t.status === colId);
+                        return (
+                          <section key={colId} className={`column ${colId}`}>
+                            <h3>
+                              {colLabel} ({mine.length})
+                            </h3>
+                            {mine.length ? (
+                              mine.map((t) => {
+                                const late = Boolean(
+                                  t.due && t.due < today && t.status !== 'done',
+                                );
+                                const refMatch = /TT-[A-Z0-9]{6}/.exec(
+                                  `${t.ref || ''} ${t.title}`.toUpperCase(),
+                                )?.[0];
+                                return (
+                                  <article key={t.id} className="task">
+                                    <b>{t.title}</b>
+                                    <div className="task-meta">
+                                      {t.priority && t.priority !== 'normal' ? (
+                                        <span
+                                          className={`badge ${
+                                            t.priority === 'high' ? 'high' : 'off'
+                                          }`}
+                                        >
+                                          {capital(t.priority)}
+                                        </span>
+                                      ) : null}
+                                      {t.assignee ? (
+                                        <span>{t.assignee.split('@')[0]}</span>
+                                      ) : null}
+                                      {t.due ? (
+                                        <span className={late ? 'late' : undefined}>
+                                          {late ? 'Overdue ' : 'Due '}
+                                          {t.due}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    <div className="row">
+                                      {refMatch ? (
+                                        <button
+                                          type="button"
+                                          className="chip"
+                                          onClick={() => setOpenedRef(refMatch)}
+                                        >
+                                          Do it
+                                        </button>
+                                      ) : null}
+                                      {TASK_COLUMNS.filter(([id]) => id !== t.status).map(
+                                        ([nextId, nextLabel]) => (
+                                          <button
+                                            key={nextId}
+                                            type="button"
+                                            className="chip"
+                                            onClick={() =>
+                                              void run(async () => {
+                                                if (
+                                                  nextId === 'done' &&
+                                                  t.title.startsWith('Send price: ') &&
+                                                  t.ref &&
+                                                  /^TT-[A-Z0-9]{6}$/.test(t.ref)
+                                                ) {
+                                                  const [booking] = await db<
+                                                    Array<{ id: string; status: string }>
+                                                  >(`bookings?select=id,status&ref=eq.${t.ref}`);
+                                                  const offers =
+                                                    booking?.status === 'quote_requested'
+                                                      ? await db<
+                                                          Array<{ options: unknown[] | null }>
+                                                        >(
+                                                          `booking_offers?select=options&booking_id=eq.${booking.id}`,
+                                                        ).catch(() => [])
+                                                      : null;
+                                                  if (
+                                                    offers &&
+                                                    !offers[0]?.options?.length &&
+                                                    !window.confirm(
+                                                      'No price has been sent for this booking, so it stays on the Bookings badge. Mark the task done anyway?',
+                                                    )
+                                                  ) {
+                                                    return;
+                                                  }
+                                                }
+                                                await change(
+                                                  `staff_tasks?id=eq.${t.id}`,
+                                                  'PATCH',
+                                                  { status: nextId },
+                                                );
+                                                showSaved(`Task moved to ${nextLabel}`);
+                                                if (
+                                                  nextId === 'done' &&
+                                                  openedRef &&
+                                                  t.title.includes(openedRef)
+                                                ) {
+                                                  setOpenedRef(null);
+                                                }
+                                                await redraw();
+                                              })
+                                            }
+                                          >
+                                            → {nextLabel}
+                                          </button>
+                                        ),
+                                      )}
+                                      <button
+                                        type="button"
+                                        className="icon-btn delete small"
+                                        title="Delete"
+                                        aria-label="Delete task"
+                                        onClick={() => {
+                                          if (!window.confirm('Delete this task?')) return;
+                                          void run(async () => {
+                                            await change(`staff_tasks?id=eq.${t.id}`, 'DELETE');
+                                            await redraw();
+                                          });
+                                        }}
+                                      >
+                                        <ActionIcon name="delete" />
+                                      </button>
+                                    </div>
+                                  </article>
+                                );
+                              })
+                            ) : (
+                              <p className="empty">Nothing here.</p>
+                            )}
+                          </section>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {tab === 'chat' && (
+                  <PortalChat
+                    db={db}
+                    getToken={getToken}
+                    run={run}
+                    me={session.email}
+                    onStartCall={startCall}
+                  />
+                )}
+
+                {tab === 'profile' && profileData && (
+                  <form
+                    className="box profile-card"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const v = new FormData(e.currentTarget);
+                      void run(async () => {
+                        await db('rpc/update_my_profile', {
+                          method: 'POST',
+                          body: {
+                            p_full_name: v.get('full_name'),
+                            p_phone: v.get('phone'),
+                          },
+                        });
+                        const rawDetails = Object.fromEntries(
+                          Array.from(v.entries()).map(([k, val]) => [k, String(val)]),
+                        );
+                        await db('rpc/update_my_profile_details', {
+                          method: 'POST',
+                          body: { p_details: detailsFrom(rawDetails) },
+                        });
+                        showSaved('Profile saved');
+                        await redraw();
+                      });
+                    }}
+                  >
+                    <h3>My profile</h3>
+                    <AvatarPicker
+                      userId={session.id}
+                      name={profileData.full_name}
+                      email={session.email}
+                      extra={[
+                        profileData.position || 'No position set',
+                        memberSince(profileData.created_at),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      getToken={getToken}
+                    />
+                    <div className="two">
+                      <label>
+                        Full name
+                        <input
+                          name="full_name"
+                          maxLength={100}
+                          autoComplete="name"
+                          defaultValue={profileData.full_name || ''}
+                        />
+                      </label>
+                      <label>
+                        Mobile / WhatsApp
+                        <input
+                          name="phone"
+                          type="tel"
+                          maxLength={30}
+                          autoComplete="tel"
+                          placeholder="03xx xxxxxxx"
+                          defaultValue={profileData.phone || ''}
+                        />
+                      </label>
+                    </div>
+                    <ProfileDetailsFields details={profileData.details} staff />
+                    <button className="btn" type="submit">
+                      Save profile
+                    </button>
+                  </form>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        <p id="message" className="error" role="alert">
+          {message}
+        </p>
+      </div>
+
+      {savedToast ? (
+        <div className="saved-toast" role="status">
+          ✓ {savedToast}
+        </div>
+      ) : null}
+
+      {alertToast ? (
+        <button
+          type="button"
+          className="alert-toast"
+          role="status"
+          onClick={() => {
+            const target = alertToast.tab;
+            setAlertToast(null);
+            setTab(target);
+          }}
+        >
+          {alertToast.text} · View
+        </button>
+      ) : null}
+
+      {callState ? (
+        <div className="call-overlay" role="dialog" aria-label={callState.title}>
+          <div className={callState.video ? 'call-box' : 'call-box voice'}>
+            <h2>{callState.title}</h2>
+            <p role="status">{callState.status}</p>
+            <video ref={remoteVideoRef} autoPlay playsInline className="call-remote" />
+            <video ref={localVideoRef} autoPlay playsInline muted className="call-local" />
+            <div className="row call-actions">
+              {callState.accepted ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => {
+                      const tracks = callState.stream?.getAudioTracks() || [];
+                      tracks.forEach((t) => {
+                        t.enabled = !t.enabled;
+                      });
+                      setCallState((prev) =>
+                        prev ? { ...prev, muted: tracks.some((t) => !t.enabled) } : prev,
+                      );
+                    }}
+                  >
+                    {callState.muted ? 'Unmute' : 'Mute'}
+                  </button>
+                  {callState.video ? (
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      onClick={() => {
+                        const tracks = callState.stream?.getVideoTracks() || [];
+                        tracks.forEach((t) => {
+                          t.enabled = !t.enabled;
+                        });
+                        setCallState((prev) =>
+                          prev ? { ...prev, camOff: tracks.some((t) => !t.enabled) } : prev,
+                        );
+                      }}
+                    >
+                      {callState.camOff ? 'Camera on' : 'Camera off'}
+                    </button>
+                  ) : null}
+                  <button type="button" className="btn danger" onClick={hangUp}>
+                    Hang up
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => void run(acceptIncomingCall)}
+                  >
+                    Accept
+                  </button>
+                  <button type="button" className="btn danger" onClick={hangUp}>
+                    Decline
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

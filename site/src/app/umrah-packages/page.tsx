@@ -1,0 +1,147 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { BookingSteps } from '@/components/BookingSteps';
+import { FaqSection } from '@/components/FaqSection';
+import { HeroPhoto, HeroSection, RelatedServices } from '@/components/HeroSection';
+import { JsonLd } from '@/components/JsonLd';
+import { PackageSection } from '@/components/PackageSection';
+import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
+import { fetchActivePackages } from '@/lib/packages.server';
+import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { requestLink, todayIso } from '@/lib/site';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = buildPageMetadata(PAGE_META.umrah);
+
+export default async function UmrahPackagesPage() {
+  const today = todayIso();
+  const packages = await fetchActivePackages();
+
+  return (
+    <>
+      <JsonLd json={buildPageJsonLd({ ...PAGE_META.umrah, packages, today })} />
+
+      <HeroSection
+        crumb={PAGE_META.umrah.crumb}
+        title="Umrah packages from Karachi"
+        intro="Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups."
+        actions={
+          <Link
+            className="btn"
+            href={requestLink('Umrah package request. Month, days, number of people')}
+          >
+            Request an Umrah package
+          </Link>
+        }
+        picture={
+          <HeroPhoto
+            file="makkah.webp"
+            alt="Pilgrims around the Kaaba in Makkah"
+            width={800}
+            height={500}
+            lazy={false}
+          />
+        }
+      />
+
+      <PackageSection
+        mode="umrah"
+        heading="Umrah packages and prices"
+        packages={packages}
+        initialToday={today}
+      />
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>What we can arrange</h2>
+          <div className="grid">
+            <div className="box">
+              <h3>Visa</h3>
+              <p>We handle your Umrah visa request. The decision rests with the authority.</p>
+            </div>
+            <div className="box">
+              <h3>Flights</h3>
+              <p>Flights from Karachi, or from the city you are travelling from.</p>
+            </div>
+            <div className="box">
+              <h3>Hotels</h3>
+              <p>Hotels near the Haram in Makkah, and your stay in Madinah.</p>
+            </div>
+            <div className="box">
+              <h3>Transport and ziyarat</h3>
+              <p>Transfers between cities and visits to the holy sites.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>What to tell us</h2>
+          <ul className="ticks">
+            <li>The month you want to travel</li>
+            <li>The city you fly from</li>
+            <li>How many days</li>
+            <li>How many people, with ages of any children</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Ziyarat on our group packages</h2>
+          <div className="grid">
+            <div className="box">
+              <h3>Makkah</h3>
+              <p>Ziyarat of the holy sites in Makkah.</p>
+            </div>
+            <div className="box">
+              <h3>Madinah</h3>
+              <p>Ziyarat in Madinah Munawara.</p>
+            </div>
+            <div className="box">
+              <h3>Taif</h3>
+              <p>A visit to Taif.</p>
+            </div>
+            <div className="box">
+              <h3>Badr and Jaranah</h3>
+              <p>Visits to Badr and Jaranah.</p>
+            </div>
+          </div>
+          <p className="note">Check the package you choose for what it includes.</p>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Choosing your room</h2>
+          <ul className="ticks">
+            <li>Sharing bed: the lowest price</li>
+            <li>Quad: four to a room</li>
+            <li>Triple: three to a room</li>
+            <li>Double: two to a room</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Group Umrah</h2>
+          <p>Travelling with 10 or more people? One plan and one point of contact.</p>
+          <p>
+            <Link
+              className="btn"
+              href={requestLink('Group Umrah rates. Month and group size')}
+            >
+              Request group rates
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <BookingSteps />
+      <FaqSection items={[FAQ_PAY, FAQ_HOW, FAQ_CHANGE]} />
+      <RelatedServices path={PAGE_META.umrah.path} />
+    </>
+  );
+}

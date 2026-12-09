@@ -1,0 +1,48 @@
+import crypto from 'node:crypto';
+import { NextRequest, NextResponse } from 'next/server';
+import { getLocalDb, hashPassword } from '@/lib/local-db';
+import { issueSessionTokens } from '@/lib/local-auth';
+
+export async function POST(req: NextRequest) {
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  const meta = (body.data as Record<string, unknown> | undefined) || {};
+
+  if (!email || !email.includes('@')) {
+    return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });
+  }
+  if (password.length < 8) {
+    return NextResponse.json(
+      { msg: 'Password must be at least 8 characters.' },
+      { status: 400 },
+    );
+  }
+
+  const db = getLocalDb();
+  const existing = db
+    .prepare('SELECT id FROM users WHERE lower(email) = ?')
+    .get(email) as { id: string } | undefined;
+  if (existing) {
+    return NextResponse.json({ msg: 'User already registered.' }, { status: 400 });
+  }
+
+  const id = crypto.randomUUID();
+  const metaJson = JSON.stringify(meta);
+  const fullName = typeof meta.full_name === 'string' ? meta.full_name.trim().slice(0, 100) : null;
+  const phone = typeof meta.phone === 'string' ? meta.phone.trim().slice(0, 30) : null;
+
+  db.prepare('INSERT INTO users (id, email, password_hash, user_metadata) VALUES (?, ?, ?, ?)').run(
+    id,
+    email,
+    hashPassword(password),
+    metaJson,
+  );
+  db.prepare('INSERT INTO profiles (id, full_name, phone, is_admin) VALUES (?, ?, ?, 0)').run(
+    id,
+    fullName,
+    phone,
+  );
+
+  return NextResponse.json(issueSessionTokens({ id, email, user_metadata: metaJson }));
+}

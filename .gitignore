@@ -1,6 +1,15 @@
 # Installed packages (restore with npm install)
 node_modules/
 
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local SQLite database and uploaded files
+site/data/
+
 # Settings for editors and tools on this computer
 .vs/
 .claude/
@@ -9,3 +18,4 @@ node_modules/
 # Secrets
 .env
 .env.*
+!.env.example

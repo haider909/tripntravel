@@ -1,18 +1,26 @@
-# TripnTravel website and staff portal
+# TripnTravel website and staff portal (Next.js App Router)
 
-On this Windows computer use `npm.cmd` (PowerShell blocks plain `npm`). Run from the `site` folder.
+Run from the `site` folder using the system Node version (`nvm deactivate && nvm use system`):
 
-    npm.cmd install       first time only
-    npm.cmd run serve     build and preview at http://127.0.0.1:8080 (keep the window open)
-    npm.cmd run build     publishable site in dist/
-    npm.cmd run check     looks for broken links and SEO mistakes
-    npm.cmd test          trip rules and live Supabase access rules (writes nothing)
+    npm install          first time only
+    npm run db:init      initialize and seed local SQLite database (.env -> DATABASE_URL)
+    npm run dev          start the Next.js dev server at http://localhost:3000
+    npm run build        build the production Next.js app
+    npm run start        serve the production build
+    npm run lint         run Next.js ESLint checks
+    npm run typecheck    run TypeScript checks
+    npm run assets       regenerate optimised images in public/img and marquee CSS from ../assets
+    npm test             trip rules and database checks (writes nothing)
 
-Upload the contents of `dist/` to publish. Flight bookings are requests: staff reply with the fare.
+Flight bookings are requests: staff reply with the fare.
 
-- Page text, contact details, domain, Supabase address: `src/content.mjs`
-- Data: Supabase project `tripntravel`. Access is enforced by row level security.
-- Packages: add them in the staff portal, then build and upload again.
+- Page text, contact details, domain, Supabase address: `src/lib/site.ts` and `src/lib/content.ts`
+- Supabase config: `.env` (`NEXT_PUBLIC_APP_MODE="supabase"`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+- Local database config: `.env.local` (`DATABASE_URL="file:./data/tripntravel.db"`, `UPLOAD_DIR="./data/uploads"`, `NEXT_PUBLIC_APP_MODE="local"` — overrides `.env` locally; remove `.env.local` to use Supabase).
+- Default local accounts (seeded on first run):
+  - Staff portal (`/admin/`): `staff@tripntravel.pk` / `staff12345`
+  - Customer account (`/account/`): `customer@tripntravel.pk` / `customer123` (or register a new account at `/account/?register`)
+- Packages: add or edit them in `/admin/`, and live pages load active packages directly from SQLite.
 
 ## Give someone staff access
 

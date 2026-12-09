@@ -1,0 +1,555 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { type PackageRecord } from '@/lib/packages';
+import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
+import { newRef, request, type SupabaseError } from '@/lib/supabase';
+import { showDatePicker } from './PackageSection';
+
+const METHODS = [
+  {
+    name: 'Online bank transfer',
+    text: 'Pay from your banking app after we confirm the total, then upload the receipt in My account.',
+    ready: true,
+  },
+  {
+    name: 'Debit or credit card',
+    text: 'Not available yet.',
+    ready: false,
+  },
+] as const;
+
+interface OrderDraft {
+  date: string;
+  room: string;
+  lead: string;
+  phone: string;
+  email: string;
+  notes: string;
+  travellers: number;
+}
+
+function ProgressBar({ step }: { step: 1 | 2 | 4 }) {
+  return (
+    <ol className="progress">
+      {(['Details', 'Checkout', 'Done'] as const).map((label, i) => (
+        <li
+          key={label}
+          className={i < step - 1 ? 'done' : undefined}
+          aria-current={i === step - 1 ? 'step' : undefined}
+        >
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function RequestBookingClient() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawPkg = searchParams.get('package') || '';
+  const packageId = /^[0-9a-f-]{36}$/i.test(rawPkg) ? rawPkg : '';
+  const about = (searchParams.get('about') || '').slice(0, 80);
+  const hint = (searchParams.get('hint') || '').slice(0, 120);
+
+  const [today, setToday] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [item, setItem] = useState<PackageRecord | null>(null);
+  const [notFoundPkg, setNotFoundPkg] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  const [step, setStep] = useState<'form' | 'checkout' | 'done'>('form');
+  const [draft, setDraft] = useState<OrderDraft>({
+    date: '',
+    room: 'Sharing',
+    lead: '',
+    phone: '',
+    email: '',
+    notes: '',
+    travellers: 1,
+  });
+  const [method, setMethod] = useState<string>(METHODS[0].name);
+  const [submitting, setSubmitting] = useState(false);
+  const [doneData, setDoneData] = useState<{ ref: string; signedIn: boolean } | null>(null);
+  const [error, setError] = useState('');
+
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setToday(todayIso());
+    let active = true;
+
+    (async () => {
+      const session = getCustomerSession();
+      if (active) setSignedIn(Boolean(session));
+
+      let loadedItem: PackageRecord | null = null;
+      if (packageId) {
+        try {
+          const rows = await request<PackageRecord[]>(
+            `/rest/v1/products?select=id,type,title,location,duration,price,departures,highlights&active=eq.true&id=eq.${packageId}`,
+          );
+          loadedItem = rows[0] || null;
+        } catch {
+          loadedItem = null;
+        }
+        if (!loadedItem) {
+          if (active) {
+            setNotFoundPkg(true);
+            setLoading(false);
+          }
+          return;
+        }
+      }
+
+      let me: { full_name?: string; phone?: string } = {};
+      if (session) {
+        try {
+          const user = await asCustomer<{ id: string }>('/auth/v1/user');
+          const rows = await asCustomer<Array<{ full_name?: string; phone?: string }>>(
+            `/rest/v1/profiles?select=full_name,phone&id=eq.${user.id}`,
+          );
+          me = rows[0] || {};
+        } catch {
+          // form still works
+        }
+      }
+
+      if (!active) return;
+      const openDates = (loadedItem?.departures || []).filter((d) => d >= todayIso()).sort();
+      setItem(loadedItem);
+      setDraft((prev) => ({
+        ...prev,
+        date: openDates[0] || '',
+        room: loadedItem?.type === 'umrah' ? 'Sharing' : '',
+        lead: me.full_name || '',
+        phone: me.phone || '',
+        email: session?.email || '',
+      }));
+      setLoading(false);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [packageId]);
+
+  const futureDates = useMemo(
+    () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
+    [item, today],
+  );
+
+  const subject = item ? item.title : about || 'Travel request';
+  const headingText = notFoundPkg
+    ? 'Package not available'
+    : step === 'done'
+      ? 'Request sent'
+      : step === 'checkout'
+        ? 'Checkout'
+        : item
+          ? `Book: ${item.title}`
+          : subject;
+
+  const placeBooking = async (order: OrderDraft, payMethod?: string) => {
+    const lines = [
+      subject,
+      item ? `Listed price: from ${formatPKR(item.price)}` : '',
+      order.date ? `Date: ${formatShortDate(order.date)}` : '',
+      `Travellers: ${order.travellers}`,
+      order.room ? `Room: ${order.room}` : '',
+      payMethod ? `Payment method: ${payMethod}` : '',
+      order.email ? `Email: ${order.email}` : '',
+      order.notes ? `Notes: ${order.notes}` : '',
+    ].filter(Boolean);
+
+    setError('');
+    setSubmitting(true);
+    const ref = newRef();
+    const isAuthed = Boolean(getCustomerSession());
+
+    try {
+      if (isAuthed) {
+        await asCustomer('/rest/v1/bookings', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            ref,
+            product_type: 'custom',
+            amount: 0,
+            product_title: subject,
+            travel_date: order.date || null,
+            travellers: order.travellers,
+            lead_name: order.lead,
+            phone: order.phone,
+            details: { lines, product_id: item?.id || null },
+          },
+        });
+      } else {
+        await request('/rest/v1/quote_requests', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            ref,
+            name: order.lead,
+            email: order.email || null,
+            service: item ? 'Package' : 'Request',
+            phone: order.phone,
+            details: lines.join('\n'),
+          },
+        });
+      }
+      setDoneData({ ref, signedIn: isAuthed });
+      setStep('done');
+      requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: 'nearest' }));
+    } catch (e) {
+      const err = e as SupabaseError;
+      if (isAuthed && err.status === 401) {
+        setError('Your sign-in expired. Please sign in again from My account.');
+      } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
+        setError(`Not sent. ${err.message}.`);
+      } else {
+        setError('Not sent. Check your connection and try again, or call us.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    const cleaned: OrderDraft = {
+      ...draft,
+      lead: draft.lead.trim(),
+      phone: draft.phone.trim(),
+      email: draft.email.trim(),
+      notes: draft.notes.trim(),
+      travellers: Math.min(50, Math.max(1, Number(draft.travellers) || 1)),
+    };
+    if (!cleaned.lead) {
+      setError('Enter your name.');
+      return;
+    }
+    if (cleaned.phone.replace(/\D/g, '').length < 10) {
+      setError('Enter a mobile number with at least 10 digits.');
+      return;
+    }
+    setDraft(cleaned);
+    if (item) {
+      setStep('checkout');
+      requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: 'start' }));
+    } else {
+      void placeBooking(cleaned);
+    }
+  };
+
+  const perPerson = item
+    ? !(item.highlights || []).some((h) => /not per person/i.test(h))
+    : true;
+
+  const nextUrl =
+    typeof window !== 'undefined'
+      ? encodeURIComponent(window.location.pathname + window.location.search)
+      : encodeURIComponent('/request/');
+
+  return (
+    <section className="sec booking">
+      <div className="wrap">
+        <h1 id="request-title">{headingText}</h1>
+
+        <div ref={stageRef} id="stage">
+          {loading ? (
+            <p className="note">Loading…</p>
+          ) : notFoundPkg ? (
+            <>
+              <p>This package could not be loaded. It may no longer be offered.</p>
+              <Link className="btn" href="/tours/">
+                See packages
+              </Link>
+            </>
+          ) : step === 'form' ? (
+            <>
+              {item ? <ProgressBar step={1} /> : null}
+              <form className="panel-card" onSubmit={handleFormSubmit}>
+                {item ? (
+                  <p>
+                    <b>From {formatPKR(item.price)}</b>{' '}
+                    {[item.location, item.duration].filter(Boolean).join(' · ')}
+                  </p>
+                ) : null}
+
+                <div className="two">
+                  {futureDates.length ? (
+                    <label>
+                      Departure date
+                      <select
+                        name="date"
+                        value={draft.date}
+                        onChange={(e) => setDraft((p) => ({ ...p, date: e.target.value }))}
+                      >
+                        {futureDates.map((d) => {
+                          const n = today ? daysUntil(d, today) : 0;
+                          const leftLabel =
+                            n === 0 ? 'today' : `${n} ${n === 1 ? 'day' : 'days'} left`;
+                          return (
+                            <option key={d} value={d}>
+                              {formatShortDate(d)} ({leftLabel})
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </label>
+                  ) : (
+                    <label>
+                      Travel date (if you know it)
+                      <input
+                        name="date"
+                        type="date"
+                        min={today || undefined}
+                        value={draft.date}
+                        onClick={(e) => showDatePicker(e.currentTarget)}
+                        onChange={(e) => setDraft((p) => ({ ...p, date: e.target.value }))}
+                      />
+                    </label>
+                  )}
+
+                  <label>
+                    Number of travellers
+                    <input
+                      name="travellers"
+                      type="number"
+                      min={1}
+                      max={50}
+                      required
+                      value={draft.travellers}
+                      onChange={(e) =>
+                        setDraft((p) => ({
+                          ...p,
+                          travellers: Number.parseInt(e.target.value || '1', 10) || 1,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  {item?.type === 'umrah' ? (
+                    <label>
+                      Room
+                      <select
+                        name="room"
+                        value={draft.room}
+                        onChange={(e) => setDraft((p) => ({ ...p, room: e.target.value }))}
+                      >
+                        {['Sharing', 'Quad', 'Triple', 'Double'].map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+
+                  <label>
+                    Your full name (as on passport)
+                    <input
+                      name="lead"
+                      required
+                      maxLength={80}
+                      autoComplete="name"
+                      value={draft.lead}
+                      onChange={(e) => setDraft((p) => ({ ...p, lead: e.target.value }))}
+                    />
+                  </label>
+
+                  <label>
+                    Mobile
+                    <input
+                      name="phone"
+                      type="tel"
+                      required
+                      maxLength={30}
+                      autoComplete="tel"
+                      placeholder="03xx xxxxxxx"
+                      value={draft.phone}
+                      onChange={(e) => setDraft((p) => ({ ...p, phone: e.target.value }))}
+                    />
+                  </label>
+
+                  <label>
+                    Email (optional)
+                    <input
+                      name="email"
+                      type="email"
+                      maxLength={120}
+                      autoComplete="email"
+                      value={draft.email}
+                      onChange={(e) => setDraft((p) => ({ ...p, email: e.target.value }))}
+                    />
+                  </label>
+                </div>
+
+                <label>
+                  {item ? 'Other traveller names or notes (optional)' : 'What do you need?'}
+                  <textarea
+                    name="notes"
+                    rows={3}
+                    maxLength={600}
+                    required={!item}
+                    placeholder={hint}
+                    value={draft.notes}
+                    onChange={(e) => setDraft((p) => ({ ...p, notes: e.target.value }))}
+                  />
+                </label>
+
+                <p className="note">Nothing is charged now.</p>
+                {!signedIn ? (
+                  <p className="note">
+                    <Link href={`/account/?next=${nextUrl}`}>Sign in or register</Link> first to
+                    pay and get your documents online. You can also send this as a guest.
+                  </p>
+                ) : null}
+
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() =>
+                      window.history.length > 1
+                        ? window.history.back()
+                        : router.push('/')
+                    }
+                  >
+                    Back
+                  </button>
+                  <button type="submit" className="btn" disabled={submitting}>
+                    {submitting ? 'Sending…' : item ? 'Continue to checkout' : 'Send request'}
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : step === 'checkout' && item ? (
+            <>
+              <ProgressBar step={2} />
+              <form
+                className="panel-card"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void placeBooking(draft, method);
+                }}
+              >
+                <h2>Your order</h2>
+                <dl className="review">
+                  <dt>Package</dt>
+                  <dd>{item.title}</dd>
+                  {draft.date ? (
+                    <>
+                      <dt>Date</dt>
+                      <dd>{formatShortDate(draft.date)}</dd>
+                    </>
+                  ) : null}
+                  <dt>Travellers</dt>
+                  <dd>{draft.travellers}</dd>
+                  {draft.room ? (
+                    <>
+                      <dt>Room</dt>
+                      <dd>{draft.room}</dd>
+                    </>
+                  ) : null}
+                  <dt>Name</dt>
+                  <dd>{draft.lead}</dd>
+                  <dt>Mobile</dt>
+                  <dd>{draft.phone}</dd>
+                  {draft.email ? (
+                    <>
+                      <dt>Email</dt>
+                      <dd>{draft.email}</dd>
+                    </>
+                  ) : null}
+                  <dt>{perPerson ? 'Price per person' : 'Listed price'}</dt>
+                  <dd>From {formatPKR(item.price)}</dd>
+                </dl>
+
+                {perPerson ? (
+                  <p className="total">
+                    Estimated total <b>{formatPKR(item.price * draft.travellers)}</b>
+                  </p>
+                ) : (
+                  <p className="total">
+                    This price depends on your family size. We will confirm the total.
+                  </p>
+                )}
+
+                <p className="note">
+                  This is the starting price. Room type, dates and availability can change it.
+                  Nothing is charged until you accept the confirmed total.
+                </p>
+
+                <h2>Payment method</h2>
+                {METHODS.map((m) => (
+                  <label key={m.name} className={m.ready ? 'method' : 'method off'}>
+                    <input
+                      type="radio"
+                      name="method"
+                      value={m.name}
+                      checked={method === m.name}
+                      disabled={!m.ready}
+                      onChange={() => setMethod(m.name)}
+                    />
+                    <span>
+                      <b>{m.name}</b>
+                      <small>{m.text}</small>
+                    </span>
+                  </label>
+                ))}
+
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => {
+                      setError('');
+                      setStep('form');
+                    }}
+                  >
+                    Back
+                  </button>
+                  <button type="submit" className="btn" disabled={submitting}>
+                    {submitting ? 'Sending…' : 'Place booking'}
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : doneData ? (
+            <>
+              <ProgressBar step={4} />
+              <div className="panel-card center" role="status">
+                <p>Your reference</p>
+                <p className="ref">{doneData.ref}</p>
+                <p>
+                  {doneData.signedIn
+                    ? 'We will check availability and add the confirmed price and our bank details under My account. Pay there and upload your receipt.'
+                    : 'Our team will contact you. Keep this reference to check your request under Track request.'}
+                </p>
+                <div className="actions middle">
+                  <Link className="btn" href={doneData.signedIn ? '/account/' : '/track/'}>
+                    {doneData.signedIn ? 'My account' : 'Track request'}
+                  </Link>
+                  <Link className="btn ghost" href="/">
+                    Home
+                  </Link>
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        <p id="message" className="error" role="alert">
+          {error}
+        </p>
+      </div>
+    </section>
+  );
+}

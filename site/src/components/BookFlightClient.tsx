@@ -1,0 +1,823 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { formatWeekdayDate, SITE, todayIso } from '@/lib/site';
+import { newRef, request, type SupabaseError } from '@/lib/supabase';
+import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
+import { PlacesInput } from './PlacesInput';
+import { showDatePicker } from './PackageSection';
+
+interface TravellerDetails {
+  passengers: string[];
+  phone: string;
+  email: string;
+  time: string;
+  direct: boolean;
+  notes: string;
+}
+
+const NO_DETAILS: TravellerDetails = {
+  passengers: [],
+  phone: '',
+  email: '',
+  time: 'Any time',
+  direct: false,
+  notes: '',
+};
+
+const QUICK_DAYS: ReadonlyArray<readonly [string, number]> = [
+  ['Today', 0],
+  ['Tomorrow', 1],
+  ['In 1 week', 7],
+  ['In 1 month', 30],
+];
+
+export function BookFlightClient() {
+  const searchParams = useSearchParams();
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [today, setToday] = useState('');
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+
+  // Step 1 form state
+  const [tripType, setTripType] = useState<'oneway' | 'return'>('oneway');
+  const [from, setFrom] = useState('Karachi (KHI)');
+  const [to, setTo] = useState('');
+  const [depart, setDepart] = useState('');
+  const [back, setBack] = useState('');
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  const [cabin, setCabin] = useState<(typeof CABINS)[number]>('Economy');
+  const [paxOpen, setPaxOpen] = useState(false);
+
+  // Validated trip + Step 2 details + Done state
+  const [validatedTrip, setValidatedTrip] = useState<ValidatedTrip | null>(null);
+  const [details, setDetails] = useState<TravellerDetails>(NO_DETAILS);
+  const [sending, setSending] = useState(false);
+  const [sentRef, setSentRef] = useState<{ ref: string; signedIn: boolean } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+
+  const searchFormRef = useRef<HTMLFormElement>(null);
+  const paxRef = useRef<HTMLDetailsElement>(null);
+  const progressRef = useRef<HTMLOListElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  const tripRef = useRef<ValidatedTrip | null>(null);
+  tripRef.current = validatedTrip;
+
+  useEffect(() => {
+    setToday(todayIso());
+    const syncAuth = () => setSignedInEmail(getCustomerSession()?.email ?? null);
+    syncAuth();
+    window.addEventListener('tt-auth', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('tt-auth', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
+
+  useEffect(() => {
+    const qTrip = searchParams.get('trip');
+    const qFrom = searchParams.get('from');
+    const qTo = searchParams.get('to');
+    const qDepart = searchParams.get('depart');
+    const qBack = searchParams.get('back');
+    const qCabin = searchParams.get('cabin');
+    const qAdults = Number.parseInt(searchParams.get('adults') || '', 10);
+    const qChildren = Number.parseInt(searchParams.get('children') || '', 10);
+    const qInfants = Number.parseInt(searchParams.get('infants') || '', 10);
+
+    if (qTrip === 'return' || qTrip === 'oneway') setTripType(qTrip);
+    if (qFrom) setFrom(qFrom);
+    if (qTo) setTo(qTo);
+    if (qDepart) setDepart(qDepart);
+    if (qBack) setBack(qBack);
+    if (qCabin && (CABINS as readonly string[]).includes(qCabin)) {
+      setCabin(qCabin as (typeof CABINS)[number]);
+    }
+    if (qAdults >= 1 && qAdults <= 9) setAdults(qAdults);
+    if (qChildren >= 0 && qChildren <= 9) setChildren(qChildren);
+    if (qInfants >= 0 && qInfants <= 9) setInfants(qInfants);
+
+    window.history.replaceState({ step: 1 }, '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      setError('');
+      const target = e.state?.step;
+      if (tripRef.current && (target === 1 || target === 2 || target === 3)) {
+        setStep(target);
+      } else {
+        setStep(1);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (paxRef.current && !e.composedPath().includes(paxRef.current)) {
+        setPaxOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPaxOpen(false);
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  const say = (text: string) => {
+    setError(text);
+    requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  const go = (nextStep: 1 | 2 | 3) => {
+    setError('');
+    window.history.pushState({ step: nextStep }, '');
+    setStep(nextStep);
+    requestAnimationFrame(() =>
+      progressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+    );
+  };
+
+  const adjustCount = (field: 'adults' | 'children' | 'infants', delta: number) => {
+    if (field === 'adults') {
+      const next = Math.max(1, Math.min(9, adults + delta));
+      setAdults(next);
+      if (infants > next) setInfants(next);
+    } else if (field === 'children') {
+      setChildren(Math.max(0, Math.min(9, children + delta)));
+    } else {
+      setInfants(Math.max(0, Math.min(adults, infants + delta)));
+    }
+  };
+
+  const handleStep1Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const result = readTrip({
+      trip: tripType,
+      from,
+      to,
+      depart,
+      back: tripType === 'return' ? back : '',
+      cabin,
+      adults,
+      children,
+      infants,
+    });
+    if ('field' in result) {
+      say(result.error);
+      const el = searchFormRef.current?.elements.namedItem(result.field) as HTMLElement | null;
+      (el || paxRef.current?.querySelector('summary'))?.focus();
+      return;
+    }
+    setValidatedTrip(result);
+    go(2);
+  };
+
+  const setQuickDeparture = (days: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const val = d.toLocaleDateString('en-CA');
+    setDepart(val);
+    if (back && back < val) setBack('');
+    setError('');
+  };
+
+  const passengerLabels = validatedTrip
+    ? [
+        ...Array.from({ length: validatedTrip.adults }, (_, i) => `Adult ${i + 1} full name`),
+        ...Array.from({ length: validatedTrip.children }, (_, i) => `Child ${i + 1} full name`),
+        ...Array.from({ length: validatedTrip.infants }, (_, i) => `Infant ${i + 1} full name`),
+      ]
+    : [];
+
+  const handleStep2Submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const cleaned = passengerLabels.map((_, i) => (details.passengers[i] || '').trim());
+    setDetails((prev) => ({ ...prev, passengers: cleaned }));
+    if (cleaned.some((n) => !n)) {
+      say('Enter every traveller’s name.');
+      return;
+    }
+    if (details.phone.replace(/\D/g, '').length < 10) {
+      say('Enter a mobile number with at least 10 digits.');
+      return;
+    }
+    go(3);
+  };
+
+  const handleSendBooking = async () => {
+    if (!validatedTrip || sending) return;
+    setSending(true);
+    setError('');
+
+    const tripLabel = validatedTrip.trip === 'return' ? 'Round trip' : 'One way';
+    const tripLegs = [
+      ['Outward', validatedTrip.from, validatedTrip.to, validatedTrip.depart],
+      ...(validatedTrip.trip === 'return'
+        ? [['Return', validatedTrip.to, validatedTrip.from, validatedTrip.back]]
+        : []),
+    ];
+
+    const emailVal = details.email || signedInEmail || '';
+    const lines = [
+      `FLIGHT REQUEST (${tripLabel})`,
+      ...tripLegs.map(([name, f, t, d]) => `${name}: ${f} → ${t}, ${formatWeekdayDate(d)}`),
+      `${travellerText(validatedTrip)} · ${validatedTrip.cabin}`,
+      `Travellers: ${details.passengers.join(', ')}`,
+      emailVal ? `Email: ${emailVal}` : '',
+      details.time !== 'Any time' ? `Preferred time: ${details.time}` : '',
+      details.direct ? 'Direct flights only' : '',
+      details.notes ? `Notes: ${details.notes}` : '',
+    ].filter(Boolean);
+
+    const ref = newRef();
+    const signedIn = Boolean(getCustomerSession());
+
+    try {
+      if (signedIn) {
+        await asCustomer('/rest/v1/bookings', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            ref,
+            product_type: 'flight',
+            amount: 0,
+            product_title: `Flight: ${validatedTrip.from} ${validatedTrip.trip === 'return' ? '⇄' : '→'} ${validatedTrip.to}`,
+            travel_date: validatedTrip.depart,
+            travellers: validatedTrip.adults + validatedTrip.children + validatedTrip.infants,
+            lead_name: details.passengers[0],
+            phone: details.phone,
+            details: { lines: lines.slice(1) },
+          },
+        });
+      } else {
+        await request('/rest/v1/quote_requests', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            ref,
+            name: details.passengers[0],
+            email: emailVal || null,
+            service: 'Flight',
+            phone: details.phone,
+            details: lines.join('\n'),
+          },
+        });
+      }
+      setValidatedTrip(null);
+      setDetails(NO_DETAILS);
+      setSentRef({ ref, signedIn });
+      setCopied(false);
+      setStep(4);
+    } catch (e) {
+      const err = e as SupabaseError;
+      if (signedIn && err.status === 401) {
+        setSignedInEmail(null);
+        say('Your sign-in expired. Press Send again to send without signing in.');
+      } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
+        say(`Your request was not sent. ${err.message}.`);
+      } else {
+        say('Your request was not sent. Check your connection and try again, or call us.');
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const resetWizard = () => {
+    setValidatedTrip(null);
+    setDetails(NO_DETAILS);
+    setSentRef(null);
+    setError('');
+    setStep(1);
+    window.history.replaceState({ step: 1 }, '');
+  };
+
+  const fullPax = adults + children >= 9;
+  const paxSummary = `${travellerText({ adults, children, infants })} · ${cabin}`;
+
+  const tripSummaryCard = validatedTrip ? (
+    <div className="summary">
+      <div>
+        <b>
+          {validatedTrip.from} {validatedTrip.trip === 'return' ? '⇄' : '→'} {validatedTrip.to}
+        </b>
+        <span>
+          {validatedTrip.trip === 'return' ? 'Round trip' : 'One way'} ·{' '}
+          {formatWeekdayDate(validatedTrip.depart)}
+          {validatedTrip.back ? ` to ${formatWeekdayDate(validatedTrip.back)}` : ''} ·{' '}
+          {travellerText(validatedTrip)} · {validatedTrip.cabin}
+        </span>
+      </div>
+      <button type="button" className="btn ghost" onClick={() => go(1)}>
+        Change trip
+      </button>
+    </div>
+  ) : null;
+
+  return (
+    <section className="sec booking">
+      <div className="wrap">
+        <h1>Book a flight</h1>
+        <p>Tell us your trip. We reply with the fare, and you pay only after you agree.</p>
+        <p id="who" className="note">
+          {signedInEmail ? (
+            <>
+              Signed in as {signedInEmail}. This request will be saved to{' '}
+              <Link href="/account/">your account</Link>.
+            </>
+          ) : (
+            <>
+              <Link href="/account/?next=/book/">Sign in</Link> to keep your bookings in one place,
+              or continue as a guest.
+            </>
+          )}
+        </p>
+
+        <ol ref={progressRef} className="progress">
+          <li
+            className={step > 1 ? 'done' : undefined}
+            aria-current={step === 1 ? 'step' : undefined}
+          >
+            Trip
+          </li>
+          <li
+            className={step > 2 ? 'done' : undefined}
+            aria-current={step === 2 ? 'step' : undefined}
+          >
+            Travellers
+          </li>
+          <li
+            className={step > 3 ? 'done' : undefined}
+            aria-current={step === 3 ? 'step' : undefined}
+          >
+            Review
+          </li>
+        </ol>
+
+        <form
+          ref={searchFormRef}
+          id="search"
+          className="panel-card"
+          noValidate
+          hidden={step !== 1}
+          onSubmit={handleStep1Submit}
+          onInput={() => setError('')}
+        >
+          <fieldset className="segmented">
+            <legend>Trip type</legend>
+            <label>
+              <input
+                type="radio"
+                name="trip"
+                value="oneway"
+                checked={tripType === 'oneway'}
+                onChange={() => {
+                  setTripType('oneway');
+                  setBack('');
+                }}
+              />
+              <span>One way</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="trip"
+                value="return"
+                checked={tripType === 'return'}
+                onChange={() => setTripType('return')}
+              />
+              <span>Round trip</span>
+            </label>
+          </fieldset>
+
+          <div className="route">
+            <PlacesInput
+              kind="air"
+              label="From"
+              name="from"
+              required
+              value={from}
+              onValueChange={setFrom}
+            />
+            <button
+              type="button"
+              className="swap"
+              aria-label="Swap From and To"
+              onClick={() => {
+                setFrom(to);
+                setTo(from);
+              }}
+            >
+              ⇄
+            </button>
+            <PlacesInput
+              kind="air"
+              label="To"
+              name="to"
+              placeholder="City or code, e.g. DXB"
+              required
+              value={to}
+              onValueChange={setTo}
+            />
+          </div>
+
+          <div className="when">
+            <label>
+              Departure
+              <input
+                name="depart"
+                type="date"
+                required
+                min={today || undefined}
+                value={depart}
+                onClick={(e) => showDatePicker(e.currentTarget)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setDepart(val);
+                  if (back && val && back < val) setBack('');
+                }}
+              />
+            </label>
+
+            <label hidden={tripType !== 'return'}>
+              Return
+              <input
+                name="back"
+                type="date"
+                min={depart || today || undefined}
+                required={tripType === 'return'}
+                value={back}
+                onClick={(e) => showDatePicker(e.currentTarget)}
+                onChange={(e) => setBack(e.target.value)}
+              />
+            </label>
+
+            <div className="pax-wrap">
+              <span className="cap">Travellers and class</span>
+              <details
+                ref={paxRef}
+                className="pax"
+                open={paxOpen}
+                onToggle={(e) => setPaxOpen(e.currentTarget.open)}
+              >
+                <summary>
+                  <span>{paxSummary}</span>
+                </summary>
+                <div className="pax-menu">
+                  <div className="stepper">
+                    <span>
+                      <b>Adults</b>
+                      <small>12 years and over</small>
+                    </span>
+                    <span>
+                      <button
+                        type="button"
+                        disabled={adults <= 1}
+                        aria-label="Fewer adults"
+                        onClick={() => adjustCount('adults', -1)}
+                      >
+                        −
+                      </button>
+                      <output>{adults}</output>
+                      <button
+                        type="button"
+                        disabled={fullPax}
+                        aria-label="More adults"
+                        onClick={() => adjustCount('adults', 1)}
+                      >
+                        +
+                      </button>
+                    </span>
+                  </div>
+
+                  <div className="stepper">
+                    <span>
+                      <b>Children</b>
+                      <small>2 to 11 years</small>
+                    </span>
+                    <span>
+                      <button
+                        type="button"
+                        disabled={children <= 0}
+                        aria-label="Fewer children"
+                        onClick={() => adjustCount('children', -1)}
+                      >
+                        −
+                      </button>
+                      <output>{children}</output>
+                      <button
+                        type="button"
+                        disabled={fullPax}
+                        aria-label="More children"
+                        onClick={() => adjustCount('children', 1)}
+                      >
+                        +
+                      </button>
+                    </span>
+                  </div>
+
+                  <div className="stepper">
+                    <span>
+                      <b>Infants</b>
+                      <small>Under 2, on lap</small>
+                    </span>
+                    <span>
+                      <button
+                        type="button"
+                        disabled={infants <= 0}
+                        aria-label="Fewer infants"
+                        onClick={() => adjustCount('infants', -1)}
+                      >
+                        −
+                      </button>
+                      <output>{infants}</output>
+                      <button
+                        type="button"
+                        disabled={infants + 1 > adults}
+                        aria-label="More infants"
+                        onClick={() => adjustCount('infants', 1)}
+                      >
+                        +
+                      </button>
+                    </span>
+                  </div>
+
+                  <label>
+                    Class
+                    <select
+                      name="cabin"
+                      value={cabin}
+                      onChange={(e) => setCabin(e.target.value as (typeof CABINS)[number])}
+                    >
+                      {CABINS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" className="btn" onClick={() => setPaxOpen(false)}>
+                    Done
+                  </button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div className="row quick">
+            <span className="note">Quick departure:</span>
+            {QUICK_DAYS.map(([label, d]) => (
+              <button key={label} type="button" onClick={() => setQuickDeparture(d)}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="actions">
+            <button className="btn" type="submit">
+              Continue
+            </button>
+          </div>
+        </form>
+
+        <div id="stage">
+          {step === 2 && validatedTrip ? (
+            <>
+              {tripSummaryCard}
+              <form className="panel-card" onSubmit={handleStep2Submit}>
+                <h2>Who is travelling?</h2>
+                <p className="note">Names exactly as on the passport or CNIC.</p>
+                <div className="two">
+                  {passengerLabels.map((label, i) => (
+                    <label key={label}>
+                      {label}
+                      <input
+                        name="passenger"
+                        required
+                        maxLength={80}
+                        autoComplete={i ? 'off' : 'name'}
+                        value={details.passengers[i] || ''}
+                        onChange={(e) => {
+                          const next = [...details.passengers];
+                          next[i] = e.target.value;
+                          setDetails((prev) => ({ ...prev, passengers: next }));
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <h2>How do we reach you?</h2>
+                <div className="two">
+                  <label>
+                    Mobile / WhatsApp
+                    <input
+                      name="phone"
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      placeholder="03xx xxxxxxx"
+                      value={details.phone}
+                      onChange={(e) =>
+                        setDetails((prev) => ({ ...prev, phone: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label>
+                    Email (optional)
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={details.email || signedInEmail || ''}
+                      onChange={(e) =>
+                        setDetails((prev) => ({ ...prev, email: e.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <h2>Preferences</h2>
+                <div className="two">
+                  <label>
+                    Preferred departure time
+                    <select
+                      name="time"
+                      value={details.time}
+                      onChange={(e) =>
+                        setDetails((prev) => ({ ...prev, time: e.target.value }))
+                      }
+                    >
+                      {['Any time', 'Morning', 'Afternoon', 'Evening', 'Night'].map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Anything else (optional)
+                    <input
+                      name="notes"
+                      maxLength={500}
+                      placeholder="Airline, baggage, budget…"
+                      value={details.notes}
+                      onChange={(e) =>
+                        setDetails((prev) => ({ ...prev, notes: e.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    name="direct"
+                    checked={details.direct}
+                    onChange={(e) =>
+                      setDetails((prev) => ({ ...prev, direct: e.target.checked }))
+                    }
+                  />
+                  Direct flights only
+                </label>
+
+                <div className="actions">
+                  <button type="button" className="btn ghost" onClick={() => go(1)}>
+                    Back
+                  </button>
+                  <button type="submit" className="btn">
+                    Review request
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : null}
+
+          {step === 3 && validatedTrip ? (
+            <>
+              {tripSummaryCard}
+              <div className="panel-card">
+                <h2>Check and send</h2>
+                <div className="leg">
+                  <b>Outward</b>
+                  <span>
+                    {validatedTrip.from} → {validatedTrip.to}
+                  </span>
+                  <span>{formatWeekdayDate(validatedTrip.depart)}</span>
+                </div>
+                {validatedTrip.trip === 'return' ? (
+                  <div className="leg">
+                    <b>Return</b>
+                    <span>
+                      {validatedTrip.to} → {validatedTrip.from}
+                    </span>
+                    <span>{formatWeekdayDate(validatedTrip.back)}</span>
+                  </div>
+                ) : null}
+
+                <dl className="review">
+                  <dt>Travellers</dt>
+                  <dd>{details.passengers.join(', ')}</dd>
+                  <dt>Class</dt>
+                  <dd>{validatedTrip.cabin}</dd>
+                  <dt>Mobile</dt>
+                  <dd>{details.phone}</dd>
+                  {(details.email || signedInEmail) ? (
+                    <>
+                      <dt>Email</dt>
+                      <dd>{details.email || signedInEmail}</dd>
+                    </>
+                  ) : null}
+                  <dt>Preferred time</dt>
+                  <dd>{details.time}</dd>
+                  <dt>Stops</dt>
+                  <dd>{details.direct ? 'Direct only' : 'Any'}</dd>
+                  {details.notes ? (
+                    <>
+                      <dt>Notes</dt>
+                      <dd>{details.notes}</dd>
+                    </>
+                  ) : null}
+                </dl>
+
+                <p className="note">
+                  We reply on WhatsApp or by phone with the fare. Nothing is booked or charged until
+                  you agree the price.
+                </p>
+
+                <div className="actions">
+                  <button type="button" className="btn ghost" onClick={() => go(2)}>
+                    Edit travellers
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={sending}
+                    onClick={() => void handleSendBooking()}
+                  >
+                    {sending ? 'Sending…' : 'Send booking request'}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          {step === 4 && sentRef ? (
+            <div className="panel-card center" role="status">
+              <h2>Request sent</h2>
+              <p>Your reference</p>
+              <p className="ref">{sentRef.ref}</p>
+              <p className="note">
+                {sentRef.signedIn
+                  ? 'Our price and your next step will appear under My account.'
+                  : 'Keep it to check your request under Track request.'}
+              </p>
+              <div className="actions middle">
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(sentRef.ref).then(() => setCopied(true));
+                  }}
+                >
+                  {copied ? 'Copied' : 'Copy reference'}
+                </button>
+                <Link className="btn ghost" href={sentRef.signedIn ? '/account/' : '/track/'}>
+                  {sentRef.signedIn ? 'My account' : 'Track request'}
+                </Link>
+                <button type="button" className="btn ghost" onClick={resetWizard}>
+                  New request
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <p ref={errorRef} id="message" className="error" role="alert">
+          {error}
+        </p>
+
+        <noscript>
+          <p>
+            Please{' '}
+            <a href={SITE.wa('Salam TripnTravel. I need a flight.')}>send your trip on WhatsApp</a>.
+          </p>
+        </noscript>
+      </div>
+    </section>
+  );
+}

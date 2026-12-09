@@ -1,0 +1,689 @@
+[
+  {
+    "id": "1fe8f83b-4572-4a84-9ec5-4d716e33842b",
+    "type": "visa",
+    "title": "Bali (Indonesia) Visa",
+    "location": "Indonesia",
+    "duration": "",
+    "price": 25000,
+    "departures": [],
+    "highlights": [
+      "Processing 3 to 5 days",
+      "Send passport, CNIC and photo"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p41.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "1eb34611-e009-4463-b9d5-e2666548337f",
+    "type": "visa",
+    "title": "South Korea Visa",
+    "location": "South Korea",
+    "duration": "",
+    "price": 25000,
+    "departures": [],
+    "highlights": [
+      "Visa fee included",
+      "For visits such as Seoul, Busan and Gyeongju"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p31.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "49085008-f05b-4d94-8e56-e24f05e2d156",
+    "type": "visa",
+    "title": "Uzbekistan Visa",
+    "location": "Uzbekistan",
+    "duration": "",
+    "price": 29999,
+    "departures": [],
+    "highlights": [
+      "Covers travel to Tashkent, Samarkand and Bukhara",
+      "Also see our 1 and 3 month business visas"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p14.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "0a9c6f3b-274c-44dc-9f0f-bde77062c26d",
+    "type": "visa",
+    "title": "Combo Visa: Thailand, Malaysia, Singapore",
+    "location": "3 countries",
+    "duration": "",
+    "price": 35000,
+    "departures": [],
+    "highlights": [
+      "Visas for three countries"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p28.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "7afec4f6-847a-4a97-b5c4-656a4dfb80ec",
+    "type": "visa",
+    "title": "Visa Package: Cambodia and Philippines",
+    "location": "2 countries",
+    "duration": "",
+    "price": 40000,
+    "departures": [],
+    "highlights": [
+      "Visas for both countries"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p30.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "ea0148cd-bb81-4357-b527-3b3bc2b8faa4",
+    "type": "visa",
+    "title": "4-in-1 Visa: Sri Lanka, Thailand, Singapore, Malaysia",
+    "location": "4 countries",
+    "duration": "",
+    "price": 45000,
+    "departures": [],
+    "highlights": [
+      "Sri Lanka visa",
+      "Thailand e-visa",
+      "Singapore visa",
+      "Malaysia visa"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p15.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "fc56af3f-930e-40ef-8843-5aabdf373056",
+    "type": "visa",
+    "title": "Dubai Family Visa (30 days)",
+    "location": "UAE",
+    "duration": "30 days",
+    "price": 50000,
+    "departures": [],
+    "highlights": [
+      "Price is for the family, not per person",
+      "2 adults PKR 50,000",
+      "2 adults + 1 child PKR 60,000",
+      "2 adults + 2 children PKR 70,000",
+      "Processing 24 to 48 hours"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p40.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "08ded276-61ef-4722-a879-55e5e22c1012",
+    "type": "visa",
+    "title": "Three Visas: Malaysia, Thailand, Indonesia",
+    "location": "3 countries",
+    "duration": "",
+    "price": 60000,
+    "departures": [],
+    "highlights": [
+      "Separate visa for each country",
+      "Appointment guidance included"
+    ],
+    "includes": [
+      "Documentation",
+      "Application and appointment help",
+      "Submission and follow-up"
+    ],
+    "image_url": "/posters/p42.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "947905ef-7e21-4030-a001-6a793015dc44",
+    "type": "visa",
+    "title": "Combo Visa: Turkey and Azerbaijan",
+    "location": "2 countries",
+    "duration": "",
+    "price": 68000,
+    "departures": [],
+    "highlights": [
+      "Visas for both countries"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p29.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "7856ce2e-48fc-4e85-b049-7c042c32818b",
+    "type": "visa",
+    "title": "Uzbekistan Business Visa (1 month)",
+    "location": "Uzbekistan",
+    "duration": "1 month",
+    "price": 80000,
+    "departures": [],
+    "highlights": [
+      "Business visa, valid 1 month"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p14.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "22b97c37-b7c8-4548-8d29-636a050d293c",
+    "type": "tour",
+    "title": "Sharm el Sheikh, Egypt",
+    "location": "Egypt",
+    "duration": "6 days / 5 nights",
+    "price": 109999,
+    "departures": [],
+    "highlights": [
+      "3-star PKR 109,999 (Sharm Resort or similar)",
+      "4-star PKR 136,999 (Sharm Grand Plaza or similar)",
+      "Red Sea snorkelling and excursions (some tours optional)",
+      "Half-day Sharm city tour",
+      "Full-day Cairo tour",
+      "Old Market and beach visits",
+      "Ask us whether flights are included"
+    ],
+    "includes": [
+      "5 nights hotel",
+      "Transfers",
+      "Daily breakfast",
+      "Snorkelling trip",
+      "City and Cairo tours",
+      "Visa on arrival approval"
+    ],
+    "image_url": "/posters/p22.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "64e9d838-dd7b-4925-a52e-981307b86c75",
+    "type": "visa",
+    "title": "Uzbekistan Business Visa (3 months)",
+    "location": "Uzbekistan",
+    "duration": "3 months",
+    "price": 120000,
+    "departures": [],
+    "highlights": [
+      "Business visa, valid 3 months"
+    ],
+    "includes": [
+      "Visa assistance"
+    ],
+    "image_url": "/posters/p14.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "64ea9f15-833f-4d67-9433-fc73b2f93cd2",
+    "type": "tour",
+    "title": "Bali Holiday Package",
+    "location": "Ubud, Gili, Seminyak",
+    "duration": "9 days / 8 nights",
+    "price": 150000,
+    "departures": [],
+    "highlights": [
+      "Minimum 2 couples",
+      "5-star hotels and villas",
+      "Subject to availability",
+      "Hotels: Ubud Raya Villa, Aston Gili, Harris Seminyak",
+      "Day 1: Arrive, Ubud",
+      "Day 2: ATV and rafting",
+      "Day 3: Mount Batur sunrise",
+      "Day 4: To Gili Island",
+      "Day 5: Free day",
+      "Day 6: To Seminyak",
+      "Day 7: Nusa Penida tour",
+      "Day 8: Free day",
+      "Day 9: Departure",
+      "Ask us whether flights are included"
+    ],
+    "includes": [
+      "8 nights hotel",
+      "Daily breakfast",
+      "Indonesian visa",
+      "Private transfers",
+      "Tours"
+    ],
+    "image_url": "/posters/p37.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "1f3d45e8-dd8a-4476-a9d6-2d46c541a0af",
+    "type": "tour",
+    "title": "Dubai Promo Package",
+    "location": "Karachi special",
+    "duration": "5 days",
+    "price": 199000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32a.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "855799fd-4161-4a8f-8ff4-d3de478ec59c",
+    "type": "tour",
+    "title": "Malaysia Promo Package",
+    "location": "Karachi special",
+    "duration": "5 days",
+    "price": 229000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32c.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "a5b19f45-f8e1-48fc-ad9f-6e7c77756627",
+    "type": "umrah",
+    "title": "22-Day Group Umrah (Rajab + Shaban)",
+    "location": "From Karachi",
+    "duration": "22 days",
+    "price": 262000,
+    "departures": [
+      "2027-01-03",
+      "2027-01-18"
+    ],
+    "highlights": [
+      "Sharing bed PKR 262,000",
+      "Quad bed PKR 269,500",
+      "Triple bed PKR 282,000",
+      "Double bed PKR 307,000",
+      "Makkah: Snood Mawatin, 13 nights with shuttle",
+      "Madinah: Shaza Munawara, 8 nights, 850 m",
+      "Ziyarat: Makkah, Madinah, Taif, Badr, Jaranah",
+      "Fly Jinnah 9P600, 3 Jan: Karachi 21:30 to Jeddah 00:25, 20 kg bag",
+      "Fly Jinnah 9P601, 25 Jan: Jeddah 01:25 to Karachi 07:20, 30 kg bag",
+      "Flight meal included",
+      "Flight times shown are for the 3 January group",
+      "21 hotel nights",
+      "One definite hotel voucher, not \"similar\" hotels",
+      "Shab-e-Meraj and Shab-e-Barat at the Haramain"
+    ],
+    "includes": [
+      "Umrah visa",
+      "Hotels",
+      "Ziyarat",
+      "Guide",
+      "Direct flight",
+      "Transport by bus"
+    ],
+    "image_url": "/posters/p08.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "b84edc24-e301-41d1-bffc-332a7c713e77",
+    "type": "tour",
+    "title": "Turkey Promo Package",
+    "location": "Karachi special",
+    "duration": "5 days",
+    "price": 265000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32b.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "e3c4a543-7fdb-414e-b7fa-c31719e079a2",
+    "type": "tour",
+    "title": "Baku Group Tour (Hilton Baku 5-star)",
+    "location": "Azerbaijan, from Karachi",
+    "duration": "4 days / 3 nights",
+    "price": 269000,
+    "departures": [
+      "2026-12-15"
+    ],
+    "highlights": [
+      "Price is per person, double sharing",
+      "Shared transfers and group city tour",
+      "Lunch, dinner and attraction tickets not included",
+      "Travel 15 to 18 December 2026, Karachi to Baku return",
+      "See the Old City, Flame Towers and Heydar Aliyev Center",
+      "Subject to flight and hotel availability and visa approval",
+      "Personal expenses not included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "3 nights hotel",
+      "Daily breakfast",
+      "e-Visa assistance",
+      "Airport transfers",
+      "City tour"
+    ],
+    "image_url": "/posters/p13.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "e330be07-0c40-449f-95b5-ccbf8d7dcb97",
+    "type": "tour",
+    "title": "Malaysia Group Tour",
+    "location": "Kuala Lumpur, Putrajaya, Genting",
+    "duration": "5 days / 4 nights",
+    "price": 269999,
+    "departures": [
+      "2027-01-23"
+    ],
+    "highlights": [
+      "Price is per person, twin sharing",
+      "IBIS Frazer's Kuala Lumpur 3-star or similar",
+      "Breakfast, lunch and dinner",
+      "Putrajaya city tour with photoshoot",
+      "Full-day Kuala Lumpur tour with observation deck and Immersify tickets",
+      "Genting Highlands day tour with Batu Caves",
+      "Limited seats"
+    ],
+    "includes": [
+      "International air ticket",
+      "e-Visa",
+      "Hotel",
+      "Entrance tickets",
+      "Transfers",
+      "Tour guide"
+    ],
+    "image_url": "/posters/p04.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "6cc1a738-19cf-4720-87a4-15bfffe4e782",
+    "type": "tour",
+    "title": "Baku Private Tour (Hilton Baku 5-star)",
+    "location": "Azerbaijan, from Karachi",
+    "duration": "4 days / 3 nights",
+    "price": 289000,
+    "departures": [
+      "2026-12-15"
+    ],
+    "highlights": [
+      "Price is per person, double sharing",
+      "Private transfers and city tour",
+      "Lunch, dinner and attraction tickets not included",
+      "Travel 15 to 18 December 2026, Karachi to Baku return",
+      "See the Old City, Flame Towers and Heydar Aliyev Center",
+      "Subject to flight and hotel availability and visa approval",
+      "Personal expenses not included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "3 nights hotel",
+      "Daily breakfast",
+      "e-Visa assistance",
+      "Airport transfers",
+      "City tour"
+    ],
+    "image_url": "/posters/p12.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "1fc694da-ae22-4c28-a414-2775ab302a87",
+    "type": "tour",
+    "title": "Bali Promo Package",
+    "location": "Karachi special",
+    "duration": "5 days",
+    "price": 326000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32d.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "323ec08c-9e81-488b-af91-93419f27300d",
+    "type": "tour",
+    "title": "Turkey: Antalya, Cappadocia, Istanbul",
+    "location": "Turkey",
+    "duration": "9 days / 8 nights",
+    "price": 335000,
+    "departures": [],
+    "highlights": [
+      "Minimum 2 adults",
+      "Three cities: Antalya, Cappadocia and Istanbul"
+    ],
+    "includes": [
+      "Return air tickets",
+      "Hotel",
+      "Turkey visa",
+      "Airport and intercity transfers",
+      "Taxes"
+    ],
+    "image_url": "/posters/p36.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "b5026014-5bf3-4bc0-adf9-6fcd4c73ca33",
+    "type": "tour",
+    "title": "Baku + Dubai Promo Package",
+    "location": "Karachi special",
+    "duration": "8 days",
+    "price": 357000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32e.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "cba161eb-bc17-43f6-9098-007ec43ebd7d",
+    "type": "tour",
+    "title": "Bali + Malaysia Promo Package",
+    "location": "Karachi special",
+    "duration": "7 days",
+    "price": 399000,
+    "departures": [],
+    "highlights": [
+      "Choose your dates",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return air ticket",
+      "Hotel",
+      "Tours",
+      "Transfers",
+      "Visa"
+    ],
+    "image_url": "/posters/p32f.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "ac5d5dec-4db9-4225-8fa7-cf7a2ac0f96b",
+    "type": "tour",
+    "title": "Family Trip: Bali with Pool Villa",
+    "location": "Private, from Islamabad",
+    "duration": "7 days",
+    "price": 410000,
+    "departures": [],
+    "highlights": [
+      "2 nights in a private pool villa",
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return flights",
+      "Hotel",
+      "Tours",
+      "Transport",
+      "Visa"
+    ],
+    "image_url": "/posters/p26c.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "56fb17aa-3979-48fd-ae92-af25066fe8e8",
+    "type": "tour",
+    "title": "Singapore + Malaysia with Genting Dream Cruise",
+    "location": "From Lahore",
+    "duration": "7 days / 6 nights",
+    "price": 429000,
+    "departures": [],
+    "highlights": [
+      "Choose your own dates",
+      "3 nights Ancasa Hotel and 2 nights Hotel Boss",
+      "One-way cruise from Singapore to Malaysia",
+      "4-star hotels"
+    ],
+    "includes": [
+      "Tickets",
+      "Visa",
+      "4-star hotels",
+      "Tours",
+      "Transport"
+    ],
+    "image_url": "/posters/p27a.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "a2a5be44-16ed-4bbb-921a-8c9d604422b7",
+    "type": "tour",
+    "title": "Family Trip: Malaysia and Bali",
+    "location": "Private, from Islamabad",
+    "duration": "8 days",
+    "price": 460000,
+    "departures": [],
+    "highlights": [
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return flights",
+      "Hotel",
+      "Tours",
+      "Transport",
+      "Visa"
+    ],
+    "image_url": "/posters/p26a.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "2da57765-f373-4d55-8517-340bce219388",
+    "type": "tour",
+    "title": "Family Trip: Thailand and Bali",
+    "location": "Private, from Islamabad",
+    "duration": "8 days",
+    "price": 480000,
+    "departures": [],
+    "highlights": [
+      "All taxes and service charges included"
+    ],
+    "includes": [
+      "Return flights",
+      "Hotel",
+      "Tours",
+      "Transport",
+      "Visa"
+    ],
+    "image_url": "/posters/p26b.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "39c8341d-3e28-46ef-80a5-e96611ebf95f",
+    "type": "tour",
+    "title": "Japan: Tokyo, Osaka, Kyoto",
+    "location": "Japan",
+    "duration": "9 days / 8 nights",
+    "price": 640000,
+    "departures": [],
+    "highlights": [
+      "For 2 adults",
+      "4 nights Tokyo and 4 nights Osaka",
+      "Mount Fuji and Kyoto-Nara tours",
+      "Tokyo city tour",
+      "Mount Fuji tour",
+      "Kyoto and Nara day trip"
+    ],
+    "includes": [
+      "International air ticket",
+      "Hotel",
+      "Daily breakfast",
+      "Private airport transfers",
+      "Tours"
+    ],
+    "image_url": "/posters/p33.webp",
+    "active": true,
+    "created_at": "2026-12-08T10:22:06.626309+00:00"
+  }
+]

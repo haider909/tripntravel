@@ -1,0 +1,194 @@
+import type { Metadata } from 'next';
+import { SITE } from './site';
+import { filterOpenPackages, PACKAGE_PAGES, type PackageRecord } from './packages';
+
+export const SERVICES: Record<
+  string,
+  { name: string; linkText: string; related: readonly string[] }
+> = {
+  '/air-tickets/': {
+    name: 'Air ticket booking',
+    linkText: 'Air tickets from Karachi',
+    related: ['/umrah-packages/', '/visa-services/', '/corporate-travel/'],
+  },
+  '/umrah-packages/': {
+    name: 'Umrah and Hajj packages',
+    linkText: 'Umrah packages from Karachi',
+    related: ['/air-tickets/', '/visa-services/', '/tours/'],
+  },
+  '/visa-services/': {
+    name: 'Visa assistance',
+    linkText: 'Visa services in Karachi',
+    related: ['/air-tickets/', '/tours/', '/umrah-packages/'],
+  },
+  '/tours/': {
+    name: 'Tour planning',
+    linkText: 'Tour planning from Karachi',
+    related: ['/visa-services/', '/air-tickets/', '/corporate-travel/'],
+  },
+  '/corporate-travel/': {
+    name: 'Corporate travel management',
+    linkText: 'Corporate travel in Karachi',
+    related: ['/air-tickets/', '/visa-services/', '/tours/'],
+  },
+};
+
+export const AGENCY_SCHEMA = {
+  '@type': 'TravelAgency',
+  '@id': SITE.url + '/#agency',
+  name: SITE.name,
+  url: SITE.url + '/',
+  logo: SITE.url + '/img/logo.webp',
+  image: SITE.url + '/img/og-image.jpg',
+  telephone: '+' + SITE.phoneDigits,
+  description:
+    'Travel agency in PECHS, Karachi for air tickets, Umrah and Hajj, visas, hotels, tours and company travel.',
+  areaServed: [
+    { '@type': 'City', name: 'Karachi' },
+    { '@type': 'Country', name: 'Pakistan' },
+  ],
+  hasMap:
+    'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(SITE.address),
+  email: SITE.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Plot No. 68E, Block 2, PECHS, Kashmir Road',
+    addressLocality: 'Karachi',
+    addressCountry: 'PK',
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '10:00',
+    closes: '21:00',
+  },
+  knowsLanguage: ['en', 'ur'],
+  sameAs: [SITE.facebook, SITE.instagram],
+};
+
+function buildPackageItemList(
+  pagePath: string,
+  pageTitle: string,
+  packages: PackageRecord[],
+  today: string,
+) {
+  const pageConfig = PACKAGE_PAGES[pagePath];
+  if (!pageConfig) return null;
+  const open = filterOpenPackages(packages, today).filter(
+    (p) => pageConfig.type === 'all' || p.type === pageConfig.type,
+  );
+  if (!open.length) return null;
+  return {
+    '@type': 'ItemList',
+    name: pageTitle,
+    numberOfItems: open.length,
+    itemListElement: open.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: p.title,
+        description:
+          [p.location, p.duration, ...(p.includes || [])].filter(Boolean).join('. ') || p.title,
+        ...(p.image_url
+          ? { image: p.image_url.startsWith('/') ? SITE.url + p.image_url : p.image_url }
+          : {}),
+        url: `${SITE.url}${pagePath}#p-${p.id}`,
+        brand: { '@id': AGENCY_SCHEMA['@id'] },
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'PKR',
+          lowPrice: Number(p.price),
+          offerCount: 1,
+          seller: { '@id': AGENCY_SCHEMA['@id'] },
+        },
+      },
+    })),
+  };
+}
+
+export function buildPageJsonLd(opts: {
+  path?: string;
+  title: string;
+  description: string;
+  crumb?: string;
+  packages?: PackageRecord[];
+  today?: string;
+}): string {
+  const graph: Array<Record<string, unknown>> = [AGENCY_SCHEMA];
+  if (opts.path && opts.packages && opts.today) {
+    const list = buildPackageItemList(opts.path, opts.title, opts.packages, opts.today);
+    if (list) graph.push(list);
+  }
+  if (opts.path === '/') {
+    graph.push({
+      '@type': 'WebSite',
+      '@id': SITE.url + '/#website',
+      url: SITE.url + '/',
+      name: SITE.name,
+      publisher: { '@id': AGENCY_SCHEMA['@id'] },
+    });
+  }
+  if (opts.path && SERVICES[opts.path]) {
+    graph.push({
+      '@type': 'Service',
+      name: SERVICES[opts.path].name,
+      url: SITE.url + opts.path,
+      description: opts.description,
+      provider: { '@id': AGENCY_SCHEMA['@id'] },
+      areaServed: AGENCY_SCHEMA.areaServed,
+    });
+  }
+  if (opts.path && opts.path !== '/' && opts.crumb) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
+        { '@type': 'ListItem', position: 2, name: opts.crumb, item: SITE.url + opts.path },
+      ],
+    });
+  }
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+    /</g,
+    '\\u003c',
+  );
+}
+
+export function buildPageMetadata(opts: {
+  title: string;
+  description: string;
+  path?: string;
+}): Metadata {
+  if (!opts.path) {
+    return {
+      title: opts.title,
+      description: opts.description,
+      robots: { index: false },
+    };
+  }
+  const url = SITE.url + opts.path;
+  return {
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      locale: 'en_PK',
+      siteName: SITE.name,
+      title: opts.title,
+      description: opts.description,
+      url,
+      images: [
+        {
+          url: `${SITE.url}/img/og-image.jpg`,
+          width: 1200,
+          height: 630,
+          alt: 'TripnTravel.pk logo',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+    },
+  };
+}

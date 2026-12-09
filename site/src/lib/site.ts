@@ -1,0 +1,109 @@
+const phoneDigits = '923332990779';
+
+export const IS_LOCAL_MODE =
+  (process.env.NEXT_PUBLIC_APP_MODE || 'local') === 'local';
+
+export const SITE = {
+  url: 'https://tripntravel.pk',
+  name: 'TripnTravel.pk',
+  phone: '+92 333 2990779',
+  phoneDigits,
+  email: 'info@tripntravel.pk',
+  // Public values for optional cloud Supabase mode. Never put secret or service_role keys here.
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://cjaezuvibjehyokogiwk.supabase.co',
+  supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_dV4REKNm_8TS9-ONTgtopg_FZt275ck',
+  address: 'Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi',
+  facebook: 'https://www.facebook.com/tripntravel.pakistan/',
+  instagram: 'https://www.instagram.com/tripntravel.pakistan/',
+  wa: (text: string) => `https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`,
+} as const;
+
+export function localApiUrl(base: string, relPath: string): string {
+  const normalized = relPath.startsWith('/') ? relPath : '/' + relPath;
+  const [pathname, search] = normalized.split('?');
+  const withSlash = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return `${base}${withSlash}${search ? `?${search}` : ''}`;
+}
+
+export const NAV: ReadonlyArray<readonly [string, string]> = [
+  ['/book/', 'Book flights'],
+  ['/air-tickets/', 'Air tickets'],
+  ['/umrah-packages/', 'Umrah'],
+  ['/visa-services/', 'Visas'],
+  ['/tours/', 'Tours'],
+  ['/packages/', 'All packages'],
+  ['/corporate-travel/', 'Company travel'],
+  ['/about/', 'About'],
+  ['/contact/', 'Contact'],
+];
+
+export const AIRLINES: ReadonlyArray<readonly [string, string, string]> = [
+  ['PK', 'PIA', 'PIA'],
+  ['PA', 'Airblue', 'ABQ'],
+  ['PF', 'AirSial', 'SIF'],
+  ['9P', 'Fly Jinnah', 'FJL'],
+  ['ER', 'Serene Air', 'SEP'],
+  ['EK', 'Emirates', 'UAE'],
+  ['FZ', 'flydubai', 'FDB'],
+  ['QR', 'Qatar Airways', 'QTR'],
+  ['EY', 'Etihad', 'ETD'],
+  ['SV', 'Saudia', 'SVA'],
+  ['XY', 'flynas', 'KNE'],
+  ['G9', 'Air Arabia', 'ABY'],
+  ['TK', 'Turkish Airlines', 'THY'],
+  ['GF', 'Gulf Air', 'GFA'],
+  ['WY', 'Oman Air', 'OMA'],
+  ['OV', 'SalamAir', 'OMS'],
+  ['KU', 'Kuwait Airways', 'KAC'],
+  ['J2', 'Azerbaijan Airlines', 'AHY'],
+  ['RJ', 'Royal Jordanian', 'RJA'],
+  ['MS', 'EgyptAir', 'MSR'],
+  ['ME', 'Middle East Airlines', 'MEA'],
+  ['UL', 'SriLankan', 'ALK'],
+  ['TG', 'Thai Airways', 'THA'],
+  ['MH', 'Malaysia Airlines', 'MAS'],
+  ['CZ', 'China Southern', 'CSN'],
+  ['BA', 'British Airways', 'BAW'],
+  ['VS', 'Virgin Atlantic', 'VIR'],
+  ['LH', 'Lufthansa', 'DLH'],
+  ['KL', 'KLM', 'KLM'],
+  ['AF', 'Air France', 'AFR'],
+];
+
+export function requestLink(message: string): string {
+  const [subject, ...rest] = message.split('. ');
+  const params = new URLSearchParams({
+    about: subject.replace(/[.:]$/, ''),
+    hint: rest.join('. ').replace(/:$/, ''),
+  });
+  return '/request/?' + params.toString();
+}
+
+export function todayIso(): string {
+  return new Date().toLocaleDateString('en-CA');
+}
+
+export function formatShortDate(d: string): string {
+  return new Date(d + 'T00:00').toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatWeekdayDate(d: string): string {
+  return new Date(d + 'T00:00').toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function daysUntil(d: string, today: string): number {
+  return Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+}
+
+export function formatPKR(n: number | string): string {
+  return 'PKR ' + Number(n).toLocaleString('en-PK');
+}

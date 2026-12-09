@@ -1,0 +1,212 @@
+# TripnTravel — Project & Database Setup Guide
+
+Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), covering Node environment setup, `.env` configuration, local SQLite database & file storage, cloud Supabase mode, routes, and scripts.
+
+---
+
+## 1. Prerequisites & Node Version
+
+This project uses **Next.js 16.5.1** (App Router, React 19, TypeScript) and Node's built-in `node:sqlite` (`DatabaseSync`) module, which requires the system Node version (**Node `v26.7.0`**).
+
+Before running any commands, unlock the latest system Node version:
+
+```bash
+nvm deactivate && nvm use system
+node -v   # v26.7.0
+npm -v    # 11.19.0
+```
+
+> **Note:** Always run `npm` and `node` commands from inside the `site/` folder.
+
+---
+
+## 2. Quick Start (Local Mode with SQLite)
+
+```bash
+nvm deactivate && nvm use system
+cd site
+npm install
+npm run db:init
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 3. Environment Configuration (`.env` & `.env.local`)
+
+The project includes two environment files inside `site/` (plus `site/.env.example` as a reference):
+
+### `site/.env` — Supabase Cloud Config
+
+Loaded by default when `.env.local` is absent (for example, in production hosting):
+
+```env
+NEXT_PUBLIC_APP_MODE="supabase"
+NEXT_PUBLIC_SUPABASE_URL="https://cjaezuvibjehyokogiwk.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="sb_publishable_dV4REKNm_8TS9-ONTgtopg_FZt275ck"
+```
+
+### `site/.env.local` — Local SQLite Database Override
+
+Overrides `.env` automatically during local development and local builds:
+
+```env
+DATABASE_URL="file:./data/tripntravel.db"
+UPLOAD_DIR="./data/uploads"
+AUTH_SECRET="tripntravel-local-dev-secret-change-in-production"
+NEXT_PUBLIC_APP_MODE="local"
+```
+
+### Switching Between Local DB & Supabase
+
+- **Use Local SQLite DB (default locally):** Keep `site/.env.local` in place (`NEXT_PUBLIC_APP_MODE="local"`).
+- **Use Cloud Supabase:** Remove or rename `site/.env.local` (or set `NEXT_PUBLIC_APP_MODE="supabase"`), then restart the Next.js server / rebuild.
+
+> Both `.env`, `.env.*`, and `site/data/` are ignored by `.gitignore`.
+
+---
+
+## 4. Database Setup
+
+### A. Local SQLite Database (`NEXT_PUBLIC_APP_MODE="local"`)
+
+The local backend is implemented in `site/src/lib/local-db.ts` and `site/src/lib/local-auth.ts`, backed by Next.js Route Handlers under `site/src/app/api/local/`:
+
+- **Database file:** `site/data/tripntravel.db` (configured via `DATABASE_URL` in `.env.local`, WAL mode + foreign keys enabled).
+- **Uploaded files directory:** `site/data/uploads/` (configured via `UPLOAD_DIR` in `.env.local`), split into `documents/`, `media/`, and `staff-chat/`.
+
+#### Initialize / Seed Database
+
+```bash
+cd site
+npm run db:init
+```
+
+On first run (or automatically on the first request), `getLocalDb()` creates all 10 tables and seeds initial data if empty:
+
+| Table | Purpose |
+|---|---|
+| `users` | Auth accounts with `scrypt` password hashes and metadata |
+| `profiles` | User profile info (`full_name`, `phone`, `position`, `is_admin`, `details` JSON) |
+| `products` | Packages (Umrah, Tours, Visas, Hotels, Insurance) |
+| `quote_requests` | Public lead / quote inquiries (`TT-XXXXXX` reference, spam-limited) |
+| `bookings` | Authenticated customer bookings and receipt metadata |
+| `booking_offers` | Up to 3 staff fare options, bank instructions, chosen index, e-ticket path |
+| `staff_tasks` | Staff Kanban tasks (`todo`, `doing`, `done`), including auto-generated tasks |
+| `staff_messages` | Team chat, direct messages, file attachments, and WebRTC call signals |
+| `staff_presence` | Staff online/last-seen timestamps |
+| `staff_activity` | Audit log of staff actions |
+
+#### Seeded Data & Default Accounts
+
+- **Packages:** 29 active packages seeded from `site/src/lib/seed-products.json` (with poster images in `site/public/posters/`).
+- **Default Staff Account (`/admin/`):**
+  - **Email:** `staff@tripntravel.pk`
+  - **Password:** `staff12345`
+- **Default Customer Account (`/account/`):**
+  - **Email:** `customer@tripntravel.pk`
+  - **Password:** `customer123`
+  - *(You can also register new customer accounts at `/account/?register`.)*
+
+#### Resetting the Local Database
+
+To wipe all local data and re-seed from scratch:
+
+```bash
+cd site
+rm -rf data
+npm run db:init
+```
+
+#### Promoting a Registered User to Staff in Local SQLite
+
+```bash
+sqlite3 site/data/tripntravel.db "UPDATE profiles SET is_admin = 1, position = 'Staff' WHERE id = (SELECT id FROM users WHERE email = 'someone@example.com');"
+```
+
+---
+
+### B. Cloud Supabase Setup (`NEXT_PUBLIC_APP_MODE="supabase"`)
+
+SQL migration scripts live in `site/database/`:
+
+| File | Purpose |
+|---|---|
+| `profiles.sql` | Adds `phone` column and `update_my_profile` RPC |
+| `profile-details.sql` | Adds `details` JSONB column and `update_my_profile_details` RPC |
+| `staff-positions.sql` | Adds `position` column on `profiles` |
+| `staff-list.sql` | Template SQL to assign staff titles and `is_admin = true` |
+| `lead-fields.sql` | Adds `name`, `email`, `service` columns to `quote_requests` |
+| `booking-offers.sql` | `booking_offers` table, RLS policies, `choose_option` RPC, and staff upload policy |
+| `auto-tasks.sql` | Triggers creating automatic `staff_tasks` on new inquiries, bookings, and receipts |
+| `spam-limit.sql` | Rate-limits `quote_requests` (3 per number / 30 total per 10 minutes) |
+| `fix-delete-account.sql` | Allows authenticated users to delete own storage files and `delete_my_account` RPC |
+| `email-alerts.sql` | Krosyn/Resend trigger (`notify_staff`) — replace placeholder tokens in Supabase SQL Editor only |
+
+To grant staff access in Supabase:
+1. Create the user in **Supabase Dashboard > Authentication > Users > Add user** (auto-confirm).
+2. Run in **SQL Editor**:
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'THEIR EMAIL');
+   ```
+
+---
+
+## 5. Application Routes
+
+### Public & SEO Routes
+- `/` — Home page (tabbed quick quote/flight status widget, featured packages, airlines marquee, FAQs)
+- `/air-tickets/` — Air tickets service page
+- `/umrah-packages/` — Umrah packages catalog
+- `/visa-services/` — Visa services catalog
+- `/tours/` — Tour packages catalog
+- `/packages/` — All active packages with type filter chips, search, sort, poster preview & details modal
+- `/corporate-travel/` — Corporate & MICE travel page
+- `/about/` — About TripnTravel
+- `/contact/` — Karachi office details, hours & embedded map
+- `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts`
+
+### Customer Interactive Routes
+- `/book/` — 3-step flight request wizard (Trip → Travellers → Review)
+- `/request/` — Package checkout (`?package=<uuid>`) or custom travel request (`?about=...&hint=...`)
+- `/track/` — Guest request status lookup by reference (`TT-XXXXXX`) + mobile number
+- `/account/` — Customer sign-in, registration, profile & avatar upload, booking options, bank receipt upload, e-ticket download, and account deletion
+
+### Staff Portal
+- `/admin/` — Staff dashboard with live alert badges, **Requests**, **Bookings** (send up to 3 fare options, payment instructions, upload e-ticket), **Packages** (create/edit/hide/upload picture), **Tasks** (3-column Kanban board), **Chat** (team/DM messages, file attachments, WebRTC voice/video calls), and **Profile**
+
+### Local Backend API Routes (`site/src/app/api/local/`)
+- `/api/local/auth/v1/*` — `token`, `signup`, `user`, `recover`, `logout`
+- `/api/local/rest/v1/[table]` — Filtered CRUD (`GET`, `POST`, `PATCH`, `DELETE`) with role/ownership checks
+- `/api/local/rest/v1/rpc/[fn]` — `track_request`, `update_my_profile`, `update_my_profile_details`, `choose_option`, `submit_receipt`, `delete_my_account`
+- `/api/local/storage/v1/object/[...segments]` — Local disk upload, list, delete, public media & authenticated document downloads
+
+---
+
+## 6. Available Scripts (`site/package.json`)
+
+Run inside `site/`:
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Next.js development server (`http://localhost:3000`) |
+| `npm run build` | Build production bundle (`next build`) |
+| `npm run start` | Serve production build (`next start`) |
+| `npm run lint` | Run ESLint (`eslint-config-next`) |
+| `npm run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
+| `npm run db:init` | Initialize and seed local SQLite database (`site/data/tripntravel.db`) |
+| `npm run assets` | Regenerate optimized images into `site/public/img/` and airline sprite CSS (`src/app/marquee.css`) from `../assets/` |
+| `npm test` | Run `test-app.mjs` (trip validation + local DB checks; pass `TEST_BASE_URL=http://127.0.0.1:3000/api/local` to test live HTTP endpoints) |
+
+---
+
+## 7. Workspace Skills
+
+The **`ui-ux-pro-max`** skill (along with bundled sub-skills `banner-design`, `brand`, `design`, `design-system`, `slides`, and `ui-styling`) is installed in `.agents/skills/` for Antigravity workspace discovery. To test its CLI search locally (requires Python 3):
+
+```bash
+python3 .agents/skills/ui-ux-pro-max/scripts/search.py "travel booking" --domain style
+```

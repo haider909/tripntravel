@@ -1,0 +1,362 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { uploadPackagePicture } from '@/lib/files';
+import type { PackageRecord, PackageType } from '@/lib/packages';
+import { todayIso } from '@/lib/site';
+import { amountOf, withCommas } from '@/lib/supabase';
+import { ActionIcon } from '../Icons';
+import { MoneyInput } from './MoneyInput';
+import type { PortalTools } from './types';
+
+const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'insurance'];
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function PackageForm({
+  pkg,
+  onClose,
+  tools,
+}: {
+  pkg: Partial<PackageRecord>;
+  onClose: () => void;
+  tools: PortalTools;
+}) {
+  const [type, setType] = useState<PackageType>(pkg.type || 'umrah');
+  const [title, setTitle] = useState(pkg.title || '');
+  const [location, setLocation] = useState(pkg.location || '');
+  const [duration, setDuration] = useState(pkg.duration || '');
+  const [priceStr, setPriceStr] = useState(withCommas(pkg.price || ''));
+  const [includes, setIncludes] = useState((pkg.includes || []).join(', '));
+  const [departures, setDepartures] = useState((pkg.departures || []).join(', '));
+  const [highlights, setHighlights] = useState((pkg.highlights || []).join('\n'));
+  const [active, setActive] = useState(Boolean(pkg.active));
+  const [removePic, setRemovePic] = useState(false);
+  const [previewSrc, setPreviewSrc] = useState(pkg.image_url || '');
+  const [busy, setBusy] = useState(false);
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const objectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    titleRef.current?.focus();
+    return () => {
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    };
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    void tools
+      .run(async () => {
+        const body: Record<string, unknown> = {
+          type,
+          title: title.trim(),
+          location: location.trim(),
+          duration: duration.trim(),
+          price: amountOf(priceStr),
+          includes: includes
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          active,
+          departures: departures
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .sort(),
+          highlights: highlights
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean),
+        };
+        if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
+        if ((body.departures as string[]).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) {
+          throw new Error('Write each date as year-month-day, like 2027-01-23.');
+        }
+        const file = fileRef.current?.files?.[0];
+        if (file) body.image_url = await uploadPackagePicture(tools.token, file);
+        else if (removePic) body.image_url = null;
+
+        await tools.change(
+          pkg.id ? `products?id=eq.${pkg.id}` : 'products',
+          pkg.id ? 'PATCH' : 'POST',
+          body,
+        );
+        await tools.log(`package saved: ${String(body.title)}`);
+        onClose();
+        await tools.redraw();
+      })
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <form className="box editor" onSubmit={handleSubmit}>
+      <h3>{pkg.id ? 'Edit package' : 'New package'}</h3>
+      <div className="fields">
+        <label>
+          Type
+          <select
+            name="type"
+            value={type}
+            onChange={(e) => setType(e.target.value as PackageType)}
+          >
+            {PACKAGE_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Name
+          <input
+            ref={titleRef}
+            name="title"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label>
+          Location
+          <input
+            name="location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+        </label>
+        <label>
+          Duration
+          <input
+            name="duration"
+            placeholder="15 days"
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+          />
+        </label>
+        <label>
+          Price per person (PKR)
+          <MoneyInput value={priceStr} onChange={setPriceStr} required />
+        </label>
+      </div>
+
+      <label>
+        What is included (separate with commas)
+        <input
+          name="includes"
+          value={includes}
+          onChange={(e) => setIncludes(e.target.value)}
+        />
+      </label>
+
+      <label>
+        Departure dates (like 2027-01-23, separate with commas; leave empty if any date)
+        <input
+          name="departures"
+          value={departures}
+          onChange={(e) => setDepartures(e.target.value)}
+        />
+      </label>
+
+      <label>
+        Extra details, one per line (room prices, hotels, notes)
+        <textarea
+          name="highlights"
+          rows={4}
+          value={highlights}
+          onChange={(e) => setHighlights(e.target.value)}
+        />
+      </label>
+
+      <label>
+        Picture (JPG, PNG or WebP, wide photos look best)
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            if (objectUrlRef.current) {
+              URL.revokeObjectURL(objectUrlRef.current);
+              objectUrlRef.current = null;
+            }
+            const file = e.target.files?.[0];
+            if (file) {
+              const url = URL.createObjectURL(file);
+              objectUrlRef.current = url;
+              setPreviewSrc(url);
+            } else {
+              setPreviewSrc(pkg.image_url || '');
+            }
+            setRemovePic(false);
+          }}
+        />
+      </label>
+
+      {previewSrc ? (
+        <img className="package-pic" src={previewSrc} alt="Package picture" />
+      ) : null}
+
+      {pkg.image_url ? (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={removePic}
+            onChange={(e) => setRemovePic(e.target.checked)}
+          />
+          Remove this picture
+        </label>
+      ) : null}
+
+      <label className="check">
+        <input
+          type="checkbox"
+          name="active"
+          checked={active}
+          onChange={(e) => setActive(e.target.checked)}
+        />
+        Show to customers
+      </label>
+
+      <div className="row">
+        <button className="btn" type="submit" disabled={busy}>
+          {busy ? 'Please wait…' : pkg.id ? 'Save changes' : 'Add package'}
+        </button>
+        <button type="button" className="btn ghost" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function PortalPackages({
+  rows,
+  tools,
+}: {
+  rows: PackageRecord[];
+  tools: PortalTools;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const today = todayIso();
+
+  const currentPkg =
+    editing === 'new' ? {} : rows.find((p) => p.id === editing) || null;
+  const activeCount = rows.filter((p) => p.active).length;
+
+  return (
+    <>
+      <div className="toolbar">
+        <span>
+          {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
+        </span>
+        <button type="button" className="btn" onClick={() => setEditing('new')}>
+          + Add package
+        </button>
+      </div>
+
+      {currentPkg ? (
+        <PackageForm
+          key={editing || 'new'}
+          pkg={currentPkg}
+          onClose={() => setEditing(null)}
+          tools={tools}
+        />
+      ) : null}
+
+      {rows.length ? (
+        <div className="cards">
+          {rows
+            .filter((p) => p.id !== editing)
+            .map((p) => {
+              const allPassed =
+                Boolean(p.departures?.length) &&
+                (p.departures || []).every((d) => d < today);
+              return (
+                <article key={p.id} className="box">
+                  {p.image_url ? (
+                    <img
+                      className="package-pic"
+                      src={p.image_url}
+                      alt={p.title}
+                      loading="lazy"
+                    />
+                  ) : null}
+                  <div className="card-head">
+                    <h3>{p.title}</h3>
+                    <button
+                      type="button"
+                      className={p.active ? 'badge toggle' : 'badge off toggle'}
+                      aria-label={`${p.active ? 'Showing. Hide' : 'Hidden. Show'} ${p.title}`}
+                      onClick={() =>
+                        void tools.run(async () => {
+                          await tools.change(`products?id=eq.${p.id}`, 'PATCH', {
+                            active: !p.active,
+                          });
+                          await tools.log(
+                            `package ${p.active ? 'hidden' : 'shown'}: ${p.title}`,
+                          );
+                          await tools.redraw();
+                        })
+                      }
+                    >
+                      <span className="now">{p.active ? 'Showing' : 'Hidden'}</span>
+                      <span className="next">{p.active ? 'Hide' : 'Show'}</span>
+                    </button>
+                  </div>
+
+                  <p>
+                    <b>PKR {Number(p.price).toLocaleString('en-PK')}</b> per person
+                  </p>
+                  <p className="note">
+                    {[capital(p.type), p.location, p.duration].filter(Boolean).join(' · ')}
+                  </p>
+                  <p>{(p.includes || []).join(', ')}</p>
+                  {p.departures?.length ? (
+                    <p className="note">
+                      {allPassed
+                        ? 'Dates passed (not shown on the website): '
+                        : 'Departs: '}
+                      {p.departures.join(', ')}
+                    </p>
+                  ) : null}
+
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="icon-btn edit"
+                      title="Edit"
+                      aria-label={`Edit ${p.title}`}
+                      onClick={() => setEditing(p.id)}
+                    >
+                      <ActionIcon name="edit" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn delete"
+                      title="Delete"
+                      aria-label={`Delete ${p.title}`}
+                      onClick={() => {
+                        if (!window.confirm(`Delete "${p.title}"?`)) return;
+                        void tools.run(async () => {
+                          await tools.change(`products?id=eq.${p.id}`, 'DELETE');
+                          await tools.log(`package deleted: ${p.title}`);
+                          await tools.redraw();
+                        });
+                      }}
+                    >
+                      <ActionIcon name="delete" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+        </div>
+      ) : (
+        <p className="empty">No packages yet.</p>
+      )}
+    </>
+  );
+}

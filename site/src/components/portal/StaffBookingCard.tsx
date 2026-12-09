@@ -1,0 +1,268 @@
+'use client';
+
+import React, { useRef, useState } from 'react';
+import { checkFile, downloadFile, uploadFile } from '@/lib/files';
+import { amountOf, withCommas } from '@/lib/supabase';
+import { MoneyInput } from './MoneyInput';
+import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
+
+const STATUSES = [
+  'quote_requested',
+  'pending_payment',
+  'payment_review',
+  'confirmed',
+  'cancelled',
+] as const;
+
+const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
+const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
+
+export function StaffBookingCard({
+  booking,
+  offer,
+  offersReady,
+  lastInstructions,
+  tools,
+}: {
+  booking: StaffBookingRow;
+  offer: StaffBookingOffer | null;
+  offersReady: boolean;
+  lastInstructions: string;
+  tools: PortalTools;
+}) {
+  const [status, setStatus] = useState(booking.status);
+  const [priceStr, setPriceStr] = useState(withCommas(booking.amount));
+  const [optionRows, setOptionRows] = useState(() =>
+    [0, 1, 2].map((i) => ({
+      text: offer?.options?.[i]?.text || '',
+      price: withCommas(offer?.options?.[i]?.price || ''),
+    })),
+  );
+  const [instructions, setInstructions] = useState(
+    offer?.payment_instructions || lastInstructions,
+  );
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const ticketFileRef = useRef<HTMLInputElement>(null);
+
+  const saveOffer = async (fields: Record<string, unknown>) => {
+    const rows = await tools.db<StaffBookingOffer[]>('booking_offers?on_conflict=booking_id', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=representation',
+      body: { booking_id: booking.id, ...fields, updated_at: new Date().toISOString() },
+    });
+    if (!rows.length) throw new Error('Nothing was saved. You may not have permission.');
+  };
+
+  const updateBooking = (fields: Record<string, unknown>) =>
+    tools.change(`bookings?id=eq.${booking.id}`, 'PATCH', fields);
+
+  const runBtn = (key: string, fn: () => Promise<void>) =>
+    void tools.run(async () => {
+      setBusyAction(key);
+      try {
+        await fn();
+      } finally {
+        setBusyAction(null);
+      }
+    });
+
+  const total = amountOf(priceStr);
+  const people = Math.max(1, booking.travellers);
+  const perPersonText =
+    `Total ${pkr(total)}` +
+    (people > 1 ? ` · ${pkr(total / people)} per traveller (${people})` : '');
+
+  return (
+    <article className="box">
+      <h3>
+        {booking.ref} · {booking.product_title}
+      </h3>
+      <p>
+        {booking.lead_name} · {booking.phone} · {booking.travellers} traveller(s)
+      </p>
+      <p className="pre">
+        {booking.details?.lines ? booking.details.lines.join('\n') : booking.travel_date || ''}
+      </p>
+      <p className="note">Received {new Date(booking.created_at).toLocaleString()}</p>
+
+      {booking.receipt_path ? (
+        <p>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runBtn('receipt', async () => {
+                await downloadFile(await tools.token(), booking.receipt_path!);
+              })
+            }
+          >
+            {busyAction === 'receipt' ? 'Please wait…' : 'Download payment receipt'}
+          </button>
+        </p>
+      ) : null}
+
+      {offersReady && ['quote_requested', 'pending_payment'].includes(booking.status) ? (
+        <details className="staff-offer" open={!offer}>
+          <summary>
+            {offer
+              ? `${booking.product_type === 'flight' ? 'Flight options' : 'Price'} sent${
+                  offer.chosen === null ? '' : ` · customer chose option ${offer.chosen + 1}`
+                }`
+              : booking.product_type === 'flight'
+                ? 'Send flight options'
+                : 'Send price and bank details'}
+          </summary>
+
+          {optionRows.map((row, i) => (
+            <div key={i} className="offer-edit">
+              <label>
+                Option {i + 1}
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={row.text}
+                  placeholder={
+                    booking.product_type === 'flight'
+                      ? 'Airline, flight, times, baggage'
+                      : 'What this price covers'
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setOptionRows((prev) =>
+                      prev.map((item, idx) => (idx === i ? { ...item, text: val } : item)),
+                    );
+                  }}
+                />
+              </label>
+              <label>
+                Total price (PKR)
+                <MoneyInput
+                  value={row.price}
+                  onChange={(val) =>
+                    setOptionRows((prev) =>
+                      prev.map((item, idx) => (idx === i ? { ...item, price: val } : item)),
+                    )
+                  }
+                />
+              </label>
+            </div>
+          ))}
+
+          <label>
+            How to pay (shown to this customer only)
+            <textarea
+              rows={3}
+              maxLength={600}
+              value={instructions}
+              placeholder="Bank name, account title, account number"
+              onChange={(e) => setInstructions(e.target.value)}
+            />
+          </label>
+
+          <button
+            type="button"
+            className="btn"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runBtn('send-options', async () => {
+                const options = optionRows
+                  .filter((r) => r.text.trim() || r.price)
+                  .map((r) => ({ text: r.text.trim(), price: amountOf(r.price) }));
+                if (!options.length || options.some((o) => !o.text || !(o.price > 0))) {
+                  throw new Error('Each option needs a description and a price.');
+                }
+                await saveOffer({
+                  options,
+                  payment_instructions: instructions.trim(),
+                  chosen: null,
+                });
+                await updateBooking({ status: 'quote_requested', amount: 0 });
+                await tools.log(
+                  booking.product_type === 'flight' ? 'flight options sent' : 'price sent',
+                  booking.ref,
+                );
+                await tools.finishTasks(booking.ref, 'options_sent');
+                await tools.redraw();
+              })
+            }
+          >
+            {busyAction === 'send-options' ? 'Please wait…' : 'Send options to customer'}
+          </button>
+        </details>
+      ) : null}
+
+      {offersReady && ['payment_review', 'confirmed'].includes(booking.status) ? (
+        <div className="pay">
+          <label>
+            {offer?.ticket_path
+              ? 'Replace the e-ticket'
+              : 'E-ticket (after you have checked the payment)'}
+            <input
+              ref={ticketFileRef}
+              type="file"
+              accept=".pdf,image/jpeg,image/png,image/webp"
+            />
+          </label>
+          <button
+            type="button"
+            className="btn"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runBtn('upload-ticket', async () => {
+                const file = ticketFileRef.current?.files?.[0];
+                const ext = checkFile(file);
+                const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
+                await uploadFile(await tools.token(), path, file!);
+                await saveOffer({ ticket_path: path });
+                await updateBooking({ status: 'confirmed' });
+                await tools.log('e-ticket uploaded', booking.ref);
+                await tools.finishTasks(booking.ref, 'confirmed');
+                await tools.redraw();
+              })
+            }
+          >
+            {busyAction === 'upload-ticket' ? 'Please wait…' : 'Upload ticket and confirm'}
+          </button>
+        </div>
+      ) : null}
+
+      <div className="row">
+        <label>
+          Status
+          <select
+            aria-label="Status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {words(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Price (PKR)
+          <MoneyInput value={priceStr} onChange={setPriceStr} />
+        </label>
+        <button
+          type="button"
+          className="btn"
+          disabled={busyAction !== null}
+          onClick={() =>
+            runBtn('save', async () => {
+              await updateBooking({ status, amount: amountOf(priceStr) });
+              await tools.log(`booking status: ${status}`, booking.ref);
+              await tools.finishTasks(booking.ref, status);
+              await tools.redraw();
+            })
+          }
+        >
+          {busyAction === 'save' ? 'Please wait…' : 'Save'}
+        </button>
+      </div>
+      <p className="note">{perPersonText}</p>
+    </article>
+  );
+}

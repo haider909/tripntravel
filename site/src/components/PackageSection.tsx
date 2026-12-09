@@ -1,0 +1,540 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  daysUntil,
+  formatPKR,
+  formatShortDate,
+  requestLink,
+  todayIso,
+} from '@/lib/site';
+import {
+  filterOpenPackages,
+  isSupabaseMediaUrl,
+  PACKAGE_TYPE_LABELS,
+  packageSearchText,
+  pickFeaturedPackages,
+  soonestDeparture,
+  type PackageRecord,
+} from '@/lib/packages';
+
+interface PackageSectionProps {
+  mode: 'featured' | 'umrah' | 'tour' | 'visa' | 'all';
+  heading: string;
+  packages: PackageRecord[];
+  initialToday: string;
+  initialType?: string;
+}
+
+interface PeekState {
+  src: string;
+  width: number;
+  left: number;
+  top: number;
+}
+
+function showDatePicker(el: HTMLInputElement) {
+  try {
+    el.showPicker();
+  } catch {
+    // older browsers use the built-in icon
+  }
+}
+
+export { showDatePicker };
+
+export function PackageSection({
+  mode,
+  heading,
+  packages,
+  initialToday,
+  initialType = '',
+}: PackageSectionProps) {
+  const [mounted, setMounted] = useState(false);
+  const [today, setToday] = useState(initialToday);
+  const [selectedType, setSelectedType] = useState(initialType);
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'price' | 'high'>('date');
+  const [posterModal, setPosterModal] = useState<{ src: string; alt: string } | null>(null);
+  const [infoPkg, setInfoPkg] = useState<PackageRecord | null>(null);
+  const [peek, setPeek] = useState<PeekState | null>(null);
+
+  const posterDialogRef = useRef<HTMLDialogElement>(null);
+  const infoDialogRef = useRef<HTMLDialogElement>(null);
+  const infoBodyRef = useRef<HTMLDivElement>(null);
+  const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    setToday(todayIso());
+    if (mode === 'all') {
+      const fromUrl = new URLSearchParams(window.location.search).get('type') || '';
+      if (fromUrl) setSelectedType(fromUrl);
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    const dialog = posterDialogRef.current;
+    if (!dialog) return;
+    if (posterModal && !dialog.open) dialog.showModal?.();
+    else if (!posterModal && dialog.open) dialog.close();
+  }, [posterModal]);
+
+  useEffect(() => {
+    const dialog = infoDialogRef.current;
+    if (!dialog) return;
+    if (infoPkg && !dialog.open) {
+      dialog.showModal?.();
+      if (infoBodyRef.current) infoBodyRef.current.scrollTop = 0;
+    } else if (!infoPkg && dialog.open) {
+      dialog.close();
+    }
+  }, [infoPkg]);
+
+  useEffect(() => {
+    const hidePeek = () => {
+      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+      setPeek(null);
+    };
+    window.addEventListener('scroll', hidePeek, { passive: true });
+    return () => {
+      hidePeek();
+      window.removeEventListener('scroll', hidePeek);
+    };
+  }, []);
+
+  const baseList = useMemo(() => {
+    if (mode === 'featured') {
+      return pickFeaturedPackages(packages, today);
+    }
+    const open = filterOpenPackages(packages, today);
+    const mine = mode === 'all' ? open : open.filter((p) => p.type === mode);
+    return [...mine].sort((a, b) =>
+      soonestDeparture(a, today).localeCompare(soonestDeparture(b, today)),
+    );
+  }, [mode, packages, today]);
+
+  const typeCounts = useMemo(() => {
+    if (mode !== 'all') return [];
+    return PACKAGE_TYPE_LABELS.map(([type, label]) => ({
+      type,
+      label,
+      count: baseList.filter((p) => p.type === type).length,
+    })).filter((entry) => entry.count > 0);
+  }, [mode, baseList]);
+
+  const effectiveType = useMemo(() => {
+    if (mode !== 'all' || !selectedType) return '';
+    return typeCounts.some((t) => t.type === selectedType) ? selectedType : '';
+  }, [mode, selectedType, typeCounts]);
+
+  const hasDepartures = useMemo(
+    () => baseList.some((p) => Boolean(p.departures?.length)),
+    [baseList],
+  );
+
+  const effectiveSort = sortBy === 'date' && !hasDepartures ? 'price' : sortBy;
+
+  const shownByType = useMemo(() => {
+    if (!effectiveType) return baseList;
+    return baseList.filter((p) => p.type === effectiveType);
+  }, [baseList, effectiveType]);
+
+  const filtered = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = words.length
+      ? shownByType.filter((p) => {
+          const haystack = packageSearchText(p);
+          return words.every((w) => haystack.includes(w));
+        })
+      : shownByType;
+
+    return [...matched].sort((a, b) => {
+      if (effectiveSort === 'price') return Number(a.price) - Number(b.price);
+      if (effectiveSort === 'high') return Number(b.price) - Number(a.price);
+      return soonestDeparture(a, today).localeCompare(soonestDeparture(b, today));
+    });
+  }, [shownByType, query, effectiveSort, today]);
+
+  if (!baseList.length) return null;
+
+  const hasAnyDaysLeft = baseList.some((p) =>
+    (p.departures || []).some((d) => d >= today),
+  );
+
+  const chooseType = (type: string) => {
+    setSelectedType(type);
+    const url = new URL(window.location.href);
+    if (type) url.searchParams.set('type', type);
+    else url.searchParams.delete('type');
+    window.history.replaceState(null, '', url);
+  };
+
+  const handlePosterHover = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    imageUrl: string,
+    width?: number,
+    height?: number,
+  ) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const target = e.currentTarget;
+    if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    peekTimerRef.current = setTimeout(() => {
+      const box = target.getBoundingClientRect();
+      const ratio = width && height ? width / height : 1;
+      const onLeft = box.left > window.innerWidth - box.right;
+      const room = (onLeft ? box.left : window.innerWidth - box.right) - 32;
+      const w = Math.min(460, room, (window.innerHeight - 130) * ratio);
+      if (w < 240) return;
+      const h = w / ratio + 30;
+      setPeek({
+        src: imageUrl,
+        width: w,
+        left: onLeft ? box.left - w - 24 : box.right + 24,
+        top: Math.max(
+          80,
+          Math.min(box.top + box.height / 2 - h / 2, window.innerHeight - h - 16),
+        ),
+      });
+    }, 400);
+  };
+
+  const hidePeek = () => {
+    if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    setPeek(null);
+  };
+
+  const searchPlaceholder =
+    mode === 'umrah'
+      ? 'Hotel or month'
+      : mode === 'all'
+        ? 'Country, city or hotel'
+        : 'Country or city';
+
+  const statusText = query.trim()
+    ? `${filtered.length} of ${shownByType.length} found`
+    : `${shownByType.length} packages`;
+
+  const canUseDialog = mounted && typeof window !== 'undefined' && 'HTMLDialogElement' in window;
+
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <h2>{heading}</h2>
+        {mode === 'featured' ? (
+          <p>Next departures and popular prices.</p>
+        ) : (
+          <p>
+            Prices are per person unless a package says otherwise. Ask us to confirm the price and
+            seats before you pay.
+          </p>
+        )}
+
+        {mode === 'all' && typeCounts.length > 0 && (
+          <div className="tabs type-filter" role="group" aria-label="Package type">
+            <button
+              type="button"
+              data-type=""
+              aria-pressed={effectiveType === ''}
+              onClick={() => chooseType('')}
+            >
+              All <small>{baseList.length}</small>
+            </button>
+            {typeCounts.map((t) => (
+              <button
+                key={t.type}
+                type="button"
+                data-type={t.type}
+                aria-pressed={effectiveType === t.type}
+                onClick={() => chooseType(t.type)}
+              >
+                {t.label} <small>{t.count}</small>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {mode !== 'featured' && (
+          <div className="package-tools" hidden={!mounted || baseList.length < 5}>
+            <label>
+              Search
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                autoComplete="off"
+              />
+            </label>
+            <label>
+              Sort by
+              <select
+                value={effectiveSort}
+                onChange={(e) =>
+                  setSortBy(e.target.value as 'date' | 'price' | 'high')
+                }
+              >
+                {hasDepartures ? <option value="date">Next departure</option> : null}
+                <option value="price">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+              </select>
+            </label>
+            <p className="note" role="status">
+              {statusText}
+            </p>
+          </div>
+        )}
+
+        {mounted && hasAnyDaysLeft && (
+          <p className="days-key">
+            <span className="soon">Red: leaves within 14 days, book soon</span>
+            <span className="later">Grey: more than 14 days left</span>
+          </p>
+        )}
+
+        <div className="grid packages">
+          {filtered.map((p) => {
+            const dates = (p.departures || []).filter((d) => d >= today).sort();
+            const meta = [p.location, p.duration].filter(Boolean).join(' · ');
+            const hasLines = Boolean(p.includes?.length || p.highlights?.length);
+            const nextDate = dates[0];
+            const daysLeftCount = nextDate ? daysUntil(nextDate, today) : null;
+            const posterAlt = `${[p.title, p.location, p.duration].filter(Boolean).join(', ')}: from ${formatPKR(p.price)}`;
+
+            return (
+              <article
+                key={p.id}
+                id={`p-${p.id}`}
+                className="box package"
+                data-type={p.type}
+                data-price={Number(p.price)}
+              >
+                {p.posterSize && p.image_url ? (
+                  <a
+                    className="package-frame"
+                    href={p.image_url}
+                    target="_blank"
+                    rel="noopener"
+                    data-poster=""
+                    onMouseEnter={(e) =>
+                      handlePosterHover(
+                        e,
+                        p.image_url!,
+                        p.posterSize?.width,
+                        p.posterSize?.height,
+                      )
+                    }
+                    onMouseLeave={hidePeek}
+                    onClick={(e) => {
+                      hidePeek();
+                      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                      e.preventDefault();
+                      setPosterModal({ src: p.image_url!, alt: posterAlt });
+                    }}
+                  >
+                    <img
+                      src={p.image_url}
+                      alt={posterAlt}
+                      width={p.posterSize.width}
+                      height={p.posterSize.height}
+                      loading="lazy"
+                    />
+                  </a>
+                ) : isSupabaseMediaUrl(p.image_url) && p.image_url ? (
+                  <img
+                    className="package-pic"
+                    src={p.image_url}
+                    alt={p.title}
+                    width={800}
+                    height={500}
+                    loading="lazy"
+                  />
+                ) : null}
+
+                <h3>{p.title}</h3>
+                <p className="price">
+                  <small>From</small> {formatPKR(p.price)}
+                </p>
+                {meta ? <p className="meta">{meta}</p> : null}
+                {dates.length > 0 ? (
+                  <p className="departs">Departs {dates.map(formatShortDate).join(', ')}</p>
+                ) : null}
+                {mounted && daysLeftCount !== null ? (
+                  <p className={daysLeftCount <= 14 ? 'days-left soon' : 'days-left'}>
+                    {daysLeftCount === 0
+                      ? 'Departs today'
+                      : `${daysLeftCount} ${daysLeftCount === 1 ? 'day' : 'days'} left to departure`}
+                  </p>
+                ) : null}
+
+                {hasLines ? (
+                  <details hidden={canUseDialog}>
+                    <summary>Full details</summary>
+                    {p.includes?.length ? (
+                      <>
+                        <h4>Included</h4>
+                        <ul>
+                          {p.includes.map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : null}
+                    {p.highlights?.length ? (
+                      <>
+                        <h4>Good to know</h4>
+                        <ul>
+                          {p.highlights.map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : null}
+                  </details>
+                ) : null}
+
+                <div className="card-actions">
+                  {hasLines ? (
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      data-info=""
+                      hidden={!canUseDialog}
+                      onClick={() => setInfoPkg(p)}
+                    >
+                      Info
+                    </button>
+                  ) : null}
+                  <Link className="btn" href={`/request/?package=${p.id}`}>
+                    Book now
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {mode === 'featured' ? (
+          <p className="view-all">
+            <Link className="btn" href="/packages/">
+              See all packages
+            </Link>
+          </p>
+        ) : (
+          <p className="package-none" hidden={filtered.length > 0}>
+            Nothing matches that.{' '}
+            <Link href={requestLink('Tour planning. Where would you like to go?')}>
+              Send a request
+            </Link>{' '}
+            and we will plan it.
+          </p>
+        )}
+      </div>
+
+      {peek ? (
+        <div
+          className="poster-peek"
+          aria-hidden="true"
+          style={{ width: peek.width, left: peek.left, top: peek.top }}
+        >
+          <img src={peek.src} alt="" />
+          <span>Click to enlarge</span>
+        </div>
+      ) : null}
+
+      <dialog
+        ref={posterDialogRef}
+        className="poster-view"
+        onClose={() => setPosterModal(null)}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).tagName !== 'IMG') setPosterModal(null);
+        }}
+      >
+        <button type="button" className="btn" onClick={() => setPosterModal(null)}>
+          Close
+        </button>
+        {posterModal ? <img src={posterModal.src} alt={posterModal.alt} /> : null}
+      </dialog>
+
+      <dialog
+        ref={infoDialogRef}
+        className="info-view"
+        aria-labelledby="info-title"
+        onClose={() => setInfoPkg(null)}
+        onClick={(e) => {
+          if (e.target === infoDialogRef.current) setInfoPkg(null);
+        }}
+      >
+        {infoPkg ? (
+          <div className="info-inner package">
+            <button
+              type="button"
+              className="info-close"
+              aria-label="Close"
+              onClick={() => setInfoPkg(null)}
+            >
+              ×
+            </button>
+            <h2 id="info-title">{infoPkg.title}</h2>
+            <div ref={infoBodyRef} className="info-body">
+              <p className="price">
+                <small>From</small> {formatPKR(infoPkg.price)}
+              </p>
+              {infoPkg.location || infoPkg.duration ? (
+                <p className="meta">
+                  {[infoPkg.location, infoPkg.duration].filter(Boolean).join(' · ')}
+                </p>
+              ) : null}
+              {(infoPkg.departures || []).filter((d) => d >= today).length > 0 ? (
+                <p className="departs">
+                  Departs{' '}
+                  {(infoPkg.departures || [])
+                    .filter((d) => d >= today)
+                    .sort()
+                    .map(formatShortDate)
+                    .join(', ')}
+                </p>
+              ) : null}
+              {(() => {
+                const next = (infoPkg.departures || []).filter((d) => d >= today).sort()[0];
+                if (!next) return null;
+                const d = daysUntil(next, today);
+                return (
+                  <p className={d <= 14 ? 'days-left soon' : 'days-left'}>
+                    {d === 0
+                      ? 'Departs today'
+                      : `${d} ${d === 1 ? 'day' : 'days'} left to departure`}
+                  </p>
+                );
+              })()}
+              {infoPkg.includes?.length ? (
+                <>
+                  <h4>Included</h4>
+                  <ul>
+                    {infoPkg.includes.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {infoPkg.highlights?.length ? (
+                <>
+                  <h4>Good to know</h4>
+                  <ul>
+                    {infoPkg.highlights.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+            <Link className="btn" href={`/request/?package=${infoPkg.id}`}>
+              Book now
+            </Link>
+          </div>
+        ) : null}
+      </dialog>
+    </section>
+  );
+}
