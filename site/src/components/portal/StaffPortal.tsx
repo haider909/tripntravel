@@ -25,6 +25,7 @@ import { ActionIcon } from '../Icons';
 import { ProfileDetailsFields } from '../ProfileDetailsFields';
 import { RevealablePassword } from '../RevealablePassword';
 import { PortalChat, roomFor } from './PortalChat';
+import { CallPanel } from './CallPanel';
 import { PortalPackages } from './PortalPackages';
 import { StaffBookingCard } from './StaffBookingCard';
 import { useConfirm } from '../useConfirm';
@@ -88,6 +89,12 @@ interface CallState {
   muted: boolean;
   camOff: boolean;
   accepted: boolean;
+  name?: string;
+  remote?: MediaStream;
+  connectedAt?: number;
+  deafened?: boolean;
+  sharing?: boolean;
+  minimized?: boolean;
 }
 
 interface StaffProfile {
@@ -228,6 +235,7 @@ export function StaffPortal() {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
+  const screenRef = useRef<MediaStream | null>(null);
 
   const sessionRef = useRef<StaffSession | null>(null);
   useEffect(() => {
@@ -478,6 +486,8 @@ export function StaffPortal() {
     if (c.timeout) clearTimeout(c.timeout);
     c.stream?.getTracks().forEach((t) => t.stop());
     c.pc?.close();
+    screenRef.current?.getTracks().forEach((t) => t.stop());
+    screenRef.current = null;
     remoteStreamRef.current = null;
     callRef.current = null;
     setCallState(null);
@@ -523,11 +533,14 @@ export function StaffPortal() {
     pc.ontrack = (e) => {
       remoteStreamRef.current = e.streams[0];
       if (remoteVideoRef.current) remoteVideoRef.current.srcObject = e.streams[0];
+      setCallState((prev) => (prev ? { ...prev, remote: e.streams[0] } : prev));
     };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {
         if (callRef.current?.timeout) clearTimeout(callRef.current.timeout);
-        setCallState((prev) => (prev ? { ...prev, status: 'Connected' } : prev));
+        setCallState((prev) =>
+          prev ? { ...prev, status: 'Connected', connectedAt: prev.connectedAt ?? Date.now() } : prev,
+        );
       }
       if (pc.connectionState === 'failed') {
         setCallState((prev) =>
@@ -558,6 +571,7 @@ export function StaffPortal() {
         id: crypto.randomUUID(),
         room: roomFor(me, other),
         title: `${video ? 'Video' : 'Voice'} call with ${shortName(other)}`,
+        name: shortName(other),
         video,
         outgoing: true,
         status: 'Calling…',
@@ -628,6 +642,73 @@ export function StaffPortal() {
       throw e;
     }
   }, [connectCallMedia, hangUp, signalCall]);
+
+  const setMic = (on: boolean, stream?: MediaStream) =>
+    stream?.getAudioTracks().forEach((t) => {
+      t.enabled = on;
+    });
+
+  const toggleMute = () => {
+    const c = callState;
+    if (!c) return;
+    // Un-muting while deafened also un-deafens, like Discord.
+    const muted = !c.muted;
+    setMic(!muted, c.stream);
+    if (!muted && c.deafened && remoteVideoRef.current) remoteVideoRef.current.muted = false;
+    setCallState((prev) =>
+      prev ? { ...prev, muted, deafened: muted ? prev.deafened : false } : prev,
+    );
+  };
+
+  const toggleDeafen = () => {
+    const c = callState;
+    if (!c) return;
+    const deafened = !c.deafened;
+    if (remoteVideoRef.current) remoteVideoRef.current.muted = deafened;
+    // Deafening also mutes your microphone; undeafening restores it unless you muted yourself first.
+    const muted = deafened ? true : c.muted && !c.deafened;
+    setMic(!muted, c.stream);
+    setCallState((prev) => (prev ? { ...prev, deafened, muted } : prev));
+  };
+
+  const toggleCamera = () => {
+    const c = callState;
+    if (!c) return;
+    const tracks = c.stream?.getVideoTracks() || [];
+    const camOff = !c.camOff;
+    tracks.forEach((t) => {
+      t.enabled = !camOff;
+    });
+    setCallState((prev) => (prev ? { ...prev, camOff } : prev));
+  };
+
+  const toggleScreenShare = async () => {
+    const c = callState;
+    const sender = c?.pc?.getSenders().find((x) => x.track?.kind === 'video');
+    if (!c || !sender) throw new Error('Screen sharing works once the video call is connected.');
+    const stopSharing = () => {
+      screenRef.current?.getTracks().forEach((t) => t.stop());
+      screenRef.current = null;
+      const cam = callRef.current?.stream?.getVideoTracks()[0] ?? c.stream?.getVideoTracks()[0];
+      if (cam) void sender.replaceTrack(cam);
+      setCallState((prev) => (prev ? { ...prev, sharing: false } : prev));
+    };
+    if (c.sharing) {
+      stopSharing();
+      return;
+    }
+    let screen: MediaStream;
+    try {
+      screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    } catch {
+      return; // the person closed the picker
+    }
+    screenRef.current = screen;
+    const track = screen.getVideoTracks()[0];
+    track.onended = stopSharing;
+    await sender.replaceTrack(track);
+    setCallState((prev) => (prev ? { ...prev, sharing: true } : prev));
+  };
 
   useEffect(() => {
     if (localVideoRef.current && callState?.stream) {
@@ -753,6 +834,7 @@ export function StaffPortal() {
               id: offerId,
               room: row.room,
               title: `${shortName(row.sender)} is calling`,
+              name: shortName(row.sender),
               video: Boolean(data.video),
               outgoing: false,
               status: data.video ? 'Incoming video call' : 'Incoming voice call',
@@ -1460,68 +1542,34 @@ export function StaffPortal() {
       ) : null}
 
       {callState ? (
-        <div className="call-overlay" role="dialog" aria-label={callState.title}>
-          <div className={callState.video ? 'call-box' : 'call-box voice'}>
-            <h2>{callState.title}</h2>
-            <p role="status">{callState.status}</p>
-            <video ref={remoteVideoRef} autoPlay playsInline className="call-remote" />
-            <video ref={localVideoRef} autoPlay playsInline muted className="call-local" />
-            <div className="row call-actions">
-              {callState.accepted ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn ghost"
-                    onClick={() => {
-                      const tracks = callState.stream?.getAudioTracks() || [];
-                      tracks.forEach((t) => {
-                        t.enabled = !t.enabled;
-                      });
-                      setCallState((prev) =>
-                        prev ? { ...prev, muted: tracks.some((t) => !t.enabled) } : prev,
-                      );
-                    }}
-                  >
-                    {callState.muted ? 'Unmute' : 'Mute'}
-                  </button>
-                  {callState.video ? (
-                    <button
-                      type="button"
-                      className="btn ghost"
-                      onClick={() => {
-                        const tracks = callState.stream?.getVideoTracks() || [];
-                        tracks.forEach((t) => {
-                          t.enabled = !t.enabled;
-                        });
-                        setCallState((prev) =>
-                          prev ? { ...prev, camOff: tracks.some((t) => !t.enabled) } : prev,
-                        );
-                      }}
-                    >
-                      {callState.camOff ? 'Camera on' : 'Camera off'}
-                    </button>
-                  ) : null}
-                  <button type="button" className="btn danger" onClick={hangUp}>
-                    Hang up
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => void run(acceptIncomingCall)}
-                  >
-                    Accept
-                  </button>
-                  <button type="button" className="btn danger" onClick={hangUp}>
-                    Decline
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <CallPanel
+          call={{
+            title: callState.title,
+            name: callState.name || 'Colleague',
+            video: callState.video,
+            status: callState.status,
+            accepted: callState.accepted,
+            muted: callState.muted,
+            deafened: Boolean(callState.deafened),
+            camOff: callState.camOff,
+            sharing: Boolean(callState.sharing),
+            minimized: Boolean(callState.minimized),
+            connectedAt: callState.connectedAt,
+            stream: callState.stream,
+            remote: callState.remote,
+          }}
+          remoteVideoRef={remoteVideoRef}
+          localVideoRef={localVideoRef}
+          onMute={toggleMute}
+          onDeafen={toggleDeafen}
+          onCamera={toggleCamera}
+          onShare={() => void run(toggleScreenShare)}
+          onMinimize={(minimized) =>
+            setCallState((prev) => (prev ? { ...prev, minimized } : prev))
+          }
+          onHangUp={hangUp}
+          onAccept={() => void run(acceptIncomingCall)}
+        />
       ) : null}
     </section>
   );
