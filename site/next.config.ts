@@ -5,16 +5,16 @@ const isDev = process.env.NODE_ENV !== 'production';
 // Content-Security-Policy. It lists exactly what the site loads: its own files, Google Fonts, the Google Translate
 // widget (Urdu button), the Google Maps embed on /contact/, and Supabase in cloud mode.
 // 'unsafe-inline' is needed for the inline theme script and Next.js's own bootstrap; removing it means moving to
-// per-request nonces, which makes every page dynamic. 'unsafe-eval' and the websocket are for the dev server only.
+// per-request nonces, which makes every page dynamic. 'unsafe-eval' is required by the Google Translate widget (Urdu button); the websocket is for the dev server only.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://translate.google.com https://translate.googleapis.com https://www.gstatic.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://translate.googleapis.com https://www.gstatic.com",
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.google.com https://*.googleapis.com https://*.gstatic.com`,
+  "style-src 'self' 'unsafe-inline' https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://translate.google.com${isDev ? ' ws://localhost:* ws://127.0.0.1:*' : ''}`,
-  'frame-src https://www.google.com https://translate.google.com',
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.gstatic.com${isDev ? ' ws://localhost:* ws://127.0.0.1:*' : ''}`,
+  'frame-src * blob: data:',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://wa.me",

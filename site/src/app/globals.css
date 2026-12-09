@@ -678,3 +678,12 @@ label.check small{display:block;margin:2px 0 0;font-weight:400;color:var(--muted
 @media (max-width:640px){
   .has-menu .nav .menu-book{position:static;margin-top:12px;justify-content:center;align-items:center;min-height:50px;border-radius:12px}
 }
+/* Urdu reading experience: Nastaleeq needs taller lines, wider buttons and a little more size than Latin text. */
+html[dir=rtl] body{font-size:17px}
+html[dir=rtl] p,html[dir=rtl] li{line-height:2.2;text-align:start}
+html[dir=rtl] .btn,html[dir=rtl] .tabs button,html[dir=rtl] button[type=submit]{height:auto;min-height:48px;padding-block:8px;padding-inline:18px;white-space:normal;text-align:center}
+html[dir=rtl] label,html[dir=rtl] .lbl{line-height:1.9}
+html[dir=rtl] input,html[dir=rtl] select,html[dir=rtl] textarea{line-height:1.6}
+html[dir=rtl] .card h3,html[dir=rtl] .feature h3{margin-bottom:6px}
+html[dir=rtl] .foot,html[dir=rtl] footer{line-height:2.1}
+html[dir=rtl] .wa-float{left:18px;right:auto}
