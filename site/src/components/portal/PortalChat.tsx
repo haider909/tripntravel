@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { downloadFile, fetchFileBlob, uploadFile } from '@/lib/files';
 import type { DbFn, StaffPresenceRow } from './types';
+import { VoicePanel } from './VoiceRoom';
+import type { VoiceApi } from './useVoiceRoom';
 
 const BUCKET = 'staff-chat';
 const MAX_CHAT_BYTES = 50 * 1024 * 1024;
@@ -95,13 +97,16 @@ export function PortalChat({
   run,
   me,
   onStartCall,
+  voice,
 }: {
   db: DbFn;
   getToken: () => Promise<string>;
   run: (action: () => Promise<void>) => Promise<void>;
   me: string;
   onStartCall: (other: string, video: boolean) => Promise<void>;
+  voice: VoiceApi;
 }) {
+  const [voiceView, setVoiceView] = useState(voice.joined);
   const [people, setPeople] = useState<StaffPresenceRow[]>([]);
   const [other, setOther] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageRow[]>([]);
@@ -120,7 +125,7 @@ export function PortalChat({
       const rows = await db<ChatMessageRow[]>(
         `staff_messages?select=id,room,sender,body,kind,media,name,size,created_at&room=eq.${encodeURIComponent(
           roomFor(me, targetOther),
-        )}&order=created_at.desc&limit=100`,
+            )}${targetOther ? '' : '&kind=neq.call'}&order=created_at.desc&limit=100`,
       );
       if (v !== versionRef.current) return;
       const ordered = [...rows].reverse();
@@ -171,6 +176,7 @@ export function PortalChat({
   }, [other, refresh, run]);
 
   const openRoom = (email: string | null) => {
+    setVoiceView(false);
     if (other !== email) setDraft('');
     setOther(email);
   };
@@ -241,10 +247,19 @@ export function PortalChat({
         <button
           type="button"
           className="chat-person"
-          aria-pressed={other === null}
+          aria-pressed={!voiceView && other === null}
           onClick={() => openRoom(null)}
         >
           Whole team
+        </button>
+        <button
+          type="button"
+          className="chat-person"
+          aria-pressed={voiceView}
+          onClick={() => setVoiceView(true)}
+        >
+          🔊 Voice room
+          {voice.members.length ? <span className="voice-count">{voice.members.length}</span> : null}
         </button>
         {colleagues.map((p) => {
           const on = isOnline(p);
@@ -253,7 +268,7 @@ export function PortalChat({
               key={p.email}
               type="button"
               className="chat-person"
-              aria-pressed={other === p.email}
+              aria-pressed={!voiceView && other === p.email}
               onClick={() => openRoom(p.email)}
             >
               <i className={on ? 'dot on' : 'dot'} title={on ? 'Online' : 'Offline'} />
@@ -266,6 +281,11 @@ export function PortalChat({
         ) : null}
       </aside>
 
+      {voiceView ? (
+        <section className="chat-main">
+          <VoicePanel voice={voice} run={run} />
+        </section>
+      ) : (
       <section className="chat-main">
         <div className="chat-head">
           <b>{other ? shortName(other) : 'Whole team'}</b>
@@ -396,6 +416,7 @@ export function PortalChat({
           </button>
         </form>
       </section>
+      )}
     </div>
   );
 }

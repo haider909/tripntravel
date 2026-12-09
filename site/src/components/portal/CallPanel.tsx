@@ -32,7 +32,7 @@ interface Props {
 }
 
 /** True while the audio in this stream is loud enough to count as someone talking. */
-function useSpeaking(stream: MediaStream | undefined, silenced: boolean) {
+export function useSpeaking(stream: MediaStream | undefined, silenced: boolean) {
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => {
     if (!stream || silenced || !stream.getAudioTracks().length) return;
@@ -96,7 +96,7 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-function RoundButton({
+export function RoundButton({
   icon,
   label,
   onClick,

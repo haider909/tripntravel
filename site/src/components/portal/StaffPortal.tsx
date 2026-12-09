@@ -26,6 +26,8 @@ import { ProfileDetailsFields } from '../ProfileDetailsFields';
 import { RevealablePassword } from '../RevealablePassword';
 import { PortalChat, roomFor } from './PortalChat';
 import { CallPanel } from './CallPanel';
+import { VoiceAudio, VoicePill } from './VoiceRoom';
+import { useVoiceRoom } from './useVoiceRoom';
 import { PortalPackages } from './PortalPackages';
 import { StaffBookingCard } from './StaffBookingCard';
 import { useConfirm } from '../useConfirm';
@@ -479,6 +481,12 @@ export function StaffPortal() {
     [db, change, log, run, redraw, getToken, finishTasks, showSaved],
   );
 
+  const voice = useVoiceRoom(db, session?.email, verifiedStaff);
+  const joinVoice = useCallback(async () => {
+    if (callRef.current) throw new Error('Finish your current call before joining the voice room.');
+    await voice.join();
+  }, [voice]);
+
   /* WebRTC Call management */
   const closeCall = useCallback(() => {
     const c = callRef.current;
@@ -567,6 +575,7 @@ export function StaffPortal() {
     async (other: string, video: boolean) => {
       const me = sessionRef.current?.email;
       if (!me || callRef.current) return;
+      if (voice.joined) throw new Error('Leave the team voice room before starting a call.');
       const c: CallState = {
         id: crypto.randomUUID(),
         room: roomFor(me, other),
@@ -611,12 +620,13 @@ export function StaffPortal() {
         throw e;
       }
     },
-    [closeCall, connectCallMedia, hangUp, run, signalCall],
+    [closeCall, connectCallMedia, hangUp, run, signalCall, voice.joined],
   );
 
   const acceptIncomingCall = useCallback(async () => {
     const c = callRef.current;
     if (!c || !c.incomingOffer) return;
+    if (voice.joined) voice.leave();
     setCallState((prev) =>
       prev ? { ...prev, accepted: true, status: 'Connecting…' } : prev,
     );
@@ -641,7 +651,7 @@ export function StaffPortal() {
       if (callRef.current?.id === c.id) hangUp();
       throw e;
     }
-  }, [connectCallMedia, hangUp, signalCall]);
+  }, [connectCallMedia, hangUp, signalCall, voice]);
 
   const setMic = (on: boolean, stream?: MediaStream) =>
     stream?.getAudioTracks().forEach((t) => {
@@ -1440,6 +1450,7 @@ export function StaffPortal() {
                     run={run}
                     me={session.email}
                     onStartCall={startCall}
+                    voice={{ ...voice, join: joinVoice }}
                   />
                 )}
 
@@ -1540,6 +1551,9 @@ export function StaffPortal() {
           {alertToast.text} · View
         </button>
       ) : null}
+
+      <VoiceAudio voice={voice} />
+      <VoicePill voice={voice} onOpen={() => setTab('chat')} />
 
       {callState ? (
         <CallPanel
