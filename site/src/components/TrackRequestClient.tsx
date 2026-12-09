@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { request } from '@/lib/supabase';
+import { SITE } from '@/lib/site';
+import { useRevealOnChange } from './useReveal';
 
 const STATUS_LABELS: Record<string, string> = {
   new: 'Received. We will contact you with the fare.',
@@ -24,11 +26,17 @@ export function TrackRequestClient() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<TrackResult | null>(null);
   const [error, setError] = useState('');
+  const [notFound, setNotFound] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  useRevealOnChange(resultRef, result);
+  useRevealOnChange(messageRef, error);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setResult(null);
     setError('');
+    setNotFound(false);
     setLoading(true);
     try {
       const rows = await request<TrackResult[]>('/rest/v1/rpc/track_request', {
@@ -37,7 +45,10 @@ export function TrackRequestClient() {
       });
       const found = rows[0];
       if (!found) {
-        setError('No request found with that reference and mobile number.');
+        setError(
+          'No request found with that reference and mobile number. Check the reference (TT- and 6 characters) and use the same mobile number you gave us.',
+        );
+        setNotFound(true);
         return;
       }
       setResult(found);
@@ -87,18 +98,35 @@ export function TrackRequestClient() {
           </button>
         </form>
 
-        <div id="result" className="stack">
+        <div id="result" ref={resultRef} className="stack" aria-live="polite">
           {result ? (
             <div className="box">
               <h2>{result.ref}</h2>
               <p>{STATUS_LABELS[result.status] || `Status: ${result.status}`}</p>
-              <p>Sent {new Date(result.created_at).toLocaleDateString()}</p>
+              <p>
+                Sent{' '}
+                {new Date(result.created_at).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </p>
             </div>
           ) : null}
         </div>
 
-        <p id="message" className="error" role="alert">
+        <p ref={messageRef} id="message" className="error" role="alert">
           {error}
+          {notFound ? (
+            <>
+              {' '}
+              Still stuck?{' '}
+              <a href={SITE.wa(`Hi, I cannot find my request ${refInput.trim()}`)} target="_blank" rel="noopener">
+                Message us on WhatsApp
+              </a>
+              .
+            </>
+          ) : null}
         </p>
       </div>
     </section>

@@ -7,6 +7,7 @@ import { todayIso } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
+import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
 const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'insurance'];
@@ -240,6 +241,7 @@ export function PortalPackages({
   tools: PortalTools;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const today = todayIso();
 
   const currentPkg =
@@ -248,6 +250,7 @@ export function PortalPackages({
 
   return (
     <>
+      {confirmDialog}
       <div className="toolbar">
         <span>
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
@@ -338,8 +341,8 @@ export function PortalPackages({
                       className="icon-btn delete"
                       title="Delete"
                       aria-label={`Delete ${p.title}`}
-                      onClick={() => {
-                        if (!window.confirm(`Delete "${p.title}"?`)) return;
+                      onClick={async () => {
+                        if (!(await confirm(`Delete "${p.title}"?`))) return;
                         void tools.run(async () => {
                           await tools.change(`products?id=eq.${p.id}`, 'DELETE');
                           await tools.log(`package deleted: ${p.title}`);

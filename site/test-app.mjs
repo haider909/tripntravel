@@ -38,7 +38,10 @@ if (mode === 'local' && !process.env.TEST_BASE_URL) {
   console.log('All local tests passed');
 } else {
   const baseUrl = process.env.TEST_BASE_URL || SITE.supabaseUrl;
-  const call = async (urlPath, body) => {
+  // Supabase (PostgREST) answers 404 for "/products/", while the local API (trailingSlash) needs it.
+  const isCloud = !process.env.TEST_BASE_URL;
+  const call = async (rawPath, body) => {
+    const urlPath = isCloud ? rawPath.replace(/\/(\?|$)/, '$1') : rawPath;
     const res = await fetch(baseUrl + urlPath, {
       method: body ? 'POST' : 'GET',
       headers: { apikey: SITE.supabaseKey, 'Content-Type': 'application/json' },
@@ -50,7 +53,7 @@ if (mode === 'local' && !process.env.TEST_BASE_URL) {
 
   for (const table of ['quote_requests', 'bookings', 'profiles', 'documents', 'staff_tasks', 'staff_messages', 'staff_activity', 'staff_presence']) {
     const r = await call(`/rest/v1/${table}/?select=*&limit=5`);
-    assert.ok(r.status >= 400 || r.data.length === 0, `visitor must not read ${table}`);
+    assert.ok(r.status === 200 && r.data.length === 0 || r.status === 401 || r.status === 403, `visitor must not read ${table} (got ${r.status})`);
   }
   const products = await call('/rest/v1/products/?select=active');
   assert.equal(products.status, 200);

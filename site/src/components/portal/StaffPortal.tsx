@@ -26,6 +26,7 @@ import { RevealablePassword } from '../RevealablePassword';
 import { PortalChat, roomFor } from './PortalChat';
 import { PortalPackages } from './PortalPackages';
 import { StaffBookingCard } from './StaffBookingCard';
+import { useConfirm } from '../useConfirm';
 import type {
   DbFn,
   PortalTools,
@@ -179,6 +180,7 @@ function RequestCard({
 }
 
 export function StaffPortal() {
+  const [confirm, confirmDialog] = useConfirm();
   const [session, setSession] = useState<StaffSession | null>(null);
   const [verifiedStaff, setVerifiedStaff] = useState(false);
   const [authView, setAuthView] = useState<'signin' | 'forgot' | 'forgot_sent'>('signin');
@@ -854,6 +856,7 @@ export function StaffPortal() {
 
   return (
     <section className="sec">
+      {confirmDialog}
       <div className="wrap">
         <h1>Staff portal</h1>
 
@@ -1275,9 +1278,10 @@ export function StaffPortal() {
                                                   if (
                                                     offers &&
                                                     !offers[0]?.options?.length &&
-                                                    !window.confirm(
+                                                    !(await confirm(
                                                       'No price has been sent for this booking, so it stays on the Bookings badge. Mark the task done anyway?',
-                                                    )
+                                                      { confirmLabel: 'Mark done', danger: false },
+                                                    ))
                                                   ) {
                                                     return;
                                                   }
@@ -1308,8 +1312,8 @@ export function StaffPortal() {
                                         className="icon-btn delete small"
                                         title="Delete"
                                         aria-label="Delete task"
-                                        onClick={() => {
-                                          if (!window.confirm('Delete this task?')) return;
+                                        onClick={async () => {
+                                          if (!(await confirm('Delete this task?'))) return;
                                           void run(async () => {
                                             await change(`staff_tasks?id=eq.${t.id}`, 'DELETE');
                                             await redraw();

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useRevealOnChange } from './useReveal';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
@@ -76,6 +77,8 @@ export function RequestBookingClient() {
   const [submitting, setSubmitting] = useState(false);
   const [doneData, setDoneData] = useState<{ ref: string; signedIn: boolean } | null>(null);
   const [error, setError] = useState('');
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useRevealOnChange(errorRef, error);
 
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -546,7 +549,7 @@ export function RequestBookingClient() {
           ) : null}
         </div>
 
-        <p id="message" className="error" role="alert">
+        <p ref={errorRef} id="message" className="error" role="alert">
           {error}
         </p>
       </div>

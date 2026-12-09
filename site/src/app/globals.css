@@ -152,7 +152,7 @@ label{position:relative}
 .pax-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:300px;max-width:86vw;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.35);display:grid;gap:12px}
 .stepper{display:flex;justify-content:space-between;align-items:center}.stepper small{display:block;color:var(--muted);font-size:12px}
 .stepper>span:nth-child(2){display:flex;align-items:center;gap:12px}
-.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:18px;cursor:pointer}.stepper button:disabled{opacity:.3;cursor:default}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:18px;cursor:pointer}.stepper button:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}.actions .btn{min-width:150px}.actions.middle{justify-content:center}
 .summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:10px;padding:14px 18px;margin-bottom:14px}
 .summary b{display:block}.summary span{font-size:14px;color:var(--muted)}
@@ -246,12 +246,12 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 .chat-person:hover{background:var(--bg)}.chat-person[aria-pressed=true]{background:var(--y);color:#161616}
 .dot{width:9px;height:9px;flex:none;border-radius:50%;background:#888}.dot.on{background:#2E9E5B}
 .chat-main{display:flex;flex-direction:column;min-width:0;min-height:0}
-.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.chat-head .note{margin:0}.chat-head .btn{min-height:38px;padding:0 12px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.chat-head .note{margin:0}.chat-head .btn{min-height:44px;padding:0 12px}
 .chat-log{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .chat-empty{margin:auto;color:var(--muted)}
 .msg{align-self:flex-start;max-width:75%;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 12px 3px;padding:8px 12px;overflow-wrap:anywhere}
 .msg.mine{align-self:flex-end;background:var(--y);border-color:var(--y);color:#161616;border-radius:12px 12px 3px 12px}
-.msg b{display:block;font-size:12px}.msg small{display:block;font-size:11px;opacity:.65;text-align:right;margin-top:2px}
+.msg b{display:block;font-size:12px}.msg small{display:block;font-size:12px;opacity:.8;text-align:right;margin-top:2px}
 .chat-img{display:block;max-width:260px;max-height:260px;border-radius:8px;cursor:pointer}
 .chat-send{display:flex;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--line)}.chat-send textarea{margin:0;flex:1;min-width:0;resize:none;height:46px}
 .call-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -535,9 +535,9 @@ dialog.info-view[open]{display:flex}dialog.info-view::backdrop{background:rgba(0
   .packages .package{padding:8px;border-radius:12px}
   .packages .package-frame{aspect-ratio:1;margin-bottom:8px}.packages .package-pic{margin-bottom:8px}
   .packages .package h3{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-  .packages .package p.price{font-size:15px}.packages .price small{display:block;font-size:11px}
+  .packages .package p.price{font-size:15px}.packages .price small{display:block;font-size:12px}
   .packages .package p.meta{font-size:12px;line-height:1.4}
-  .packages .package p.departs{font-size:11px;padding:2px 8px;border-radius:8px}
+  .packages .package p.departs{font-size:12px;padding:2px 8px;border-radius:8px}
   .packages .package .card-actions{flex-direction:column-reverse;gap:6px;padding-top:10px}
   .packages .package .card-actions .btn,.packages .package .card-actions .btn.ghost{flex:none;min-height:40px;font-size:13px}
 }
@@ -563,7 +563,7 @@ main .hero+.sec:has(.package-tools){padding-top:18px}
 .hero+.sec:has(.type-filter) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:760px){
   main .hero{padding:18px 0}
-  .hero h1{font-size:30px;margin:0 0 8px}.hero .eyebrow{font-size:11px;letter-spacing:.06em;margin-bottom:8px}.hero .lead{font-size:15px;line-height:1.5;margin:0}.quote{margin-top:14px}
+  .hero h1{font-size:30px;margin:0 0 8px}.hero .eyebrow{font-size:12px;letter-spacing:.06em;margin-bottom:8px}.hero .lead{font-size:15px;line-height:1.5;margin:0}.quote{margin-top:14px}
   main:has(.package-tools) .hero .lead,main:has(.package-tools) .hero .crumb{display:none}
   main:has(.package-tools) .hero h1{font-size:24px}
   main:has(.type-filter) .hero .btn{display:none}
@@ -602,5 +602,57 @@ main .hero+.sec:has(.package-tools){padding-top:18px}
 @media (min-width:761px) and (max-height:900px){
   .packages .package-frame{aspect-ratio:4/3;margin-bottom:10px}
   .packages .package h3{font-size:17px}.packages .package p.price{font-size:20px}.packages .package p.meta{font-size:14px;line-height:1.45}
-  .packages .package p.departs{margin-top:6px}.packages .package .card-actions{padding-top:10px}.packages .package .card-actions .btn{min-height:40px}
+  .packages .package p.departs{margin-top:6px}.packages .package .card-actions{padding-top:10px}.packages .package .card-actions .btn{min-height:44px}
 }
+
+/* Accessibility pass: 44px touch targets without changing how the controls look. */
+.stepper button,.icon-btn.small,.head .cta .theme-btn,.head .cta .call-btn,.has-menu .theme-btn,.account-link,.foot .social a{position:relative}
+.stepper button::after,.icon-btn.small::after,.avatar-edit::after,.head .cta .theme-btn::after,.head .cta .call-btn::after,.has-menu .theme-btn::after,.account-link::after,.foot .social a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+
+/* Themed confirm dialog (replaces window.confirm). */
+dialog.confirm{width:min(420px,calc(100vw - 32px));padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog.confirm::backdrop{background:rgba(0,0,0,.55)}
+.confirm-msg{margin:0 0 18px;font-size:16px;line-height:1.5}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.confirm-actions .btn{min-height:44px}
+
+/* Touch screens: hover never sticks after a tap, and pressed state gives feedback. */
+@media (hover:none){
+  .package:hover,.package-frame:hover img,.grid>a.box:hover,.grid>.box:hover,.services .grid>.box:hover{transform:none;translate:none;box-shadow:none}
+  .nav .main-link:hover svg,.wa-float:hover,.foot .social a:hover{translate:none;scale:1}
+}
+.btn:active,.icon-btn:active,.chip:active,.stepper button:active:not(:disabled){filter:brightness(.92)}
+
+/* The fixed WhatsApp button must never cover the last links or buttons on a page. */
+.foot{padding-bottom:76px}
+
+/* Visual polish pass: depth, accents and rhythm. Pure styling, no behaviour changes. */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#1a1a1a,#141414)}
+.hero:has(.quote){background:radial-gradient(820px 380px at 90% -20%,rgba(245,208,0,.11),transparent 65%),linear-gradient(180deg,#1a1a1a,#141414)}
+.hero .photo,.hero-pic img{border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 48px rgba(0,0,0,.45)}
+.hero h1{text-wrap:balance}
+.quote{box-shadow:0 18px 50px rgba(245,208,0,.10),0 2px 0 rgba(0,0,0,.35);border-radius:14px}
+
+.box{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,#fff),var(--card));box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.10)}
+.package{overflow:hidden}
+.glyph{box-shadow:0 0 0 1px color-mix(in srgb,var(--y) 28%,transparent)}
+
+.sec>.wrap>h2,.sec>.wrap>.sec-head h2{text-wrap:balance}
+.feature h2::after,.why h2::after,.sec.ink h2::after,.faq h2::after{content:"";display:block;width:44px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--y)}
+
+.btn{border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.28);transition:background-color .15s,transform .15s,box-shadow .15s}
+.btn.ghost{box-shadow:none}
+@media (hover:hover){.btn:not(.ghost):hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(245,208,0,.25)}}
+.btn:not(.ghost):active{transform:translateY(1px);box-shadow:none}
+
+.steps li::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--y) 18%,transparent)}
+.faq details{border-radius:12px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* WhatsApp: the official glyph fills its whole box, so it needs a smaller svg than the old drawing. */
+.wa-float svg{width:32px;height:32px}
+@media (max-width:760px){.wa-float svg{width:28px;height:28px}}
+
+/* Anchors and skip link must not land underneath the sticky header. */
+html{scroll-padding-top:84px}
+@media (max-width:760px){html{scroll-padding-top:12px}}

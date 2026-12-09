@@ -179,27 +179,42 @@ export function QuoteBox() {
 
     setSendingPanel(panelId);
     let ref: string | null = null;
+    let timedOutRef: string | null = null;
+    const candidate = newRef();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const candidate = newRef();
-      await Promise.race([
-        request('/rest/v1/quote_requests', {
-          method: 'POST',
-          prefer: 'return=minimal',
-          body: {
-            ref: candidate,
-            name: leadName,
-            phone: leadPhone,
-            service,
-            details: details.join('\n'),
-          },
-        }),
-        new Promise<never>((_, reject) => setTimeout(reject, 8000)),
-      ]);
+      await request('/rest/v1/quote_requests', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        signal: controller.signal,
+        body: {
+          ref: candidate,
+          name: leadName,
+          phone: leadPhone,
+          service,
+          details: details.join('\n'),
+        },
+      });
       ref = candidate;
     } catch {
-      ref = null;
+      // A timeout can happen after the server already saved the request, so it is not a plain failure.
+      if (controller.signal.aborted) timedOutRef = candidate;
+    } finally {
+      clearTimeout(timer);
     }
     setSendingPanel(null);
+
+    if (timedOutRef) {
+      setPanelReply((prev) => ({
+        ...prev,
+        [panelId]: {
+          ok: false,
+          text: `This is taking longer than usual, so we cannot confirm it was sent. Your reference would be ${timedOutRef}. Check it under Track request in a minute before sending again, or call us.`,
+        },
+      }));
+      return;
+    }
 
     if (ref) {
       setPanelReply((prev) => ({

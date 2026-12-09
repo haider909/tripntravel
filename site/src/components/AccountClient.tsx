@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useConfirm } from './useConfirm';
+import { useRevealOnChange } from './useReveal';
 import {
   asCustomer,
   getCustomerSession,
@@ -58,12 +60,15 @@ const checkPhone = (phone: string) => {
 };
 
 export function AccountClient() {
+  const [confirm, confirmDialog] = useConfirm();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '';
   const safeNext = /^\/(?!\/)[\w\-/]*(\?[\w\-=&%.+]*)?$/.test(rawNext) ? rawNext : '';
 
   const [view, setView] = useState<ViewMode>('loading');
   const [message, setMessage] = useState('');
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  useRevealOnChange(messageRef, message);
   const [busy, setBusy] = useState(false);
   const [signupEmail, setSignupEmail] = useState('');
 
@@ -251,9 +256,10 @@ export function AccountClient() {
 
   const handleDeleteAccount = async () => {
     if (
-      !window.confirm(
+      !(await confirm(
         'Delete your account, bookings and uploaded documents? This cannot be undone.',
-      )
+        { confirmLabel: 'Delete account' },
+      ))
     ) {
       return;
     }
@@ -277,6 +283,7 @@ export function AccountClient() {
 
   return (
     <section className="sec booking">
+      {confirmDialog}
       <div className="wrap">
         <h1>My account</h1>
 
@@ -636,7 +643,7 @@ export function AccountClient() {
           )}
         </div>
 
-        <p id="message" className="error" role="alert">
+        <p ref={messageRef} id="message" className="error" role="alert">
           {message}
         </p>
       </div>

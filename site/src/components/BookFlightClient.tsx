@@ -10,6 +10,8 @@ import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip'
 import { PlacesInput } from './PlacesInput';
 import { showDatePicker } from './PackageSection';
 
+const BOOK_DRAFT_KEY = 'tt-book-draft';
+
 interface TravellerDetails {
   passengers: string[];
   phone: string;
@@ -105,6 +107,54 @@ export function BookFlightClient() {
 
     window.history.replaceState({ step: 1 }, '');
   }, [searchParams]);
+
+  // Keep the half-filled request for this tab, so a refresh or accidental close does not lose it.
+  const draftRestored = useRef(false);
+  useEffect(() => {
+    if (draftRestored.current) return;
+    draftRestored.current = true;
+    if (searchParams.get('to')) return; // a link from the home page wins over an old draft
+    try {
+      const raw = sessionStorage.getItem(BOOK_DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as Record<string, unknown>;
+      const str = (v: unknown) => (typeof v === 'string' ? v : '');
+      const num = (v: unknown, min: number, max: number, fallback: number) =>
+        typeof v === 'number' && v >= min && v <= max ? v : fallback;
+      // sessionStorage can only be read after mount, so the draft has to be applied from an effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (d.tripType === 'return' || d.tripType === 'oneway') setTripType(d.tripType);
+      if (str(d.from)) setFrom(str(d.from));
+      setTo(str(d.to));
+      setDepart(str(d.depart));
+      setBack(str(d.back));
+      setAdults(num(d.adults, 1, 9, 1));
+      setChildren(num(d.children, 0, 9, 0));
+      setInfants(num(d.infants, 0, 9, 0));
+      if ((CABINS as readonly string[]).includes(str(d.cabin))) {
+        setCabin(d.cabin as (typeof CABINS)[number]);
+      }
+      const saved = d.details as Partial<TravellerDetails> | undefined;
+      if (saved && typeof saved === 'object') setDetails({ ...NO_DETAILS, ...saved });
+    } catch {
+      // storage blocked or old draft: start fresh
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    try {
+      if (sentRef) {
+        sessionStorage.removeItem(BOOK_DRAFT_KEY);
+        return;
+      }
+      sessionStorage.setItem(
+        BOOK_DRAFT_KEY,
+        JSON.stringify({ tripType, from, to, depart, back, adults, children, infants, cabin, details }),
+      );
+    } catch {
+      // private browsing: no draft
+    }
+  }, [tripType, from, to, depart, back, adults, children, infants, cabin, details, sentRef]);
 
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {

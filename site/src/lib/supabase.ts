@@ -10,11 +10,12 @@ export interface RequestOptions {
   body?: unknown;
   token?: string;
   prefer?: string;
+  signal?: AbortSignal;
 }
 
 export async function request<T = unknown>(
   path: string,
-  { method = 'GET', body, token, prefer }: RequestOptions = {},
+  { method = 'GET', body, token, prefer, signal }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { apikey: SITE.supabaseKey };
   if (token) headers.Authorization = 'Bearer ' + token;
@@ -26,6 +27,7 @@ export async function request<T = unknown>(
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
   });
 
   const text = await res.text();
