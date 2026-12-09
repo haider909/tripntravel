@@ -22,13 +22,34 @@ export interface ChatMessageRow {
 }
 
 const shortName = (email: string) => email.split('@')[0];
-const clock = (d: string) =>
-  new Date(d).toLocaleString([], {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const dayLabel = (d: string) => {
+  const date = new Date(d);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+};
+const timeOnly = (d: string) =>
+  new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const hue = (email: string) => {
+  let h = 0;
+  for (const ch of email) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+};
+function Avatar({ email, size = 36, online }: { email: string; size?: number; online?: boolean }) {
+  return (
+    <span
+      className="chat-avatar"
+      style={{ width: size, height: size, fontSize: size * 0.42, background: `hsl(${hue(email)} 55% 42%)` }}
+      aria-hidden="true"
+    >
+      {email.charAt(0).toUpperCase()}
+      {online !== undefined ? <i className={online ? 'dot on' : 'dot'} /> : null}
+    </span>
+  );
+}
 const parseJson = (text: string): Record<string, unknown> => {
   try {
     return (JSON.parse(text) as Record<string, unknown>) || {};
@@ -239,18 +260,24 @@ export function PortalChat({
   const isOnline = (p: StaffPresenceRow) =>
     // eslint-disable-next-line react-hooks/purity -- presence is relative to the current time
     Date.now() - new Date(p.last_seen).getTime() < 90000;
+  const onlineNow = (email: string) => {
+    const p = people.find((x) => x.email === email);
+    return p ? isOnline(p) : false;
+  };
   const colleagues = people.filter((p) => p.email !== me);
 
   return (
     <div className="chat-app">
       <aside className="chat-people" aria-label="Conversations">
+        <p className="chat-section">Channels</p>
         <button
           type="button"
           className="chat-person"
           aria-pressed={!voiceView && other === null}
           onClick={() => openRoom(null)}
         >
-          Whole team
+          <span className="chat-hash" aria-hidden="true">#</span>
+          <span className="chat-person-name">Whole team</span>
         </button>
         <button
           type="button"
@@ -258,9 +285,12 @@ export function PortalChat({
           aria-pressed={voiceView}
           onClick={() => setVoiceView(true)}
         >
-          🔊 Voice room
+          <span className="chat-hash" aria-hidden="true">🔊</span>
+          <span className="chat-person-name">Voice room</span>
           {voice.members.length ? <span className="voice-count">{voice.members.length}</span> : null}
         </button>
+
+        <p className="chat-section">Direct messages</p>
         {colleagues.map((p) => {
           const on = isOnline(p);
           return (
@@ -271,13 +301,14 @@ export function PortalChat({
               aria-pressed={!voiceView && other === p.email}
               onClick={() => openRoom(p.email)}
             >
-              <i className={on ? 'dot on' : 'dot'} title={on ? 'Online' : 'Offline'} />
-              {shortName(p.email)}
+              <Avatar email={p.email} size={28} online={on} />
+              <span className="chat-person-name">{shortName(p.email)}</span>
+              <span className="sr-only">{on ? ' (online)' : ' (offline)'}</span>
             </button>
           );
         })}
         {!colleagues.length ? (
-          <p className="note">Colleagues appear here after they sign in to the portal.</p>
+          <p className="note">Your colleagues show up here once they sign in to the portal.</p>
         ) : null}
       </aside>
 
@@ -288,36 +319,54 @@ export function PortalChat({
       ) : (
       <section className="chat-main">
         <div className="chat-head">
-          <b>{other ? shortName(other) : 'Whole team'}</b>
+          <div className="chat-head-title">
+            {other ? <Avatar email={other} size={36} online={onlineNow(other)} /> : <span className="chat-hash big" aria-hidden="true">#</span>}
+            <div>
+              <b>{other ? shortName(other) : 'Whole team'}</b>
+              <small>
+                {other ? (onlineNow(other) ? 'Online now' : 'Offline') : 'Everyone on the staff portal'}
+              </small>
+            </div>
+          </div>
           {other ? (
-            <span className="row">
+            <span className="row chat-head-actions">
               <button
                 type="button"
-                className="btn ghost"
+                className="chat-icon-btn"
+                aria-label={`Voice call ${shortName(other)}`}
+                title="Voice call"
                 onClick={() => void run(() => onStartCall(other, false))}
               >
-                📞 Voice call
+                📞
               </button>
               <button
                 type="button"
-                className="btn ghost"
+                className="chat-icon-btn"
+                aria-label={`Video call ${shortName(other)}`}
+                title="Video call"
                 onClick={() => void run(() => onStartCall(other, true))}
               >
-                📹 Video call
+                📹
               </button>
             </span>
           ) : (
-            <span className="note">To call someone, open their name.</span>
+            <button type="button" className="chat-icon-btn wide" onClick={() => setVoiceView(true)}>
+              🔊 Open voice room
+            </button>
           )}
         </div>
 
         <div ref={historyRef} className="chat-log" aria-live="polite">
           {loadingRoom ? (
-            <p className="chat-empty">Loading…</p>
+            <div className="chat-empty"><span>Loading messages…</span></div>
           ) : !messages.length ? (
-            <p className="chat-empty">No messages yet. Say salam.</p>
+            <div className="chat-empty">
+              <span className="chat-empty-icon" aria-hidden="true">💬</span>
+              <b>No messages yet</b>
+              <span>{other ? `Start the conversation with ${shortName(other)}.` : 'Say salam to the team.'}</span>
+            </div>
           ) : (
-            messages.map((m) => {
+            messages.map((m, i) => {
               const mine = m.sender === me;
               let content: React.ReactNode = m.body;
               if (m.kind === 'call') {
@@ -354,14 +403,36 @@ export function PortalChat({
                 }
               }
 
+              const prev = messages[i - 1];
+              const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
+              const grouped =
+                !newDay &&
+                prev.sender === m.sender &&
+                prev.kind !== 'call' &&
+                new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60000;
+
               return (
-                <div key={m.id} className={mine ? 'msg mine' : 'msg'}>
-                  {!mine ? <b>{shortName(m.sender)}</b> : null}
-                  <div className="pre">{content}</div>
-                  <small>{clock(m.created_at)}</small>
-                </div>
+                <React.Fragment key={m.id}>
+                  {newDay ? <p className="chat-day"><span>{dayLabel(m.created_at)}</span></p> : null}
+                  {m.kind === 'call' ? (
+                    <p className="chat-system">
+                      {content} · {mine ? 'you called' : `${shortName(m.sender)} called`} · {timeOnly(m.created_at)}
+                    </p>
+                  ) : (
+                    <div className={`msg-row${mine ? ' mine' : ''}${grouped ? ' grouped' : ''}`}>
+                      {!mine ? (
+                        grouped ? <span className="chat-avatar-gap" /> : <Avatar email={m.sender} size={32} />
+                      ) : null}
+                      <div className={mine ? 'msg mine' : 'msg'}>
+                        {!mine && !grouped ? <b>{shortName(m.sender)}</b> : null}
+                        <div className="pre">{content}</div>
+                        <small>{timeOnly(m.created_at)}</small>
+                      </div>
+                    </div>
+                  )}
+                </React.Fragment>
               );
-            })
+                        })
           )}
         </div>
 
@@ -374,11 +445,13 @@ export function PortalChat({
         >
           <button
             type="button"
-            className="btn ghost"
+            className="chat-icon-btn"
             disabled={uploading}
+            aria-label="Attach a photo or file"
+            title="Attach a photo or file"
             onClick={() => filePickerRef.current?.click()}
           >
-            {uploading ? 'Uploading…' : '📎 Photo or file'}
+            {uploading ? '…' : '📎'}
           </button>
           <input
             ref={filePickerRef}
@@ -393,7 +466,7 @@ export function PortalChat({
           <textarea
             rows={1}
             maxLength={1000}
-            placeholder="Write a message"
+            placeholder={other ? `Message ${shortName(other)}` : 'Message the whole team'}
             aria-label="Message"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -411,10 +484,19 @@ export function PortalChat({
               }
             }}
           />
-          <button className="btn" type="submit" disabled={sending}>
-            Send
+          <button
+            className="chat-send-btn"
+            type="submit"
+            disabled={sending || !draft.trim()}
+            aria-label="Send message"
+            title="Send (Enter)"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z" />
+            </svg>
           </button>
         </form>
+        <p className="chat-hint">Enter to send · Shift+Enter for a new line · paste or attach photos and files</p>
       </section>
       )}
     </div>
