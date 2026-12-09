@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE, todayIso } from '@/lib/site';
+import { SITE } from '@/lib/site';
 
 const INDEXED_PATHS = [
   '/',
@@ -15,9 +15,7 @@ const INDEXED_PATHS = [
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = todayIso();
   return INDEXED_PATHS.map((p) => ({
     url: `${SITE.url}${p}`,
-    lastModified,
   }));
 }

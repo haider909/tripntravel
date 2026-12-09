@@ -11,7 +11,7 @@ export default function BookPage() {
   return (
     <>
       <JsonLd json={buildPageJsonLd(PAGE_META.book)} />
-      <Suspense fallback={<section className="sec booking"><div className="wrap"><h1>Book a flight</h1><p className="note">Loading…</p></div></section>}>
+      <Suspense fallback={<section className="sec booking"><div className="wrap"><p className="note" role="status">Loading the booking form…</p></div></section>}>
         <BookFlightClient />
       </Suspense>
     </>
