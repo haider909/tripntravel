@@ -11,7 +11,8 @@
     "assets": "node scripts/prepare-assets.mjs",
     "db:init": "node scripts/init-db.mjs",
     "test": "node test-app.mjs",
-    "test:security": "node test-security.mjs"
+    "test:security": "node test-security.mjs",
+    "seed:chat-demo": "node seed-chat-demo.mjs"
   },
   "dependencies": {
     "next": "latest",

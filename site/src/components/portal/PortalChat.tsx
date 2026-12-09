@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { downloadFile, fetchFileBlob, uploadFile } from '@/lib/files';
 import type { DbFn, StaffPresenceRow } from './types';
+import { Icon } from './CallPanel';
 import { VoicePanel } from './VoiceRoom';
 import type { VoiceApi } from './useVoiceRoom';
 
@@ -337,7 +338,7 @@ export function PortalChat({
                 title="Voice call"
                 onClick={() => void run(() => onStartCall(other, false))}
               >
-                📞
+                <Icon name="accept" />
               </button>
               <button
                 type="button"
@@ -346,7 +347,7 @@ export function PortalChat({
                 title="Video call"
                 onClick={() => void run(() => onStartCall(other, true))}
               >
-                📹
+                <Icon name="cam" />
               </button>
             </span>
           ) : (
