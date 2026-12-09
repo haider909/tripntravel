@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import {
+  canvasToJpeg,
   canvasToPdf,
   renderTicket,
   ticketFromBooking,
@@ -17,7 +18,7 @@ export function ETicketBuilder({
 }: {
   booking: StaffBookingRow;
   busy: boolean;
-  onPublish: (pdf: Blob) => Promise<void>;
+  onPublish: (pdf: Blob, image: Blob) => Promise<void>;
 }) {
   const [data, setData] = useState<TicketData>(() =>
     ticketFromBooking(booking.ref, booking.details?.lines, booking.lead_name),
@@ -47,7 +48,8 @@ export function ETicketBuilder({
       ...data,
       passengers: data.passengers.map((p) => p.trim()).filter(Boolean),
     };
-    return canvasToPdf(await renderTicket(clean));
+    const canvas = await renderTicket(clean);
+    return { pdf: canvasToPdf(canvas), image: await canvasToJpeg(canvas) };
   };
 
   const preview = async () => {
@@ -56,7 +58,7 @@ export function ETicketBuilder({
     if (problem) return setError(problem);
     setWorking('preview');
     try {
-      const pdf = await build();
+      const { pdf } = await build();
       window.open(URL.createObjectURL(pdf), '_blank', 'noopener');
     } catch {
       setError('The preview could not be made.');
@@ -71,7 +73,8 @@ export function ETicketBuilder({
     if (problem) return setError(problem);
     setWorking('publish');
     try {
-      await onPublish(await build());
+      const { pdf, image } = await build();
+      await onPublish(pdf, image);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The ticket could not be sent.');
     } finally {

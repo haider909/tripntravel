@@ -29,7 +29,6 @@ const INK = '#161616';
 const MUTED = '#5E5E5E';
 const LINE = '#E4E1D8';
 const YELLOW = '#F5D000';
-const SOFT = '#FFF3B0';
 const SAND = '#F6F4EE';
 const FONT = 'Arial, Helvetica, sans-serif';
 
@@ -104,6 +103,40 @@ function plane(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number)
   ctx.restore();
 }
 
+// Code 39 patterns (n = narrow, w = wide), bar/space alternating, starting with a bar.
+const C39: Record<string, string> = {
+  '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn', '4': 'nnnwwnnnw',
+  '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw', '8': 'wnnwnnwnn', '9': 'nnwwnnwnn',
+  A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn',
+  F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn',
+  K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn',
+  P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn',
+  U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn',
+  Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn',
+};
+
+function barcode(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, h: number, unit: number) {
+  const chars = ('*' + value.toUpperCase().replace(/[^0-9A-Z. -]/g, '') + '*').split('');
+  let cx = x;
+  ctx.fillStyle = INK;
+  for (const ch of chars) {
+    const pat = C39[ch];
+    if (!pat) continue;
+    for (let i = 0; i < 9; i++) {
+      const w = (pat[i] === 'w' ? 3 : 1) * unit;
+      if (i % 2 === 0) ctx.fillRect(cx, y, w, h);
+      cx += w;
+    }
+    cx += unit; // gap between characters
+  }
+  return cx - x;
+}
+
+function barcodeWidth(value: string, unit: number) {
+  const n = value.toUpperCase().replace(/[^0-9A-Z. -]/g, '').length + 2;
+  return n * 16 * unit - unit; // per character: 3 wide (3u) + 6 narrow (1u) = 15u, plus a 1u gap
+}
+
 export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -115,42 +148,55 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   ctx.fillRect(0, 0, W, H);
 
   // Header
-  if (logo) ctx.drawImage(logo, 60, 48, 330, Math.round((330 * logo.height) / logo.width));
-  text(ctx, 'E-TICKET', W - 60, 84, 40, INK, 'bold', 'right', '4px');
-  text(ctx, 'Booking confirmation', W - 60, 120, 24, MUTED, 'normal', 'right');
-  text(ctx, `Issued ${data.issued}`, W - 60, 152, 20, MUTED, 'normal', 'right');
+  if (logo) ctx.drawImage(logo, 60, 44, 380, Math.round((380 * logo.height) / logo.width));
+  text(ctx, 'E-TICKET', W - 60, 92, 50, INK, 'bold', 'right', '5px');
+  text(ctx, 'Booking confirmation', W - 60, 132, 26, MUTED, 'normal', 'right');
+  text(ctx, `Issued ${data.issued}`, W - 60, 168, 22, MUTED, 'normal', 'right');
   ctx.fillStyle = YELLOW;
-  ctx.fillRect(0, 196, W, 12);
+  ctx.fillRect(0, 214, W, 14);
 
   // Status + references
   let y = 262;
-  rr(ctx, 60, y, 250, 64, 32);
-  ctx.fillStyle = SOFT;
+  rr(ctx, 60, y, 290, 92, 46);
+  ctx.fillStyle = '#E8F7EC';
   ctx.fill();
   ctx.fillStyle = '#1E9E4A';
   ctx.beginPath();
-  ctx.arc(94, y + 32, 12, 0, Math.PI * 2);
+  ctx.arc(106, y + 46, 16, 0, Math.PI * 2);
   ctx.fill();
-  text(ctx, 'CONFIRMED', 120, y + 41, 26, INK, 'bold', 'left', '2px');
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(98, y + 46);
+  ctx.lineTo(104, y + 53);
+  ctx.lineTo(115, y + 39);
+  ctx.stroke();
+  text(ctx, 'CONFIRMED', 138, y + 57, 30, '#146B31', 'bold', 'left', '2px');
 
   const refBox = (label: string, value: string, x: number, w: number) => {
-    rr(ctx, x, y - 8, w, 80, 14);
+    rr(ctx, x, y, w, 92, 16);
     ctx.fillStyle = SAND;
     ctx.fill();
-    text(ctx, label, x + 22, y + 22, 17, MUTED, 'bold', 'left', '2px');
-    ctx.font = `bold 34px ${FONT}`;
-    text(ctx, fit(ctx, value || '-', w - 44), x + 22, y + 58, 34, INK, 'bold', 'left', '2px');
+    rr(ctx, x, y, 8, 92, 4);
+    ctx.fillStyle = YELLOW;
+    ctx.fill();
+    text(ctx, label, x + 28, y + 32, 19, MUTED, 'bold', 'left', '2px');
+    ctx.font = `bold 40px ${FONT}`;
+    text(ctx, fit(ctx, value || '-', w - 56), x + 28, y + 75, 40, INK, 'bold', 'left', '3px');
   };
-  refBox('BOOKING REFERENCE', data.ref, 350, 400);
-  refBox('AIRLINE BOOKING CODE (PNR)', data.pnr, 780, 400);
+  refBox('BOOKING REFERENCE', data.ref, 376, 400);
+  refBox('AIRLINE CODE (PNR)', data.pnr, 796, 384);
 
   // Passengers
-  y = 400;
-  text(ctx, 'PASSENGERS', 60, y, 20, MUTED, 'bold', 'left', '3px');
-  y += 24;
-  const pax = data.passengers.slice(0, 8);
+  y = 404;
+  text(ctx, 'PASSENGERS', 60, y, 22, MUTED, 'bold', 'left', '4px');
+  y += 20;
+  const pax = data.passengers.slice(0, 6);
+  const stride = pax.length > 3 ? 62 : 68;
+  const rowH = stride - 10;
   pax.forEach((name, i) => {
-    rr(ctx, 60, y, 1120, 62, 12);
+    rr(ctx, 60, y, 1120, rowH, 14);
     ctx.fillStyle = i % 2 ? '#FFFFFF' : SAND;
     ctx.fill();
     ctx.strokeStyle = LINE;
@@ -158,123 +204,151 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
     ctx.stroke();
     ctx.fillStyle = YELLOW;
     ctx.beginPath();
-    ctx.arc(96, y + 31, 18, 0, Math.PI * 2);
+    ctx.arc(104, y + rowH / 2, 20, 0, Math.PI * 2);
     ctx.fill();
-    text(ctx, String(i + 1), 96, y + 38, 20, INK, 'bold', 'center');
-    ctx.font = `bold 28px ${FONT}`;
-    text(ctx, fit(ctx, name.toUpperCase(), 760), 136, y + 41, 28, INK, 'bold');
-    text(ctx, data.cabin || 'Economy', 1150, y + 40, 22, MUTED, 'normal', 'right');
-    y += 72;
+    text(ctx, String(i + 1), 104, y + rowH / 2 + 8, 22, INK, 'bold', 'center');
+    ctx.font = `bold 32px ${FONT}`;
+    text(ctx, fit(ctx, name.toUpperCase(), 720), 148, y + rowH / 2 + 11, 32, INK, 'bold', 'left', '1px');
+    text(ctx, (data.cabin || 'Economy').toUpperCase(), 1148, y + rowH / 2 + 8, 22, MUTED, 'bold', 'right', '2px');
+    y += stride;
   });
 
-  // Flights
-  y += 28;
+  // Flights, drawn like boarding passes
+  y += 26;
   const segs = data.segments.slice(0, 2);
-  const segH = segs.length > 1 ? 330 : 380;
+  const cardH = segs.length > 1 ? 360 : 430;
   segs.forEach((seg) => {
-    text(ctx, 'FLIGHT', 60, y, 20, MUTED, 'bold', 'left', '3px');
-    y += 20;
-    rr(ctx, 60, y, 1120, segH, 22);
+    const x0 = 60;
+    const cw = 1120;
+    rr(ctx, x0, y, cw, cardH, 24);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.strokeStyle = LINE;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#D9D5C7';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // chip
-    rr(ctx, 90, y + 26, 150, 40, 20);
+    // top band
+    ctx.save();
+    rr(ctx, x0, y, cw, cardH, 24);
+    ctx.clip();
+    ctx.fillStyle = INK;
+    ctx.fillRect(x0, y, cw, 74);
     ctx.fillStyle = YELLOW;
-    ctx.fill();
-    text(ctx, seg.label.toUpperCase(), 165, y + 54, 19, INK, 'bold', 'center', '2px');
-    text(ctx, seg.date, 1150, y + 54, 24, INK, 'bold', 'right');
+    ctx.fillRect(x0, y + 74, cw, 6);
+    ctx.restore();
+    text(ctx, seg.label.toUpperCase(), x0 + 34, y + 49, 26, YELLOW, 'bold', 'left', '4px');
+    text(ctx, seg.date, x0 + cw - 34, y + 49, 28, '#FFFFFF', 'bold', 'right');
 
     const fc = codeOf(seg.from) || cityOf(seg.from).slice(0, 3).toUpperCase();
     const tc = codeOf(seg.to) || cityOf(seg.to).slice(0, 3).toUpperCase();
-    text(ctx, fc, 90, y + 160, 100, INK, 'bold');
-    text(ctx, tc, 1150, y + 160, 100, INK, 'bold', 'right');
-    ctx.font = `22px ${FONT}`;
-    text(ctx, fit(ctx, cityOf(seg.from), 360), 94, y + 200, 22, MUTED);
-    text(ctx, fit(ctx, cityOf(seg.to), 360), 1150, y + 200, 22, MUTED, 'normal', 'right');
+    const topPad = segs.length > 1 ? 0 : 30;
+    const codeY = y + 190 + topPad;
+    text(ctx, fc, x0 + 40, codeY, 120, INK, 'bold');
+    text(ctx, tc, x0 + cw - 40, codeY, 120, INK, 'bold', 'right');
+    ctx.font = `26px ${FONT}`;
+    text(ctx, fit(ctx, cityOf(seg.from), 360), x0 + 44, codeY + 40, 26, MUTED);
+    text(ctx, fit(ctx, cityOf(seg.to), 360), x0 + cw - 44, codeY + 40, 26, MUTED, 'normal', 'right');
 
-    // route line
-    ctx.strokeStyle = '#C9C5B8';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([10, 10]);
+    const lineY = codeY - 44;
+    ctx.strokeStyle = '#B9B4A3';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([4, 14]);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(420, y + 130);
-    ctx.lineTo(820, y + 130);
+    ctx.moveTo(x0 + 400, lineY);
+    ctx.lineTo(x0 + cw - 400, lineY);
     ctx.stroke();
     ctx.setLineDash([]);
-    plane(ctx, 620, y + 130, 1.3);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x0 + cw / 2 - 52, lineY - 34, 104, 68);
+    plane(ctx, x0 + cw / 2, lineY, 1.6);
 
-    // details grid
+    // perforation + notches
+    const perfY = y + cardH - 110;
+    ctx.strokeStyle = '#C9C5B8';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.moveTo(x0 + 24, perfY);
+    ctx.lineTo(x0 + cw - 24, perfY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#D9D5C7';
+    ctx.lineWidth = 2.5;
+    [x0, x0 + cw].forEach((nx, idx) => {
+      ctx.beginPath();
+      ctx.arc(nx, perfY, 18, idx === 0 ? -Math.PI / 2 : Math.PI / 2, idx === 0 ? Math.PI / 2 : -Math.PI / 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // details
     const cells: Array<[string, string]> = [
       ['DEPARTS', seg.departs || '-'],
       ['ARRIVES', seg.arrives || '-'],
       ['AIRLINE', seg.airline || '-'],
       ['FLIGHT', seg.flightNo || '-'],
     ];
-    const gy = y + segH - 96;
-    ctx.strokeStyle = LINE;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(90, gy - 22);
-    ctx.lineTo(1150, gy - 22);
-    ctx.stroke();
     cells.forEach(([k, v], i) => {
-      const x = 90 + i * 270;
-      text(ctx, k, x, gy + 6, 17, MUTED, 'bold', 'left', '2px');
-      ctx.font = `bold 28px ${FONT}`;
-      text(ctx, fit(ctx, v, 240), x, gy + 46, 28, INK, 'bold');
+      const cx = x0 + 44 + i * 270;
+      text(ctx, k, cx, perfY + 38, 19, MUTED, 'bold', 'left', '3px');
+      ctx.font = `bold 34px ${FONT}`;
+      text(ctx, fit(ctx, v, 236), cx, perfY + 84, 34, INK, 'bold');
     });
-    y += segH + 32;
+    y += cardH + 24;
   });
 
   // Baggage + notes
   const infoY = y;
-  rr(ctx, 60, infoY, 540, 110, 16);
-  ctx.fillStyle = SAND;
-  ctx.fill();
-  text(ctx, 'BAGGAGE', 86, infoY + 38, 17, MUTED, 'bold', 'left', '2px');
-  ctx.font = `bold 26px ${FONT}`;
-  text(ctx, fit(ctx, data.baggage || 'As per airline rules', 490), 86, infoY + 82, 26, INK, 'bold');
-  rr(ctx, 640, infoY, 540, 110, 16);
-  ctx.fillStyle = SAND;
-  ctx.fill();
-  text(ctx, 'NOTES', 666, infoY + 38, 17, MUTED, 'bold', 'left', '2px');
-  ctx.font = `22px ${FONT}`;
-  text(ctx, fit(ctx, data.notes || '-', 490), 666, infoY + 82, 22, INK);
-  y = infoY + 150;
-
-  // Important information
-  text(ctx, 'BEFORE YOU TRAVEL', 60, y, 20, MUTED, 'bold', 'left', '3px');
-  y += 20;
-  [
-    'Carry your original passport or CNIC. The name on the ticket must match it exactly.',
-    'Reach the airport early. Check-in times and baggage rules are set by the airline.',
-    'Changes and refunds follow the airline fare rules. Message us before you travel if anything looks wrong.',
-  ].forEach((line) => {
-    y += 40;
-    ctx.fillStyle = YELLOW;
-    ctx.beginPath();
-    ctx.arc(72, y - 8, 7, 0, Math.PI * 2);
+  const info = (label: string, value: string, x: number, size: number, weight: 'normal' | 'bold') => {
+    rr(ctx, x, infoY, 545, 100, 16);
+    ctx.fillStyle = SAND;
     ctx.fill();
-    ctx.font = `22px ${FONT}`;
-    text(ctx, fit(ctx, line, 1080), 96, y, 22, INK);
-  });
+    text(ctx, label, x + 28, infoY + 36, 19, MUTED, 'bold', 'left', '3px');
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    text(ctx, fit(ctx, value, 490), x + 28, infoY + 80, size, INK, weight);
+  };
+  info('BAGGAGE', data.baggage || 'As per airline rules', 60, 30, 'bold');
+  info('NOTES', data.notes || '-', 635, 26, 'normal');
+  y = infoY + 100 + 24;
 
-  // Footer
+  // Travel tips
+  rr(ctx, 60, y, 1120, 100, 16);
+  ctx.fillStyle = '#FFFBE0';
+  ctx.fill();
+  ctx.strokeStyle = '#F0E08A';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  text(ctx, 'BEFORE YOU TRAVEL', 88, y + 34, 19, '#7A6A00', 'bold', 'left', '3px');
+  ctx.font = `22px ${FONT}`;
+  text(ctx, fit(ctx, 'Carry your original passport or CNIC. The name on the ticket must match it exactly.', 1060), 88, y + 64, 22, INK);
+  text(ctx, fit(ctx, 'Reach the airport early. Check-in and baggage rules are set by the airline.', 1060), 88, y + 90, 22, INK);
+
+  // Footer with barcode
   const fy = H - 150;
   ctx.fillStyle = INK;
   ctx.fillRect(0, fy, W, 150);
   ctx.fillStyle = YELLOW;
-  ctx.fillRect(0, fy, W, 8);
-  text(ctx, 'Need help? We are here.', 60, fy + 56, 26, YELLOW, 'bold');
-  text(ctx, 'WhatsApp / call  +92 333 2990779   |   tripntravel.pk', 60, fy + 96, 22, '#FFFFFF');
-  text(ctx, 'Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi', 60, fy + 128, 19, '#B5B5B5');
-  text(ctx, `Track your request: tripntravel.pk/track`, W - 60, fy + 96, 20, '#B5B5B5', 'normal', 'right');
+  ctx.fillRect(0, fy, W, 10);
+  text(ctx, 'Need help? We are here.', 60, fy + 58, 30, YELLOW, 'bold');
+  text(ctx, 'WhatsApp / call  +92 333 2990779', 60, fy + 96, 24, '#FFFFFF');
+  text(ctx, 'tripntravel.pk   |   Kashmir Road, P.E.C.H.S, Karachi', 60, fy + 128, 20, '#B5B5B5');
+  rr(ctx, 760, fy + 28, 420, 100, 14);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  const unit = 2;
+  const bw = barcodeWidth(data.ref, unit);
+  barcode(ctx, data.ref, 760 + (420 - bw) / 2, fy + 38, 50, unit);
+  text(ctx, data.ref, 970, fy + 116, 22, INK, 'bold', 'center', '4px');
 
   return canvas;
+}
+
+export function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The ticket image could not be made.'))), 'image/jpeg', 0.9),
+  );
 }
 
 // One A4 page that holds the full-page JPEG.

@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
+import { SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ETicketBuilder } from './ETicketBuilder';
 import { MoneyInput } from './MoneyInput';
@@ -61,11 +62,21 @@ export function StaffBookingCard({
     tools.change(`bookings?id=eq.${booking.id}`, 'PATCH', fields);
 
   // Stores the ticket, makes a 7 day download link for the email, and confirms the booking.
-  const publishTicket = async (file: Blob, ext: string) => {
+  const publishTicket = async (file: Blob, ext: string, image?: Blob) => {
     const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
     await uploadFile(await tools.token(), path, file);
     await saveOffer({ ticket_path: path });
     const link = await signedFileUrl(await tools.token(), path);
+    // A picture of the ticket for the landing page (only when staff made the ticket here).
+    let imageLink = '';
+    if (image && link) {
+      const imagePath = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}-view.jpg`;
+      await uploadFile(await tools.token(), imagePath, image);
+      imageLink = await signedFileUrl(await tools.token(), imagePath);
+    }
+    const page = link
+      ? `${SITE.url}/ticket/?ref=${encodeURIComponent(booking.ref)}&p=${encodeURIComponent(link)}${imageLink ? `&i=${encodeURIComponent(imageLink)}` : ''}`
+      : '';
     await updateBooking({
       status: 'confirmed',
       ...(link
@@ -74,6 +85,7 @@ export function StaffBookingCard({
               ...(booking.details || {}),
               ticket_link: {
                 url: link,
+                ...(page ? { page } : {}),
                 expires: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
               },
             },
@@ -227,7 +239,7 @@ export function StaffBookingCard({
             <ETicketBuilder
               booking={booking}
               busy={busyAction !== null}
-              onPublish={(pdf) => publishTicket(pdf, 'pdf')}
+              onPublish={(pdf, image) => publishTicket(pdf, 'pdf', image)}
             />
           ) : null}
           <label>

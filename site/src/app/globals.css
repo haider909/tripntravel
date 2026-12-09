@@ -867,3 +867,14 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .eticket-seg{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 12px}
 .eticket-seg legend{font-weight:700;padding:0 6px}
 @media (max-width:560px){.eticket-builder .two{grid-template-columns:1fr}}
+
+/* E-ticket landing page (/ticket/) */
+.ticket-card{max-width:760px}
+.ticket-view{display:block;margin:6px auto 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.ticket-view img{display:block;width:100%;height:auto}
+@media print{
+  .head,.topbar,.foot,.wa-float,.no-print,.eyebrow,.notice-icon{display:none!important}
+  .ticket-page .notice-card{box-shadow:none;border:0;padding:0;max-width:none}
+  .ticket-view{border:0;box-shadow:none;margin:0}
+  body{background:#fff!important}
+}

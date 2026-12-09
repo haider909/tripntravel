@@ -16,7 +16,7 @@ import {
   WhatsAppFloatIcon,
 } from './Icons';
 
-const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/notice', '/account', '/admin'];
+const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/notice', '/ticket', '/account', '/admin'];
 
 function setGoogleTranslateCookie(value: string, expires = '') {
   if (typeof window === 'undefined') return;

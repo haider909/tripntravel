@@ -17,7 +17,7 @@ export interface CustomerBooking {
   status: string;
   lead_name?: string;
   phone?: string;
-  details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; expires: string } } | null;
+  details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
 }
 

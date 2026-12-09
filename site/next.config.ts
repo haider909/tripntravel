@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       // Private areas are never indexed, even if a crawler ignores robots.txt or the page meta.
-      ...['/admin/:path*', '/account/:path*', '/api/:path*', '/request/:path*', '/track/:path*', '/refund/:path*', '/notice/:path*'].map((source) => ({
+      ...['/admin/:path*', '/account/:path*', '/api/:path*', '/request/:path*', '/track/:path*', '/refund/:path*', '/notice/:path*', '/ticket/:path*'].map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
       })),
