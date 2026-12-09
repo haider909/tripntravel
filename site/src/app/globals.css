@@ -821,3 +821,17 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .refund{margin-top:12px;padding:14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;display:grid;gap:10px}
 .refund h4{margin:0}
 .refund select,.refund textarea{width:100%}
+
+/* Refund page: centred, roomier form */
+.refund-page .wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.refund-page h1{margin-bottom:6px}
+.refund-page .lead{max-width:520px;margin:0 0 22px;color:var(--muted)}
+.refund-page .box{width:100%;max-width:560px;text-align:left;padding:26px;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.refund-page .box label{margin-bottom:16px}
+.refund-page .box .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.refund-page .box .btn{width:100%;min-height:50px;margin-top:6px}
+.refund-page .box .actions{justify-content:center}
+.refund-page .box.done{text-align:center}
+.refund-page #message{min-height:1.2em;margin:14px 0 0;text-align:center}
+.refund-page>.wrap>.note{margin-top:18px;text-align:center}
+@media (max-width:560px){.refund-page .box .two{grid-template-columns:1fr}.refund-page .box{padding:20px}}

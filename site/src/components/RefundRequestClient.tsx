@@ -77,11 +77,12 @@ export function RefundRequestClient() {
   };
 
   return (
-    <section className="sec">
+    <section className="sec refund-page">
       <div className="wrap">
         <h1>Request a refund</h1>
+        <p className="lead">Tell us which booking and why. Our team will review it and contact you before anything is returned.</p>
         {doneRef ? (
-          <div className="box narrow" role="status">
+          <div className="box done" role="status">
             <p>Refund request sent. Your reference</p>
             <p className="ref">{doneRef}</p>
             <p>
@@ -99,7 +100,7 @@ export function RefundRequestClient() {
             </div>
           </div>
         ) : (
-          <form className="box narrow" onSubmit={(e) => void submit(e)}>
+          <form className="box" onSubmit={(e) => void submit(e)}>
             <p className="note">
               Signed in? You can also request it from your booking under{' '}
               <Link href="/account/">My account</Link>.
@@ -117,6 +118,7 @@ export function RefundRequestClient() {
                 onChange={(e) => setBookingRef(e.target.value)}
               />
             </label>
+            <div className="two">
             <label>
               Your name
               <input
@@ -140,6 +142,7 @@ export function RefundRequestClient() {
                 onChange={(e) => setPhone(e.target.value)}
               />
             </label>
+            </div>
             <label>
               Reason
               <select value={reason} onChange={(e) => setReason(e.target.value)}>
