@@ -36,7 +36,14 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Private areas are never indexed, even if a crawler ignores robots.txt or the page meta.
+      ...['/admin/:path*', '/account/:path*', '/api/:path*', '/request/:path*', '/track/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      })),
+    ];
   },
   trailingSlash: true,
   images: {

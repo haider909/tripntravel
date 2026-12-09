@@ -78,6 +78,16 @@ const words = (s: string) => String(s).replace(/_/g, ' ');
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const shortName = (email: string) => email.split('@')[0];
 
+function timeAgo(iso: string) {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
 interface CallState {
   id: string;
   room: string;
@@ -124,24 +134,25 @@ function RequestCard({
     .replace(/^0/, '92');
 
   return (
-    <article className="box">
+    <article className="box req-card">
       <div className="card-head">
-        <h3>{row.ref || 'No reference'}</h3>
-        <span className="badge">{capital(words(row.status))}</span>
+        <div>
+          <h3>{row.ref || 'No reference'}</h3>
+          {row.service || row.name ? (
+            <p className="req-sub">{[row.service, row.name].filter(Boolean).join(' · ')}</p>
+          ) : null}
+        </div>
+        <span className={`badge st-${row.status}`}>{capital(words(row.status))}</span>
       </div>
-      {[
-        [row.service, row.name].filter(Boolean).join(' · '),
-        row.email,
-        row.company,
-        row.details,
-      ]
-        .filter(Boolean)
-        .map((line, i) => (
-          <p key={i} className="pre">
-            {line}
-          </p>
-        ))}
-      <p className="note">Received {new Date(row.created_at).toLocaleString()}</p>
+      <p className="req-contact">
+        {row.email ? <a href={`mailto:${row.email}`}>{row.email}</a> : null}
+        {row.phone ? <a href={`tel:${row.phone}`}>{row.phone}</a> : null}
+        {row.company ? <span>{row.company}</span> : null}
+      </p>
+      {row.details ? <p className="pre req-details">{row.details}</p> : null}
+      <p className="note" title={new Date(row.created_at).toLocaleString()}>
+        Received {timeAgo(row.created_at)} · {new Date(row.created_at).toLocaleDateString('en-GB')}
+      </p>
       <div className="row">
         {digits ? (
           <a
@@ -207,6 +218,7 @@ export function StaffPortal() {
   // Tab data
   const [requestsRows, setRequestsRows] = useState<QuoteRequestRow[]>([]);
   const [requestFilter, setRequestFilter] = useState('all');
+  const [requestSearch, setRequestSearch] = useState('');
 
   const [bookingRows, setBookingRows] = useState<StaffBookingRow[]>([]);
   const [bookingOffers, setBookingOffers] = useState<StaffBookingOffer[]>([]);
@@ -939,8 +951,16 @@ export function StaffPortal() {
     </div>
   );
 
+  const searchTerm = requestSearch.trim().toLowerCase();
   const visibleRequests = requestsRows.filter(
-    (r) => requestFilter === 'all' || r.status === requestFilter,
+    (r) =>
+      (requestFilter === 'all' || r.status === requestFilter) &&
+      (!searchTerm ||
+        [r.ref, r.name, r.email, r.phone, r.company, r.service, r.details]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(searchTerm)),
   );
   const visibleBookings = bookingRows.filter(
     (b) => bookingFilter === 'all' || b.status === bookingFilter,
@@ -1148,6 +1168,18 @@ export function StaffPortal() {
                       REQUEST_STATUS,
                       requestsRows,
                     )}
+                    <div className="portal-search">
+                      <input
+                        type="search"
+                        aria-label="Search requests"
+                        placeholder="Search by reference, name, phone or email"
+                        value={requestSearch}
+                        onChange={(e) => setRequestSearch(e.target.value)}
+                      />
+                      <span className="note" role="status">
+                        {visibleRequests.length} of {requestsRows.length}
+                      </span>
+                    </div>
                     {visibleRequests.length ? (
                       visibleRequests.map((r) => (
                         <RequestCard key={r.id} row={r} tools={tools} />
@@ -1155,7 +1187,7 @@ export function StaffPortal() {
                     ) : (
                       <p className="empty">
                         {requestsRows.length
-                          ? 'No requests with this status.'
+                          ? 'No requests match. Clear the search or pick another status.'
                           : 'No requests yet.'}
                       </p>
                     )}

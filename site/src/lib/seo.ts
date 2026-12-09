@@ -163,7 +163,12 @@ export function buildPageMetadata(opts: {
     return {
       title: opts.title,
       description: opts.description,
-      robots: { index: false },
+      robots: {
+        index: false,
+        follow: false,
+        nocache: true,
+        googleBot: { index: false, follow: false, noimageindex: true },
+      },
     };
   }
   const url = SITE.url + opts.path;

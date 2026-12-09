@@ -794,3 +794,25 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .chat-dock-body .msg-row .msg{max-width:88%}
 .call-overlay.mini{bottom:64px}
 @media (max-width:700px){.chat-dock{right:8px;width:calc(100vw - 16px)}}
+/* Staff portal UX */
+.portal-bar{position:sticky;top:70px;z-index:30;background:var(--bg);padding-top:10px;margin-top:-10px}
+#portal{padding-bottom:72px}
+.portal-search{display:flex;align-items:center;gap:12px}
+.portal-search input{flex:1;min-width:0;margin:0}
+.portal-search .note{margin:0;white-space:nowrap}
+.req-card{gap:6px}
+.req-sub{margin:2px 0 0;color:var(--muted);font-weight:600}
+.req-contact{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0}
+.req-contact a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.req-details{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0}
+.badge.st-new{background:#1E6FD9;color:#fff}.badge.st-quoted{background:#7A4DD8;color:#fff}
+.badge.st-paid,.badge.st-completed,.badge.st-confirmed{background:#2E9E5B;color:#fff}
+.badge.st-cancelled{background:var(--line);color:var(--text)}
+.badge.st-options_sent,.badge.st-pending_payment,.badge.st-payment_review{background:#E8A400;color:#161616}
+@media (max-width:700px){
+  .portal-bar{top:62px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .portal-bar::-webkit-scrollbar{display:none}
+  .portal-bar nav{flex:none;flex-wrap:nowrap}
+  .portal-bar>*{flex:none;white-space:nowrap}
+  .portal-search{flex-wrap:wrap}
+}
