@@ -56,7 +56,7 @@ export const NOTICES: Record<string, NoticeInfo> = {
   },
   confirmed: {
     tone: 'good',
-    icon: 'plane',
+    icon: 'check',
     eyebrow: 'Booking confirmed',
     title: 'Your booking is confirmed',
     text: 'Everything is booked. Your e-ticket or documents are ready to download in My account.',
