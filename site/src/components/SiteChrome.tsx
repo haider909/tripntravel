@@ -16,7 +16,7 @@ import {
   WhatsAppFloatIcon,
 } from './Icons';
 
-const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/account', '/admin'];
+const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/account', '/admin'];
 
 function setGoogleTranslateCookie(value: string, expires = '') {
   if (typeof window === 'undefined') return;
@@ -389,6 +389,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     ))}
                     <Link href="/track/" rel="nofollow">
                       Track request
+                    </Link>
+                    <Link href="/refund/" rel="nofollow">
+                      Request a refund
                     </Link>
                     <Link href="/account/?register" rel="nofollow" className="narrow-only">
                       Register
