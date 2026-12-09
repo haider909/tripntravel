@@ -2,8 +2,18 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
 import { issueSessionTokens } from '@/lib/local-auth';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  // Stops one address from creating accounts in bulk.
+  const limited = rateLimit(`signup:${clientIp(req)}`, 10, 60 * 60 * 1000);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { msg: 'Too many sign-ups from this address. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(limited.retryAfter) } },
+    );
+  }
+
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
@@ -12,9 +22,18 @@ export async function POST(req: NextRequest) {
   if (!email || !email.includes('@')) {
     return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });
   }
+  if (email.length > 254) {
+    return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });
+  }
   if (password.length < 8) {
     return NextResponse.json(
       { msg: 'Password must be at least 8 characters.' },
+      { status: 400 },
+    );
+  }
+  if (password.length > 128) {
+    return NextResponse.json(
+      { msg: 'Password must be 128 characters or fewer.' },
       { status: 400 },
     );
   }

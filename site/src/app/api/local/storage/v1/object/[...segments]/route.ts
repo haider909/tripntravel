@@ -6,6 +6,15 @@ import { resolveUploadDir } from '@/lib/local-db';
 
 const ALLOWED_BUCKETS = new Set(['documents', 'media', 'staff-chat']);
 
+// documents and media hold customer papers and package pictures only; staff chat takes any file type
+// (it is always served as a download, never rendered). Sizes match what the screens already allow.
+const STRICT_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const MAX_BYTES: Record<string, number> = {
+  documents: 10 * 1024 * 1024,
+  media: 10 * 1024 * 1024,
+  'staff-chat': 50 * 1024 * 1024,
+};
+
 const MIME_BY_EXT: Record<string, string> = {
   '.pdf': 'application/pdf',
   '.jpg': 'image/jpeg',
@@ -16,7 +25,12 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 function safeJoin(root: string, ...parts: string[]): string | null {
-  const cleaned = parts.map((p) => decodeURIComponent(p));
+  let cleaned: string[];
+  try {
+    cleaned = parts.map((p) => decodeURIComponent(p));
+  } catch {
+    return null;
+  }
   if (cleaned.some((p) => !p || p === '.' || p === '..' || p.includes('..') || p.includes('\\'))) {
     return null;
   }
@@ -74,11 +88,15 @@ export async function GET(
   try {
     const data = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    const known = MIME_BY_EXT[ext];
     return new NextResponse(data, {
       status: 200,
       headers: {
-        'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
+        'Content-Type': known || 'application/octet-stream',
         'Cache-Control': mode === 'public' ? 'public, max-age=31536000' : 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+        // Anything that is not a plain image or PDF is only ever offered as a download.
+        ...(known ? {} : { 'Content-Disposition': 'attachment' }),
       },
     });
   } catch {
@@ -140,7 +158,23 @@ export async function POST(
   const filePath = safeJoin(uploadRoot, bucket, ...objectParts);
   if (!filePath) return NextResponse.json({ message: 'Invalid path' }, { status: 400 });
 
+  const ext = path.extname(filePath).toLowerCase();
+  if (bucket !== 'staff-chat' && !STRICT_EXTENSIONS.has(ext)) {
+    return NextResponse.json(
+      { message: 'Only PDF, JPG, PNG, WebP and GIF files can be uploaded here.' },
+      { status: 415 },
+    );
+  }
+
+  const maxBytes = MAX_BYTES[bucket];
+  const declared = Number(req.headers.get('content-length') || 0);
+  if (declared > maxBytes) {
+    return NextResponse.json({ message: 'That file is too large.' }, { status: 413 });
+  }
   const bytes = Buffer.from(await req.arrayBuffer());
+  if (bytes.length > maxBytes) {
+    return NextResponse.json({ message: 'That file is too large.' }, { status: 413 });
+  }
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, bytes);
   return NextResponse.json({ Key: `${bucket}/${objectParts.join('/')}` }, { status: 200 });

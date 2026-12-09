@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLocalDb, verifyPassword } from '@/lib/local-db';
 import { issueSessionTokens, verifyJwt } from '@/lib/local-auth';
+import { clientIp, rateLimit, resetRateLimit } from '@/lib/rate-limit';
+
+const TEN_MINUTES = 10 * 60 * 1000;
+const MAX_PASSWORD_LENGTH = 128;
+const MAX_EMAIL_LENGTH = 254;
 
 export async function POST(req: NextRequest) {
   const grantType = req.nextUrl.searchParams.get('grant_type') || 'password';
@@ -31,6 +36,27 @@ export async function POST(req: NextRequest) {
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
 
+  // Brute-force protection: a few tries per address+email, and a wider cap per address.
+  const ip = clientIp(req);
+  const perAccountKey = `login:${ip}:${email}`;
+  const perAccount = rateLimit(perAccountKey, 8, TEN_MINUTES);
+  const perAddress = rateLimit(`login-ip:${ip}`, 40, TEN_MINUTES);
+  if (!perAccount.ok || !perAddress.ok) {
+    const retryAfter = Math.max(perAccount.retryAfter, perAddress.retryAfter);
+    return NextResponse.json(
+      { error_code: 'over_request_rate_limit', msg: 'Too many sign-in attempts. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+    );
+  }
+
+  // Refuse absurdly long input before the (deliberately slow) password hash runs.
+  if (email.length > MAX_EMAIL_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+    return NextResponse.json(
+      { error_code: 'invalid_credentials', msg: 'Invalid login credentials' },
+      { status: 400 },
+    );
+  }
+
   const user = db
     .prepare('SELECT id, email, password_hash, user_metadata FROM users WHERE lower(email) = ?')
     .get(email) as
@@ -44,5 +70,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  resetRateLimit(perAccountKey);
   return NextResponse.json(issueSessionTokens(user));
 }

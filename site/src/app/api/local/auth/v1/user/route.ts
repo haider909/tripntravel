@@ -27,6 +27,12 @@ export async function PUT(req: NextRequest) {
       { status: 400 },
     );
   }
+  if (password.length > 128) {
+    return NextResponse.json(
+      { msg: 'Password must be 128 characters or fewer.' },
+      { status: 400 },
+    );
+  }
   const db = getLocalDb();
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
     hashPassword(password),
