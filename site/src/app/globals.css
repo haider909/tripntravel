@@ -878,3 +878,17 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
   .ticket-view{border:0;box-shadow:none;margin:0}
   body{background:#fff!important}
 }
+
+/* Newsletter */
+.news-form{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin:26px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.news-form b{display:block;font-size:18px}
+.news-form span{color:var(--muted);font-size:14px}
+.news-row{display:flex;gap:10px;flex:1 1 320px;max-width:460px}
+.news-row input{flex:1;min-width:0}
+.news-msg{flex-basis:100%;margin:0;font-size:14px;color:var(--muted)}
+.newsletter-panel{margin-bottom:18px}
+.newsletter-panel summary{cursor:pointer;font-weight:700}
+.news-pick{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 12px}
+.news-opt{display:flex;gap:10px;align-items:center;margin:6px 0}
+.news-opt input{width:auto}
+@media (max-width:560px){.news-row{flex-direction:column;max-width:none}}

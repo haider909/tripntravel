@@ -3,10 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { uploadPackagePicture } from '@/lib/files';
 import type { PackageRecord, PackageType } from '@/lib/packages';
-import { todayIso } from '@/lib/site';
+import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
+import { NewsletterPanel } from './NewsletterPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -251,6 +252,7 @@ export function PortalPackages({
   return (
     <>
       {confirmDialog}
+      {IS_LOCAL_MODE ? null : <NewsletterPanel rows={rows} tools={tools} />}
       <div className="toolbar">
         <span>
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers

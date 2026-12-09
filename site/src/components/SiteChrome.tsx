@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { NewsletterForm } from './NewsletterForm';
 import { getCustomerSession } from '@/lib/auth';
 import { trackEvent } from '@/lib/supabase';
 import {
@@ -16,7 +17,7 @@ import {
   WhatsAppFloatIcon,
 } from './Icons';
 
-const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/notice', '/ticket', '/account', '/admin'];
+const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/notice', '/ticket', '/newsletter', '/account', '/admin'];
 
 function setGoogleTranslateCookie(value: string, expires = '') {
   if (typeof window === 'undefined') return;
@@ -510,6 +511,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <span>Mon–Sat 10am–9pm · Sun closed</span>
               </div>
             </div>
+
+            {IS_LOCAL_MODE ? null : (
+              <div className="wrap">
+                <NewsletterForm />
+              </div>
+            )}
 
             <div className="wrap">
               <div className="foot-pay">

@@ -224,6 +224,10 @@ export const PAGE_META = {
     title: 'Track your request | TripnTravel',
     description: 'Check the status of your TripnTravel request.',
   },
+  newsletter: {
+    title: 'Newsletter | TripnTravel',
+    description: 'Confirm or cancel your TripnTravel newsletter subscription.',
+  },
   ticket: {
     title: 'Your e-ticket | TripnTravel',
     description: 'Your TripnTravel e-ticket.',
