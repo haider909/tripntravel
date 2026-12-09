@@ -76,33 +76,6 @@ function fit(ctx: CanvasRenderingContext2D, s: string, maxWidth: number): string
   return out + '…';
 }
 
-function plane(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(s, s);
-  ctx.fillStyle = INK;
-  ctx.beginPath();
-  ctx.moveTo(22, 0);
-  ctx.lineTo(-4, -7);
-  ctx.lineTo(-14, -22);
-  ctx.lineTo(-19, -22);
-  ctx.lineTo(-11, -5);
-  ctx.lineTo(-22, -3);
-  ctx.lineTo(-26, -9);
-  ctx.lineTo(-30, -9);
-  ctx.lineTo(-26, 0);
-  ctx.lineTo(-30, 9);
-  ctx.lineTo(-26, 9);
-  ctx.lineTo(-22, 3);
-  ctx.lineTo(-11, 5);
-  ctx.lineTo(-19, 22);
-  ctx.lineTo(-14, 22);
-  ctx.lineTo(-4, 7);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
 // Code 39 patterns (n = narrow, w = wide), bar/space alternating, starting with a bar.
 const C39: Record<string, string> = {
   '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn', '4': 'nnnwwnnnw',
@@ -250,18 +223,26 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
     text(ctx, fit(ctx, cityOf(seg.to), 360), x0 + cw - 44, codeY + 40, 26, MUTED, 'normal', 'right');
 
     const lineY = codeY - 44;
+    const lx1 = x0 + 400;
+    const lx2 = x0 + cw - 400;
     ctx.strokeStyle = '#B9B4A3';
     ctx.lineWidth = 4;
     ctx.setLineDash([4, 14]);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x0 + 400, lineY);
-    ctx.lineTo(x0 + cw - 400, lineY);
+    ctx.moveTo(lx1 + 18, lineY);
+    ctx.lineTo(lx2 - 18, lineY);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(x0 + cw / 2 - 52, lineY - 34, 104, 68);
-    plane(ctx, x0 + cw / 2, lineY, 1.6);
+    ctx.fillStyle = YELLOW;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4;
+    [lx1, lx2].forEach((dx) => {
+      ctx.beginPath();
+      ctx.arc(dx, lineY, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
 
     // perforation + notches
     const perfY = y + cardH - 110;
