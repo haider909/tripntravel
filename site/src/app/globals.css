@@ -973,10 +973,21 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pos-products b{white-space:nowrap}
 .pos-custom{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pos-custom label{flex:1 1 140px;margin:0}
 .pos-cart,.pos-sales{list-style:none;margin:0 0 12px;padding:0}
-.pos-cart li{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pos-cart li{display:grid;grid-template-columns:minmax(0,1fr) auto 110px minmax(80px,auto) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .pos-cart small,.pos-sales small{display:block;color:var(--muted);font-size:13px}
 .pos-cart input{margin:0}
-@media (max-width:480px){.pos-cart li{grid-template-columns:minmax(0,1fr) 70px}}
+@media (max-width:1100px){.pos-cart li{grid-template-columns:auto minmax(0,1fr) auto}.pos-cart .pos-item{grid-column:1/-1}.pos-cart li>b{text-align:end}.pos-cart li>.textlink{grid-column:1/-1;justify-self:start}}
+.pos-qty{display:flex;align-items:center;gap:6px}.pos-qty span{min-width:2ch;text-align:center;font-weight:700}
+.pos-qty button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.pos-qty button:disabled{opacity:.4;cursor:default}
+.pos-label{margin:0 0 6px;font-weight:600;font-size:14px}
+.pos-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pos-chips button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.pos-chips button:hover:not(:disabled){border-color:var(--y)}
+.pos-chips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#161616;font-weight:700}
+.pos-chips button:disabled{opacity:.4;cursor:default}
+.pos-change{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}.pos-change label{flex:1 1 180px}.pos-change p{margin:0 0 14px;font-size:16px}.pos-change p b{font-size:20px}
+.pos-receipt-spot{scroll-margin-top:80px}.pos-receipt-spot:empty{display:none}
 .pos-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:18px}
 .pos-total b{font-size:26px}.pos-total span{color:var(--bad);font-weight:700;font-size:15px}
 .pos-sales li{margin-bottom:6px}.pos-sales span:last-child{text-align:end;white-space:nowrap}
