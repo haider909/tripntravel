@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 
 interface Review {
@@ -9,7 +10,7 @@ interface Review {
   created_at: string;
 }
 
-// Approved reviews only. Shows nothing at all until there is at least one real review.
+// Approved reviews only. Until there is one, the home page invites travellers to write it.
 async function fetchReviews(productTitle?: string): Promise<Review[]> {
   if (IS_LOCAL_MODE) return [];
   const filter = productTitle ? `&product_title=eq.${encodeURIComponent(productTitle)}` : '';
@@ -35,7 +36,20 @@ export function Stars({ rating }: { rating: number }) {
 
 export async function ReviewsSection({ productTitle }: { productTitle?: string }) {
   const reviews = await fetchReviews(productTitle);
-  if (!reviews.length) return null;
+  if (!reviews.length) {
+    if (productTitle || IS_LOCAL_MODE) return null;
+    return (
+      <section className="sec reviews center">
+        <div className="wrap">
+          <h2>What our travellers say</h2>
+          <p>Travelled with us? Tell others how it went. Sign in and rate your confirmed booking.</p>
+          <Link className="btn" href="/account/">
+            Share your experience
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="sec reviews">
