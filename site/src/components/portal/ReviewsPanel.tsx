@@ -39,7 +39,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
     void tools.run(async () => {
       await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { show_photo });
       await load();
-      tools.saved(show_photo ? 'Photo will show on the website.' : 'Photo hidden from the website.');
+      tools.saved(show_photo ? 'Picture will show on the website.' : 'Picture hidden from the website.');
     });
 
   const waiting = rows?.filter((r) => !r.approved).length || 0;
@@ -58,15 +58,13 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
             <p>
               <b>{r.name}</b> · {r.rating}/5 · {r.product_title}
               {r.approved ? ' · on the website' : ' · waiting'}
-              {r.photo && !r.show_photo ? ' · photo hidden' : ''}
+              {r.show_photo ? '' : ' · picture hidden'}
             </p>
             <p className="pre">{r.body}</p>
             <div className="actions">
-              {r.photo ? (
-                <button type="button" className="btn ghost" onClick={() => setShowPhoto(r, !r.show_photo)}>
-                  {r.show_photo ? 'Hide photo' : 'Show photo'}
-                </button>
-              ) : null}
+              <button type="button" className="btn ghost" onClick={() => setShowPhoto(r, !r.show_photo)}>
+                {r.show_photo ? 'Hide picture' : 'Show picture'}
+              </button>
               <button type="button" className={r.approved ? 'btn ghost' : 'btn'} onClick={() => setApproved(r, !r.approved)}>
                 {r.approved ? 'Hide' : 'Publish'}
               </button>

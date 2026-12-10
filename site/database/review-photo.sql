@@ -57,3 +57,4 @@ grant select (show_photo) on public.reviews to authenticated;
 grant update (show_photo) on public.reviews to authenticated;
 grant select (public_photo) on public.reviews to anon, authenticated;
 revoke select (photo) on public.reviews from anon;
+grant select (show_photo) on public.reviews to anon;
