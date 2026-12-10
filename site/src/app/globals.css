@@ -888,9 +888,6 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .news-msg{flex-basis:100%;margin:0;font-size:14px;color:var(--muted)}
 .newsletter-panel{margin-bottom:18px}
 .newsletter-panel summary{cursor:pointer;font-weight:700}
-.news-pick{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 12px}
-.news-opt{display:flex;gap:10px;align-items:center;margin:6px 0}
-.news-opt input{width:auto}
 @media (max-width:560px){.news-row{flex-direction:column;max-width:none}}
 
 .newsletter-cards .card h2{font-size:20px;margin:6px 0 8px}

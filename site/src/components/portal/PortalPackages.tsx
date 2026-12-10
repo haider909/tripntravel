@@ -254,7 +254,7 @@ export function PortalPackages({
     <>
       {confirmDialog}
       {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
-      {IS_LOCAL_MODE ? null : <NewsletterPanel rows={rows} tools={tools} />}
+      {IS_LOCAL_MODE ? null : <NewsletterPanel tools={tools} />}
       <div className="toolbar">
         <span>
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
