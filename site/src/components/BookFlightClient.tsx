@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -233,7 +234,8 @@ export function BookFlightClient() {
     if ('field' in result) {
       say(result.error);
       const el = searchFormRef.current?.elements.namedItem(result.field) as HTMLElement | null;
-      (el || paxRef.current?.querySelector('summary'))?.focus();
+      if (el instanceof HTMLElement) flagField(el, result.error);
+      else paxRef.current?.querySelector('summary')?.focus();
       return;
     }
     setValidatedTrip(result);
@@ -259,14 +261,18 @@ export function BookFlightClient() {
 
   const handleStep2Submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     const cleaned = passengerLabels.map((_, i) => (details.passengers[i] || '').trim());
     setDetails((prev) => ({ ...prev, passengers: cleaned }));
-    if (cleaned.some((n) => !n)) {
+    const missing = cleaned.findIndex((n) => !n);
+    if (missing >= 0) {
       say('Enter every traveller’s name.');
+      flagField(form.querySelectorAll('input[name="passenger"]')[missing], 'Enter this name.');
       return;
     }
     if (details.phone.replace(/\D/g, '').length < 10) {
       say('Enter a mobile number with at least 10 digits.');
+      flagField(form.elements.namedItem('phone') as Element, 'At least 10 digits, like 0300 1234567.');
       return;
     }
     go(3);

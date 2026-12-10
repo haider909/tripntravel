@@ -179,17 +179,17 @@ function LangToggle() {
 const MAIN_LINKS: Array<{
   href: string;
   label: string;
-  icon: 'flights' | 'umrah' | 'visas' | 'tours';
+  icon: 'flights' | 'umrah' | 'visas' | 'tours' | 'packages';
 }> = [
   { href: '/book/', label: 'Flights', icon: 'flights' },
   { href: '/umrah-packages/', label: 'Umrah', icon: 'umrah' },
   { href: '/visa-services/', label: 'Visas', icon: 'visas' },
   { href: '/tours/', label: 'Tours', icon: 'tours' },
+  { href: '/packages/', label: 'Packages', icon: 'packages' },
 ];
 
 const MORE_LINKS = [
   { href: '/featured/', label: 'Featured' },
-  { href: '/packages/', label: 'All packages' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
 
@@ -313,16 +313,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      {!isStaff && (
-        <div className="topbar">
-          <div className="wrap">
-            <Link href="/admin/" rel="nofollow">
-              Staff portal
-            </Link>
-          </div>
-        </div>
-      )}
-
       <header
         ref={headRef}
         className={`head${!isStaff ? ' has-menu' : ''}${scrolled ? ' scrolled' : ''}${menuOpen ? ' open' : ''}`}
@@ -400,7 +390,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     </Link>
                   </div>
                 </details>
-                <Link className="btn narrow-only menu-book" href="/request/">
+                <Link className="btn narrow-only menu-book" href="/packages/">
                   Book now
                 </Link>
               </nav>
@@ -421,7 +411,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 >
                   Register
                 </Link>
-                <Link className="btn wa-btn" href="/request/">
+                <Link className="btn wa-btn" href="/packages/">
                   Book now
                 </Link>
                 <button
@@ -537,6 +527,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <div className="wrap foot-end">
               <span>© TripnTravel.pk · Since 2024</span>
               <span>Visa decisions rest with the embassy or authority.</span>
+              <Link href="/admin/" rel="nofollow">
+                Staff portal
+              </Link>
               <a href="#main">Back to top ↑</a>
             </div>
           </footer>

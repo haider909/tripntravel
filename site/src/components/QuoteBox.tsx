@@ -324,6 +324,7 @@ export function QuoteBox() {
               placeholder="Jeddah, Dubai, Lahore…"
               value={to}
               onValueChange={setTo}
+              required
             />
 
             <label>
@@ -333,6 +334,7 @@ export function QuoteBox() {
                 type="date"
                 data-label="Depart"
                 min={today || undefined}
+                required
                 value={depart}
                 onClick={(e) => showDatePicker(e.currentTarget)}
                 onChange={(e) => {
@@ -444,7 +446,11 @@ export function QuoteBox() {
                     return (
                       <label key={f.label}>
                         {f.label}
-                        <input data-label={f.label} placeholder={f.placeholder} />
+                        <input
+                          data-label={f.label}
+                          placeholder={f.placeholder}
+                          inputMode={['Nights', 'Days', 'Travellers'].includes(f.label) ? 'numeric' : undefined}
+                        />
                       </label>
                     );
                   }

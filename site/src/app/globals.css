@@ -894,3 +894,16 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 @media (max-width:560px){.news-row{flex-direction:column;max-width:none}}
 
 .newsletter-cards .card h2{font-size:20px;margin:6px 0 8px}
+
+/* Page loading state */
+.page-loading{min-height:50vh;text-align:center}
+.page-loading .wrap{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted)}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* Error under the field it belongs to */
+.field-error{display:block;margin-top:4px;color:#C62828;font-size:14px;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .field-error{color:#FF8A8A}}
+:root[data-theme=dark] .field-error{color:#FF8A8A}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:#D64545 !important;border-width:2px}

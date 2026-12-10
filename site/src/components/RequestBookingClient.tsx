@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRevealOnChange } from './useReveal';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { type PackageRecord } from '@/lib/packages';
 import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
@@ -234,12 +235,15 @@ export function RequestBookingClient() {
       notes: draft.notes.trim(),
       travellers: Math.min(50, Math.max(1, Number(draft.travellers) || 1)),
     };
+    const fields = (e.currentTarget as HTMLFormElement).elements;
     if (!cleaned.lead) {
       setError('Enter your name.');
+      flagField(fields.namedItem('lead') as Element, 'Enter your name.');
       return;
     }
     if (cleaned.phone.replace(/\D/g, '').length < 10) {
       setError('Enter a mobile number with at least 10 digits.');
+      flagField(fields.namedItem('phone') as Element, 'At least 10 digits, like 0300 1234567.');
       return;
     }
     setDraft(cleaned);

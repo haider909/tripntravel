@@ -144,7 +144,7 @@ export function CustomerBookingCard({
     <article className="panel-card">
       <h3>{booking.product_title}</h3>
       <p>
-        <span className="badge">{BOOKING_STATUS_LABELS[booking.status] || booking.status}</span>
+        <span className={`badge st-${booking.status}`}>{BOOKING_STATUS_LABELS[booking.status] || booking.status}</span>
       </p>
       {booking.details?.notice ? (
         <div className="flight-notice" role="status">
@@ -226,7 +226,7 @@ export function CustomerBookingCard({
               })
             }
           >
-            Send receipt
+            {busyKey === 'receipt' ? 'Sending…' : 'Send receipt'}
           </button>
         </div>
       ) : null}
@@ -240,8 +240,10 @@ export function CustomerBookingCard({
           <button
             type="button"
             className="btn"
+            disabled={busyKey !== null}
             onClick={async () => {
               setError('');
+              setBusyKey('ticket');
               try {
                 await asCustomer('/auth/v1/user');
                 const token = getCustomerSession()?.token;
@@ -249,12 +251,16 @@ export function CustomerBookingCard({
                 await downloadFile(token, offer.ticket_path!);
               } catch (e) {
                 setError(e instanceof Error ? e.message : 'Something went wrong.');
+              } finally {
+                setBusyKey(null);
               }
             }}
           >
-            {booking.product_type === 'flight'
-              ? 'Download e-ticket'
-              : 'Download your documents'}
+            {busyKey === 'ticket'
+              ? 'Downloading…'
+              : booking.product_type === 'flight'
+                ? 'Download e-ticket'
+                : 'Download your documents'}
           </button>
         </p>
       ) : null}

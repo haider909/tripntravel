@@ -1,6 +1,6 @@
 import React from 'react';
 
-export function NavIcon({ name }: { name: 'home' | 'flights' | 'umrah' | 'visas' | 'tours' | 'chevron' | 'account' | 'menu' }) {
+export function NavIcon({ name }: { name: 'home' | 'flights' | 'umrah' | 'visas' | 'tours' | 'packages' | 'chevron' | 'account' | 'menu' }) {
   const paths: Record<typeof name, React.ReactNode> = {
     home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
     flights: (
@@ -22,6 +22,7 @@ export function NavIcon({ name }: { name: 'home' | 'flights' | 'umrah' | 'visas'
         <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 7v13M16 7v13" />
       </>
     ),
+    packages: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
     chevron: <path d="M6 9l6 6 6-6" />,
     account: (
       <>

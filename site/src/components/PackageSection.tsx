@@ -7,6 +7,7 @@ import {
   formatPKR,
   formatShortDate,
   requestLink,
+  SITE,
   todayIso,
 } from '@/lib/site';
 import {
@@ -158,7 +159,28 @@ export function PackageSection({
     });
   }, [shownByType, query, effectiveSort, today]);
 
-  if (!baseList.length) return null;
+  if (!baseList.length) {
+    // The home page just leaves the section out; package pages say why the list is empty.
+    if (mode === 'featured') return null;
+    return (
+      <section className="sec">
+        <div className="wrap">
+          <h2>{heading}</h2>
+          <p className="note">
+            No packages are open right now. Message us and we will plan one for your dates.
+          </p>
+          <a
+            className="btn"
+            href={SITE.wa(`Hi, I am looking for: ${heading}`)}
+            target="_blank"
+            rel="noopener"
+          >
+            Ask on WhatsApp
+          </a>
+        </div>
+      </section>
+    );
+  }
 
   const hasAnyDaysLeft = baseList.some((p) =>
     (p.departures || []).some((d) => d >= today),
