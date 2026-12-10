@@ -359,10 +359,6 @@ export function PackageSection({
           </p>
         )}
 
-        {!filtered.length ? (
-          <p className="note">No package matches. Try another search or clear the filters.</p>
-        ) : null}
-
         <div className="grid packages">
           {filtered.map((p) => {
             const dates = (p.departures || []).filter((d) => d >= today).sort();
@@ -429,6 +425,10 @@ export function PackageSection({
                 </h3>
                 <p className="price">
                   <small>From</small> {formatPKR(p.price)}
+                  {(p.type === 'umrah' || p.type === 'tour') &&
+                  !(p.highlights || []).some((h) => /not per person|for \d+ adults/i.test(h)) ? (
+                    <small> per person</small>
+                  ) : null}
                 </p>
                 {meta ? <p className="meta">{meta}</p> : null}
                 {dates.length > 0 ? (
@@ -499,9 +499,21 @@ export function PackageSection({
           </p>
         ) : (
           <p className="package-none" hidden={filtered.length > 0}>
-            Nothing matches that.{' '}
+            No package matches.{' '}
+            <button
+              type="button"
+              className="textlink"
+              onClick={() => {
+                setQuery('');
+                setFilters(NO_FILTERS);
+                chooseType('');
+              }}
+            >
+              Clear search and filters
+            </button>{' '}
+            or{' '}
             <Link href={requestLink('Tour planning. Where would you like to go?')}>
-              Send a request
+              send a request
             </Link>{' '}
             and we will plan it.
           </p>

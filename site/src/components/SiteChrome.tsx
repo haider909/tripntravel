@@ -89,7 +89,9 @@ function ThemeToggle() {
   );
 }
 
-function LangToggle() {
+// Google's translation rewrites the page, which breaks forms, so those pages stay in English.
+// The button still shows there when Urdu is on, so nobody is stuck without a way back.
+function LangToggle({ canTranslate }: { canTranslate: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [urdu, setUrdu] = useState(false);
 
@@ -104,6 +106,7 @@ function LangToggle() {
     setUrdu(isUrdu);
     setMounted(true);
 
+    if (isUrdu && !canTranslate) return;
     if (isUrdu) {
       setGoogleTranslateCookie('/en/ur');
       document.documentElement.dir = 'rtl';
@@ -135,6 +138,7 @@ function LangToggle() {
           const TE = w.google?.translate?.TranslateElement;
           if (TE) {
             new TE({ pageLanguage: 'en', includedLanguages: 'ur', autoDisplay: false }, 'translator');
+            document.documentElement.lang = 'ur';
           }
         };
         const script = document.createElement('script');
@@ -147,7 +151,7 @@ function LangToggle() {
     } else if (document.cookie.includes('googtrans=')) {
       setGoogleTranslateCookie('', '; expires=Thu, 01 Jan 1970 00:00:00 GMT');
     }
-  }, []);
+  }, [canTranslate]);
 
   const toggle = () => {
     try {
@@ -169,7 +173,7 @@ function LangToggle() {
       data-lang-toggle=""
       lang={urdu ? 'en' : 'ur'}
       aria-label={urdu ? 'English: show the page in English' : 'اردو: read this page in Urdu'}
-      hidden={!mounted}
+      hidden={!mounted || (!canTranslate && !urdu)}
       title={urdu ? 'Show the page in English' : 'Read this page in Urdu (translated by Google)'}
       onClick={toggle}
     >
@@ -196,13 +200,12 @@ const MORE_LINKS = [
 ] as const;
 
 const FOOTER_EXPLORE = [
-  ['/book/', 'Book flights'],
+  ['/book/', 'Flights'],
   ['/air-tickets/', 'Air tickets'],
   ['/umrah-packages/', 'Umrah'],
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],
-  ['/corporate-travel/', 'Company travel'],
 ] as const;
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -225,6 +228,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the mobile menu when the route changes
     setMenuOpen(false);
   }, [normalizedPath]);
+
+  // With the phone menu open, the page behind it stays still and the keyboard starts in the menu.
+  useEffect(() => {
+    if (!menuOpen || !window.matchMedia('(max-width:1199px)').matches) return;
+    document.body.style.overflow = 'hidden';
+    headRef.current?.querySelector<HTMLElement>('.nav a')?.focus();
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -398,7 +411,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               </nav>
 
               <div className="cta">
-                {showLangToggle ? <LangToggle /> : null}
+                <LangToggle canTranslate={showLangToggle} />
                 <ThemeToggle />
                 <Link className="account-link" href="/account/" rel="nofollow">
                   <NavIcon name="account" />
@@ -516,12 +529,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <div>
                   <b>How you pay</b>
                   <span>
-                    By online bank transfer, only after you approve the price. Upload your receipt
-                    in My account.
+                    Bank transfer, JazzCash, Easypaisa or debit and credit card. You pay only after
+                    you have seen the price.
                   </span>
                 </div>
                 <Link className="btn" href="/request/">
-                  Book now
+                  Get a quote
                 </Link>
               </div>
             </div>
@@ -529,9 +542,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <div className="wrap foot-end">
               <span>© TripnTravel.pk · Since 2024</span>
               <span>Visa decisions rest with the embassy or authority.</span>
-              <Link href="/admin/" rel="nofollow">
-                Staff portal
-              </Link>
               <a href="#main">Back to top ↑</a>
             </div>
           </footer>
@@ -539,6 +549,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <a
             className="wa-float"
             href={SITE.wa('Salam TripnTravel. I would like a price.')}
+            target="_blank"
+            rel="noopener"
             aria-label="Chat on WhatsApp"
             title="Chat on WhatsApp"
           >

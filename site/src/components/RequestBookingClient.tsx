@@ -310,7 +310,7 @@ export function RequestBookingClient() {
           ) : notFoundPkg ? (
             <>
               <p>This package could not be loaded. It may no longer be offered.</p>
-              <Link className="btn" href="/tours/">
+              <Link className="btn" href="/packages/">
                 See packages
               </Link>
             </>
@@ -593,7 +593,7 @@ export function RequestBookingClient() {
                     Back
                   </button>
                   <button type="submit" className="btn" disabled={submitting}>
-                    {submitting ? 'Sending…' : buying ? `Buy now · ${formatPKR(orderTotal)}` : 'Place booking'}
+                    {submitting ? 'Sending…' : buying ? `Book & pay · ${formatPKR(orderTotal)}` : 'Place booking'}
                   </button>
                 </div>
               </form>

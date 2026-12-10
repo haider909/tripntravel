@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface CallView {
   title: string;
@@ -137,11 +137,33 @@ export function CallPanel({
   const themSpeaking = useSpeaking(call.remote, call.deafened);
   const initial = call.name.charAt(0).toUpperCase() || '?';
   const showVideo = call.video && call.accepted;
+  const full = !(call.minimized && call.accepted);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // While the call covers the screen, Tab stays inside it.
+  useEffect(() => {
+    const box = dialogRef.current;
+    if (!full || !box) return;
+    box.querySelector('button')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = Array.from(box.querySelectorAll('button'));
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      const next = at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+      e.preventDefault();
+      items[next].focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [full, call.accepted]);
 
   return (
     <div
-      className={call.minimized && call.accepted ? 'call-overlay mini' : 'call-overlay'}
+      ref={dialogRef}
+      className={full ? 'call-overlay' : 'call-overlay mini'}
       role="dialog"
+      aria-modal={full}
       aria-label={call.title}
     >
       <div className={call.video ? 'call-box discord' : 'call-box discord voice'}>

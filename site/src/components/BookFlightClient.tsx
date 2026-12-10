@@ -202,7 +202,10 @@ export function BookFlightClient() {
     window.history.pushState({ step: nextStep }, '');
     setStep(nextStep);
     requestAnimationFrame(() =>
-      progressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+      progressRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'nearest',
+      }),
     );
   };
 

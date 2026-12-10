@@ -47,7 +47,7 @@ export default async function PackagePage({ params }: Props) {
   const meta = [p.location, p.duration].filter(Boolean).join(' · ');
   const url = `${SITE.url}/packages/${p.id}/`;
   const order = orderLink(p, today);
-  const buyable = order.label === 'Buy now';
+  const buyable = order.label === 'Book & pay';
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',

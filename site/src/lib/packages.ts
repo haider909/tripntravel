@@ -89,10 +89,10 @@ export function canBuy(p: PackageRecord, today: string): boolean {
 }
 
 /** Where a package's main button goes. */
-export function orderLink(p: PackageRecord, today: string): { href: string; label: 'Buy now' | 'Book now' } {
+export function orderLink(p: PackageRecord, today: string): { href: string; label: 'Book & pay' | 'Get a quote' } {
   return canBuy(p, today)
-    ? { href: `/request/?package=${p.id}&buy=1`, label: 'Buy now' }
-    : { href: `/request/?package=${p.id}`, label: 'Book now' };
+    ? { href: `/request/?package=${p.id}&buy=1`, label: 'Book & pay' }
+    : { href: `/request/?package=${p.id}`, label: 'Get a quote' };
 }
 
 export function filterOpenPackages(packages: PackageRecord[], today: string): PackageRecord[] {

@@ -36,7 +36,7 @@ export function EmailStatusCard({
   return (
     <section className={`sec notice-page${icon === 'alert' ? ' tone-alert' : ''}`}>
       <div className="wrap">
-        <div className="notice-card" role="status">
+        <div className="notice-card">
           <span className="notice-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {ICONS[icon]}
@@ -44,7 +44,9 @@ export function EmailStatusCard({
           </span>
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
-          <p className="notice-text">{text}</p>
+          <p className="notice-text" role="status">
+            {text}
+          </p>
 
           {steps ? (
             <ol className="notice-steps">

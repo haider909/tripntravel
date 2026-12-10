@@ -14,6 +14,7 @@ import {
   type AuthTokenResponse,
 } from '@/lib/auth';
 import { removeAllCustomerFiles } from '@/lib/files';
+import { flagField } from '@/lib/form';
 import { todayIso } from '@/lib/site';
 import {
   detailsFrom,
@@ -58,9 +59,19 @@ interface CustomerProfile {
   created_at?: string;
 }
 
+// An error that belongs to one field, so it is shown right under it.
+class FieldError extends Error {
+  constructor(
+    public field: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 const checkPhone = (phone: string) => {
   if (phone.replace(/\D/g, '').length < 10) {
-    throw new Error('Enter a mobile number with at least 10 digits.');
+    throw new FieldError('phone', 'Enter a mobile number with at least 10 digits.');
   }
 };
 
@@ -74,6 +85,9 @@ export function AccountClient() {
   const [message, setMessage] = useState('');
   const messageRef = useRef<HTMLParagraphElement>(null);
   useRevealOnChange(messageRef, message);
+  const [success, setSuccess] = useState('');
+  const successRef = useRef<HTMLParagraphElement>(null);
+  useRevealOnChange(successRef, success);
   const [busy, setBusy] = useState(false);
   const [signupEmail, setSignupEmail] = useState('');
 
@@ -223,6 +237,7 @@ export function AccountClient() {
 
   const switchView = (nextView: ViewMode) => {
     setMessage('');
+    setSuccess('');
     setView(nextView);
   };
 
@@ -231,12 +246,18 @@ export function AccountClient() {
     action: (v: FormData) => Promise<void>,
   ) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setMessage('');
+    setSuccess('');
     setBusy(true);
     try {
-      await action(new FormData(e.currentTarget));
+      await action(new FormData(form));
     } catch (err) {
-      setMessage(plainError(err));
+      if (err instanceof FieldError) {
+        flagField(form.elements.namedItem(err.field) as Element, err.message);
+      } else {
+        setMessage(plainError(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -290,7 +311,8 @@ export function AccountClient() {
       await asCustomer('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       keepCustomerSession(null);
       setView('signin');
-      setMessage('Your account has been deleted.');
+      setMessage('');
+      setSuccess('Your account has been deleted.');
     } catch {
       setMessage('We could not delete the account. Please email us and we will do it.');
     }
@@ -466,7 +488,7 @@ export function AccountClient() {
                   const email = String(v.get('email') || '');
                   const fullName = String(v.get('full_name') || '').trim();
                   checkPhone(phone);
-                  if (pw !== confirm) throw new Error('The two passwords do not match.');
+                  if (pw !== confirm) throw new FieldError('confirm', 'The two passwords do not match.');
                   const data = await request<Partial<AuthTokenResponse>>(
                     `/auth/v1/signup?redirect_to=${encodeURIComponent(hereUrl)}`,
                     {
@@ -569,7 +591,7 @@ export function AccountClient() {
                     body: { password: v.get('password') },
                   });
                   await loadHome();
-                  setMessage('Password saved.');
+                  setSuccess('Password saved.');
                 })
               }
             >
@@ -618,7 +640,12 @@ export function AccountClient() {
                 {bookingsLoading ? (
                   <p className="note">Loading your bookings…</p>
                 ) : bookingsError ? (
-                  <p className="note">{bookingsError}</p>
+                  <p className="note">
+                    {bookingsError}{' '}
+                    <button type="button" className="textlink" onClick={() => void loadBookings()}>
+                      Try again
+                    </button>
+                  </p>
                 ) : bookings.length ? (
                   bookings.map((b) => (
                     <CustomerBookingCard
@@ -727,6 +754,11 @@ export function AccountClient() {
           )}
         </div>
 
+        {success ? (
+          <p ref={successRef} className="sent" role="status">
+            {success}
+          </p>
+        ) : null}
         <p ref={messageRef} id="message" className="error" role="alert">
           {message}
         </p>

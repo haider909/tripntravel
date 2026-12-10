@@ -141,7 +141,7 @@ label{position:relative}
 .segmented input{position:absolute;opacity:0;width:1px;height:1px}
 .segmented span{display:block;padding:11px 20px;line-height:22px;border-radius:999px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
 .segmented input:checked+span{background:var(--y);color:#161616}
-.segmented input:focus-visible+span{outline:2px solid var(--y);outline-offset:2px}
+.segmented input:focus-visible+span{outline:2px solid var(--text);outline-offset:2px}
 .route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
 .swap{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}.swap:hover{background:var(--y);color:#161616}
 .when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr);gap:10px;margin-top:14px;align-items:end}
@@ -239,7 +239,7 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 .column{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--muted);border-radius:10px;padding:12px;display:grid;gap:10px}
 .column.doing{border-top-color:var(--y)}.column.done{border-top-color:#2E9E5B}.column h3{font-size:16px;margin:0}
 .task{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;overflow-wrap:anywhere}
-.task-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.task-meta:empty{display:none}.late{color:#E5484D;font-weight:700}
+.task-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.task-meta:empty{display:none}.late{color:var(--bad);font-weight:700}
 .chat-app{display:grid;grid-template-columns:230px minmax(0,1fr);height:min(620px,75vh);min-height:420px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .chat-people{border-right:1px solid var(--line);padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
 .chat-person{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:inherit;border-radius:8px;padding:10px;font:600 14px 'IBM Plex Sans',sans-serif;cursor:pointer;overflow-wrap:anywhere}
@@ -383,7 +383,6 @@ html[dir=rtl] .package ul{padding-left:0;padding-right:18px}
   .foot-in div>a{padding-block:5px;margin-bottom:0}
   .wa-float{width:48px;height:48px;right:12px;bottom:12px}.wa-float svg{width:26px;height:26px}
   html[dir=rtl] .wa-float{right:auto;left:12px}
-  body:has(.sec.booking,#track) .wa-float{display:none}
 }
 @media (max-width:640px){
   .head-in:has(.view-site){flex-wrap:nowrap;gap:8px}.head-in:has(.view-site) .theme-btn{margin-left:auto}
@@ -807,7 +806,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .req-contact a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .req-details{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0}
 .badge.st-new{background:#1E6FD9;color:#fff}.badge.st-quoted{background:#7A4DD8;color:#fff}
-.badge.st-paid,.badge.st-completed,.badge.st-confirmed{background:#2E9E5B;color:#fff}
+.badge.st-paid,.badge.st-completed,.badge.st-confirmed{background:#1F7A45;color:#fff}
 .badge.st-cancelled{background:var(--line);color:var(--text)}
 .badge.st-options_sent,.badge.st-pending_payment,.badge.st-payment_review{background:#E8A400;color:#161616}
 @media (max-width:700px){
@@ -819,7 +818,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 }
 
 /* Customer refund request */
-.refund{margin-top:12px;padding:14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;display:grid;gap:10px}
+.refund{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px}
 .refund h4{margin:0}
 .refund select,.refund textarea{width:100%}
 
@@ -937,11 +936,11 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-card{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .review-card blockquote{margin:8px 0 12px}
 .review-card figcaption{font-size:14px;color:var(--muted)}
-.stars{color:#E8A400;font-size:18px;letter-spacing:2px}.stars .off{color:var(--line)}
+.stars{color:var(--star);font-size:18px;letter-spacing:2px}.stars .off{color:var(--line)}
 .star-pick{display:flex;gap:4px;border:0;padding:0;margin:0 0 10px}
 .star-pick legend{margin-bottom:4px}
 .star-pick label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:24px;color:var(--muted)}
-.star-pick label.on{color:#E8A400;border-color:#E8A400}
+.star-pick label.on{color:var(--star);border-color:var(--star)}
 .star-pick label:focus-within{outline:2px solid var(--text);outline-offset:2px}
 .star-pick input{position:absolute;opacity:0;width:1px;height:1px}
 .review-row{border-top:1px solid var(--line);padding:10px 0}
@@ -1028,7 +1027,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
   .buy-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:31;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.25)}
   .buy-bar p{margin:0;line-height:1.2}.buy-bar small{display:block;color:var(--muted);font-size:12px}.buy-bar b{font-size:20px}
   .buy-bar .btn{flex:0 1 180px}
-  body:has(.buy-bar) .wa-float{display:none}
+  body:has(.buy-bar) .wa-float{bottom:calc(84px + env(safe-area-inset-bottom))}
   body:has(.buy-bar) .foot{padding-bottom:96px}
   .package-page{padding-bottom:40px}
 }
@@ -1046,3 +1045,27 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
   .why .grid>.box h3{margin:0 0 4px;font-size:17px;justify-self:start}
   .why .grid>.box p{margin:0;text-align:start}
 }
+
+/* Gold that can be read on white; the brighter one is for dark backgrounds. */
+:root{--star:#A86E00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--star:#E8A400}}
+:root[data-theme=dark]{--star:#E8A400}
+/* The airline strip stops while someone is looking at it. */
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+/* A message under a password field must not stretch the show-password button. */
+.pw:has(.field-error) .eye{bottom:auto;height:54px}
+/* Fingers need bigger targets than a mouse. */
+@media (pointer:coarse){
+  .textlink{display:inline-block;padding-block:11px}
+  .package summary{padding-block:12px}
+  .places li{min-height:44px;align-items:center}
+  .swap{width:48px;height:48px}
+}
+@media (max-width:760px){.trust span{font-size:14px}}
+/* Phones: the booking steps read top to bottom. */
+@media (max-width:520px){
+  .timeline{grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px;text-align:start}
+  .timeline li{flex-direction:row;gap:10px}
+  .timeline li:not(:last-child)::after{top:28px;inset-inline-start:13px;width:2px;height:12px}
+}
+@media (prefers-reduced-motion:reduce){.wa-float{transition:none}}
