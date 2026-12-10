@@ -174,6 +174,7 @@ export function CustomerBookingCard({
                 <button
                   type="button"
                   className={chosen ? 'btn' : 'btn ghost'}
+                  aria-label={`${chosen ? 'Chosen' : 'Choose'}: option ${i + 1}, ${formatPKR(opt.price)}`}
                   disabled={chosen || busyKey !== null}
                   onClick={() =>
                     void runAction(key, () =>

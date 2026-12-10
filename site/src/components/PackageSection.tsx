@@ -311,8 +311,8 @@ export function PackageSection({
 
         {mounted && hasAnyDaysLeft && (
           <p className="days-key">
-            <span className="soon">Red: leaves within 14 days, book soon</span>
-            <span className="later">Grey: more than 14 days left</span>
+            <span className="soon">Leaving within 14 days: book soon</span>
+            <span className="later">More than 14 days left</span>
           </p>
         )}
 
@@ -388,6 +388,7 @@ export function PackageSection({
                     {daysLeftCount === 0
                       ? 'Departs today'
                       : `${daysLeftCount} ${daysLeftCount === 1 ? 'day' : 'days'} left to departure`}
+                    {daysLeftCount <= 14 ? ' · book soon' : ''}
                   </p>
                 ) : null}
 
@@ -423,13 +424,14 @@ export function PackageSection({
                       type="button"
                       className="btn ghost"
                       data-info=""
+                      aria-label={`Info about ${p.title}`}
                       hidden={!canUseDialog}
                       onClick={() => setInfoPkg(p)}
                     >
                       Info
                     </button>
                   ) : null}
-                  <Link className="btn" href={`/request/?package=${p.id}`}>
+                  <Link className="btn" href={`/request/?package=${p.id}`} aria-label={`Book now: ${p.title}`}>
                     Book now
                   </Link>
                 </div>
@@ -469,6 +471,7 @@ export function PackageSection({
       <dialog
         ref={posterDialogRef}
         className="poster-view"
+        aria-label={posterModal?.alt || 'Package poster'}
         onClose={() => setPosterModal(null)}
         onClick={(e) => {
           if ((e.target as HTMLElement).tagName !== 'IMG') setPosterModal(null);
@@ -533,7 +536,7 @@ export function PackageSection({
               })()}
               {infoPkg.includes?.length ? (
                 <>
-                  <h4>Included</h4>
+                  <h3 className="info-sub">Included</h3>
                   <ul>
                     {infoPkg.includes.map((line, i) => (
                       <li key={i}>{line}</li>
@@ -543,7 +546,7 @@ export function PackageSection({
               ) : null}
               {infoPkg.highlights?.length ? (
                 <>
-                  <h4>Good to know</h4>
+                  <h3 className="info-sub">Good to know</h3>
                   <ul>
                     {infoPkg.highlights.map((line, i) => (
                       <li key={i}>{line}</li>

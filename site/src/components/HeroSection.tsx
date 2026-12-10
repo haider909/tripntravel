@@ -55,9 +55,9 @@ export function HeroSection({
     <section className="hero">
       <div className={`wrap hero-in${picture ? ' split' : ''}`}>
         <div>
-          <p className="crumb">
-            <Link href="/">Home</Link> / {crumb}
-          </p>
+          <nav className="crumb" aria-label="Breadcrumb">
+            <Link href="/">Home</Link> / <span aria-current="page">{crumb}</span>
+          </nav>
           <h1>{title}</h1>
           <p className="lead">{intro}</p>
           {actions ? <p>{actions}</p> : null}

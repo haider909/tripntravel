@@ -167,6 +167,8 @@ function LangToggle() {
       className="theme-btn lang-btn notranslate"
       translate="no"
       data-lang-toggle=""
+      lang={urdu ? 'en' : 'ur'}
+      aria-label={urdu ? 'English: show the page in English' : 'اردو: read this page in Urdu'}
       hidden={!mounted}
       title={urdu ? 'Show the page in English' : 'Read this page in Urdu (translated by Google)'}
       onClick={toggle}
