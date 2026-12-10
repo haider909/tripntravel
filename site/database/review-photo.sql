@@ -58,3 +58,16 @@ grant update (show_photo) on public.reviews to authenticated;
 grant select (public_photo) on public.reviews to anon, authenticated;
 revoke select (photo) on public.reviews from anon;
 grant select (show_photo) on public.reviews to anon;
+
+-- Do not ask again if the customer already reviewed this booking.
+do $do$
+declare f text;
+begin
+  select pg_get_functiondef('public.trg_booking_customer_mail()'::regprocedure) into f;
+  if f not like '%from reviews where booking_id = new.id%' then
+    execute replace(f, $a$perform public.email_customer(v_to, 'review_request', new.ref);$a$,
+      $a$if not exists (select 1 from reviews where booking_id = new.id) then
+          perform public.email_customer(v_to, 'review_request', new.ref);
+        end if;$a$);
+  end if;
+end $do$;
