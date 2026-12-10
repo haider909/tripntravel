@@ -1126,3 +1126,14 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-edit{display:grid;gap:10px}
 .review-edit label{display:grid;gap:4px;font-weight:600}
 .review-edit input,.review-edit select,.review-edit textarea{width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.reviews h2{text-align:center;margin-bottom:28px}
+.reviews h2::after{content:"";display:block;width:44px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--y)}
+.review-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.review-card{position:relative;display:flex;flex-direction:column;flex:0 1 360px;padding:26px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.review-card::after{content:"\201D";position:absolute;top:6px;right:22px;font:700 72px/1 var(--font-head),serif;color:var(--y);opacity:.55}
+.review-card blockquote{flex:1;margin:14px 0 20px;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.review-card figcaption{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.review-card figcaption b{display:block;color:var(--text);font-size:16px}
+.review-card figcaption small{display:block;font-size:14px}
+.review-face{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--y);color:#161616;font-weight:700;font-size:18px}
+.sec.reviews{padding-bottom:48px}
