@@ -1098,3 +1098,5 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pay-badges img[src*="raast"],:root:not([data-theme=light]) .pay-badges img[src*="bank"]{filter:brightness(1.9)}}
 /* The airport list and traveller menu hang below the search box, over the next section. */
 .hero:has(.quote){overflow:visible;z-index:5}
+/* A short airport list: about four rows, then scroll. */
+.places{max-height:168px}
