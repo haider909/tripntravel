@@ -1,0 +1,146 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/JsonLd';
+import { ShareButton } from '@/components/ShareButton';
+import { fetchActivePackages } from '@/lib/packages.server';
+import { buildPageMetadata } from '@/lib/seo';
+import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ id: string }> };
+
+async function findPackage(id: string) {
+  const packages = await fetchActivePackages();
+  return packages.find((p) => p.id === id) || null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await findPackage((await params).id);
+  if (!p) return { title: 'Package not found | TripnTravel', robots: { index: false } };
+  const description = [p.title, p.location, p.duration, `from ${formatPKR(p.price)}`]
+    .filter(Boolean)
+    .join(' · ');
+  const meta = buildPageMetadata({
+    title: `${p.title} | TripnTravel`,
+    description,
+    path: `/packages/${p.id}/`,
+  });
+  // Shows the package poster when the link is shared on WhatsApp.
+  if (p.image_url) {
+    const image = new URL(p.image_url, SITE.url).href;
+    meta.openGraph = { ...meta.openGraph, images: [{ url: image, alt: p.title }] };
+  }
+  return meta;
+}
+
+export default async function PackagePage({ params }: Props) {
+  const p = await findPackage((await params).id);
+  if (!p) notFound();
+
+  const today = todayIso();
+  const dates = (p.departures || []).filter((d) => d >= today).sort();
+  const meta = [p.location, p.duration].filter(Boolean).join(' · ');
+  const url = `${SITE.url}/packages/${p.id}/`;
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Product',
+        name: p.title,
+        description: meta || p.title,
+        ...(p.image_url ? { image: new URL(p.image_url, SITE.url).href } : {}),
+        offers: { '@type': 'Offer', price: p.price, priceCurrency: 'PKR', url },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+          { '@type': 'ListItem', position: 2, name: 'All packages', item: `${SITE.url}/packages/` },
+          { '@type': 'ListItem', position: 3, name: p.title, item: url },
+        ],
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+
+  return (
+    <>
+      <JsonLd json={jsonLd} />
+      <section className="sec package-page">
+        <div className="wrap">
+          <nav className="crumb-line" aria-label="Breadcrumb">
+            <Link href="/">Home</Link> / <Link href="/packages/">All packages</Link> /{' '}
+            <span aria-current="page">{p.title}</span>
+          </nav>
+
+          <div className={p.image_url ? 'package-layout' : undefined}>
+            {p.image_url ? (
+              <a href={p.image_url} target="_blank" rel="noopener" className="package-poster">
+                <img
+                  src={p.image_url}
+                  alt={`${p.title} poster`}
+                  width={p.posterSize?.width}
+                  height={p.posterSize?.height}
+                />
+              </a>
+            ) : null}
+
+            <div>
+              <h1>{p.title}</h1>
+              {meta ? <p className="note">{meta}</p> : null}
+              <p className="package-price">
+                <small>From</small> {formatPKR(p.price)}
+              </p>
+              {dates.length ? (
+                <p>
+                  <b>Departures:</b> {dates.map(formatShortDate).join(', ')}
+                </p>
+              ) : p.departures?.length ? (
+                <p>The listed dates have passed. Ask us for new ones.</p>
+              ) : null}
+
+              <div className="actions">
+                <Link className="btn" href={`/request/?package=${p.id}`}>
+                  Book now
+                </Link>
+                <a
+                  className="btn ghost"
+                  href={SITE.wa(`Hi, I am interested in "${p.title}" (${url})`)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Ask on WhatsApp
+                </a>
+                <ShareButton title={p.title} />
+              </div>
+
+              {p.includes?.length ? (
+                <>
+                  <h2>Included</h2>
+                  <ul>
+                    {p.includes.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {p.highlights?.length ? (
+                <>
+                  <h2>Good to know</h2>
+                  <ul>
+                    {p.highlights.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <p className="note">Ask us to confirm the price and seats before you pay.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

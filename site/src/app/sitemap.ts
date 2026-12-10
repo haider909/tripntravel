@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { fetchActivePackages } from '@/lib/packages.server';
 import { SITE } from '@/lib/site';
+
+export const dynamic = 'force-dynamic';
 
 const INDEXED_PATHS = [
   '/',
@@ -15,8 +18,9 @@ const INDEXED_PATHS = [
   '/book/',
 ] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return INDEXED_PATHS.map((p) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const packages = await fetchActivePackages();
+  return [...INDEXED_PATHS, ...packages.map((p) => `/packages/${p.id}/`)].map((p) => ({
     url: `${SITE.url}${p}`,
   }));
 }

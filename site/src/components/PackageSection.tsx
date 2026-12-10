@@ -375,7 +375,11 @@ export function PackageSection({
                   />
                 ) : null}
 
-                <h3>{p.title}</h3>
+                <h3>
+                  <Link className="card-title" href={`/packages/${p.id}/`}>
+                    {p.title}
+                  </Link>
+                </h3>
                 <p className="price">
                   <small>From</small> {formatPKR(p.price)}
                 </p>

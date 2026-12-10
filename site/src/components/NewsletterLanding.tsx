@@ -80,7 +80,11 @@ function FeaturedPackages({ ids }: { ids: string[] }) {
               {items.map((p) => (
                 <article className="card" key={p.id}>
                   <p className="eyebrow">{p.type}</p>
-                  <h2>{p.title}</h2>
+                  <h2>
+                    <Link className="card-title" href={`/packages/${p.id}/`}>
+                      {p.title}
+                    </Link>
+                  </h2>
                   <p className="note">{[p.location, p.duration].filter(Boolean).join(' · ')}</p>
                   <p>
                     <strong>{formatPKR(p.price)}</strong>
