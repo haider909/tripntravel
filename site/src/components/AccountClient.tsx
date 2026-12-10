@@ -23,6 +23,7 @@ import {
   type SupabaseError,
 } from '@/lib/supabase';
 import { AvatarPicker } from './AvatarPicker';
+import { EmailStatusCard } from './EmailStatusCard';
 import {
   CustomerBookingCard,
   type BookingOffer,
@@ -38,6 +39,8 @@ type ViewMode =
   | 'forgot'
   | 'check_email_signup'
   | 'check_email_forgot'
+  | 'email_confirmed'
+  | 'link_failed'
   | 'new_password'
   | 'home';
 
@@ -156,26 +159,18 @@ export function AccountClient() {
 
   // What an email link (password reset, email confirmation) asked for. It is read only once:
   // cleaning the address bar re-runs the effect below, which must not lose the result.
-  const emailLink = useRef<Promise<{ view?: ViewMode; message?: string }> | null>(null);
+  const emailLink = useRef<Promise<{ view?: ViewMode }> | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    const readEmailLink = async (): Promise<{ view?: ViewMode; message?: string }> => {
+    const readEmailLink = async (): Promise<{ view?: ViewMode }> => {
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const accessToken = hash.get('access_token');
       if (accessToken || hash.get('error_description')) {
         window.history.replaceState(null, '', window.location.pathname);
       }
-      if (hash.get('error_description')) {
-        return {
-          view: 'signin',
-          message:
-            hash.get('error_code') === 'otp_expired'
-              ? 'That email link has expired. Please request a new one.'
-              : 'That email link did not work.',
-        };
-      }
+      if (hash.get('error_description')) return { view: 'link_failed' };
       if (!accessToken) return {};
       try {
         const user = await request<AuthTokenResponse['user']>('/auth/v1/user', {
@@ -187,9 +182,10 @@ export function AccountClient() {
           user,
         });
       } catch {
-        return { view: 'signin', message: 'That email link did not work.' };
+        return { view: 'link_failed' };
       }
-      return hash.get('type') === 'recovery' ? { view: 'new_password' } : {};
+      if (hash.get('type') === 'recovery') return { view: 'new_password' };
+      return hash.get('type') === 'signup' ? { view: 'email_confirmed' } : {};
     };
 
     (async () => {
@@ -199,7 +195,6 @@ export function AccountClient() {
 
       if (link.view && !searchParams.has('register')) {
         setView(link.view);
-        if (link.message) setMessage(link.message);
         return;
       }
       if (getCustomerSession()) {
@@ -291,6 +286,85 @@ export function AccountClient() {
     typeof window !== 'undefined'
       ? `${window.location.origin}/account/`
       : 'https://tripntravel.pk/account/';
+
+  if (view === 'check_email_signup') {
+    return (
+      <EmailStatusCard
+        icon="mail"
+        eyebrow="One more step"
+        title="Check your email"
+        text={
+          <>
+            If <b>{signupEmail}</b> is new to us, we have sent a confirmation link to it.
+          </>
+        }
+        steps={[
+          'Open the email from TripnTravel. Look in Spam too.',
+          'Press “Confirm my email”.',
+          'You come back here, signed in and ready to book.',
+        ]}
+      >
+        <button type="button" className="btn" onClick={() => switchView('signin')}>
+          Go to sign in
+        </button>
+      </EmailStatusCard>
+    );
+  }
+
+  if (view === 'check_email_forgot') {
+    return (
+      <EmailStatusCard
+        icon="mail"
+        eyebrow="Password reset"
+        title="Check your email"
+        text="If that address has an account, a link to choose a new password is on its way. Look in Spam too."
+      >
+        <button type="button" className="btn" onClick={() => switchView('signin')}>
+          Go to sign in
+        </button>
+      </EmailStatusCard>
+    );
+  }
+
+  if (view === 'email_confirmed') {
+    return (
+      <EmailStatusCard
+        icon="check"
+        eyebrow="Welcome to TripnTravel"
+        title="Your email is confirmed"
+        text="Your account is ready. Your bookings, payments and e-tickets will all be in one place."
+      >
+        <button
+          type="button"
+          className="btn"
+          onClick={() => (safeNext ? window.location.assign(safeNext) : void loadHome())}
+        >
+          Open My account
+        </button>
+        <Link className="btn ghost" href="/packages/">
+          See packages
+        </Link>
+      </EmailStatusCard>
+    );
+  }
+
+  if (view === 'link_failed') {
+    return (
+      <EmailStatusCard
+        icon="alert"
+        eyebrow="Email link"
+        title="That link did not work"
+        text="It has expired or was already used. If you were confirming your email, try signing in: it may already be done."
+      >
+        <button type="button" className="btn" onClick={() => switchView('signin')}>
+          Go to sign in
+        </button>
+        <button type="button" className="btn ghost" onClick={() => switchView('forgot')}>
+          Reset my password
+        </button>
+      </EmailStatusCard>
+    );
+  }
 
   return (
     <section className="sec booking">
@@ -469,29 +543,6 @@ export function AccountClient() {
                 </button>
               </div>
             </form>
-          )}
-
-          {view === 'check_email_signup' && (
-            <div className="panel-card narrow" role="status">
-              <h2>Check your email</h2>
-              <p>
-                If {signupEmail} is new to us, we have sent a confirmation link. Open it, then sign
-                in.
-              </p>
-              <button type="button" className="btn" onClick={() => switchView('signin')}>
-                Go to sign in
-              </button>
-            </div>
-          )}
-
-          {view === 'check_email_forgot' && (
-            <div className="panel-card narrow" role="status">
-              <h2>Check your email</h2>
-              <p>If that address has an account, a reset link is on its way.</p>
-              <button type="button" className="btn" onClick={() => switchView('signin')}>
-                Go to sign in
-              </button>
-            </div>
           )}
 
           {view === 'new_password' && (
