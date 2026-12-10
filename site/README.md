@@ -52,6 +52,15 @@ For a new Supabase project they also need the base tables, which are not include
 | `spam-limit.sql` | Limits guest requests: 3 per number and 30 in total per 10 minutes |
 | `customer-alerts.sql` | Emails customers: received, price ready, payment, confirmed (with e-ticket link), cancelled, refund updates, flight delayed/cancelled/changed |
 | `email-alerts.sql` | Email alerts. Fill in the values in the SQL Editor only, never in this file |
+| `payment-settings.sql` | Bank and wallet details, changed in the staff portal by the owner only |
+| `business-phone.sql` | Business phone number, changed in the staff portal by the owner only |
+| `reviews.sql` | Customer reviews. Run before `review-photo.sql` |
+| `review-photo.sql` | Review photos, the review request email, a staff task per review; staff can only publish or hide a review or its picture |
+
+## Reviews
+
+When a booking is confirmed, the customer gets an email asking for a review and writes it in My account (photo optional).
+Staff get a task, then publish or hide it under Packages > Customer reviews. The home page shows published reviews.
 
 ## Email alerts
 
