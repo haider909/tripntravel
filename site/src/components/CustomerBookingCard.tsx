@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
 import { formatPKR, IS_LOCAL_MODE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
@@ -65,6 +66,7 @@ export function CustomerBookingCard({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [payMethod, setPayMethod] = useState<string>(PAY_METHODS[0]);
+  const card = useCardPayment();
 
   const runAction = async (key: string, action: () => Promise<void>) => {
     setError('');
@@ -206,6 +208,24 @@ export function CustomerBookingCard({
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
           <h4>Pay {formatPKR(booking.amount)}</h4>
+          {card.enabled ? (
+            <>
+              <button
+                type="button"
+                className="btn"
+                disabled={busyKey !== null}
+                onClick={() => void runAction('card', () => payByCard(booking.id))}
+              >
+                {busyKey === 'card' ? 'Opening Safepay…' : 'Pay by card'}
+              </button>
+              <p className="note">
+                Debit or credit card, on Safepay’s secure page.{card.test ? ' Test mode: no real money is taken.' : ''}
+              </p>
+              <p>
+                <b>Or pay by transfer</b>
+              </p>
+            </>
+          ) : null}
           <p className="pre">
             {offer?.payment_instructions || 'Contact us for our bank details.'}
           </p>

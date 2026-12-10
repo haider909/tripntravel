@@ -987,6 +987,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pos-chips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#161616;font-weight:700}
 .pos-chips button:disabled{opacity:.4;cursor:default}
 .pos-change{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}.pos-change label{flex:1 1 180px}.pos-change p{margin:0 0 14px;font-size:16px}.pos-change p b{font-size:20px}
+.payment-note{margin:20px 0 0;padding:14px 16px;border:2px solid var(--y);border-radius:10px;font-weight:600}
 .pos-receipt-spot{scroll-margin-top:80px}.pos-receipt-spot:empty{display:none}
 .pos-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:18px}
 .pos-total b{font-size:26px}.pos-total span{color:var(--bad);font-weight:700;font-size:15px}

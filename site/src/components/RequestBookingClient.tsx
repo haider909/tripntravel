@@ -6,10 +6,13 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { canBuy, type PackageRecord } from '@/lib/packages';
 import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { showDatePicker } from './PackageSection';
+
+const CARD = 'Debit or credit card';
 
 const METHODS = [
   {
@@ -28,7 +31,7 @@ const METHODS = [
     ready: true,
   },
   {
-    name: 'Debit or credit card',
+    name: CARD,
     text: 'Not available yet.',
     ready: false,
   },
@@ -68,6 +71,7 @@ export function RequestBookingClient() {
   const about = (searchParams.get('about') || '').slice(0, 80);
   const hint = (searchParams.get('hint') || '').slice(0, 120);
   const wantsToBuy = searchParams.get('buy') === '1';
+  const card = useCardPayment();
 
   const [today, setToday] = useState('');
   const [loading, setLoading] = useState(true);
@@ -228,6 +232,15 @@ export function RequestBookingClient() {
             details: lines.join('\n'),
           },
         });
+      }
+      if (buying && payMethod === CARD) {
+        try {
+          const rows = await asCustomer<Array<{ id: string }>>(`/rest/v1/bookings?select=id&ref=eq.${ref}`);
+          await payByCard(rows[0].id);
+          return; // the browser is leaving for Safepay
+        } catch {
+          // The order is saved; they can pay from My account.
+        }
       }
       setDoneData({ ref, signedIn: isAuthed });
       setStep('done');
@@ -543,22 +556,30 @@ export function RequestBookingClient() {
                 </p>
 
                 <h2>Payment method</h2>
-                {METHODS.map((m) => (
-                  <label key={m.name} className={m.ready ? 'method' : 'method off'}>
+                {METHODS.map((m) => {
+                  // Cards work when buying at a fixed price, once Safepay is switched on.
+                  const isCard = m.name === CARD;
+                  const ready = isCard ? buying && card.enabled : m.ready;
+                  const text = isCard && ready
+                    ? `Pay now on Safepay’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
+                    : buying ? m.text.replace(' after we confirm the total', '') : m.text;
+                  return (
+                  <label key={m.name} className={ready ? 'method' : 'method off'}>
                     <input
                       type="radio"
                       name="method"
                       value={m.name}
                       checked={method === m.name}
-                      disabled={!m.ready}
+                      disabled={!ready}
                       onChange={() => setMethod(m.name)}
                     />
                     <span>
                       <b>{m.name}</b>
-                      <small>{buying ? m.text.replace(' after we confirm the total', '') : m.text}</small>
+                      <small>{text}</small>
                     </span>
                   </label>
-                ))}
+                  );
+                })}
 
                 <div className="actions">
                   <button
