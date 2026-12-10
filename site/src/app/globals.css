@@ -1078,3 +1078,5 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pay-badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:10px 0 14px;padding:0}
 .pay-badges li{padding:5px 12px;border:1px solid #C9C5BA;border-radius:6px;background:#fff;color:#161616;font-size:13px;font-weight:700}
 .foot-pay .pay-badges{margin-bottom:0}
+.pay-badges li{display:flex;align-items:center;gap:6px;height:36px}
+.pay-badges img{height:22px;width:auto}
