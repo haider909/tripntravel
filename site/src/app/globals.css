@@ -1112,3 +1112,14 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (max-width:420px){.quote .list-select{height:44px}}
 /* Short screens use shorter fields. */
 @media (min-width:761px) and (max-height:820px){.quote .list-select{height:44px}}
+/* Every drop-down list looks like the airport list. Browsers that cannot style the list keep their own. */
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select{display:flex;align-items:center;justify-content:space-between;gap:8px;min-block-size:0;white-space:nowrap;overflow:hidden;cursor:pointer}
+  select::picker-icon{content:"\25BE";margin-inline-start:auto}
+  select::picker(select){margin-block:4px;padding:4px;min-inline-size:anchor-size(width);max-block-size:170px;overflow-y:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .quote select::picker(select){max-block-size:90px}
+  select option{display:flex;align-items:center;min-block-size:40px;padding:8px 10px;border-radius:6px;font:600 14px var(--font-body),sans-serif;cursor:pointer}
+  select option::checkmark{display:none}
+  select option:checked,select option:hover,select option:focus-visible{background:var(--y);color:#161616;outline:0}
+}
