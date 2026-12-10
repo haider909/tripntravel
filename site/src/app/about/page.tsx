@@ -14,7 +14,7 @@ export default function AboutPage() {
 
       <HeroSection
         crumb={PAGE_META.about.crumb}
-        title="Who you'll be dealing with"
+        title="Your travel agency in PECHS, Karachi"
         intro="TripnTravel.pk is a travel agency on Kashmir Road in PECHS, Karachi, open since 2024."
         actions={
           <Link className="btn" href="/contact/">

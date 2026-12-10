@@ -54,6 +54,7 @@ export const AGENCY_SCHEMA = {
     '@type': 'PostalAddress',
     streetAddress: 'Plot No. 68E, Block 2, PECHS, Kashmir Road',
     addressLocality: 'Karachi',
+    addressRegion: 'Sindh',
     addressCountry: 'PK',
   },
   openingHoursSpecification: {
@@ -62,6 +63,7 @@ export const AGENCY_SCHEMA = {
     opens: '10:00',
     closes: '21:00',
   },
+  priceRange: 'PKR',
   knowsLanguage: ['en', 'ur'],
   sameAs: [SITE.facebook, SITE.instagram],
 };
@@ -93,13 +95,14 @@ function buildPackageItemList(
         ...(p.image_url
           ? { image: p.image_url.startsWith('/') ? SITE.url + p.image_url : p.image_url }
           : {}),
-        url: `${SITE.url}${pagePath}#p-${p.id}`,
+        url: `${SITE.url}/packages/${p.id}/`,
         brand: { '@id': AGENCY_SCHEMA['@id'] },
         offers: {
-          '@type': 'AggregateOffer',
+          '@type': 'Offer',
           priceCurrency: 'PKR',
-          lowPrice: Number(p.price),
-          offerCount: 1,
+          price: Number(p.price),
+          availability: 'https://schema.org/InStock',
+          url: `${SITE.url}/packages/${p.id}/`,
           seller: { '@id': AGENCY_SCHEMA['@id'] },
         },
       },
@@ -188,12 +191,15 @@ export function buildPageMetadata(opts: {
           url: `${SITE.url}/img/og-image.jpg`,
           width: 1200,
           height: 630,
-          alt: 'TripnTravel.pk logo',
+          alt: opts.title,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
+      title: opts.title,
+      description: opts.description,
+      images: [`${SITE.url}/img/og-image.jpg`],
     },
   };
 }

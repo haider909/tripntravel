@@ -18,6 +18,12 @@ export default function NotFound() {
             <p>
               <Link className="btn" href="/">
                 Go to the home page
+              </Link>{' '}
+              <Link className="btn ghost" href="/packages/">
+                See packages
+              </Link>{' '}
+              <Link className="btn ghost" href="/contact/">
+                Contact us
               </Link>
             </p>
           </div>

@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/account/', '/api/'],
+      // /account/ is not blocked, so search engines can read its "noindex".
+      disallow: ['/admin/', '/api/'],
     },
     sitemap: `${SITE.url}/sitemap.xml`,
   };

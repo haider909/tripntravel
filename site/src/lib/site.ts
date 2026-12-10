@@ -4,7 +4,8 @@ export const IS_LOCAL_MODE =
   (process.env.NEXT_PUBLIC_APP_MODE || 'local') === 'local';
 
 export const SITE = {
-  url: 'https://tripntravel.pk',
+  // Set NEXT_PUBLIC_SITE_URL to the real address once the site is online.
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://tripntravel.pk').replace(/\/+$/, ''),
   name: 'TripnTravel.pk',
   phone: '+92 333 2990779',
   phoneDigits,

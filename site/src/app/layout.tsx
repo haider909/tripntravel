@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './marquee.css';
 import { SiteChrome } from '@/components/SiteChrome';
+import { SITE } from '@/lib/site';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -10,6 +11,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   icons: {
     icon: [{ url: '/img/icon-circle.png', type: 'image/png' }],
     apple: [{ url: '/img/apple-touch-icon.png' }],

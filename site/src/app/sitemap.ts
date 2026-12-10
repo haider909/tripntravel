@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { SITE } from '@/lib/site';
+import { filterOpenPackages } from '@/lib/packages';
+import { SITE, todayIso } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,13 @@ const INDEXED_PATHS = [
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const packages = await fetchActivePackages();
-  return [...INDEXED_PATHS, ...packages.map((p) => `/packages/${p.id}/`)].map((p) => ({
-    url: `${SITE.url}${p}`,
-  }));
+  // Packages whose dates have all passed are left out.
+  const packages = filterOpenPackages(await fetchActivePackages(), todayIso());
+  return [
+    ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}` })),
+    ...packages.map((p) => ({
+      url: `${SITE.url}/packages/${p.id}/`,
+      ...(p.created_at ? { lastModified: new Date(p.created_at) } : {}),
+    })),
+  ];
 }
