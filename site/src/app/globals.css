@@ -576,7 +576,7 @@ main .hero+.sec:has(.package-tools){padding-top:18px}
 /* Cards finish fading in sooner, so they never sit half-visible */
 @media screen and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.sec:not(.booking) h2,.grid>*,.steps li,.ticks li,.faq details{animation-range:entry 0% entry 25%}}}
 
-@media (max-width:420px){.hero+.sec:has(.package-tools) .package-tools{grid-template-columns:minmax(0,1fr)}.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px;margin-top:4px}}
+@media (max-width:420px){.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px;margin-top:4px}}
 
 /* Days left to departure */
 .package p.days-left,.info-body p.days-left{flex:none;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
@@ -991,4 +991,46 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
   body:has(.pos-receipt) *{visibility:hidden}
   body:has(.pos-receipt) .pos-receipt,body:has(.pos-receipt) .pos-receipt *{visibility:visible}
   body:has(.pos-receipt) .pos-receipt{position:absolute;top:0;left:0;right:0}
+}
+
+/* ---- Phone layout ---- */
+.buy-bar{display:none}
+@media (max-width:760px){
+  /* Package filters: search on its own row, the rest two to a row */
+  .hero+.sec:has(.package-tools) .package-tools label:first-child{grid-column:1/-1}
+  .hero+.sec:has(.package-tools) .package-tools label{font-size:13px}
+  .hero+.sec:has(.package-tools) .package-tools select{font-size:14px;padding-inline:8px}
+  .hero+.sec:has(.package-tools) .package-tools .chip{grid-column:1/-1}
+  .days-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+
+  /* Trust strip: compact */
+  .trust ul{gap:12px;padding-top:12px;padding-bottom:12px}
+  .trust li{padding-inline-start:10px}
+  .trust b{font-size:14px;line-height:1.35}.trust span{font-size:12px;line-height:1.4}
+
+  /* Package page: price and Book now stay at the bottom of the screen */
+  .package-page{padding-bottom:96px}
+  .package-poster{max-width:340px}
+  .package-page .actions>*{flex:1 1 40%;padding-inline:8px;white-space:nowrap}
+  .package-page .actions>:first-child{display:none}
+  .buy-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:31;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  .buy-bar p{margin:0;line-height:1.2}.buy-bar small{display:block;color:var(--muted);font-size:12px}.buy-bar b{font-size:20px}
+  .buy-bar .btn{flex:0 1 180px}
+  body:has(.buy-bar) .wa-float{display:none}
+  body:has(.buy-bar) .foot{padding-bottom:96px}
+  .package-page{padding-bottom:40px}
+}
+@media (max-width:520px){
+  /* Flight form: one field per row so nothing is cut off */
+  .booking .when{grid-template-columns:minmax(0,1fr)!important}
+  .booking .row.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .booking .row.quick .note{grid-column:1/-1;margin:0}
+  .booking .row.quick button{padding:6px 2px}
+  .booking .pax-menu{left:0;right:0;width:auto;min-width:0}
+
+  /* "Why book with us": icon beside the text instead of above it */
+  .why .grid>.box{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-content:start;text-align:start;padding:16px}
+  .why .grid>.box>:first-child{grid-row:1/span 2;margin:0;width:48px;height:48px}
+  .why .grid>.box h3{margin:0 0 4px;font-size:17px;justify-self:start}
+  .why .grid>.box p{margin:0;text-align:start}
 }

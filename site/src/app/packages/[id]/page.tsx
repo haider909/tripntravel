@@ -141,6 +141,15 @@ export default async function PackagePage({ params }: Props) {
             </div>
           </div>
         </div>
+        <div className="buy-bar">
+          <p>
+            <small>From</small>
+            <b>{formatPKR(p.price)}</b>
+          </p>
+          <Link className="btn" href={`/request/?package=${p.id}`}>
+            Book now
+          </Link>
+        </div>
       </section>
       <ReviewsSection productTitle={p.title} />
     </>
