@@ -1135,3 +1135,5 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-grid{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .review-card{flex:0 0 82%;min-width:0;scroll-snap-align:center}
 }
+.review-card figcaption{display:flex;align-items:center;gap:10px}
+.review-face{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--y);color:#161616;font-weight:700;font-size:16px}

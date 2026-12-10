@@ -7,6 +7,7 @@ interface Review {
   product_title: string | null;
   rating: number;
   body: string;
+  photo: string | null;
   created_at: string;
 }
 
@@ -16,7 +17,7 @@ async function fetchReviews(productTitle?: string): Promise<Review[]> {
   const filter = productTitle ? `&product_title=eq.${encodeURIComponent(productTitle)}` : '';
   try {
     const res = await fetch(
-      `${SITE.supabaseUrl}/rest/v1/reviews?select=id,name,product_title,rating,body,created_at&approved=eq.true&order=created_at.desc&limit=6${filter}`,
+      `${SITE.supabaseUrl}/rest/v1/reviews?select=id,name,product_title,rating,body,photo,created_at&approved=eq.true&order=created_at.desc&limit=6${filter}`,
       { headers: { apikey: SITE.supabaseKey }, next: { revalidate: 60 } },
     );
     return res.ok ? ((await res.json()) as Review[]) : [];
@@ -61,8 +62,17 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
               <Stars rating={r.rating} />
               <blockquote>{r.body}</blockquote>
               <figcaption>
-                <b>{r.name}</b>
-                {!productTitle && r.product_title ? ` · ${r.product_title}` : ''}
+                {r.photo ? (
+                  <img className="review-face" src={r.photo} alt="" width={40} height={40} />
+                ) : (
+                  <span className="review-face" aria-hidden="true">
+                    {r.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span>
+                  <b>{r.name}</b>
+                  {!productTitle && r.product_title ? ` · ${r.product_title}` : ''}
+                </span>
               </figcaption>
             </figure>
           ))}

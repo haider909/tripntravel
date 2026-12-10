@@ -5,10 +5,23 @@ import { asCustomer } from '@/lib/auth';
 
 type State = 'loading' | 'can_write' | 'writing' | 'waiting' | 'published' | 'hidden';
 
+// A small square copy of the photo, so it can be saved with the review.
+async function smallPhoto(file: File): Promise<string> {
+  const image = await createImageBitmap(file);
+  const side = Math.min(image.width, image.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  canvas
+    .getContext('2d')!
+    .drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 128, 128);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
 export function ReviewForm({ bookingId }: { bookingId: string }) {
   const [state, setState] = useState<State>('loading');
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -35,7 +48,7 @@ export function ReviewForm({ bookingId }: { bookingId: string }) {
     try {
       await asCustomer('/rest/v1/rpc/submit_review', {
         method: 'POST',
-        body: { p_booking: bookingId, p_rating: rating, p_body: body.trim() },
+        body: { p_booking: bookingId, p_rating: rating, p_body: body.trim(), p_photo: photo },
       });
       setState('waiting');
     } catch (err) {
@@ -87,7 +100,23 @@ export function ReviewForm({ bookingId }: { bookingId: string }) {
         Your review
         <textarea rows={3} maxLength={600} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
-      <p className="note">We publish only your first name with the review.</p>
+      <label>
+        Your photo (optional)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            setError('');
+            if (!file) return setPhoto(null);
+            smallPhoto(file)
+              .then(setPhoto)
+              .catch(() => setError('That picture could not be read. Try another one.'));
+          }}
+        />
+      </label>
+      {photo ? <img className="review-face" src={photo} alt="Your photo" /> : null}
+      <p className="note">We publish your first name, your review and your photo, if you add one.</p>
       <p className="error" role="alert">
         {error}
       </p>

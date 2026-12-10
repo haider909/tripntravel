@@ -10,6 +10,7 @@ interface Row {
   product_title: string | null;
   rating: number;
   body: string;
+  photo: string | null;
   approved: boolean;
 }
 
@@ -19,7 +20,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
 
   const load = () =>
     tools
-      .db<Row[]>('reviews?select=id,name,product_title,rating,body,approved&order=approved,created_at.desc&limit=50')
+      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,approved&order=approved,created_at.desc&limit=50')
       .then(setRows)
       .catch(() => setRows(null));
 
@@ -33,13 +34,13 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
   const saveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
-    const { id, rating } = editing;
+    const { id, rating, photo } = editing;
     const name = editing.name.trim();
     const body = editing.body.trim();
     void tools.run(async () => {
       if (!name) throw new Error('Enter the customer name.');
       if (body.length < 10 || body.length > 600) throw new Error('The review must be 10 to 600 characters.');
-      await tools.change(`reviews?id=eq.${id}&select=id`, 'PATCH', { name, rating, body });
+      await tools.change(`reviews?id=eq.${id}&select=id`, 'PATCH', { name, rating, body, photo });
       setEditing(null);
       await load();
       tools.saved('Review saved.');
@@ -102,6 +103,14 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
                   onChange={(e) => setEditing({ ...editing, body: e.target.value })}
                 />
               </label>
+              {editing.photo ? (
+                <div>
+                  <img className="review-face" src={editing.photo} alt="Customer photo" />{' '}
+                  <button type="button" className="textlink" onClick={() => setEditing({ ...editing, photo: null })}>
+                    Remove photo
+                  </button>
+                </div>
+              ) : null}
               <div className="actions">
                 <button type="submit" className="btn">
                   Save
@@ -113,6 +122,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
             </form>
           ) : (
           <div className="review-row" key={r.id}>
+            {r.photo ? <img className="review-face" src={r.photo} alt="Customer photo" /> : null}
             <p>
               <b>{r.name}</b> · {r.rating}/5 · {r.product_title}
               {r.approved ? ' · on the website' : ' · waiting'}
