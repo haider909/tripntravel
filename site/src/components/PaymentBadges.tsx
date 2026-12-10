@@ -4,6 +4,7 @@ const WAYS = [
   { name: 'Mastercard', file: 'mastercard' },
   { name: 'JazzCash', file: 'jazzcash' },
   { name: 'Easypaisa', file: 'easypaisa' },
+  { name: 'Raast', file: 'raast' },
   { name: 'Bank transfer', file: 'bank', showName: true },
 ];
 

@@ -1080,3 +1080,9 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .foot-pay .pay-badges{margin-bottom:0}
 .pay-badges li{display:flex;align-items:center;gap:6px;height:36px}
 .pay-badges img{height:22px;width:auto}
+/* The wallet logos are stacked, so they need height to stay readable. */
+.pay-badges li{height:52px;padding:4px 12px}
+.pay-badges img{height:42px;width:auto}
+.pay-badges img[src*="visa"]{height:18px}
+.pay-badges img[src*="mastercard"]{height:30px}
+.pay-badges img[src*="bank"]{height:22px}
