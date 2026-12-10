@@ -31,6 +31,7 @@ import { VoiceAudio, VoicePill } from './VoiceRoom';
 import { useVoiceRoom } from './useVoiceRoom';
 import { PortalPackages } from './PortalPackages';
 import { PosPanel } from './PosPanel';
+import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
 import { StaffBookingCard } from './StaffBookingCard';
 import { useConfirm } from '../useConfirm';
@@ -1241,6 +1242,7 @@ export function StaffPortal() {
                     </div>
 
                     {IS_LOCAL_MODE ? null : <PaymentDetailsPanel tools={tools} />}
+                    {!IS_LOCAL_MODE && isOwner ? <BusinessPhonePanel tools={tools} /> : null}
 
                     {renderFilterBar(
                       bookingFilter,

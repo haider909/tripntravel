@@ -3,7 +3,7 @@ import { Bricolage_Grotesque, IBM_Plex_Sans } from 'next/font/google';
 import './globals.css';
 import './marquee.css';
 import { SiteChrome } from '@/components/SiteChrome';
-import { SITE } from '@/lib/site';
+import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from '@/lib/site';
 
 // Served from our own site, so the text appears without waiting on Google.
 const headFont = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-head' });
@@ -27,10 +27,33 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function savedPhone(): Promise<string> {
+  if (IS_LOCAL_MODE) return DEFAULT_PHONE;
+  try {
+    const res = await fetch(`${SITE.supabaseUrl}/rest/v1/business_settings?select=phone`, {
+      headers: { apikey: SITE.supabaseKey },
+      next: { revalidate: 60 },
+    });
+    const rows = res.ok ? ((await res.json()) as Array<{ phone: string }>) : [];
+    return rows[0]?.phone || DEFAULT_PHONE;
+  } catch {
+    return DEFAULT_PHONE;
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const phone = await savedPhone();
+  rememberPhone(phone);
+
   return (
     <html lang="en" className={`${headFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <head>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `window.ttPhone=${JSON.stringify(phone).replace(/</g, '\\u003c')}`,
+          }}
+        />
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{

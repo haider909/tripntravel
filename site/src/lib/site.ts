@@ -1,14 +1,25 @@
-const phoneDigits = '923332990779';
+// The number used until the owner saves a different one in the staff portal.
+// The page layout puts the saved one in globalThis.ttPhone, on the server and in the browser.
+export const DEFAULT_PHONE = '+92 333 2990779';
+const currentPhone = () => (globalThis as { ttPhone?: string }).ttPhone || DEFAULT_PHONE;
 
 export const IS_LOCAL_MODE =
   (process.env.NEXT_PUBLIC_APP_MODE || 'local') === 'local';
+
+export function rememberPhone(phone: string): void {
+  (globalThis as { ttPhone?: string }).ttPhone = phone;
+}
 
 export const SITE = {
   // Set NEXT_PUBLIC_SITE_URL to the real address once the site is online.
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://tripntravel.pk').replace(/\/+$/, ''),
   name: 'TripnTravel.pk',
-  phone: '+92 333 2990779',
-  phoneDigits,
+  get phone(): string {
+    return currentPhone();
+  },
+  get phoneDigits(): string {
+    return currentPhone().replace(/\D/g, '');
+  },
   email: 'info@tripntravel.pk',
   // Public values for optional cloud Supabase mode. Never put secret or service_role keys here.
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://cjaezuvibjehyokogiwk.supabase.co',
@@ -16,8 +27,9 @@ export const SITE = {
   address: 'Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi',
   facebook: 'https://www.facebook.com/tripntravel.pakistan/',
   instagram: 'https://www.instagram.com/tripntravel.pakistan/',
-  wa: (text: string) => `https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`,
-} as const;
+  wa: (text: string) =>
+    `https://wa.me/${currentPhone().replace(/\D/g, '')}?text=${encodeURIComponent(text)}`,
+};
 
 export function localApiUrl(base: string, relPath: string): string {
   const normalized = relPath.startsWith('/') ? relPath : '/' + relPath;
