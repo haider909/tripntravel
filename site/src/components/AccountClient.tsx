@@ -154,49 +154,54 @@ export function AccountClient() {
     }
   }, [loadBookings]);
 
+  // What an email link (password reset, email confirmation) asked for. It is read only once:
+  // cleaning the address bar re-runs the effect below, which must not lose the result.
+  const emailLink = useRef<Promise<{ view?: ViewMode; message?: string }> | null>(null);
+
   useEffect(() => {
     let active = true;
 
-    (async () => {
+    const readEmailLink = async (): Promise<{ view?: ViewMode; message?: string }> => {
       const hash = new URLSearchParams(window.location.hash.slice(1));
-      if (hash.get('access_token') || hash.get('error_description')) {
+      const accessToken = hash.get('access_token');
+      if (accessToken || hash.get('error_description')) {
         window.history.replaceState(null, '', window.location.pathname);
       }
       if (hash.get('error_description')) {
-        if (!active) return;
-        setView('signin');
-        setMessage(
-          hash.get('error_code') === 'otp_expired'
-            ? 'That email link has expired. Please request a new one.'
-            : 'That email link did not work.',
-        );
+        return {
+          view: 'signin',
+          message:
+            hash.get('error_code') === 'otp_expired'
+              ? 'That email link has expired. Please request a new one.'
+              : 'That email link did not work.',
+        };
+      }
+      if (!accessToken) return {};
+      try {
+        const user = await request<AuthTokenResponse['user']>('/auth/v1/user', {
+          token: accessToken,
+        });
+        keepCustomerSession({
+          access_token: accessToken,
+          refresh_token: hash.get('refresh_token') || '',
+          user,
+        });
+      } catch {
+        return { view: 'signin', message: 'That email link did not work.' };
+      }
+      return hash.get('type') === 'recovery' ? { view: 'new_password' } : {};
+    };
+
+    (async () => {
+      emailLink.current ??= readEmailLink();
+      const link = await emailLink.current;
+      if (!active) return;
+
+      if (link.view && !searchParams.has('register')) {
+        setView(link.view);
+        if (link.message) setMessage(link.message);
         return;
       }
-
-      const accessToken = hash.get('access_token');
-      if (accessToken) {
-        try {
-          const user = await request<AuthTokenResponse['user']>('/auth/v1/user', {
-            token: accessToken,
-          });
-          keepCustomerSession({
-            access_token: accessToken,
-            refresh_token: hash.get('refresh_token') || '',
-            user,
-          });
-        } catch {
-          if (!active) return;
-          setView('signin');
-          setMessage('That email link did not work.');
-          return;
-        }
-        if (hash.get('type') === 'recovery') {
-          if (active) setView('new_password');
-          return;
-        }
-      }
-
-      if (!active) return;
       if (getCustomerSession()) {
         await loadHome();
       } else if (searchParams.has('register')) {
@@ -267,6 +272,11 @@ export function AccountClient() {
     try {
       const user = await asCustomer<{ id: string }>('/auth/v1/user');
       const token = getCustomerSession()?.token || '';
+      // Staff accounts cannot be deleted here, so stop before any files are removed.
+      if (await asCustomer<boolean>('/rest/v1/rpc/is_admin', { method: 'POST', body: {} })) {
+        setMessage('Staff accounts are removed by the site owner in Supabase.');
+        return;
+      }
       await removeAllCustomerFiles(token, user.id);
       await asCustomer('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       keepCustomerSession(null);

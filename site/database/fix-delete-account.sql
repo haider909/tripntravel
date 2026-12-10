@@ -7,11 +7,14 @@ create policy "delete own docs" on storage.objects
 
 create or replace function public.delete_my_account()
 returns void language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid();
+declare uid uuid := auth.uid(); v_email text;
 begin
   if uid is null then raise exception 'not signed in'; end if;
   if public.is_admin() then raise exception 'Staff accounts are removed in Supabase'; end if;
+  select lower(email) into v_email from auth.users where id = uid;
   delete from documents where user_id = uid;
   delete from bookings where user_id = uid;
+  -- Requests (refunds etc.) the person sent with this email.
+  if v_email is not null then delete from quote_requests where lower(email) = v_email; end if;
   delete from auth.users where id = uid;
 end $$;

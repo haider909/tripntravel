@@ -35,6 +35,14 @@ export function StaffBookingCard({
 }) {
   const [status, setStatus] = useState(booking.status);
   const [priceStr, setPriceStr] = useState(withCommas(booking.amount));
+  // When the saved booking changes (a ticket was published, the customer picked an option),
+  // show the new status and price so Save cannot write the old ones back.
+  const [savedFrom, setSavedFrom] = useState({ status: booking.status, amount: booking.amount });
+  if (savedFrom.status !== booking.status || savedFrom.amount !== booking.amount) {
+    setSavedFrom({ status: booking.status, amount: booking.amount });
+    setStatus(booking.status);
+    setPriceStr(withCommas(booking.amount));
+  }
   const [optionRows, setOptionRows] = useState(() =>
     [0, 1, 2].map((i) => ({
       text: offer?.options?.[i]?.text || '',

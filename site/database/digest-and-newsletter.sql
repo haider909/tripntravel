@@ -134,7 +134,8 @@ end $$;
 create or replace function public.unsubscribe_newsletter(p_token uuid)
 returns boolean language plpgsql security definer set search_path = public as $$
 begin
-  update newsletter_subscribers set active = false where token = p_token;
+  -- Unconfirm too, so nobody can put this address back on the list without a new confirmation.
+  update newsletter_subscribers set active = false, confirmed = false where token = p_token;
   return found;
 end $$;
 

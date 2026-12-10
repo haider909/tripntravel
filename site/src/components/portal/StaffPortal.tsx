@@ -1327,6 +1327,7 @@ export function StaffPortal() {
                         </div>
                         {openedWorkData.booking ? (
                           <StaffBookingCard
+                            key={openedWorkData.booking.id}
                             booking={openedWorkData.booking}
                             offer={openedWorkData.offer || null}
                             offersReady={openedWorkData.offersReady}
@@ -1334,7 +1335,7 @@ export function StaffPortal() {
                             tools={tools}
                           />
                         ) : openedWorkData.enquiry ? (
-                          <RequestCard row={openedWorkData.enquiry} tools={tools} />
+                          <RequestCard key={openedWorkData.enquiry.id} row={openedWorkData.enquiry} tools={tools} />
                         ) : (
                           <p className="empty">No booking or request has this reference.</p>
                         )}

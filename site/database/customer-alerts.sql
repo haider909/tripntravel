@@ -35,8 +35,12 @@ begin
     when 'confirmed' then
       v_subject := 'Booking confirmed ' || p_ref; v_head := 'Your booking is confirmed';
       v_msg := case when p_link is null
-        then 'Everything is booked. Your e-ticket or documents are ready to download in My account.'
+        then 'Everything is booked. We will email you again as soon as your e-ticket is ready. It will also appear in My account.'
         else 'Everything is booked. Your e-ticket is ready. Open it to download or print it. The link works for 7 days, and you can always download it again in My account.' end;
+      if p_link is not null then v_btn := 'View your e-ticket'; v_url := p_link; end if;
+    when 'ticket_ready' then
+      v_subject := 'Your e-ticket is ready ' || p_ref; v_head := 'Your e-ticket is ready';
+      v_msg := 'Open it to download or print it. The link works for 7 days, and you can always download it again in My account.';
       if p_link is not null then v_btn := 'View your e-ticket'; v_url := p_link; end if;
     when 'cancelled' then
       v_subject := 'Booking cancelled ' || p_ref; v_head := 'Your booking was cancelled';
@@ -80,18 +84,23 @@ revoke all on function public.email_customer(text, text, text, text, text) from 
 -- Bookings: received, confirmed, cancelled, receipt, flight notices.
 create or replace function public.trg_booking_customer_mail()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare v_to text;
+declare v_to text; v_link text;
 begin
   select email into v_to from auth.users where id = new.user_id;
+  v_link := coalesce(new.details -> 'ticket_link' ->> 'page', new.details -> 'ticket_link' ->> 'url');
   if tg_op = 'INSERT' then
     perform public.email_customer(v_to, 'received', new.ref);
   else
     if new.status is distinct from old.status then
       if new.status = 'payment_review' then perform public.email_customer(v_to, 'payment_received', new.ref);
       elsif new.status = 'confirmed' then
-        perform public.email_customer(v_to, 'confirmed', new.ref, null, coalesce(new.details -> 'ticket_link' ->> 'page', new.details -> 'ticket_link' ->> 'url'));
+        perform public.email_customer(v_to, 'confirmed', new.ref, null, v_link);
       elsif new.status = 'cancelled' then perform public.email_customer(v_to, 'cancelled', new.ref);
       end if;
+    -- Ticket added or replaced after the booking was already confirmed.
+    elsif new.status = 'confirmed' and v_link is not null
+      and (new.details -> 'ticket_link') is distinct from (old.details -> 'ticket_link') then
+      perform public.email_customer(v_to, 'ticket_ready', new.ref, null, v_link);
     end if;
     if (new.details -> 'notice') is not null and (new.details -> 'notice') is distinct from (old.details -> 'notice') then
       perform public.email_customer(v_to, new.details -> 'notice' ->> 'kind', new.ref, new.details -> 'notice' ->> 'message');

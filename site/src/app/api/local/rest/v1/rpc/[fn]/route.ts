@@ -125,6 +125,10 @@ export async function POST(
     return NextResponse.json(null);
   }
 
+  if (fn === 'is_admin') {
+    return NextResponse.json(auth.isAdmin);
+  }
+
   if (fn === 'delete_my_account') {
     if (auth.isAdmin) {
       return NextResponse.json(

@@ -34,7 +34,11 @@ export function ETicketBuilder({
 
   const check = (): string => {
     if (!data.pnr.trim()) return 'Enter the airline booking code (PNR).';
-    if (!data.passengers.some((p) => p.trim())) return 'Add at least one passenger.';
+    const names = data.passengers.filter((p) => p.trim()).length;
+    if (!names) return 'Add at least one passenger.';
+    // The ticket has room for 6 passengers and 2 flights; more would be cut off without warning.
+    if (names > 6) return 'One ticket fits up to 6 passengers. Make a second ticket for the others.';
+    if (data.segments.length > 2) return 'One ticket fits up to 2 flights. Make a second ticket for the others.';
     for (const s of data.segments) {
       if (!s.from.trim() || !s.to.trim() || !s.airline.trim() || !s.flightNo.trim() || !s.departs.trim()) {
         return `Fill in the route, airline, flight number and departure time for the ${s.label.toLowerCase()} flight.`;

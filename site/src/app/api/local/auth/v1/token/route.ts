@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
         { status: 401 },
       );
     }
-    return NextResponse.json(issueSessionTokens(user));
+    // Keep the same session id, so signing out still ends this session after a refresh.
+    return NextResponse.json(issueSessionTokens(user, payload.sid));
   }
 
   const email = String(body.email || '').trim().toLowerCase();

@@ -387,7 +387,10 @@ export function ticketFromBooking(
   const L = lines || [];
   const segments: TicketSegment[] = [];
   for (const line of L) {
-    const m = /^(Outward|Return): (.+?) → (.+?), (.+)$/.exec(line);
+    // The date looks like "Thu, 10 Dec 2026"; place names can contain commas too ("Dubai, UAE (DXB)").
+    const m =
+      /^(Outward|Return): (.+?) → (.+), ([A-Z][a-z]{2}, \d{1,2} [A-Z][a-z]{2,8} \d{4})$/.exec(line) ||
+      /^(Outward|Return): (.+?) → (.+), (.+)$/.exec(line);
     if (m) {
       segments.push({
         label: m[1],

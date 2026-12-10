@@ -7,7 +7,11 @@ interface TokenPayload {
   email: string;
   kind: 'access' | 'refresh';
   exp: number;
+  /** One id per sign-in, shared by its access and refresh tokens, so signing out can end it. */
+  sid?: string;
 }
+
+const REFRESH_TTL = 60 * 60 * 24 * 30;
 
 export interface AuthContext {
   id: string;
@@ -40,11 +44,14 @@ function unbase64Url(input: string): Buffer {
   return Buffer.from(input.replace(/-/g, '+').replace(/_/g, '/') + pad, 'base64');
 }
 
-export function issueSessionTokens(user: {
-  id: string;
-  email: string;
-  user_metadata?: string;
-}) {
+export function issueSessionTokens(
+  user: {
+    id: string;
+    email: string;
+    user_metadata?: string;
+  },
+  sid: string = crypto.randomUUID(),
+) {
   const now = Math.floor(Date.now() / 1000);
   const sign = (kind: 'access' | 'refresh', ttl: number) => {
     const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
@@ -54,6 +61,7 @@ export function issueSessionTokens(user: {
         email: user.email,
         kind,
         exp: now + ttl,
+        sid,
       } satisfies TokenPayload),
     );
     const sig = base64Url(
@@ -71,7 +79,7 @@ export function issueSessionTokens(user: {
 
   return {
     access_token: sign('access', 60 * 60 * 24),
-    refresh_token: sign('refresh', 60 * 60 * 24 * 30),
+    refresh_token: sign('refresh', REFRESH_TTL),
     user: {
       id: user.id,
       email: user.email,
@@ -96,10 +104,34 @@ export function verifyJwt(token: string, expectedKind: 'access' | 'refresh'): To
     const parsed = JSON.parse(unbase64Url(payload).toString('utf8')) as TokenPayload;
     if (parsed.kind !== expectedKind) return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
+    if (parsed.sid && isSessionEnded(parsed.sid)) return null;
     return parsed;
   } catch {
     return null;
   }
+}
+
+function endedSessions() {
+  const db = getLocalDb();
+  db.exec('CREATE TABLE IF NOT EXISTS ended_sessions (sid TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+  return db;
+}
+
+function isSessionEnded(sid: string): boolean {
+  return Boolean(endedSessions().prepare('SELECT 1 FROM ended_sessions WHERE sid = ?').get(sid));
+}
+
+/** Signs out one session: its access and refresh tokens stop working. */
+export function endSession(token: string): void {
+  const payload = verifyJwt(token, 'access');
+  if (!payload?.sid) return;
+  const now = Math.floor(Date.now() / 1000);
+  const db = endedSessions();
+  db.prepare('DELETE FROM ended_sessions WHERE expires < ?').run(now);
+  db.prepare('INSERT OR IGNORE INTO ended_sessions (sid, expires) VALUES (?, ?)').run(
+    payload.sid,
+    now + REFRESH_TTL,
+  );
 }
 
 export function getAuthFromRequest(req: NextRequest): AuthContext | null {

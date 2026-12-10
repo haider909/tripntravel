@@ -80,7 +80,8 @@ export function requestLink(message: string): string {
 }
 
 export function todayIso(): string {
-  return new Date().toLocaleDateString('en-CA');
+  // Pakistan date, also on a server that runs in UTC.
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 }
 
 export function formatShortDate(d: string): string {
