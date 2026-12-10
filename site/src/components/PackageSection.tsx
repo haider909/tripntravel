@@ -138,8 +138,10 @@ export function PackageSection({
   }, [mode, selectedType, typeCounts]);
 
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [showFilters, setShowFilters] = useState(false);
   const months = useMemo(() => departureMonths(baseList, today), [baseList, today]);
-  const filtering = Boolean(filters.price || filters.month || filters.length);
+  const filterCount = [filters.price, filters.month, filters.length].filter(Boolean).length;
+  const filtering = filterCount > 0;
 
   const hasDepartures = useMemo(
     () => baseList.some((p) => Boolean(p.departures?.length)),
@@ -311,6 +313,16 @@ export function PackageSection({
                 <option value="high">Price: high to low</option>
               </select>
             </label>
+            <button
+              type="button"
+              className="chip filter-toggle"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              Filters{filterCount ? ` (${filterCount})` : ''}
+            </button>
+            {showFilters ? (
+              <>
             <label>
               Price
               <select value={filters.price} onChange={(e) => setFilters({ ...filters, price: e.target.value })}>
@@ -342,6 +354,8 @@ export function PackageSection({
                 <option value="long">More than 10 days</option>
               </select>
             </label>
+              </>
+            ) : null}
             {filtering ? (
               <button type="button" className="chip" onClick={() => setFilters(NO_FILTERS)}>
                 Clear filters
