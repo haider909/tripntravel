@@ -1100,3 +1100,6 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .hero:has(.quote){overflow:visible;z-index:5}
 /* A short airport list: about four rows, then scroll. */
 .places{max-height:168px}
+/* Three airports at a time. */
+.places{max-height:130px}
+@media (pointer:coarse){.places{max-height:142px}}
