@@ -61,13 +61,8 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
               <Stars rating={r.rating} />
               <blockquote>{r.body}</blockquote>
               <figcaption>
-                <span className="review-face" aria-hidden="true">
-                  {r.name.trim().charAt(0).toUpperCase()}
-                </span>
-                <span>
-                  <b>{r.name}</b>
-                  {!productTitle && r.product_title ? <small>{r.product_title}</small> : null}
-                </span>
+                <b>{r.name}</b>
+                {!productTitle && r.product_title ? ` · ${r.product_title}` : ''}
               </figcaption>
             </figure>
           ))}

@@ -63,8 +63,6 @@ export default async function HomePage() {
         initialToday={today}
       />
 
-      <ReviewsSection />
-
       <AirlineStrip />
 
       <section className="sec feature why">
@@ -92,6 +90,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <ReviewsSection />
 
       <section className="sec feature services">
         <div className="wrap">
