@@ -166,28 +166,36 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   text(ctx, 'PASSENGERS', 60, y, 22, MUTED, 'bold', 'left', '4px');
   y += 20;
   const pax = data.passengers.slice(0, 6);
+  // With two flights, more than two names go in two columns so nothing runs under the footer.
+  const cols = pax.length > 2 && data.segments.length > 1 ? 2 : 1;
   const stride = pax.length > 3 ? 62 : 68;
   const rowH = stride - 10;
+  const colW = cols === 2 ? 554 : 1120;
   pax.forEach((name, i) => {
-    rr(ctx, 60, y, 1120, rowH, 14);
-    ctx.fillStyle = i % 2 ? '#FFFFFF' : SAND;
+    const x = 60 + (i % cols) * (colW + 12);
+    rr(ctx, x, y, colW, rowH, 14);
+    ctx.fillStyle = Math.floor(i / cols) % 2 ? '#FFFFFF' : SAND;
     ctx.fill();
     ctx.strokeStyle = LINE;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = YELLOW;
     ctx.beginPath();
-    ctx.arc(104, y + rowH / 2, 20, 0, Math.PI * 2);
+    ctx.arc(x + 44, y + rowH / 2, 20, 0, Math.PI * 2);
     ctx.fill();
-    text(ctx, String(i + 1), 104, y + rowH / 2 + 8, 22, INK, 'bold', 'center');
-    ctx.font = `bold 32px ${FONT}`;
-    text(ctx, fit(ctx, name.toUpperCase(), 720), 148, y + rowH / 2 + 11, 32, INK, 'bold', 'left', '1px');
-    text(ctx, (data.cabin || 'Economy').toUpperCase(), 1148, y + rowH / 2 + 8, 22, MUTED, 'bold', 'right', '2px');
-    y += stride;
+    text(ctx, String(i + 1), x + 44, y + rowH / 2 + 8, 22, INK, 'bold', 'center');
+    const size = cols === 2 ? 26 : 32;
+    ctx.font = `bold ${size}px ${FONT}`;
+    text(ctx, fit(ctx, name.toUpperCase(), cols === 2 ? 440 : 720), x + 88, y + rowH / 2 + 10, size, INK, 'bold', 'left', '1px');
+    if (cols === 1) {
+      text(ctx, (data.cabin || 'Economy').toUpperCase(), 1148, y + rowH / 2 + 8, 22, MUTED, 'bold', 'right', '2px');
+    }
+    if (i % cols === cols - 1 || i === pax.length - 1) y += stride;
   });
 
   // Flights, drawn like boarding passes
-  y += 26;
+  const gap = cols === 2 && pax.length > 4 ? 12 : 24;
+  y += gap;
   const segs = data.segments.slice(0, 2);
   const cardH = segs.length > 1 ? 360 : 430;
   segs.forEach((seg) => {
@@ -277,7 +285,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
       ctx.font = `bold 34px ${FONT}`;
       text(ctx, fit(ctx, v, 236), cx, perfY + 84, 34, INK, 'bold');
     });
-    y += cardH + 24;
+    y += cardH + gap;
   });
 
   // Baggage + notes
@@ -292,7 +300,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   };
   info('BAGGAGE', data.baggage || 'As per airline rules', 60, 30, 'bold');
   info('NOTES', data.notes || '-', 635, 26, 'normal');
-  y = infoY + 100 + 24;
+  y = infoY + 100 + gap;
 
   // Travel tips
   rr(ctx, 60, y, 1120, 100, 16);

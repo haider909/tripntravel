@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, getLocalDb } from '@/lib/local-db';
+import { todayIso } from '@/lib/site';
 
 const ALLOWED_TABLES = new Set([
   'products',
@@ -282,11 +283,21 @@ export async function POST(
     const buys = !auth.isAdmin && !['flight', 'hotel', 'custom'].includes(String(body.product_type || 'custom'));
     if (buys) {
       const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
-      const product = db.prepare('SELECT price FROM products WHERE id = ? AND active = 1').get(productId) as
-        | { price: number }
-        | undefined;
+      const product = db
+        .prepare('SELECT price, type, departures FROM products WHERE id = ? AND active = 1')
+        .get(productId) as { price: number; type: string; departures: string | null } | undefined;
       if (!product) {
         return NextResponse.json({ message: 'Package not available' }, { status: 400 });
+      }
+      const departures = JSON.parse(product.departures || '[]') as string[];
+      const date = String(body.travel_date || '');
+      if (departures.length && (!departures.includes(date) || date < todayIso())) {
+        return NextResponse.json({ message: 'That departure date is not available' }, { status: 400 });
+      }
+      // The online price is for a sharing room only.
+      const details = body.details as { lines?: unknown };
+      if (product.type === 'umrah' && Array.isArray(details.lines)) {
+        details.lines = [...details.lines.filter((l) => !String(l).startsWith('Room:')), 'Room: Sharing'];
       }
       amount = product.price * Math.max(Number(body.travellers) || 1, 1);
       status = 'pending_payment';

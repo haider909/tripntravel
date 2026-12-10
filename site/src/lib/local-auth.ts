@@ -7,6 +7,8 @@ interface TokenPayload {
   email: string;
   kind: 'access' | 'refresh';
   exp: number;
+  /** When it was issued, in milliseconds. Used to end older sign-ins after a password change. */
+  iat?: number;
   /** One id per sign-in, shared by its access and refresh tokens, so signing out can end it. */
   sid?: string;
 }
@@ -61,6 +63,7 @@ export function issueSessionTokens(
         email: user.email,
         kind,
         exp: now + ttl,
+        iat: Date.now(),
         sid,
       } satisfies TokenPayload),
     );
@@ -88,7 +91,11 @@ export function issueSessionTokens(
   };
 }
 
-export function verifyJwt(token: string, expectedKind: 'access' | 'refresh'): TokenPayload | null {
+export function verifyJwt(
+  token: string,
+  expectedKind: 'access' | 'refresh',
+  allowExpired = false,
+): TokenPayload | null {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, payload, sig] = parts;
@@ -103,8 +110,9 @@ export function verifyJwt(token: string, expectedKind: 'access' | 'refresh'): To
   try {
     const parsed = JSON.parse(unbase64Url(payload).toString('utf8')) as TokenPayload;
     if (parsed.kind !== expectedKind) return null;
-    if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!allowExpired && parsed.exp < Math.floor(Date.now() / 1000)) return null;
     if (parsed.sid && isSessionEnded(parsed.sid)) return null;
+    if (isFromBeforePasswordChange(parsed)) return null;
     return parsed;
   } catch {
     return null;
@@ -121,9 +129,31 @@ function isSessionEnded(sid: string): boolean {
   return Boolean(endedSessions().prepare('SELECT 1 FROM ended_sessions WHERE sid = ?').get(sid));
 }
 
+function passwordChanges() {
+  const db = getLocalDb();
+  db.exec('CREATE TABLE IF NOT EXISTS password_changes (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, keep_sid TEXT)');
+  return db;
+}
+
+function isFromBeforePasswordChange(token: TokenPayload): boolean {
+  const row = passwordChanges()
+    .prepare('SELECT at, keep_sid FROM password_changes WHERE user_id = ?')
+    .get(token.sub) as { at: number; keep_sid: string | null } | undefined;
+  return Boolean(row && token.sid !== row.keep_sid && (token.iat || 0) <= row.at);
+}
+
+/** After a password change, every other sign-in stops working. */
+export function endOtherSessions(userId: string, currentToken: string): void {
+  const keep = verifyJwt(currentToken, 'access')?.sid || null;
+  passwordChanges()
+    .prepare('INSERT OR REPLACE INTO password_changes (user_id, at, keep_sid) VALUES (?, ?, ?)')
+    .run(userId, Date.now(), keep);
+}
+
 /** Signs out one session: its access and refresh tokens stop working. */
 export function endSession(token: string): void {
-  const payload = verifyJwt(token, 'access');
+  // An expired token can still sign out, otherwise its refresh token would live on.
+  const payload = verifyJwt(token, 'access', true);
   if (!payload?.sid) return;
   const now = Math.floor(Date.now() / 1000);
   const db = endedSessions();

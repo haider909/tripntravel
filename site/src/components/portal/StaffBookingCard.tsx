@@ -69,6 +69,15 @@ export function StaffBookingCard({
   const updateBooking = (fields: Record<string, unknown>) =>
     tools.change(`bookings?id=eq.${booking.id}`, 'PATCH', fields);
 
+  // Details can change while this card is open (a card payment adds a line), so read them again
+  // before saving.
+  const latestDetails = async () => {
+    const rows = await tools.db<Array<{ details: Record<string, unknown> | null }>>(
+      `bookings?select=details&id=eq.${booking.id}`,
+    );
+    return rows[0]?.details || {};
+  };
+
   // Stores the ticket, makes a 7 day download link for the email, and confirms the booking.
   const publishTicket = async (file: Blob, ext: string, image?: Blob) => {
     const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
@@ -85,12 +94,13 @@ export function StaffBookingCard({
     const page = link
       ? `${SITE.url}/ticket/?ref=${encodeURIComponent(booking.ref)}&p=${encodeURIComponent(link)}${imageLink ? `&i=${encodeURIComponent(imageLink)}` : ''}`
       : '';
+    const details = await latestDetails();
     await updateBooking({
       status: 'confirmed',
       ...(link
         ? {
             details: {
-              ...(booking.details || {}),
+              ...details,
               ticket_link: {
                 url: link,
                 ...(page ? { page } : {}),
@@ -347,9 +357,10 @@ export function StaffBookingCard({
             onClick={() =>
               runBtn('notice', async () => {
                 if (noticeText.trim().length < 5) throw new Error('Write a short message for the customer.');
+                const details = await latestDetails();
                 await updateBooking({
                   details: {
-                    ...(booking.details || {}),
+                    ...details,
                     notice: { kind: noticeKind, message: noticeText.trim(), at: new Date().toISOString() },
                   },
                 });

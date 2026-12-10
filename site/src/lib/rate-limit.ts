@@ -38,6 +38,7 @@ export function resetRateLimit(key: string): void {
 /** Best guess at the caller's address. Behind a proxy this relies on it setting x-forwarded-for. */
 export function clientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim() || 'unknown';
+  // The last entry is the one our own proxy added. Earlier ones can be typed in by the caller.
+  if (forwarded) return forwarded.split(',').pop()?.trim() || 'unknown';
   return req.headers.get('x-real-ip') || 'local';
 }

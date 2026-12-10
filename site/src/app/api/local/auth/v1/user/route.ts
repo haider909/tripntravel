@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthFromRequest } from '@/lib/local-auth';
+import { endOtherSessions, getAuthFromRequest } from '@/lib/local-auth';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
 
 export async function GET(req: NextRequest) {
@@ -38,6 +38,7 @@ export async function PUT(req: NextRequest) {
     hashPassword(password),
     auth.id,
   );
+  endOtherSessions(auth.id, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
   return NextResponse.json({
     id: auth.id,
     email: auth.email,

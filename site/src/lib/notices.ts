@@ -28,6 +28,19 @@ export const NOTICES: Record<string, NoticeInfo> = {
     ],
     cta: 'account',
   },
+  order_placed: {
+    tone: 'good',
+    icon: 'check',
+    eyebrow: 'Order received',
+    title: 'We have your order',
+    text: 'Thank you. Open My account to see how to pay.',
+    steps: [
+      'Open My account and read the payment details.',
+      'Pay, then upload your receipt (card payments are recorded for you).',
+      'We check the payment and confirm your booking.',
+    ],
+    cta: 'account',
+  },
   price_ready: {
     tone: 'info',
     icon: 'tag',

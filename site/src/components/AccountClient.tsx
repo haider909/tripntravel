@@ -14,6 +14,7 @@ import {
   type AuthTokenResponse,
 } from '@/lib/auth';
 import { removeAllCustomerFiles } from '@/lib/files';
+import { todayIso } from '@/lib/site';
 import {
   detailsFrom,
   memberSince,
@@ -168,7 +169,7 @@ export function AccountClient() {
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const accessToken = hash.get('access_token');
       if (accessToken || hash.get('error_description')) {
-        window.history.replaceState(null, '', window.location.pathname);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
       if (hash.get('error_description')) return { view: 'link_failed' };
       if (!accessToken) return {};
@@ -272,6 +273,19 @@ export function AccountClient() {
         setMessage('Staff accounts are removed by the site owner in Supabase.');
         return;
       }
+      // The same rule the database applies, checked first so no files are removed for nothing.
+      const mine = await asCustomer<Array<{ status: string; travel_date: string | null }>>(
+        `/rest/v1/bookings?select=status,travel_date&user_id=eq.${user.id}`,
+      );
+      const busyBooking = mine.some(
+        (b) =>
+          b.status === 'payment_review' ||
+          (b.status === 'confirmed' && Boolean(b.travel_date) && String(b.travel_date) >= todayIso()),
+      );
+      if (busyBooking) {
+        setMessage('You have a booking in progress, so the account cannot be deleted yet. Please message us.');
+        return;
+      }
       await removeAllCustomerFiles(token, user.id);
       await asCustomer('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       keepCustomerSession(null);
@@ -284,7 +298,7 @@ export function AccountClient() {
 
   const hereUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/account/`
+      ? `${window.location.origin}/account/${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ''}`
       : 'https://tripntravel.pk/account/';
 
   if (view === 'check_email_signup') {

@@ -108,14 +108,19 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     }
   }, [draft]);
 
-  const loadSales = useCallback(
-    () =>
-      tools
-        .db<Sale[]>('pos_sales?select=*&order=created_at.desc&limit=1000')
-        .then(setSales)
-        .catch(() => setSales(null)),
-    [tools],
-  );
+  // Totals need every sale, so they are read in pages of 1000.
+  const loadSales = useCallback(() => {
+    const readFrom = async (all: Sale[]): Promise<Sale[]> => {
+      const rows = await tools.db<Sale[]>(`pos_sales?select=*&order=created_at.desc&limit=1000&offset=${all.length}`);
+      // Stop if a backend ignores the offset and sends the same page again.
+      if (all.length && rows[0]?.id === all[0].id) return all;
+      const next = all.concat(rows);
+      return rows.length < 1000 || next.length >= 50000 ? next : readFrom(next);
+    };
+    return readFrom([])
+      .then(setSales)
+      .catch(() => setSales(null));
+  }, [tools]);
 
   useEffect(() => {
     tools

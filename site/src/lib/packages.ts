@@ -82,7 +82,8 @@ export function matchesFilters(p: PackageRecord, f: PackageFilters, today: strin
  * "ask us" details need a quote first, and so does a package whose dates have all passed.
  */
 export function canBuy(p: PackageRecord, today: string): boolean {
-  if (!(p.price > 0)) return false;
+  // Hotel prices depend on dates and rooms, and the database always quotes them first.
+  if (p.type === 'hotel' || !(p.price > 0)) return false;
   if ((p.highlights || []).some((h) => /not per person|for \d+ adults|^minimum \d|ask us whether/i.test(h))) return false;
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }
