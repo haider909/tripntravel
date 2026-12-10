@@ -101,3 +101,29 @@ end $mig$;
 -- After tripntravel.pk is verified in Resend, set who the emails come from:
 -- insert into public.mail_settings values ('mail_from', 'TripnTravel <info@tripntravel.pk>')
 --   on conflict (key) do update set value = excluded.value;
+
+-- Staff alerts (new booking, request, payment receipt) also go through Resend.
+-- This replaces the Krosyn call in email-alerts.sql; its triggers stay as they are.
+create or replace function public.notify_staff()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare v_to text; v_ref text := coalesce(new.ref, 'no reference');
+begin
+  begin
+    for v_to in select trim(a) from mail_settings m, unnest(string_to_array(m.value, ',')) a
+        where m.key = 'staff_alert_to' loop
+      perform public.send_mail(v_to, 'TripnTravel: ' || tg_argv[0] || ' ' || v_ref, tg_argv[0] || ' received',
+        'Please open the staff portal to see the details and reply to the customer.',
+        'Open the staff portal', 'https://tripntravel.pk/admin/', v_ref, false,
+        'Staff alert from tripntravel.pk.');
+    end loop;
+  exception when others then
+    null; -- an alert problem must never stop a customer's request
+  end;
+  return new;
+end $$;
+
+revoke all on function public.notify_staff() from public, anon, authenticated;
+
+-- Who gets staff alerts (several addresses can be separated by commas):
+-- insert into public.mail_settings values ('staff_alert_to', 'staff@example.com')
+--   on conflict (key) do update set value = excluded.value;
