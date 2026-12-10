@@ -1123,14 +1123,15 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .reviews h2{text-align:center;font-size:24px;margin:0 0 18px}
 .reviews h2::after{content:"";display:block;width:44px;height:3px;margin:8px auto 0;border-radius:4px;background:var(--y)}
 .review-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.review-card{display:flex;flex-direction:column;flex:0 1 calc((100% - 28px)/3);min-width:260px;margin:0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.review-card .stars{font-size:15px}
-.review-card blockquote{flex:1;margin:6px 0 10px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.review-card figcaption{font-size:13px;color:var(--muted)}
-.review-card figcaption b{color:var(--text)}
 @media (max-width:640px){
 .review-grid{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.review-card{flex:0 0 82%;min-width:0;scroll-snap-align:center}
 }
-.review-card figcaption{display:flex;align-items:center;gap:10px}
+.review-card{display:flex;align-items:flex-start;gap:10px;flex:0 1 calc((100% - 28px)/3);min-width:260px;margin:0}
 .review-face{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--y);color:#161616;font-weight:700;font-size:16px}
+.review-comment{flex:1;min-width:0}
+.review-bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:10px 14px}
+.review-bubble figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;font-size:14px;color:var(--text)}
+.review-bubble .stars{font-size:14px;letter-spacing:1px}
+.review-bubble blockquote{margin:4px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.review-meta{margin:4px 0 0 14px;font-size:12px;color:var(--muted);text-align:left}
+@media (max-width:640px){.review-card{flex:0 0 86%;min-width:0;scroll-snap-align:center}}

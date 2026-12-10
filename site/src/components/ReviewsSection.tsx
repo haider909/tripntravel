@@ -60,21 +60,31 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
         <div className="review-grid">
           {reviews.map((r) => (
             <figure className="review-card" key={r.id}>
-              <Stars rating={r.rating} />
-              <blockquote>{r.body}</blockquote>
-              <figcaption>
-                {!r.show_photo ? null : r.photo ? (
-                  <img className="review-face" src={r.photo} alt="" width={40} height={40} />
-                ) : (
-                  <span className="review-face" aria-hidden="true">
-                    {r.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <span>
-                  <b>{r.name}</b>
-                  {!productTitle && r.product_title ? ` · ${r.product_title}` : ''}
+              {!r.show_photo ? null : r.photo ? (
+                <img className="review-face" src={r.photo} alt="" width={40} height={40} />
+              ) : (
+                <span className="review-face" aria-hidden="true">
+                  {r.name.trim().charAt(0).toUpperCase()}
                 </span>
-              </figcaption>
+              )}
+              <div className="review-comment">
+                <div className="review-bubble">
+                  <figcaption>
+                    <b>{r.name}</b>
+                    <Stars rating={r.rating} />
+                  </figcaption>
+                  <blockquote>{r.body}</blockquote>
+                </div>
+                <p className="review-meta">
+                  {!productTitle && r.product_title ? `${r.product_title} · ` : ''}
+                  {new Date(r.created_at).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    timeZone: 'Asia/Karachi',
+                  })}
+                </p>
+              </div>
             </figure>
           ))}
         </div>
