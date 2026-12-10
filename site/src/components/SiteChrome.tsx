@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
-import { getCustomerSession } from '@/lib/auth';
+import { asCustomer, getCustomerSession, getStaffSession } from '@/lib/auth';
 import { trackEvent } from '@/lib/supabase';
 import {
   FacebookBadge,
@@ -219,6 +219,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [staffUser, setStaffUser] = useState(false);
 
   const headRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -247,7 +248,17 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const syncAuth = () => setSignedIn(Boolean(getCustomerSession()));
+    const syncAuth = () => {
+      const customer = getCustomerSession();
+      setSignedIn(Boolean(customer));
+      // The portal link is only for staff. It is a shortcut: the portal checks access itself.
+      setStaffUser(Boolean(getStaffSession()));
+      if (customer && !getStaffSession()) {
+        asCustomer<boolean>('/rest/v1/rpc/is_admin', { method: 'POST', body: {} })
+          .then((admin) => setStaffUser(admin === true))
+          .catch(() => {});
+      }
+    };
     syncAuth();
     window.addEventListener('storage', syncAuth);
     window.addEventListener('tt-auth', syncAuth);
@@ -400,6 +411,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     <Link href="/refund/" rel="nofollow">
                       Request a refund
                     </Link>
+                    {staffUser ? (
+                      <Link href="/admin/" rel="nofollow" className="narrow-only">
+                        Staff portal
+                      </Link>
+                    ) : null}
                     <Link href="/account/?register" rel="nofollow" className="narrow-only">
                       Register
                     </Link>
@@ -413,6 +429,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               <div className="cta">
                 <LangToggle canTranslate={showLangToggle} />
                 <ThemeToggle />
+                {staffUser ? (
+                  <Link className="account-link staff-link" href="/admin/" rel="nofollow">
+                    Staff portal
+                  </Link>
+                ) : null}
                 <Link className="account-link" href="/account/" rel="nofollow">
                   <NavIcon name="account" />
                   <span data-account="">{signedIn ? 'My account' : 'Sign in'}</span>
