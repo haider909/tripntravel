@@ -1086,3 +1086,13 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pay-badges img[src*="visa"]{height:18px}
 .pay-badges img[src*="mastercard"]{height:30px}
 .pay-badges img[src*="bank"]{height:22px}
+/* No boxes behind the logos. On dark backgrounds the white-lettered versions show instead. */
+.pay-badges{gap:20px;align-items:center}
+.pay-badges li{padding:0;border:0;background:transparent;color:inherit}
+.pay-badges img.on-dark{display:none}
+.foot .pay-badges img.on-light,:root[data-theme=dark] .pay-badges img.on-light{display:none}
+.foot .pay-badges img.on-dark,:root[data-theme=dark] .pay-badges img.on-dark{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pay-badges img.on-light{display:none}:root:not([data-theme=light]) .pay-badges img.on-dark{display:block}}
+/* Raast green and the bank blue are dim on dark, so lift them. */
+.foot .pay-badges img[src*="raast"],.foot .pay-badges img[src*="bank"],:root[data-theme=dark] .pay-badges img[src*="raast"],:root[data-theme=dark] .pay-badges img[src*="bank"]{filter:brightness(1.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pay-badges img[src*="raast"],:root:not([data-theme=light]) .pay-badges img[src*="bank"]{filter:brightness(1.9)}}
