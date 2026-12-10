@@ -46,3 +46,6 @@ begin
         perform public.email_customer(v_to, 'review_request', new.ref);$a$);
   end if;
 end $do$;
+
+-- Staff only publish or hide a review; they cannot change what the customer wrote.
+revoke update (name, rating, body, photo) on public.reviews from authenticated;

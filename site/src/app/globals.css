@@ -1119,9 +1119,6 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
   select option::checkmark{display:none}
   select option:checked,select option:hover,select option:focus-visible{background:var(--y);color:#161616;outline:0}
 }
-.review-edit{display:grid;gap:10px}
-.review-edit label{display:grid;gap:4px;font-weight:600}
-.review-edit input,.review-edit select,.review-edit textarea{width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
 .sec.reviews{padding-top:36px;padding-bottom:36px}
 .reviews h2{text-align:center;font-size:24px;margin:0 0 18px}
 .reviews h2::after{content:"";display:block;width:44px;height:3px;margin:8px auto 0;border-radius:4px;background:var(--y)}
