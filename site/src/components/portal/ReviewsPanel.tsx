@@ -28,6 +28,24 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
+  const [editing, setEditing] = useState<Row | null>(null);
+
+  const saveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const { id, rating } = editing;
+    const name = editing.name.trim();
+    const body = editing.body.trim();
+    void tools.run(async () => {
+      if (!name) throw new Error('Enter the customer name.');
+      if (body.length < 10 || body.length > 600) throw new Error('The review must be 10 to 600 characters.');
+      await tools.change(`reviews?id=eq.${id}`, 'PATCH', { name, rating, body });
+      setEditing(null);
+      await load();
+      tools.saved('Review saved.');
+    });
+  };
+
   const setApproved = (r: Row, approved: boolean) =>
     void tools.run(async () => {
       await tools.change(`reviews?id=eq.${r.id}`, 'PATCH', { approved });
@@ -56,7 +74,44 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
       ) : !rows.length ? (
         <p className="note">No reviews yet. Customers can write one after their booking is confirmed.</p>
       ) : (
-        rows.map((r) => (
+        rows.map((r) =>
+          editing?.id === r.id ? (
+            <form className="review-row review-edit" key={r.id} onSubmit={saveEdit}>
+              <label>
+                Customer name
+                <input value={editing.name} maxLength={40} required onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              </label>
+              <label>
+                Stars
+                <select value={editing.rating} onChange={(e) => setEditing({ ...editing, rating: Number(e.target.value) })}>
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Review
+                <textarea
+                  value={editing.body}
+                  rows={4}
+                  minLength={10}
+                  maxLength={600}
+                  required
+                  onChange={(e) => setEditing({ ...editing, body: e.target.value })}
+                />
+              </label>
+              <div className="actions">
+                <button type="submit" className="btn">
+                  Save
+                </button>
+                <button type="button" className="btn ghost" onClick={() => setEditing(null)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
           <div className="review-row" key={r.id}>
             <p>
               <b>{r.name}</b> · {r.rating}/5 · {r.product_title}
@@ -67,12 +122,16 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
               <button type="button" className={r.approved ? 'btn ghost' : 'btn'} onClick={() => setApproved(r, !r.approved)}>
                 {r.approved ? 'Hide' : 'Publish'}
               </button>
+              <button type="button" className="btn ghost" onClick={() => setEditing({ ...r })}>
+                Edit
+              </button>
               <button type="button" className="btn ghost" onClick={() => remove(r)}>
                 Delete
               </button>
             </div>
           </div>
-        ))
+          ),
+        )
       )}
     </details>
   );

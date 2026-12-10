@@ -50,3 +50,6 @@ end $$;
 
 revoke all on function public.submit_review(uuid, int, text) from public, anon;
 grant execute on function public.submit_review(uuid, int, text) to authenticated;
+
+-- Staff can correct a review (name, stars, text).
+grant update (name, rating, body) on public.reviews to authenticated;
