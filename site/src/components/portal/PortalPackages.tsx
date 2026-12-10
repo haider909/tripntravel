@@ -8,6 +8,7 @@ import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
 import { NewsletterPanel } from './NewsletterPanel';
+import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -252,6 +253,7 @@ export function PortalPackages({
   return (
     <>
       {confirmDialog}
+      {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
       {IS_LOCAL_MODE ? null : <NewsletterPanel rows={rows} tools={tools} />}
       <div className="toolbar">
         <span>

@@ -8,6 +8,8 @@ import { Glyph } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
 import { QuoteBox } from '@/components/QuoteBox';
+import { ReviewsSection } from '@/components/ReviewsSection';
+import { TrustStrip } from '@/components/TrustStrip';
 import { HOME_FAQS, PAGE_META, SERVICE_CARDS, WHY_BOOK_CARDS } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
@@ -51,12 +53,16 @@ export default async function HomePage() {
         <QuoteBox />
       </section>
 
+      <TrustStrip />
+
       <PackageSection
         mode="featured"
         heading="Featured packages"
         packages={packages}
         initialToday={today}
       />
+
+      <ReviewsSection />
 
       <AirlineStrip />
 

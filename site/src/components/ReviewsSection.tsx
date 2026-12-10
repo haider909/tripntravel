@@ -1,0 +1,59 @@
+import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+
+interface Review {
+  id: string;
+  name: string;
+  product_title: string | null;
+  rating: number;
+  body: string;
+  created_at: string;
+}
+
+// Approved reviews only. Shows nothing at all until there is at least one real review.
+async function fetchReviews(productTitle?: string): Promise<Review[]> {
+  if (IS_LOCAL_MODE) return [];
+  const filter = productTitle ? `&product_title=eq.${encodeURIComponent(productTitle)}` : '';
+  try {
+    const res = await fetch(
+      `${SITE.supabaseUrl}/rest/v1/reviews?select=id,name,product_title,rating,body,created_at&approved=eq.true&order=created_at.desc&limit=6${filter}`,
+      { headers: { apikey: SITE.supabaseKey }, next: { revalidate: 60 } },
+    );
+    return res.ok ? ((await res.json()) as Review[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {'★'.repeat(rating)}
+      <span className="off">{'★'.repeat(5 - rating)}</span>
+    </span>
+  );
+}
+
+export async function ReviewsSection({ productTitle }: { productTitle?: string }) {
+  const reviews = await fetchReviews(productTitle);
+  if (!reviews.length) return null;
+
+  return (
+    <section className="sec reviews">
+      <div className="wrap">
+        <h2>What our travellers say</h2>
+        <div className="review-grid">
+          {reviews.map((r) => (
+            <figure className="review-card" key={r.id}>
+              <Stars rating={r.rating} />
+              <blockquote>{r.body}</blockquote>
+              <figcaption>
+                <b>{r.name}</b>
+                {!productTitle && r.product_title ? ` · ${r.product_title}` : ''}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

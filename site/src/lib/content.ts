@@ -13,7 +13,7 @@ export const FAQ_PAY: FaqItem = {
 
 export const FAQ_HOW: FaqItem = {
   q: 'How do I pay?',
-  a: 'By bank transfer to the account we send you with your quote. Sign in, then upload the receipt under My account. Card payment is not available yet.',
+  a: 'By bank transfer, JazzCash or Easypaisa, using the details we send you with your quote. Sign in, then upload the receipt under My account. Card payment is not available yet.',
 };
 
 export const FAQ_CHANGE: FaqItem = {
@@ -55,7 +55,7 @@ export const BOOKING_STEPS = [
   },
   {
     title: 'Pay and send the receipt',
-    text: 'Pay by bank transfer to the account we give you, then upload the receipt in My account.',
+    text: 'Pay by bank transfer, JazzCash or Easypaisa using the details we give you, then upload the receipt in My account.',
   },
   {
     title: 'Get your documents',

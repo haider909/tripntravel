@@ -33,6 +33,50 @@ export const PACKAGE_TYPE_LABELS: ReadonlyArray<readonly [PackageType, string]> 
   ['insurance', 'Insurance'],
 ];
 
+export interface PackageFilters {
+  price: string;
+  month: string;
+  length: string;
+}
+
+export const NO_FILTERS: PackageFilters = { price: '', month: '', length: '' };
+
+/** "2027-01" values for every month that has an upcoming departure. */
+export function departureMonths(packages: PackageRecord[], today: string): string[] {
+  const months = packages.flatMap((p) =>
+    (p.departures || []).filter((d) => d >= today).map((d) => d.slice(0, 7)),
+  );
+  return [...new Set(months)].sort();
+}
+
+export function monthLabel(month: string): string {
+  return new Date(month + '-01T00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+
+/** Days from text like "6 days / 5 nights" or "4 nights"; null when it is not a trip length. */
+export function tripDays(duration: string | null): number | null {
+  const days = /(\d+)[\s-]*day/i.exec(duration || '');
+  if (days) return Number(days[1]);
+  const nights = /(\d+)\s*night/i.exec(duration || '');
+  return nights ? Number(nights[1]) + 1 : null;
+}
+
+export function matchesFilters(p: PackageRecord, f: PackageFilters, today: string): boolean {
+  const price = Number(p.price);
+  if (f.price === 'low' && price >= 100000) return false;
+  if (f.price === 'mid' && (price < 100000 || price > 300000)) return false;
+  if (f.price === 'high' && price <= 300000) return false;
+  if (f.month && !(p.departures || []).some((d) => d >= today && d.startsWith(f.month))) return false;
+  if (f.length) {
+    const days = tripDays(p.duration);
+    if (days === null) return false;
+    if (f.length === 'short' && days > 5) return false;
+    if (f.length === 'medium' && (days < 6 || days > 10)) return false;
+    if (f.length === 'long' && days <= 10) return false;
+  }
+  return true;
+}
+
 export function filterOpenPackages(packages: PackageRecord[], today: string): PackageRecord[] {
   return packages.filter(
     (p) => !p.departures?.length || p.departures.some((d) => d >= today),

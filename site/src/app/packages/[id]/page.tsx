@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
+import { ReviewsSection } from '@/components/ReviewsSection';
 import { ShareButton } from '@/components/ShareButton';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageMetadata } from '@/lib/seo';
@@ -141,6 +142,7 @@ export default async function PackagePage({ params }: Props) {
           </div>
         </div>
       </section>
+      <ReviewsSection productTitle={p.title} />
     </>
   );
 }

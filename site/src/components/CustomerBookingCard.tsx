@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
-import { formatPKR } from '@/lib/site';
+import { formatPKR, IS_LOCAL_MODE } from '@/lib/site';
+import { BookingTimeline } from './BookingTimeline';
+import { ReviewForm } from './ReviewForm';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { newRef, request } from '@/lib/supabase';
 
@@ -29,6 +31,8 @@ const REFUND_REASONS = [
   'Visa refused',
   'Other',
 ] as const;
+
+const PAY_METHODS = ['Bank transfer', 'JazzCash', 'Easypaisa'] as const;
 
 const refundKey = (ref: string) => `tt-refund:${ref}`;
 
@@ -60,6 +64,7 @@ export function CustomerBookingCard({
   const fileRef = useRef<HTMLInputElement>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [payMethod, setPayMethod] = useState<string>(PAY_METHODS[0]);
 
   const runAction = async (key: string, action: () => Promise<void>) => {
     setError('');
@@ -146,6 +151,11 @@ export function CustomerBookingCard({
       <p>
         <span className={`badge st-${booking.status}`}>{BOOKING_STATUS_LABELS[booking.status] || booking.status}</span>
       </p>
+      <BookingTimeline
+        status={booking.status}
+        hasTicket={Boolean(offer?.ticket_path)}
+        isFlight={booking.product_type === 'flight'}
+      />
       {booking.details?.notice ? (
         <div className="flight-notice" role="status">
           <b>{FLIGHT_NOTICE_KINDS.find((k) => k.value === booking.details?.notice?.kind)?.label || 'Update'}</b>
@@ -195,10 +205,24 @@ export function CustomerBookingCard({
 
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
-          <h4>Pay {formatPKR(booking.amount)} by bank transfer</h4>
+          <h4>Pay {formatPKR(booking.amount)}</h4>
           <p className="pre">
             {offer?.payment_instructions || 'Contact us for our bank details.'}
           </p>
+          <label>
+            How did you pay?
+            <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
+              {PAY_METHODS.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          {payMethod !== 'Bank transfer' ? (
+            <p className="note">
+              Send the money to the {payMethod} number in the payment details above. If there is no
+              number there, message us first. Then upload a screenshot of the payment.
+            </p>
+          ) : null}
           <label>
             Upload your payment receipt (PDF or photo, up to 5 MB)
             <input
@@ -222,7 +246,7 @@ export function CustomerBookingCard({
                 await uploadFile(token, path, chosenFile!);
                 await asCustomer('/rest/v1/rpc/submit_receipt', {
                   method: 'POST',
-                  body: { p_booking: booking.id, p_path: path, p_method: 'Bank transfer' },
+                  body: { p_booking: booking.id, p_path: path, p_method: payMethod },
                 });
               })
             }
@@ -265,6 +289,8 @@ export function CustomerBookingCard({
           </button>
         </p>
       ) : null}
+
+      {booking.status === 'confirmed' && !IS_LOCAL_MODE ? <ReviewForm bookingId={booking.id} /> : null}
 
       {canRefund ? (
         refundRef ? (

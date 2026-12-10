@@ -12,6 +12,10 @@ import {
 } from '@/lib/site';
 import {
   filterOpenPackages,
+  matchesFilters,
+  monthLabel,
+  NO_FILTERS,
+  departureMonths,
   isSupabaseMediaUrl,
   PACKAGE_TYPE_LABELS,
   packageSearchText,
@@ -131,6 +135,10 @@ export function PackageSection({
     return typeCounts.some((t) => t.type === selectedType) ? selectedType : '';
   }, [mode, selectedType, typeCounts]);
 
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const months = useMemo(() => departureMonths(baseList, today), [baseList, today]);
+  const filtering = Boolean(filters.price || filters.month || filters.length);
+
   const hasDepartures = useMemo(
     () => baseList.some((p) => Boolean(p.departures?.length)),
     [baseList],
@@ -145,19 +153,17 @@ export function PackageSection({
 
   const filtered = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const matched = words.length
-      ? shownByType.filter((p) => {
-          const haystack = packageSearchText(p);
-          return words.every((w) => haystack.includes(w));
-        })
-      : shownByType;
+    const matched = shownByType.filter((p) => {
+      const haystack = words.length ? packageSearchText(p) : '';
+      return words.every((w) => haystack.includes(w)) && matchesFilters(p, filters, today);
+    });
 
     return [...matched].sort((a, b) => {
       if (effectiveSort === 'price') return Number(a.price) - Number(b.price);
       if (effectiveSort === 'high') return Number(b.price) - Number(a.price);
       return soonestDeparture(a, today).localeCompare(soonestDeparture(b, today));
     });
-  }, [shownByType, query, effectiveSort, today]);
+  }, [shownByType, query, effectiveSort, today, filters]);
 
   if (!baseList.length) {
     // The home page just leaves the section out; package pages say why the list is empty.
@@ -235,7 +241,7 @@ export function PackageSection({
         ? 'Country, city or hotel'
         : 'Country or city';
 
-  const statusText = query.trim()
+  const statusText = query.trim() || filtering
     ? `${filtered.length} of ${shownByType.length} found`
     : `${shownByType.length} packages`;
 
@@ -303,6 +309,42 @@ export function PackageSection({
                 <option value="high">Price: high to low</option>
               </select>
             </label>
+            <label>
+              Price
+              <select value={filters.price} onChange={(e) => setFilters({ ...filters, price: e.target.value })}>
+                <option value="">Any price</option>
+                <option value="low">Under PKR 100,000</option>
+                <option value="mid">PKR 100,000 to 300,000</option>
+                <option value="high">Over PKR 300,000</option>
+              </select>
+            </label>
+            {months.length ? (
+              <label>
+                Leaving in
+                <select value={filters.month} onChange={(e) => setFilters({ ...filters, month: e.target.value })}>
+                  <option value="">Any month</option>
+                  {months.map((m) => (
+                    <option key={m} value={m}>
+                      {monthLabel(m)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label>
+              Length
+              <select value={filters.length} onChange={(e) => setFilters({ ...filters, length: e.target.value })}>
+                <option value="">Any length</option>
+                <option value="short">Up to 5 days</option>
+                <option value="medium">6 to 10 days</option>
+                <option value="long">More than 10 days</option>
+              </select>
+            </label>
+            {filtering ? (
+              <button type="button" className="chip" onClick={() => setFilters(NO_FILTERS)}>
+                Clear filters
+              </button>
+            ) : null}
             <p className="note" role="status">
               {statusText}
             </p>
@@ -315,6 +357,10 @@ export function PackageSection({
             <span className="later">More than 14 days left</span>
           </p>
         )}
+
+        {!filtered.length ? (
+          <p className="note">No package matches. Try another search or clear the filters.</p>
+        ) : null}
 
         <div className="grid packages">
           {filtered.map((p) => {

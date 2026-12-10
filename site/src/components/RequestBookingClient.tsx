@@ -18,6 +18,16 @@ const METHODS = [
     ready: true,
   },
   {
+    name: 'JazzCash',
+    text: 'Send to our JazzCash number after we confirm the total, then upload a screenshot in My account.',
+    ready: true,
+  },
+  {
+    name: 'Easypaisa',
+    text: 'Send to our Easypaisa number after we confirm the total, then upload a screenshot in My account.',
+    ready: true,
+  },
+  {
     name: 'Debit or credit card',
     text: 'Not available yet.',
     ready: false,
