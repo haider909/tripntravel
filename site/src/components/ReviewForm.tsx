@@ -11,9 +11,11 @@ async function smallPhoto(file: File): Promise<string> {
   const side = Math.min(image.width, image.height);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
-  canvas
-    .getContext('2d')!
-    .drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 128, 128);
+  const ctx = canvas.getContext('2d')!;
+  // JPEG has no see-through areas; without this they turn black.
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 128, 128);
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 

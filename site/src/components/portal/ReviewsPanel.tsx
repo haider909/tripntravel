@@ -12,6 +12,7 @@ interface Row {
   photo: string | null;
   show_photo: boolean;
   approved: boolean;
+  bookings: { ref: string } | null;
 }
 
 export function ReviewsPanel({ tools }: { tools: PortalTools }) {
@@ -19,7 +20,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
 
   const load = () =>
     tools
-      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,show_photo,approved&order=approved,created_at.desc&limit=50')
+      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,show_photo,approved,bookings(ref)&order=approved,created_at.desc&limit=50')
       .then(setRows)
       .catch(() => setRows(null));
 
@@ -37,6 +38,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
   const setApproved = (r: Row, approved: boolean) =>
     void tools.run(async () => {
       await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { approved });
+      await tools.finishTasks(r.bookings?.ref, 'review');
       await refreshSite();
       await load();
       tools.saved(approved ? 'Review published.' : 'Review hidden.');

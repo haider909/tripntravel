@@ -67,6 +67,7 @@ const TASK_COLUMNS: ReadonlyArray<readonly [StaffTaskRow['status'], string]> = [
 const PRIORITIES = ['normal', 'high', 'low'] as const;
 
 const FINISHED: Record<string, string[]> = {
+  review: ['Publish or hide review'],
   options_sent: ['Send price'],
   quoted: ['Contact customer'],
   paid: ['Contact customer'],
