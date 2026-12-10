@@ -39,7 +39,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
     void tools.run(async () => {
       if (!name) throw new Error('Enter the customer name.');
       if (body.length < 10 || body.length > 600) throw new Error('The review must be 10 to 600 characters.');
-      await tools.change(`reviews?id=eq.${id}`, 'PATCH', { name, rating, body });
+      await tools.change(`reviews?id=eq.${id}&select=id`, 'PATCH', { name, rating, body });
       setEditing(null);
       await load();
       tools.saved('Review saved.');
@@ -48,7 +48,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
 
   const setApproved = (r: Row, approved: boolean) =>
     void tools.run(async () => {
-      await tools.change(`reviews?id=eq.${r.id}`, 'PATCH', { approved });
+      await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { approved });
       await load();
       tools.saved(approved ? 'Review published.' : 'Review hidden.');
     });
@@ -58,7 +58,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
       if (!(await confirm(`Delete the review from ${r.name}? This cannot be undone.`, { confirmLabel: 'Delete review' }))) {
         return;
       }
-      await tools.change(`reviews?id=eq.${r.id}`, 'DELETE');
+      await tools.change(`reviews?id=eq.${r.id}&select=id`, 'DELETE');
       await load();
       tools.saved('Review deleted.');
     });
