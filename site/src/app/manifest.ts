@@ -12,7 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#F5D000',
     lang: 'en',
     icons: [
-      { src: '/img/icon-circle.png', sizes: 'any', type: 'image/png' },
+      { src: '/img/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/img/icon-512.png', sizes: '512x512', type: 'image/png' },
       { src: '/img/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
   };

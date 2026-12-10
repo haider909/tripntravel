@@ -9,7 +9,8 @@ import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink, todayIso } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
+export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata(PAGE_META.visas);
 
 export default async function VisaServicesPage() {

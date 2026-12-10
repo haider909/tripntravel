@@ -401,6 +401,8 @@ export function PackageSection({
                   >
                     <img
                       src={p.image_url}
+                      srcSet={`${p.image_url.replace('/posters/', '/posters/small/')} 450w, ${p.image_url} ${p.posterSize.width}w`}
+                      sizes="(max-width: 760px) 45vw, 260px"
                       alt={posterAlt}
                       width={p.posterSize.width}
                       height={p.posterSize.height}

@@ -3,7 +3,8 @@ import { fetchActivePackages } from '@/lib/packages.server';
 import { filterOpenPackages } from '@/lib/packages';
 import { SITE, todayIso } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
+export const revalidate = 60;
 
 const INDEXED_PATHS = [
   '/',

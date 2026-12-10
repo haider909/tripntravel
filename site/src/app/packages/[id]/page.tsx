@@ -9,7 +9,11 @@ import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// Each package page is built on its first visit, then rebuilt at most once a minute.
+export const revalidate = 60;
+export function generateStaticParams() {
+  return [];
+}
 
 type Props = { params: Promise<{ id: string }> };
 
