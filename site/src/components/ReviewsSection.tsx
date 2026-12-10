@@ -90,7 +90,7 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
         </div>
         {productTitle ? null : (
           <p className="review-add">
-            <Link className="textlink" href="/account/">
+            <Link className="btn" href="/account/">
               Travelled with us? Write a review
             </Link>
           </p>
