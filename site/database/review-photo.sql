@@ -49,3 +49,11 @@ end $do$;
 
 -- Staff only publish or hide a review; they cannot change what the customer wrote.
 revoke update (name, rating, body, photo) on public.reviews from authenticated;
+
+-- Staff can hide a customer's photo and still publish the review.
+alter table public.reviews add column if not exists show_photo boolean not null default true;
+alter table public.reviews add column if not exists public_photo text generated always as (case when show_photo then photo end) stored;
+grant select (show_photo) on public.reviews to authenticated;
+grant update (show_photo) on public.reviews to authenticated;
+grant select (public_photo) on public.reviews to anon, authenticated;
+revoke select (photo) on public.reviews from anon;

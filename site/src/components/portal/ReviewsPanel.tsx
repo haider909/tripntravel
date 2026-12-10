@@ -10,6 +10,7 @@ interface Row {
   rating: number;
   body: string;
   photo: string | null;
+  show_photo: boolean;
   approved: boolean;
 }
 
@@ -18,7 +19,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
 
   const load = () =>
     tools
-      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,approved&order=approved,created_at.desc&limit=50')
+      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,show_photo,approved&order=approved,created_at.desc&limit=50')
       .then(setRows)
       .catch(() => setRows(null));
 
@@ -32,6 +33,13 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
       await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { approved });
       await load();
       tools.saved(approved ? 'Review published.' : 'Review hidden.');
+    });
+
+  const setShowPhoto = (r: Row, show_photo: boolean) =>
+    void tools.run(async () => {
+      await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { show_photo });
+      await load();
+      tools.saved(show_photo ? 'Photo will show on the website.' : 'Photo hidden from the website.');
     });
 
   const waiting = rows?.filter((r) => !r.approved).length || 0;
@@ -50,9 +58,15 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
             <p>
               <b>{r.name}</b> · {r.rating}/5 · {r.product_title}
               {r.approved ? ' · on the website' : ' · waiting'}
+              {r.photo && !r.show_photo ? ' · photo hidden' : ''}
             </p>
             <p className="pre">{r.body}</p>
             <div className="actions">
+              {r.photo ? (
+                <button type="button" className="btn ghost" onClick={() => setShowPhoto(r, !r.show_photo)}>
+                  {r.show_photo ? 'Hide photo' : 'Show photo'}
+                </button>
+              ) : null}
               <button type="button" className={r.approved ? 'btn ghost' : 'btn'} onClick={() => setApproved(r, !r.approved)}>
                 {r.approved ? 'Hide' : 'Publish'}
               </button>
