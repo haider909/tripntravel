@@ -54,6 +54,7 @@ For a new Supabase project they also need the base tables, which are not include
 | `email-alerts.sql` | Email alerts. Fill in the values in the SQL Editor only, never in this file |
 | `payment-settings.sql` | Bank and wallet details, changed in the staff portal by the owner only |
 | `business-phone.sql` | Business phone number, changed in the staff portal by the owner only |
+| `discounts.sql` | Percentage discounts on packages |
 | `weekly-newsletter.sql` | Emails subscribers every Monday: most booked packages, then soonest departures |
 | `reviews.sql` | Customer reviews. Run before `review-photo.sql` |
 | `review-photo.sql` | Review photos, the review request email, a staff task per review; staff can only publish or hide a review or its picture |

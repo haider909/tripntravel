@@ -9,6 +9,7 @@ import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { canBuy, type PackageRecord } from '@/lib/packages';
+import { WasPrice } from './WasPrice';
 import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { showDatePicker } from './PackageSection';
@@ -112,7 +113,7 @@ export function RequestBookingClient() {
       if (packageId) {
         try {
           const rows = await request<PackageRecord[]>(
-            `/rest/v1/products?select=id,type,title,location,duration,price,departures,highlights&active=eq.true&id=eq.${packageId}`,
+            `/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights&active=eq.true&id=eq.${packageId}`,
           );
           loadedItem = rows[0] || null;
         } catch {
@@ -320,6 +321,7 @@ export function RequestBookingClient() {
               <p className="total">
                 {formatPKR(item.price)} <small>per person</small>
               </p>
+              <WasPrice p={item} />
               <p>Sign in or register to buy. Your order, payment and documents stay in My account.</p>
               <div className="actions middle">
                 <Link className="btn" href={`/account/?next=${nextUrl}`}>
@@ -337,7 +339,8 @@ export function RequestBookingClient() {
                 {item ? (
                   <p>
                     <b>{buying ? `${formatPKR(item.price)} per person` : `From ${formatPKR(item.price)}`}</b>{' '}
-                    {[item.location, item.duration].filter(Boolean).join(' · ')}
+                    {[item.location, item.duration].filter(Boolean).join(' · ')}{' '}
+                    <WasPrice p={item} />
                   </p>
                 ) : null}
 

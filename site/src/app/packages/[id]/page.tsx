@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
+import { WasPrice } from '@/components/WasPrice';
 import { ShareButton } from '@/components/ShareButton';
 import { orderLink } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
@@ -112,6 +113,7 @@ export default async function PackagePage({ params }: Props) {
               {meta ? <p className="note">{meta}</p> : null}
               <p className="package-price">
                 <small>From</small> {formatPKR(p.price)}
+                <WasPrice p={p} />
               </p>
               {dates.length ? (
                 <p>

@@ -67,7 +67,7 @@ export async function fetchActivePackages(): Promise<PackageRecord[]> {
       }));
     } else {
       const res = await fetch(
-        `${SITE.supabaseUrl}/rest/v1/products?select=id,type,title,location,duration,price,departures,highlights,includes,image_url&active=eq.true&order=price`,
+        `${SITE.supabaseUrl}/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights,includes,image_url&active=eq.true&order=price`,
         {
           headers: { apikey: SITE.supabaseKey },
           next: { revalidate: 60 },

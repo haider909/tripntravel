@@ -7,6 +7,9 @@ import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
+import { WasPrice } from '../WasPrice';
+import { refreshSite } from './refreshSite';
+import { discountPercent } from '@/lib/packages';
 import { NewsletterPanel } from './NewsletterPanel';
 import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
@@ -28,7 +31,10 @@ function PackageForm({
   const [title, setTitle] = useState(pkg.title || '');
   const [location, setLocation] = useState(pkg.location || '');
   const [duration, setDuration] = useState(pkg.duration || '');
-  const [priceStr, setPriceStr] = useState(withCommas(pkg.price || ''));
+  const [priceStr, setPriceStr] = useState(withCommas(pkg.old_price || pkg.price || ''));
+  const [discount, setDiscount] = useState(String(discountPercent({ price: pkg.price || 0, old_price: pkg.old_price }) || ''));
+  const off = Number(discount) || 0;
+  const salePrice = Math.round((amountOf(priceStr) * (100 - off)) / 100);
   const [includes, setIncludes] = useState((pkg.includes || []).join(', '));
   const [departures, setDepartures] = useState((pkg.departures || []).join(', '));
   const [highlights, setHighlights] = useState((pkg.highlights || []).join('\n'));
@@ -76,6 +82,13 @@ function PackageForm({
             .filter(Boolean),
         };
         if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
+        if (!IS_LOCAL_MODE) {
+          if (!Number.isInteger(off) || off < 0 || off > 90) {
+            throw new Error('Enter a discount from 0 to 90 percent.');
+          }
+          body.old_price = off ? body.price : null;
+          body.price = off ? salePrice : body.price;
+        }
         if ((body.departures as string[]).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) {
           throw new Error('Write each date as year-month-day, like 2027-01-23.');
         }
@@ -89,6 +102,7 @@ function PackageForm({
           body,
         );
         await tools.log(`package saved: ${String(body.title)}`);
+        if (!IS_LOCAL_MODE) await refreshSite(tools);
         onClose();
         await tools.redraw();
       })
@@ -144,6 +158,23 @@ function PackageForm({
           Price per person (PKR)
           <MoneyInput value={priceStr} onChange={setPriceStr} required />
         </label>
+        {IS_LOCAL_MODE ? null : (
+          <label>
+            Discount % (optional)
+            <input
+              type="number"
+              min={0}
+              max={90}
+              step={1}
+              placeholder="0"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+            />
+            {off > 0 && off <= 90 && amountOf(priceStr) > 0 ? (
+              <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
+            ) : null}
+          </label>
+        )}
       </div>
 
       <label>
@@ -315,7 +346,7 @@ export function PortalPackages({
                   </div>
 
                   <p>
-                    <b>PKR {Number(p.price).toLocaleString('en-PK')}</b> per person
+                    <b>PKR {Number(p.price).toLocaleString('en-PK')}</b> per person <WasPrice p={p} />
                   </p>
                   <p className="note">
                     {[capital(p.type), p.location, p.duration].filter(Boolean).join(' · ')}

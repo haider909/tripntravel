@@ -1,5 +1,6 @@
 'use client';
 
+import { WasPrice } from './WasPrice';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -431,6 +432,7 @@ export function PackageSection({
                   !(p.highlights || []).some((h) => /not per person|for \d+ adults/i.test(h)) ? (
                     <small> per person</small>
                   ) : null}
+                  <WasPrice p={p} />
                 </p>
                 {meta ? <p className="meta">{meta}</p> : null}
                 {dates.length > 0 ? (
@@ -571,6 +573,7 @@ export function PackageSection({
             <div ref={infoBodyRef} className="info-body">
               <p className="price">
                 <small>From</small> {formatPKR(infoPkg.price)}
+                <WasPrice p={infoPkg} />
               </p>
               {infoPkg.location || infoPkg.duration ? (
                 <p className="meta">

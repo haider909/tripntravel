@@ -9,6 +9,8 @@ export interface PackageRecord {
   location: string | null;
   duration: string | null;
   price: number;
+  /** The regular price while a discount is on; `price` is what the customer pays. */
+  old_price?: number | null;
   departures: string[] | null;
   highlights: string[] | null;
   includes: string[] | null;
@@ -32,6 +34,11 @@ export const PACKAGE_TYPE_LABELS: ReadonlyArray<readonly [PackageType, string]> 
   ['hotel', 'Hotels'],
   ['insurance', 'Insurance'],
 ];
+
+export function discountPercent(p: Pick<PackageRecord, 'price' | 'old_price'>): number {
+  const old = Number(p.old_price);
+  return old > p.price ? Math.round((1 - p.price / old) * 100) : 0;
+}
 
 export interface PackageFilters {
   price: string;
