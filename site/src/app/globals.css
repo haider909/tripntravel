@@ -1136,3 +1136,9 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-meta{margin:4px 0 0 14px;font-size:12px;color:var(--muted);text-align:left}
 @media (max-width:640px){.review-card{flex:0 0 86%;min-width:0;scroll-snap-align:center}}
 .review-add{margin:16px 0 0;text-align:center}
+/* easier to tap on phones */
+.news-row input{min-height:44px}
+@media (max-width:640px),(pointer:coarse){
+.stepper button{min-width:44px;min-height:44px}
+button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44px}
+}
