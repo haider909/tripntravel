@@ -126,7 +126,7 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
         </table>
         {sale.note ? <p>Note: {sale.note}</p> : null}
         <p>
-          Thank you. {SITE.name} · +92 333 2990779
+          Thank you. {SITE.name} · {SITE.phone}
         </p>
       </div>
 

@@ -31,6 +31,7 @@ import { VoiceAudio, VoicePill } from './VoiceRoom';
 import { useVoiceRoom } from './useVoiceRoom';
 import { PortalPackages } from './PortalPackages';
 import { PosPanel } from './PosPanel';
+import { PaymentDetailsPanel } from './PaymentDetailsPanel';
 import { StaffBookingCard } from './StaffBookingCard';
 import { useConfirm } from '../useConfirm';
 import type {
@@ -364,11 +365,17 @@ export function StaffPortal() {
       const offers = await db<StaffBookingOffer[]>(
         'booking_offers?select=*&order=updated_at.desc&limit=500',
       );
+      // The saved payment details come first; before any are saved, the last ones sent are used.
+      const saved = IS_LOCAL_MODE
+        ? []
+        : await db<Array<{ details: string }>>('payment_settings?select=details').catch(() => []);
       return {
         offers,
         offersReady: true,
         lastInstructions:
-          offers.find((o) => o.payment_instructions)?.payment_instructions || '',
+          saved[0]?.details ||
+          offers.find((o) => o.payment_instructions)?.payment_instructions ||
+          '',
       };
     } catch (e) {
       const err = e as SupabaseError;
@@ -1219,6 +1226,8 @@ export function StaffPortal() {
                         );
                       })}
                     </div>
+
+                    {IS_LOCAL_MODE ? null : <PaymentDetailsPanel tools={tools} />}
 
                     {renderFilterBar(
                       bookingFilter,

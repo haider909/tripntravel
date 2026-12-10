@@ -1,6 +1,8 @@
 // Branded e-ticket: drawn on a canvas in the staff's browser, then wrapped in a one-page A4 PDF.
 // No libraries: the PDF writer below only needs one JPEG image per page.
 
+import { SITE } from './site';
+
 export interface TicketSegment {
   label: string; // Outward / Return
   from: string; // "Karachi (KHI)"
@@ -321,7 +323,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   ctx.fillStyle = YELLOW;
   ctx.fillRect(0, fy, W, 10);
   text(ctx, 'Need help? We are here.', 60, fy + 58, 30, YELLOW, 'bold');
-  text(ctx, 'WhatsApp / call  +92 333 2990779', 60, fy + 96, 24, '#FFFFFF');
+  text(ctx, `WhatsApp / call  ${SITE.phone}`, 60, fy + 96, 24, '#FFFFFF');
   text(ctx, 'tripntravel.pk   |   Kashmir Road, P.E.C.H.S, Karachi', 60, fy + 128, 20, '#B5B5B5');
   rr(ctx, 760, fy + 28, 420, 100, 14);
   ctx.fillStyle = '#FFFFFF';

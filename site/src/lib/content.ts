@@ -1,3 +1,4 @@
+import { SITE } from './site';
 import { requestLink } from './site';
 
 export interface FaqItem {
@@ -214,7 +215,7 @@ export const PAGE_META = {
     crumb: 'Contact',
     title: 'Contact TripnTravel | Kashmir Road, PECHS, Karachi',
     description:
-      'Visit TripnTravel at Plot 68E, Block 2 PECHS, Kashmir Road, Karachi, or call or WhatsApp +92 333 2990779. Open Monday to Saturday, 10am to 9pm.',
+      `Visit TripnTravel at Plot 68E, Block 2 PECHS, Kashmir Road, Karachi, or call or WhatsApp ${SITE.phone}. Open Monday to Saturday, 10am to 9pm.`,
   },
   book: {
     path: '/book/',
