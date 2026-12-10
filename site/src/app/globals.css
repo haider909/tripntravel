@@ -1103,3 +1103,6 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 /* Three airports at a time. */
 .places{max-height:130px}
 @media (pointer:coarse){.places{max-height:142px}}
+/* Two airports at a time, so the bar underneath stays readable. */
+.places{max-height:90px}
+@media (pointer:coarse){.places{max-height:98px}}
