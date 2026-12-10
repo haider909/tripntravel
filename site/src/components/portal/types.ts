@@ -11,6 +11,8 @@ export interface PortalTools {
   token: () => Promise<string>;
   finishTasks: (ref: string | null | undefined, stage: string) => Promise<void>;
   saved: (text?: string) => void;
+  /** Only the owner may change the payment details. The database enforces this too. */
+  isOwner: boolean;
 }
 
 export interface StaffBookingRow {

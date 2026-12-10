@@ -491,6 +491,18 @@ export function StaffPortal() {
     await loadTab(tab, openedRef);
   }, [loadTab, openedRef, tab, verifiedStaff, watch]);
 
+  const [isOwner, setIsOwner] = useState(IS_LOCAL_MODE);
+  useEffect(() => {
+    if (IS_LOCAL_MODE || !verifiedStaff) return;
+    let live = true;
+    db<boolean>('rpc/is_owner', { method: 'POST', body: {} })
+      .then((yes) => live && setIsOwner(yes === true))
+      .catch(() => live && setIsOwner(false));
+    return () => {
+      live = false;
+    };
+  }, [db, verifiedStaff, session?.id]);
+
   const tools: PortalTools = useMemo(
     () => ({
       db,
@@ -501,8 +513,9 @@ export function StaffPortal() {
       token: getToken,
       finishTasks,
       saved: showSaved,
+      isOwner,
     }),
-    [db, change, log, run, redraw, getToken, finishTasks, showSaved],
+    [db, change, log, run, redraw, getToken, finishTasks, showSaved, isOwner],
   );
 
   const voice = useVoiceRoom(db, session?.email, verifiedStaff);

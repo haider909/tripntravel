@@ -55,8 +55,9 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
     <details className="box newsletter-panel">
       <summary>Payment details{asText(fields) ? '' : ' (not added yet)'}</summary>
       <p className="note">
-        Customers see these when they have to pay. Leave a box empty if you do not use it. Orders
-        already sent keep the details they had.
+        {tools.isOwner
+          ? 'Customers see these when they have to pay. Leave a box empty if you do not use it. Orders already sent keep the details they had.'
+          : 'Customers see these when they have to pay. Only the owner can change them.'}
       </p>
       <form onSubmit={save}>
         <div className="two">
@@ -65,17 +66,20 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
               {label}
               <input
                 maxLength={80}
+                readOnly={!tools.isOwner}
                 value={fields[key] || ''}
                 onChange={(e) => setFields({ ...fields, [key]: e.target.value })}
               />
             </label>
           ))}
         </div>
-        <div className="actions">
-          <button type="submit" className="btn">
-            Save payment details
-          </button>
-        </div>
+        {tools.isOwner ? (
+          <div className="actions">
+            <button type="submit" className="btn">
+              Save payment details
+            </button>
+          </div>
+        ) : null}
       </form>
     </details>
   );

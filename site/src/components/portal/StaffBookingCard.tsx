@@ -209,11 +209,12 @@ export function StaffBookingCard({
           ))}
 
           <label>
-            How to pay (shown to this customer only)
+            How to pay (shown to this customer only{tools.isOwner ? '' : '; only the owner can change it'})
             <textarea
               rows={3}
               maxLength={600}
               value={instructions}
+              readOnly={!tools.isOwner}
               placeholder="Bank name, account title, account number"
               onChange={(e) => setInstructions(e.target.value)}
             />
