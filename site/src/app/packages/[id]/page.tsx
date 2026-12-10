@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { WasPrice } from '@/components/WasPrice';
 import { ShareButton } from '@/components/ShareButton';
-import { orderLink } from '@/lib/packages';
+import { startsFrom, orderLink } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
@@ -112,7 +112,7 @@ export default async function PackagePage({ params }: Props) {
               <h1>{p.title}</h1>
               {meta ? <p className="note">{meta}</p> : null}
               <p className="package-price">
-                <small>From</small> {formatPKR(p.price)}
+                {startsFrom(p, today) ? <small>From</small> : null} {formatPKR(p.price)}
                 <WasPrice p={p} />
               </p>
               {dates.length ? (
@@ -168,7 +168,7 @@ export default async function PackagePage({ params }: Props) {
         </div>
         <div className="buy-bar">
           <p>
-            <small>From</small>
+            {startsFrom(p, today) ? <small>From</small> : null}
             <b>{formatPKR(p.price)}</b>
           </p>
           <Link className="btn" href={order.href}>

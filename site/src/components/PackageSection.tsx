@@ -11,7 +11,7 @@ import {
   SITE,
   todayIso,
 } from '@/lib/site';
-import {
+import { startsFrom,
   filterOpenPackages,
   matchesFilters,
   monthLabel,
@@ -427,7 +427,7 @@ export function PackageSection({
                   </Link>
                 </h3>
                 <p className="price">
-                  <small>From</small> {formatPKR(p.price)}
+                  {startsFrom(p, today) ? <small>From</small> : null} {formatPKR(p.price)}
                   {(p.type === 'umrah' || p.type === 'tour') &&
                   !(p.highlights || []).some((h) => /not per person|for \d+ adults/i.test(h)) ? (
                     <small> per person</small>
@@ -572,7 +572,7 @@ export function PackageSection({
             <h2 id="info-title">{infoPkg.title}</h2>
             <div ref={infoBodyRef} className="info-body">
               <p className="price">
-                <small>From</small> {formatPKR(infoPkg.price)}
+                {startsFrom(infoPkg, today) ? <small>From</small> : null} {formatPKR(infoPkg.price)}
                 <WasPrice p={infoPkg} />
               </p>
               {infoPkg.location || infoPkg.duration ? (

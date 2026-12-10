@@ -95,6 +95,11 @@ export function canBuy(p: PackageRecord, today: string): boolean {
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }
 
+/** True when the listed price is only the lowest one: Umrah rooms differ, and quotes depend on the trip. */
+export function startsFrom(p: PackageRecord, today: string): boolean {
+  return p.type === 'umrah' || !canBuy(p, today);
+}
+
 /** Where a package's main button goes. */
 export function orderLink(p: PackageRecord, today: string): { href: string; label: 'Book & pay' | 'Get a quote' } {
   return canBuy(p, today)
