@@ -5,6 +5,7 @@ import { useRevealOnChange } from './useReveal';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
+import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { canBuy, type PackageRecord } from '@/lib/packages';
@@ -556,6 +557,7 @@ export function RequestBookingClient() {
                 </p>
 
                 <h2>Payment method</h2>
+                <PaymentBadges />
                 {METHODS.map((m) => {
                   // Cards work when buying at a fixed price, once Safepay is switched on.
                   const isCard = m.name === CARD;

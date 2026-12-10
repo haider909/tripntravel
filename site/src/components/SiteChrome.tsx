@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
+import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession, getStaffSession } from '@/lib/auth';
 import { trackEvent } from '@/lib/supabase';
 import {
@@ -553,6 +554,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     Bank transfer, JazzCash, Easypaisa or debit and credit card. You pay only after
                     you have seen the price.
                   </span>
+                  <PaymentBadges />
                 </div>
                 <Link className="btn" href="/request/">
                   Get a quote
