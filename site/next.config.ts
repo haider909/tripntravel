@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   // Lets a production build go to its own folder so it can be tested next to a running dev server.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
+  // Poster sizes are read from disk while the site runs, so hosts like Vercel must ship these files with the server.
+  outputFileTracingIncludes: { '/**': ['./public/posters/*.webp'] },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

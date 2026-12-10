@@ -16,17 +16,20 @@
     "backup": "node scripts/backup.mjs"
   },
   "dependencies": {
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "latest",
-    "sharp": "^0.35.6",
+    "eslint-config-next": "16.5.1",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
