@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AIRLINES, formatShortDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, trackEvent } from '@/lib/supabase';
 import { PlacesInput } from './PlacesInput';
+import { ListSelect } from './ListSelect';
 import { showDatePicker } from './PackageSection';
 
 type TabId = 'flights' | 'hotels' | 'umrah' | 'visa' | 'tour' | 'status';
@@ -359,41 +360,21 @@ export function QuoteBox() {
               />
             </label>
 
-            <label>
-              Adults
-              <select
-                name="adults"
-                data-label="Adults"
-                value={adults}
-                onChange={(e) => setAdults(e.target.value)}
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                  <option key={n} value={String(n)} data-en={String(n)}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ListSelect
+              label="Adults"
+              name="adults"
+              options={['1', '2', '3', '4', '5', '6', '7', '8', '9']}
+              value={adults}
+              onChange={setAdults}
+            />
 
-            <label>
-              Class
-              <select
-                name="cabin"
-                data-label="Class"
-                value={cabin}
-                onChange={(e) => setCabin(e.target.value)}
-              >
-                <option value="Economy" data-en="Economy">
-                  Economy
-                </option>
-                <option value="Premium economy" data-en="Premium economy">
-                  Premium economy
-                </option>
-                <option value="Business" data-en="Business">
-                  Business
-                </option>
-              </select>
-            </label>
+            <ListSelect
+              label="Class"
+              name="cabin"
+              options={['Economy', 'Premium economy', 'Business']}
+              value={cabin}
+              onChange={setCabin}
+            />
 
             <button className="btn" type="submit">
               Get fares
