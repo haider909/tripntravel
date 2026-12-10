@@ -1150,3 +1150,16 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-card figcaption b{font-size:14px}
 .review-card figcaption small{font-size:13px}
 .review-face{width:32px;height:32px;font-size:14px}
+/* slim testimonials: small title, one-line cards */
+.sec.reviews{padding-top:0;padding-bottom:16px}
+.reviews h2{font-size:18px;margin:0 0 10px}
+.reviews h2::after{display:none}
+.review-grid{gap:10px}
+.review-card{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;max-width:100%;padding:8px 16px;box-shadow:none}
+.review-card::after,.review-face{display:none}
+.review-card .stars{font-size:14px;letter-spacing:1px}
+.review-card blockquote{flex:0 1 auto;margin:0;font-size:14px}
+.review-card figcaption{gap:0;padding:0;border:0}
+.review-card figcaption b{display:inline;font-size:13px}
+.review-card figcaption small{display:inline;font-size:13px}
+.review-card figcaption small::before{content:" · "}
