@@ -76,7 +76,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
                 {r.show_photo ? 'Hide picture' : 'Show picture'}
               </button>
               <button type="button" className={r.approved ? 'btn ghost' : 'btn'} onClick={() => setApproved(r, !r.approved)}>
-                {r.approved ? 'Hide' : 'Publish'}
+                {r.approved ? 'Hide review' : 'Publish review'}
               </button>
             </div>
           </div>

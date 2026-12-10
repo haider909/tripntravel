@@ -1132,6 +1132,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .review-bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:10px 14px}
 .review-bubble figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;font-size:14px;color:var(--text)}
 .review-bubble .stars{font-size:14px;letter-spacing:1px}
-.review-bubble blockquote{margin:4px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.review-bubble blockquote{margin:4px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;max-height:8.7em;overflow-y:auto}
 .review-meta{margin:4px 0 0 14px;font-size:12px;color:var(--muted);text-align:left}
 @media (max-width:640px){.review-card{flex:0 0 86%;min-width:0;scroll-snap-align:center}}
+.review-add{margin:16px 0 0;text-align:center}

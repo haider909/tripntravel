@@ -73,7 +73,7 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
                     <b>{r.name}</b>
                     <Stars rating={r.rating} />
                   </figcaption>
-                  <blockquote>{r.body}</blockquote>
+                  <blockquote tabIndex={r.body.length > 160 ? 0 : undefined}>{r.body}</blockquote>
                 </div>
                 <p className="review-meta">
                   {!productTitle && r.product_title ? `${r.product_title} · ` : ''}
@@ -88,6 +88,13 @@ export async function ReviewsSection({ productTitle }: { productTitle?: string }
             </figure>
           ))}
         </div>
+        {productTitle ? null : (
+          <p className="review-add">
+            <Link className="textlink" href="/account/">
+              Travelled with us? Write a review
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );
