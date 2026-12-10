@@ -276,8 +276,21 @@ export async function POST(
         { status: 400 },
       );
     }
-    const status = auth.isAdmin && body.status ? String(body.status) : 'quote_requested';
-    const amount = auth.isAdmin && body.amount ? Number(body.amount) : 0;
+    let status = auth.isAdmin && body.status ? String(body.status) : 'quote_requested';
+    let amount = auth.isAdmin && body.amount ? Number(body.amount) : 0;
+    // Buying a package: the price comes from the package, never from the browser (as in price_booking).
+    const buys = !auth.isAdmin && !['flight', 'hotel', 'custom'].includes(String(body.product_type || 'custom'));
+    if (buys) {
+      const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
+      const product = db.prepare('SELECT price FROM products WHERE id = ? AND active = 1').get(productId) as
+        | { price: number }
+        | undefined;
+      if (!product) {
+        return NextResponse.json({ message: 'Package not available' }, { status: 400 });
+      }
+      amount = product.price * Math.max(Number(body.travellers) || 1, 1);
+      status = 'pending_payment';
+    }
     const createdAt = new Date().toISOString();
 
     db.prepare(

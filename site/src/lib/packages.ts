@@ -77,6 +77,23 @@ export function matchesFilters(p: PackageRecord, f: PackageFilters, today: strin
   return true;
 }
 
+/**
+ * Can be bought straight away at the listed price. Family or group pricing, minimum numbers and
+ * "ask us" details need a quote first, and so does a package whose dates have all passed.
+ */
+export function canBuy(p: PackageRecord, today: string): boolean {
+  if (!(p.price > 0)) return false;
+  if ((p.highlights || []).some((h) => /not per person|for \d+ adults|^minimum \d|ask us whether/i.test(h))) return false;
+  return !p.departures?.length || p.departures.some((d) => d >= today);
+}
+
+/** Where a package's main button goes. */
+export function orderLink(p: PackageRecord, today: string): { href: string; label: 'Buy now' | 'Book now' } {
+  return canBuy(p, today)
+    ? { href: `/request/?package=${p.id}&buy=1`, label: 'Buy now' }
+    : { href: `/request/?package=${p.id}`, label: 'Book now' };
+}
+
 export function filterOpenPackages(packages: PackageRecord[], today: string): PackageRecord[] {
   return packages.filter(
     (p) => !p.departures?.length || p.departures.some((d) => d >= today),

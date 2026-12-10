@@ -21,6 +21,7 @@ import {
   packageSearchText,
   pickFeaturedPackages,
   soonestDeparture,
+  orderLink,
   type PackageRecord,
 } from '@/lib/packages';
 
@@ -481,8 +482,8 @@ export function PackageSection({
                       Info
                     </button>
                   ) : null}
-                  <Link className="btn" href={`/request/?package=${p.id}`} aria-label={`Book now: ${p.title}`}>
-                    Book now
+                  <Link className="btn" href={orderLink(p, today).href} aria-label={`${orderLink(p, today).label}: ${p.title}`}>
+                    {orderLink(p, today).label}
                   </Link>
                 </div>
               </article>
@@ -605,8 +606,8 @@ export function PackageSection({
                 </>
               ) : null}
             </div>
-            <Link className="btn" href={`/request/?package=${infoPkg.id}`}>
-              Book now
+            <Link className="btn" href={orderLink(infoPkg, today).href}>
+              {orderLink(infoPkg, today).label}
             </Link>
           </div>
         ) : null}

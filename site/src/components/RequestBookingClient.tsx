@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { type PackageRecord } from '@/lib/packages';
+import { canBuy, type PackageRecord } from '@/lib/packages';
 import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { showDatePicker } from './PackageSection';
@@ -67,6 +67,7 @@ export function RequestBookingClient() {
   const packageId = /^[0-9a-f-]{36}$/i.test(rawPkg) ? rawPkg : '';
   const about = (searchParams.get('about') || '').slice(0, 80);
   const hint = (searchParams.get('hint') || '').slice(0, 120);
+  const wantsToBuy = searchParams.get('buy') === '1';
 
   const [today, setToday] = useState('');
   const [loading, setLoading] = useState(true);
@@ -159,20 +160,25 @@ export function RequestBookingClient() {
   );
 
   const subject = item ? item.title : about || 'Travel request';
+  // Buying: the price is fixed now and the customer pays straight away, so they need an account.
+  const buying = Boolean(wantsToBuy && item && today && canBuy(item, today));
+  const orderTotal = item ? item.price * draft.travellers : 0;
   const headingText = notFoundPkg
     ? 'Package not available'
     : step === 'done'
-      ? 'Request sent'
+      ? buying
+        ? 'Order placed'
+        : 'Request sent'
       : step === 'checkout'
         ? 'Checkout'
         : item
-          ? `Book: ${item.title}`
+          ? `${buying ? 'Buy' : 'Book'}: ${item.title}`
           : subject;
 
   const placeBooking = async (order: OrderDraft, payMethod?: string) => {
     const lines = [
       subject,
-      item ? `Listed price: from ${formatPKR(item.price)}` : '',
+      item ? (buying ? `Bought online at ${formatPKR(item.price)} per person` : `Listed price: from ${formatPKR(item.price)}`) : '',
       order.date ? `Date: ${formatShortDate(order.date)}` : '',
       `Travellers: ${order.travellers}`,
       order.room ? `Room: ${order.room}` : '',
@@ -185,6 +191,11 @@ export function RequestBookingClient() {
     setSubmitting(true);
     const ref = newRef();
     const isAuthed = Boolean(getCustomerSession());
+    if (buying && !isAuthed) {
+      setSignedIn(false);
+      setSubmitting(false);
+      return;
+    }
 
     try {
       if (isAuthed) {
@@ -193,7 +204,8 @@ export function RequestBookingClient() {
           prefer: 'return=minimal',
           body: {
             ref,
-            product_type: 'custom',
+            // For a package type the database sets the price itself and asks for payment.
+            product_type: buying && item ? item.type : 'custom',
             amount: 0,
             product_title: subject,
             travel_date: order.date || null,
@@ -289,13 +301,28 @@ export function RequestBookingClient() {
                 See packages
               </Link>
             </>
+          ) : buying && !signedIn && item ? (
+            <div className="panel-card center">
+              <p className="total">
+                {formatPKR(item.price)} <small>per person</small>
+              </p>
+              <p>Sign in or register to buy. Your order, payment and documents stay in My account.</p>
+              <div className="actions middle">
+                <Link className="btn" href={`/account/?next=${nextUrl}`}>
+                  Sign in to buy
+                </Link>
+                <Link className="btn ghost" href={`/request/?package=${item.id}`}>
+                  Send a request as guest
+                </Link>
+              </div>
+            </div>
           ) : step === 'form' ? (
             <>
               {item ? <ProgressBar step={1} /> : null}
               <form className="panel-card" onSubmit={handleFormSubmit}>
                 {item ? (
                   <p>
-                    <b>From {formatPKR(item.price)}</b>{' '}
+                    <b>{buying ? `${formatPKR(item.price)} per person` : `From ${formatPKR(item.price)}`}</b>{' '}
                     {[item.location, item.duration].filter(Boolean).join(' · ')}
                   </p>
                 ) : null}
@@ -361,7 +388,7 @@ export function RequestBookingClient() {
                         value={draft.room}
                         onChange={(e) => setDraft((p) => ({ ...p, room: e.target.value }))}
                       >
-                        {['Sharing', 'Quad', 'Triple', 'Double'].map((r) => (
+                        {(buying ? ['Sharing'] : ['Sharing', 'Quad', 'Triple', 'Double']).map((r) => (
                           <option key={r} value={r}>
                             {r}
                           </option>
@@ -422,7 +449,13 @@ export function RequestBookingClient() {
                   />
                 </label>
 
-                <p className="note">Nothing is charged now.</p>
+                {buying && item?.type === 'umrah' ? (
+                  <p className="note">
+                    This price is for a sharing room. For another room,{' '}
+                    <Link href={`/request/?package=${item.id}`}>ask for a price</Link>.
+                  </p>
+                ) : null}
+                <p className="note">{buying ? 'You pay after placing the order.' : 'Nothing is charged now.'}</p>
                 {!signedIn ? (
                   <p className="note">
                     <Link href={`/account/?next=${nextUrl}`}>Sign in or register</Link> first to
@@ -487,12 +520,15 @@ export function RequestBookingClient() {
                     </>
                   ) : null}
                   <dt>{perPerson ? 'Price per person' : 'Listed price'}</dt>
-                  <dd>From {formatPKR(item.price)}</dd>
+                  <dd>
+                    {buying ? '' : 'From '}
+                    {formatPKR(item.price)}
+                  </dd>
                 </dl>
 
                 {perPerson ? (
                   <p className="total">
-                    Estimated total <b>{formatPKR(item.price * draft.travellers)}</b>
+                    {buying ? 'Total to pay' : 'Estimated total'} <b>{formatPKR(orderTotal)}</b>
                   </p>
                 ) : (
                   <p className="total">
@@ -501,8 +537,9 @@ export function RequestBookingClient() {
                 )}
 
                 <p className="note">
-                  This is the starting price. Room type, dates and availability can change it.
-                  Nothing is charged until you accept the confirmed total.
+                  {buying
+                    ? 'Pay this amount after placing the order. Your booking is confirmed after we check your payment and seats.'
+                    : 'This is the starting price. Room type, dates and availability can change it. Nothing is charged until you accept the confirmed total.'}
                 </p>
 
                 <h2>Payment method</h2>
@@ -518,7 +555,7 @@ export function RequestBookingClient() {
                     />
                     <span>
                       <b>{m.name}</b>
-                      <small>{m.text}</small>
+                      <small>{buying ? m.text.replace(' after we confirm the total', '') : m.text}</small>
                     </span>
                   </label>
                 ))}
@@ -535,7 +572,7 @@ export function RequestBookingClient() {
                     Back
                   </button>
                   <button type="submit" className="btn" disabled={submitting}>
-                    {submitting ? 'Sending…' : 'Place booking'}
+                    {submitting ? 'Sending…' : buying ? `Buy now · ${formatPKR(orderTotal)}` : 'Place booking'}
                   </button>
                 </div>
               </form>
@@ -547,13 +584,15 @@ export function RequestBookingClient() {
                 <p>Your reference</p>
                 <p className="ref">{doneData.ref}</p>
                 <p>
-                  {doneData.signedIn
+                  {buying
+                    ? `Pay ${formatPKR(orderTotal)} in My account and upload your receipt. If our payment details are not shown there yet, we will send them shortly.`
+                    : doneData.signedIn
                     ? 'We will check availability and add the confirmed price and our bank details under My account. Pay there and upload your receipt.'
                     : 'Our team will contact you. Keep this reference to check your request under Track request.'}
                 </p>
                 <div className="actions middle">
                   <Link className="btn" href={doneData.signedIn ? '/account/' : '/track/'}>
-                    {doneData.signedIn ? 'My account' : 'Track request'}
+                    {buying ? 'Pay now' : doneData.signedIn ? 'My account' : 'Track request'}
                   </Link>
                   <Link className="btn ghost" href="/">
                     Home

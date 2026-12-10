@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { ShareButton } from '@/components/ShareButton';
+import { orderLink } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
@@ -44,6 +45,8 @@ export default async function PackagePage({ params }: Props) {
   const dates = (p.departures || []).filter((d) => d >= today).sort();
   const meta = [p.location, p.duration].filter(Boolean).join(' · ');
   const url = `${SITE.url}/packages/${p.id}/`;
+  const order = orderLink(p, today);
+  const buyable = order.label === 'Buy now';
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
@@ -103,8 +106,8 @@ export default async function PackagePage({ params }: Props) {
               ) : null}
 
               <div className="actions">
-                <Link className="btn" href={`/request/?package=${p.id}`}>
-                  Book now
+                <Link className="btn" href={order.href}>
+                  {order.label}
                 </Link>
                 <a
                   className="btn ghost"
@@ -137,7 +140,11 @@ export default async function PackagePage({ params }: Props) {
                   </ul>
                 </>
               ) : null}
-              <p className="note">Ask us to confirm the price and seats before you pay.</p>
+              <p className="note">
+                {buyable
+                  ? 'Your booking is confirmed after we check your payment and seats.'
+                  : 'Ask us to confirm the price and seats before you pay.'}
+              </p>
             </div>
           </div>
         </div>
@@ -146,8 +153,8 @@ export default async function PackagePage({ params }: Props) {
             <small>From</small>
             <b>{formatPKR(p.price)}</b>
           </p>
-          <Link className="btn" href={`/request/?package=${p.id}`}>
-            Book now
+          <Link className="btn" href={order.href}>
+            {order.label}
           </Link>
         </div>
       </section>
