@@ -959,3 +959,36 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (max-width:520px){.timeline{font-size:11px}}
 /* More filters: let the row wrap */
 .package-tools{flex-wrap:wrap}
+
+/* Point of sale */
+.pos{display:flex;flex-direction:column;gap:14px}
+.pos-summary{display:flex;flex-wrap:wrap;gap:10px}
+.pos-summary>div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.pos-summary span{display:block;font-size:13px;color:var(--muted)}.pos-summary b{font-size:20px}
+.pos-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:860px){.pos-grid{grid-template-columns:minmax(0,1fr)}}
+.pos-products{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.pos-products button,.pos-sales button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.pos-products button:hover,.pos-sales button:hover{border-color:var(--y)}
+.pos-products b{white-space:nowrap}
+.pos-custom{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pos-custom label{flex:1 1 140px;margin:0}
+.pos-cart,.pos-sales{list-style:none;margin:0 0 12px;padding:0}
+.pos-cart li{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pos-cart small,.pos-sales small{display:block;color:var(--muted);font-size:13px}
+.pos-cart input{margin:0}
+@media (max-width:480px){.pos-cart li{grid-template-columns:minmax(0,1fr) 70px}}
+.pos-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:18px}
+.pos-total b{font-size:26px}.pos-total span{color:var(--bad);font-weight:700;font-size:15px}
+.pos-sales li{margin-bottom:6px}.pos-sales span:last-child{text-align:end;white-space:nowrap}
+.pos-sales li.voided{opacity:.55}
+.pos-receipt{max-width:420px;margin:0 auto 14px;background:#fff;color:#161616;border-radius:8px;padding:20px}
+.pos-receipt table{width:100%;border-collapse:collapse;font-size:14px}
+.pos-receipt td{padding:6px 0;border-bottom:1px solid #ddd;vertical-align:top}
+.pos-receipt td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+.pos-receipt tr.sum td{font-weight:700}
+/* Printing a receipt prints only the receipt */
+@media print{
+  body:has(.pos-receipt) *{visibility:hidden}
+  body:has(.pos-receipt) .pos-receipt,body:has(.pos-receipt) .pos-receipt *{visibility:visible}
+  body:has(.pos-receipt) .pos-receipt{position:absolute;top:0;left:0;right:0}
+}

@@ -10,7 +10,7 @@ import {
   type StaffSession,
 } from '@/lib/auth';
 import type { PackageRecord } from '@/lib/packages';
-import { todayIso } from '@/lib/site';
+import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
 import {
   detailsFrom,
   memberSince,
@@ -30,6 +30,7 @@ import { ChatDock } from './ChatDock';
 import { VoiceAudio, VoicePill } from './VoiceRoom';
 import { useVoiceRoom } from './useVoiceRoom';
 import { PortalPackages } from './PortalPackages';
+import { PosPanel } from './PosPanel';
 import { StaffBookingCard } from './StaffBookingCard';
 import { useConfirm } from '../useConfirm';
 import type {
@@ -42,8 +43,11 @@ import type {
   StaffTaskRow,
 } from './types';
 
-type TabName = 'requests' | 'bookings' | 'packages' | 'tasks' | 'chat' | 'profile';
-const TAB_NAMES: TabName[] = ['requests', 'bookings', 'packages', 'tasks', 'chat', 'profile'];
+type TabName = 'requests' | 'bookings' | 'pos' | 'packages' | 'tasks' | 'chat' | 'profile';
+// The point of sale needs the cloud database.
+const TAB_NAMES: TabName[] = (
+  ['requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'] as TabName[]
+).filter((t) => !(IS_LOCAL_MODE && t === 'pos'));
 const TAB_KEY = 'tt-staff-tab';
 const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'] as const;
 const BOOKING_STATUS = [
@@ -1130,7 +1134,7 @@ export function StaffPortal() {
                           setOpenedRef(null);
                         }}
                       >
-                        {capital(name)}
+                        {name === 'pos' ? 'POS' : capital(name)}
                       </button>
                     );
                   })}
@@ -1250,6 +1254,8 @@ export function StaffPortal() {
                     )}
                   </>
                 )}
+
+                {tab === 'pos' && <PosPanel tools={tools} />}
 
                 {tab === 'packages' && <PortalPackages rows={packageRows} tools={tools} />}
 
