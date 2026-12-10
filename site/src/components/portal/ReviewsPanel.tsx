@@ -28,9 +28,16 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
+  // Updates the website straight away. If this fails, it still updates within a few minutes.
+  const refreshSite = async () => {
+    const token = await tools.token();
+    await fetch('/api/refresh/', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  };
+
   const setApproved = (r: Row, approved: boolean) =>
     void tools.run(async () => {
       await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { approved });
+      await refreshSite();
       await load();
       tools.saved(approved ? 'Review published.' : 'Review hidden.');
     });
@@ -38,6 +45,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
   const setShowPhoto = (r: Row, show_photo: boolean) =>
     void tools.run(async () => {
       await tools.change(`reviews?id=eq.${r.id}&select=id`, 'PATCH', { show_photo });
+      await refreshSite();
       await load();
       tools.saved(show_photo ? 'Picture will show on the website.' : 'Picture hidden from the website.');
     });
