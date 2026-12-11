@@ -24,3 +24,6 @@ site/data/
 # Backups contain customer data. Never commit them.
 backups/
 site/backups/
+
+# Sales documents and prices. Private, and this repository is public.
+sales/
