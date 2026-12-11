@@ -27,6 +27,7 @@ export const PACKAGE_PAGES: Record<string, { type: PackageType | 'all'; heading:
   '/umrah-packages/': { type: 'umrah', heading: 'Umrah packages and prices' },
   '/tours/': { type: 'tour', heading: 'Tour packages and prices' },
   '/visa-services/': { type: 'visa', heading: 'Visa fees' },
+  '/hotels/': { type: 'hotel', heading: 'Hotels and prices' },
   '/packages/': { type: 'all', heading: 'Every package we have open' },
 };
 

@@ -27,7 +27,7 @@ import { startsFrom,
 } from '@/lib/packages';
 
 interface PackageSectionProps {
-  mode: 'featured' | 'umrah' | 'tour' | 'visa' | 'all';
+  mode: 'featured' | 'umrah' | 'tour' | 'visa' | 'hotel' | 'all';
   heading: string;
   packages: PackageRecord[];
   initialToday: string;
@@ -167,7 +167,9 @@ export function PackageSection({
         <div className="wrap">
           <h2>{heading}</h2>
           <p className="note">
-            No packages are open right now. Message us and we will plan one for your dates.
+            {mode === 'hotel'
+              ? 'No hotels are listed right now. Message us with your city and dates.'
+              : 'No packages are open right now. Message us and we will plan one for your dates.'}
           </p>
           <a
             className="btn"
@@ -237,7 +239,7 @@ export function PackageSection({
 
   const statusText = query.trim() || filtering
     ? `${filtered.length} of ${shownByType.length} found`
-    : `${shownByType.length} packages`;
+    : `${shownByType.length} ${mode === 'hotel' ? 'hotels' : 'packages'}`;
 
   const canUseDialog = mounted && typeof window !== 'undefined' && 'HTMLDialogElement' in window;
 
@@ -249,8 +251,9 @@ export function PackageSection({
           <p>Next departures and popular prices.</p>
         ) : (
           <p>
-            Prices are per person unless a package says otherwise. Ask us to confirm the price and
-            seats before you pay.
+            {mode === 'hotel'
+              ? 'Hotel prices depend on your dates and rooms. We confirm the price before you pay.'
+              : 'Prices are per person unless a package says otherwise. Ask us to confirm the price and seats before you pay.'}
           </p>
         )}
 
