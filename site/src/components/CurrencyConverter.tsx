@@ -24,7 +24,7 @@ export function CurrencyConverter({ rates }: { rates: Rates }) {
           Amount
           <span className="money-in">
             <span aria-hidden="true">{sign}</span>
-            <input inputMode="decimal" maxLength={10} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+            <input inputMode="decimal" maxLength={10} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').replace(/^(\d*\.\d*)\..*$/, '$1'))} />
           </span>
         </label>
         <label>
