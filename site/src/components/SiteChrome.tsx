@@ -7,6 +7,7 @@ import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
 import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession, getStaffSession } from '@/lib/auth';
+import { useCardPayment } from '@/lib/card-pay';
 import { trackEvent } from '@/lib/supabase';
 import {
   FacebookBadge,
@@ -214,6 +215,8 @@ const FOOTER_EXPLORE = [
 ] as const;
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
+  // Visa and Mastercard are only advertised once card payment is switched on.
+  const cards = useCardPayment().enabled;
   const pathname = usePathname() || '/';
   const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
   const isStaff = normalizedPath.startsWith('/admin/');
@@ -556,10 +559,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <div>
                   <b>How you pay</b>
                   <span>
-                    Bank transfer, JazzCash, Easypaisa or debit and credit card. You pay only after
-                    you have seen the price.
+                    {cards
+                      ? 'Bank transfer, Raast, JazzCash, Easypaisa or debit and credit card.'
+                      : 'Bank transfer, Raast, JazzCash or Easypaisa.'}{' '}
+                    You pay only after you have seen the price.
                   </span>
-                  <PaymentBadges />
+                  <PaymentBadges cards={cards} />
                 </div>
                 <Link className="btn" href="/request/">
                   Get a quote

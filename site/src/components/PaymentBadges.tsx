@@ -8,10 +8,10 @@ const WAYS = [
   { name: 'Bank transfer', file: 'bank', showName: true },
 ];
 
-export function PaymentBadges() {
+export function PaymentBadges({ cards }: { cards: boolean }) {
   return (
     <ul className="pay-badges notranslate" translate="no" aria-label="Ways to pay">
-      {WAYS.map((way) => (
+      {WAYS.filter((way) => cards || (way.file !== 'visa' && way.file !== 'mastercard')).map((way) => (
         <li key={way.file}>
           <img
             className={way.onDark ? 'on-light' : undefined}
