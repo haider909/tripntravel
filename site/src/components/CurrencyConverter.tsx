@@ -2,18 +2,19 @@
 
 import { useState } from 'react';
 import type { Rates } from '@/lib/umrah-info.server';
-import { formatPKR, formatShortDate } from '@/lib/site';
+import { formatShortDate } from '@/lib/site';
 
 const CURRENCIES = [
-  ['SAR', 'Saudi riyal'],
-  ['AED', 'UAE dirham'],
-  ['USD', 'US dollar'],
+  ['SAR', 'Saudi riyal', 'SR'],
+  ['AED', 'UAE dirham', 'AED'],
+  ['USD', 'US dollar', '$'],
 ] as const;
 
 export function CurrencyConverter({ rates }: { rates: Rates }) {
   const [amount, setAmount] = useState('100');
   const [from, setFrom] = useState<keyof Rates['perUnit']>('SAR');
   const rupees = Math.round((Number(amount) || 0) * rates.perUnit[from]);
+  const sign = CURRENCIES.find(([code]) => code === from)![2];
 
   return (
     <div className="box">
@@ -21,21 +22,24 @@ export function CurrencyConverter({ rates }: { rates: Rates }) {
       <div className="two">
         <label>
           Amount
-          <input inputMode="decimal" maxLength={10} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+          <span className="money-in">
+            <span aria-hidden="true">{sign}</span>
+            <input inputMode="decimal" maxLength={10} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+          </span>
         </label>
         <label>
           Currency
           <select value={from} onChange={(e) => setFrom(e.target.value as keyof Rates['perUnit'])}>
-            {CURRENCIES.map(([code, name]) => (
+            {CURRENCIES.map(([code, name, symbol]) => (
               <option key={code} value={code}>
-                {name}
+                {name} ({symbol})
               </option>
             ))}
           </select>
         </label>
       </div>
       <p className="converted" role="status">
-        About <b>{formatPKR(rupees)}</b>
+        {sign} {(Number(amount) || 0).toLocaleString('en-PK')} is about <b>Rs {rupees.toLocaleString('en-PK')}</b>
       </p>
       <p className="note">
         Market rate on {formatShortDate(rates.updated)}. Money changers charge a little more.{' '}
