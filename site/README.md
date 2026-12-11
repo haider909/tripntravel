@@ -125,6 +125,9 @@ into rupees.
 
 ## Live flight prices
 
+Dates more than 330 days away are not searched, because airlines have not opened seats yet. The customer sees a short
+note and carries on, and staff find the fare.
+
 The flight list shows Google Flights prices through [serpapi.com](https://serpapi.com) (free plan available).
 Create an account there, then add this line to `.env` (server only, never commit it):
 
