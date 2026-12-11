@@ -9,7 +9,7 @@ import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
 import { startsFrom, orderLink, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { AGENCY_SCHEMA, buildPageMetadata } from '@/lib/seo';
+import { AGENCY_SCHEMA, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
@@ -66,16 +66,21 @@ export default async function PackagePage({ params }: Props) {
         description: meta || p.title,
         ...(p.image_url ? { image: new URL(p.image_url, SITE.url).href } : {}),
         brand: { '@id': AGENCY_SCHEMA['@id'] },
-        offers: {
-          '@type': 'Offer',
-          price: p.price,
-          priceCurrency: 'PKR',
-          url,
-          // Sold out when no seats are left, or every listed date has passed.
-          availability: `https://schema.org/${p.seats_left === 0 || (p.departures?.length && !dates.length) ? 'SoldOut' : 'InStock'}`,
-          ...(dates.length ? { priceValidUntil: dates[dates.length - 1] } : {}),
-          seller: { '@id': AGENCY_SCHEMA['@id'] },
-        },
+        // No price for hotels, transport and insurance: they are priced per night, per trip or on request.
+        ...(hasFixedPrice(p)
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: p.price,
+                priceCurrency: 'PKR',
+                url,
+                // Sold out when no seats are left, or every listed date has passed.
+                availability: `https://schema.org/${p.seats_left === 0 || (p.departures?.length && !dates.length) ? 'SoldOut' : 'InStock'}`,
+                ...(dates.length ? { priceValidUntil: dates[dates.length - 1] } : {}),
+                seller: { '@id': AGENCY_SCHEMA['@id'] },
+              },
+            }
+          : {}),
       },
       {
         '@type': 'BreadcrumbList',

@@ -3,8 +3,10 @@
 export const DEFAULT_PHONE = '+92 333 2990779';
 const currentPhone = () => (globalThis as { ttPhone?: string }).ttPhone || DEFAULT_PHONE;
 
+// A live site that forgets this setting must not fall back to the local test database,
+// so only development defaults to local.
 export const IS_LOCAL_MODE =
-  (process.env.NEXT_PUBLIC_APP_MODE || 'local') === 'local';
+  (process.env.NEXT_PUBLIC_APP_MODE || (process.env.NODE_ENV === 'production' ? 'supabase' : 'local')) === 'local';
 
 export function rememberPhone(phone: string): void {
   (globalThis as { ttPhone?: string }).ttPhone = phone;

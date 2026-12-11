@@ -99,17 +99,27 @@ function buildPackageItemList(
           : {}),
         url: `${SITE.url}/packages/${p.id}/`,
         brand: { '@id': AGENCY_SCHEMA['@id'] },
-        offers: {
-          '@type': 'Offer',
-          priceCurrency: 'PKR',
-          price: Number(p.price),
-          availability: 'https://schema.org/InStock',
-          url: `${SITE.url}/packages/${p.id}/`,
-          seller: { '@id': AGENCY_SCHEMA['@id'] },
-        },
+        // Hotels, transport and insurance are priced per night, per trip or on request, so Google gets no price for them.
+        ...(hasFixedPrice(p)
+          ? {
+              offers: {
+                '@type': 'Offer',
+                priceCurrency: 'PKR',
+                price: Number(p.price),
+                availability: 'https://schema.org/InStock',
+                url: `${SITE.url}/packages/${p.id}/`,
+                seller: { '@id': AGENCY_SCHEMA['@id'] },
+              },
+            }
+          : {}),
       },
     })),
   };
+}
+
+/** Only packages with one whole price can be shown to Google as an offer. */
+export function hasFixedPrice(p: { type: string; price: number | string }): boolean {
+  return Number(p.price) > 0 && !['hotel', 'transport', 'insurance'].includes(p.type);
 }
 
 export function buildPageJsonLd(opts: {
