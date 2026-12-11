@@ -26,7 +26,7 @@ export function LiveFares({
   const people = trip.adults + trip.children + trip.infants;
   const [state, setState] = useState<State>(from && to ? { status: 'loading' } : { status: 'off' });
 
-  const [sort, setSort] = useState<'best' | 'price' | 'time'>('best');
+  const [sort, setSort] = useState<'best' | 'price' | 'early'>('best');
 
   useEffect(() => {
     if (!from || !to) return;
@@ -61,9 +61,11 @@ export function LiveFares({
   const quickest = byTime[0];
   // Recommended weighs price most, then time in the air, and marks down every change of plane.
   const score = (f: Fare) => f.price / cheapest.price + (f.minutes / Math.max(1, quickest.minutes)) * 0.5 + f.stops * 0.25;
+  const byDeparture = [...fares].sort((a, b) => a.departs.localeCompare(b.departs) || a.price - b.price);
+  const earliest = byDeparture[0];
   const byScore = [...fares].sort((a, b) => score(a) - score(b));
   const recommended = byScore[0];
-  const sorted = sort === 'price' ? byPrice : sort === 'time' ? byTime : byScore;
+  const sorted = sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore;
 
   return (
     <section className="panel-card fares" aria-live="polite">
@@ -93,13 +95,13 @@ export function LiveFares({
               [
                 ['best', 'Recommended', recommended],
                 ['price', 'Cheapest', cheapest],
-                ['time', 'Quickest', quickest],
+                ['early', 'Earliest', earliest],
               ] as const
             ).map(([id, label, best]) => (
               <button key={id} type="button" aria-pressed={sort === id} onClick={() => setSort(id)}>
                 <b>{label}</b>
                 <small>
-                  {formatPKR(best.price)} · {fareLength(best.minutes)}
+                  {formatPKR(best.price)} · {fareTime(best.departs, trip.depart)}
                 </small>
               </button>
             ))}
