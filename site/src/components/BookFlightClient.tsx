@@ -4,8 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
+import { fareStops, fareTime, type Fare } from '@/lib/flights';
+import { LiveFares } from './LiveFares';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { formatWeekdayDate, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
@@ -40,7 +42,8 @@ const QUICK_DAYS: ReadonlyArray<readonly [string, number]> = [
 
 export function BookFlightClient() {
   const searchParams = useSearchParams();
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  // 1 trip, 2 flights, 3 travellers, 4 checkout, 5 sent
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [today, setToday] = useState('');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
@@ -58,6 +61,7 @@ export function BookFlightClient() {
 
   // Validated trip + Step 2 details + Done state
   const [validatedTrip, setValidatedTrip] = useState<ValidatedTrip | null>(null);
+  const [fare, setFare] = useState<Fare | null>(null);
   const [details, setDetails] = useState<TravellerDetails>(NO_DETAILS);
   const [sending, setSending] = useState(false);
   const [sentRef, setSentRef] = useState<{ ref: string; signedIn: boolean } | null>(null);
@@ -111,6 +115,17 @@ export function BookFlightClient() {
     if (qInfants >= 0 && qInfants <= 9) setInfants(qInfants);
 
     window.history.replaceState({ step: 1 }, '');
+
+    // "Show flights" on the home page has already asked for the trip, so go straight to the list.
+    if (searchParams.get('go') !== '1') return;
+    const result = readTrip({
+      trip: qTrip, from: qFrom, to: qTo, depart: qDepart, back: qBack, cabin: qCabin,
+      adults: qAdults, children: qChildren, infants: qInfants,
+    });
+    if ('field' in result) return;
+    setValidatedTrip(result);
+    setStep(2);
+    window.history.pushState({ step: 2 }, '');
   }, [searchParams]);
 
   // Keep the half-filled request for this tab, so a refresh or accidental close does not lose it.
@@ -165,7 +180,7 @@ export function BookFlightClient() {
     const onPopState = (e: PopStateEvent) => {
       setError('');
       const target = e.state?.step;
-      if (tripRef.current && (target === 1 || target === 2 || target === 3)) {
+      if (tripRef.current && (target === 1 || target === 2 || target === 3 || target === 4)) {
         setStep(target);
       } else {
         setStep(1);
@@ -197,7 +212,7 @@ export function BookFlightClient() {
     requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'nearest' }));
   };
 
-  const go = (nextStep: 1 | 2 | 3) => {
+  const go = (nextStep: 1 | 2 | 3 | 4) => {
     setError('');
     window.history.pushState({ step: nextStep }, '');
     setStep(nextStep);
@@ -242,6 +257,7 @@ export function BookFlightClient() {
       return;
     }
     setValidatedTrip(result);
+    setFare(null);
     go(2);
   };
 
@@ -278,7 +294,7 @@ export function BookFlightClient() {
       flagField(form.elements.namedItem('phone') as Element, 'At least 10 digits, like 0300 1234567.');
       return;
     }
-    go(3);
+    go(4);
   };
 
   const handleSendBooking = async () => {
@@ -303,6 +319,9 @@ export function BookFlightClient() {
       emailVal ? `Email: ${emailVal}` : '',
       details.time !== 'Any time' ? `Preferred time: ${details.time}` : '',
       details.direct ? 'Direct flights only' : '',
+      fare
+        ? `Chosen flight: ${fare.airline} ${fare.flightNumbers}, ${fareTime(fare.departs, validatedTrip.depart)} → ${fareTime(fare.arrives, validatedTrip.depart)}, ${fareStops(fare.stops)}. Online price when chosen: ${formatPKR(fare.price)}`
+        : '',
       details.notes ? `Notes: ${details.notes}` : '',
     ].filter(Boolean);
 
@@ -344,7 +363,7 @@ export function BookFlightClient() {
       setDetails(NO_DETAILS);
       setSentRef({ ref, signedIn });
       setCopied(false);
-      setStep(4);
+      setStep(5);
     } catch (e) {
       const err = e as SupabaseError;
       if (signedIn && err.status === 401) {
@@ -362,6 +381,7 @@ export function BookFlightClient() {
 
   const resetWizard = () => {
     setValidatedTrip(null);
+    setFare(null);
     setDetails(NO_DETAILS);
     setSentRef(null);
     setError('');
@@ -411,24 +431,15 @@ export function BookFlightClient() {
         </p>
 
         <ol ref={progressRef} className="progress">
-          <li
-            className={step > 1 ? 'done' : undefined}
-            aria-current={step === 1 ? 'step' : undefined}
-          >
-            Trip
-          </li>
-          <li
-            className={step > 2 ? 'done' : undefined}
-            aria-current={step === 2 ? 'step' : undefined}
-          >
-            Travellers
-          </li>
-          <li
-            className={step > 3 ? 'done' : undefined}
-            aria-current={step === 3 ? 'step' : undefined}
-          >
-            Review
-          </li>
+          {['Trip', 'Flights', 'Travellers', 'Checkout'].map((label, i) => (
+            <li
+              key={label}
+              className={step > i + 1 ? 'done' : undefined}
+              aria-current={step === i + 1 ? 'step' : undefined}
+            >
+              {label}
+            </li>
+          ))}
         </ol>
 
         <form
@@ -650,13 +661,43 @@ export function BookFlightClient() {
 
           <div className="actions">
             <button className="btn" type="submit">
-              Continue
+              Show flights
             </button>
           </div>
         </form>
 
         <div id="stage">
           {step === 2 && validatedTrip ? (
+            <>
+              {tripSummaryCard}
+              <LiveFares
+                key={JSON.stringify(validatedTrip)}
+                trip={validatedTrip}
+                chosen={fare}
+                onChoose={(picked) => {
+                  setFare(picked);
+                  go(3);
+                }}
+              />
+              <div className="actions">
+                <button type="button" className="btn ghost" onClick={() => go(1)}>
+                  Back
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setFare(null);
+                    go(3);
+                  }}
+                >
+                  Continue
+                </button>
+              </div>
+            </>
+          ) : null}
+
+          {step === 3 && validatedTrip ? (
             <>
               {tripSummaryCard}
               <form className="panel-card" onSubmit={handleStep2Submit}>
@@ -757,22 +798,22 @@ export function BookFlightClient() {
                 </label>
 
                 <div className="actions">
-                  <button type="button" className="btn ghost" onClick={() => go(1)}>
+                  <button type="button" className="btn ghost" onClick={() => go(2)}>
                     Back
                   </button>
                   <button type="submit" className="btn">
-                    Review request
+                    Continue to checkout
                   </button>
                 </div>
               </form>
             </>
           ) : null}
 
-          {step === 3 && validatedTrip ? (
+          {step === 4 && validatedTrip ? (
             <>
               {tripSummaryCard}
               <div className="panel-card">
-                <h2>Check and send</h2>
+                <h2>Check out</h2>
                 <div className="leg">
                   <b>Outward</b>
                   <span>
@@ -793,6 +834,19 @@ export function BookFlightClient() {
                 <dl className="review">
                   <dt>Travellers</dt>
                   <dd>{details.passengers.join(', ')}</dd>
+                  {fare ? (
+                    <>
+                      <dt>Flight</dt>
+                      <dd>
+                        {fare.airline} {fare.flightNumbers}, {fareTime(fare.departs, validatedTrip.depart)} →{' '}
+                        {fareTime(fare.arrives, validatedTrip.depart)}
+                      </dd>
+                      <dt>Price seen online</dt>
+                      <dd>
+                        <b>{formatPKR(fare.price)}</b>
+                      </dd>
+                    </>
+                  ) : null}
                   <dt>Class</dt>
                   <dd>{validatedTrip.cabin}</dd>
                   <dt>Mobile</dt>
@@ -816,12 +870,12 @@ export function BookFlightClient() {
                 </dl>
 
                 <p className="note">
-                  We reply on WhatsApp or by phone with the fare. Nothing is booked or charged until
-                  you agree the price.
+                  We check the seat and confirm the price on WhatsApp or by phone. Nothing is booked
+                  or charged until you agree.
                 </p>
 
                 <div className="actions">
-                  <button type="button" className="btn ghost" onClick={() => go(2)}>
+                  <button type="button" className="btn ghost" onClick={() => go(3)}>
                     Edit travellers
                   </button>
                   <button
@@ -830,14 +884,14 @@ export function BookFlightClient() {
                     disabled={sending}
                     onClick={() => void handleSendBooking()}
                   >
-                    {sending ? 'Sending…' : 'Send booking request'}
+                    {sending ? 'Sending…' : 'Confirm booking'}
                   </button>
                 </div>
               </div>
             </>
           ) : null}
 
-          {step === 4 && sentRef ? (
+          {step === 5 && sentRef ? (
             <div className="panel-card center" role="status">
               <h2>Request sent</h2>
               <p>Your reference</p>

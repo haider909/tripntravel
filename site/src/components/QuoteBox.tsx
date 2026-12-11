@@ -153,6 +153,7 @@ export function QuoteBox() {
       back: trip === 'return' ? back : '',
       adults,
       cabin,
+      go: '1', // straight on to the list of flights
     });
     router.push(`/book/?${query.toString()}`);
   };
@@ -376,7 +377,7 @@ export function QuoteBox() {
             />
 
             <button className="btn" type="submit">
-              Get fares
+              Show flights
             </button>
           </div>
           <input type="hidden" name="text" value="Salam TripnTravel. Flight request." />

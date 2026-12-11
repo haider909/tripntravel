@@ -1,0 +1,106 @@
+import { NextRequest, NextResponse } from 'next/server';
+import type { Fare, FareReply } from '@/lib/flights';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
+import { CABINS } from '@/lib/trip';
+
+// Live fares from Google Flights, through SerpApi. The key stays on the server (SERPAPI_KEY).
+// Without a key this answers "not enabled" and the booking page shows no prices.
+
+const CACHE_MS = 30 * 60 * 1000;
+const cache = new Map<string, { at: number; fares: Fare[] }>();
+
+interface Segment {
+  departure_airport?: { time?: string };
+  arrival_airport?: { time?: string };
+  airline?: string;
+  flight_number?: string;
+}
+interface Itinerary {
+  flights?: Segment[];
+  total_duration?: number;
+  price?: number;
+}
+
+function toFare(item: Itinerary): Fare | null {
+  const legs = item.flights ?? [];
+  const departs = legs[0]?.departure_airport?.time;
+  const arrives = legs[legs.length - 1]?.arrival_airport?.time;
+  if (!departs || !arrives || !item.price) return null;
+  return {
+    airline: [...new Set(legs.map((l) => l.airline).filter(Boolean))].join(' + '),
+    flightNumbers: legs.map((l) => l.flight_number).filter(Boolean).join(', '),
+    departs,
+    arrives,
+    minutes: item.total_duration ?? 0,
+    stops: legs.length - 1,
+    price: item.price,
+  };
+}
+
+const reply = (body: FareReply, status = 200) => NextResponse.json(body, { status });
+
+export async function GET(req: NextRequest) {
+  const key = process.env.SERPAPI_KEY?.trim();
+  if (!key) return reply({ enabled: false });
+
+  const q = req.nextUrl.searchParams;
+  const from = q.get('from') ?? '';
+  const to = q.get('to') ?? '';
+  const depart = q.get('depart') ?? '';
+  const back = q.get('back') ?? '';
+  const count = (name: string, min: number) => Math.min(9, Math.max(min, Number.parseInt(q.get(name) ?? '', 10) || min));
+  const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || from === to || !isDate(depart) || (back && !isDate(back))) {
+    return reply({ enabled: true }, 400);
+  }
+
+  const search = new URLSearchParams({
+    engine: 'google_flights',
+    departure_id: from,
+    arrival_id: to,
+    outbound_date: depart,
+    type: back ? '1' : '2',
+    adults: String(count('adults', 1)),
+    children: String(count('children', 0)),
+    infants_on_lap: String(count('infants', 0)),
+    travel_class: String(Math.max(0, (CABINS as readonly string[]).indexOf(q.get('cabin') ?? '')) + 1),
+    currency: 'PKR',
+    gl: 'pk',
+    hl: 'en',
+  });
+  if (back) search.set('return_date', back);
+
+  const id = search.toString();
+  const saved = cache.get(id);
+  if (saved && Date.now() - saved.at < CACHE_MS) return reply({ enabled: true, fares: saved.fares });
+
+  // The free plan has a monthly allowance, so one visitor (or a bot) must not use it all up.
+  if (!rateLimit(`flights:${clientIp(req)}`, 8, 10 * 60 * 1000).ok || !rateLimit('flights:all', 40, 60 * 60 * 1000).ok) {
+    return reply({ enabled: true }, 429);
+  }
+
+  try {
+    search.set('api_key', key);
+    const res = await fetch(`https://serpapi.com/search.json?${search}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20000),
+    });
+    const data = (await res.json()) as { best_flights?: Itinerary[]; other_flights?: Itinerary[]; error?: string };
+    const items = [...(data.best_flights ?? []), ...(data.other_flights ?? [])];
+    // "No results" also arrives as an error message; anything else (bad key, allowance used up) is a failure.
+    if (!res.ok || (data.error && !/any results/i.test(data.error))) {
+      console.error('Flight price search failed:', res.status, data.error);
+      return reply({ enabled: true }, 502);
+    }
+    const fares = items
+      .map(toFare)
+      .filter((f): f is Fare => f !== null)
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 6);
+    if (cache.size > 200) cache.clear();
+    cache.set(id, { at: Date.now(), fares });
+    return reply({ enabled: true, fares });
+  } catch {
+    return reply({ enabled: true }, 502);
+  }
+}

@@ -1262,3 +1262,13 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
   .quote .fields:has(input[name=back]:required) .datefield-btn{padding:0 8px;font-size:15px}
   .quote .fields:has(input[name=back]:required) .datefield-btn svg{display:none}
 }
+
+/* live flight prices */
+.fares{margin-bottom:16px}.fares h2{margin-top:0}
+.fare-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.fare{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fare:hover{border-color:var(--muted)}
+.fare.on{border-color:var(--y)}
+.fare b{display:block;font-size:17px}
+.fare small{display:block;color:var(--muted);font-size:13px}
+.fare>span:last-child{text-align:right;flex:none}

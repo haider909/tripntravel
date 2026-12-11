@@ -1,0 +1,40 @@
+// Live flight fares: the shape shared by the server route and the page.
+import { PLACE_LISTS } from './places';
+
+export interface Fare {
+  airline: string;
+  flightNumbers: string;
+  /** Local airport time, "2026-12-20 08:15". */
+  departs: string;
+  arrives: string;
+  minutes: number;
+  stops: number;
+  /** In rupees, as Google Flights shows it. */
+  price: number;
+}
+
+export interface FareReply {
+  /** False until the flight price service is connected. */
+  enabled: boolean;
+  fares?: Fare[];
+}
+
+/** "Karachi (KHI)", "khi" or "Karachi" → "KHI". Empty when we cannot tell which airport is meant. */
+export function airportCode(place: string): string {
+  const text = place.trim();
+  const code = /\(([A-Za-z]{3})\)/.exec(text)?.[1] ?? (/^[A-Z]{3}$/i.test(text) ? text : '');
+  if (code) return code.toUpperCase();
+  if (text.length < 3) return '';
+  return PLACE_LISTS.air.find((p) => p.value.toLowerCase().startsWith(text.toLowerCase()))?.code ?? '';
+}
+
+/** "2026-12-20 08:15" → "08:15", with "+1" when it lands on a later day than the trip starts. */
+export function fareTime(time: string, startDay: string): string {
+  const [day, clock = ''] = time.split(' ');
+  const later = Math.round((Date.parse(day) - Date.parse(startDay)) / 86400000);
+  return later > 0 ? `${clock} +${later}` : clock;
+}
+
+export const fareLength = (minutes: number) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+
+export const fareStops = (stops: number) => (stops === 0 ? 'Direct' : `${stops} ${stops === 1 ? 'stop' : 'stops'}`);

@@ -106,3 +106,14 @@ If you leave Supabase or Krosyn:
 
 Calls are one to one, ring only while the portal is open, and have no relay server, so some networks block them.
 Any staff account can read chat attachments.
+
+## Live flight prices
+
+The flight list shows Google Flights prices through [serpapi.com](https://serpapi.com) (free plan available).
+Create an account there, then add this line to `.env` (server only, never commit it):
+
+```
+SERPAPI_KEY=your-key
+```
+
+Without it, customers continue without prices and you send them the fare.
