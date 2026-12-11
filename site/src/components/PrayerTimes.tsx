@@ -4,10 +4,10 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import type { CityPrayers } from '@/lib/umrah-info.server';
 
-// "15:19" becomes "3:19 PM".
-function twelveHour(time: string): string {
+// "15:19" becomes ["3:19", "PM"].
+function twelveHour(time: string): [string, string] {
   const [hour, minute] = time.split(':').map(Number);
-  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+  return [`${hour % 12 || 12}:${String(minute).padStart(2, '0')}`, hour < 12 ? 'AM' : 'PM'];
 }
 
 // The date and time in Saudi Arabia, as "2026-12-11 15:19".
@@ -39,7 +39,7 @@ export function PrayerTimes({ cities }: { cities: CityPrayers[] }) {
       <h3>Prayer times today</h3>
       {time ? (
         <p className="saudi-clock">
-          Time now in Makkah: <b>{twelveHour(time)}</b>
+          Time now in Makkah: <b>{twelveHour(time).join(' ')}</b>
         </p>
       ) : null}
       <table>
@@ -59,7 +59,7 @@ export function PrayerTimes({ cities }: { cities: CityPrayers[] }) {
               <th scope="row">{c.city}</th>
               {c.times.map((t) => (
                 <td key={t.name} className={t.name === next(c) ? 'next' : undefined}>
-                  {twelveHour(t.time)}
+                  {twelveHour(t.time)[0]} <span>{twelveHour(t.time)[1]}</span>
                 </td>
               ))}
             </tr>

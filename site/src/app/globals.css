@@ -1350,3 +1350,6 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .converted{font-size:16px;margin:10px 0 4px}.converted b{font-size:22px}
 .saudi-clock{margin:0 0 8px}.saudi-clock b{font-size:18px;font-variant-numeric:tabular-nums}.prayer-box td.next{background:var(--y);color:#161616;font-weight:700;border-radius:4px}
 .money-in{display:flex;align-items:center;gap:0;position:relative}.money-in>span{position:absolute;left:12px;top:calc(50% + 3px);transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}.money-in input{padding-left:52px}
+@media (max-width:500px){.prayer-box th,.prayer-box td{font-size:13px;text-align:center}.prayer-box tr>:first-child{text-align:left}.prayer-box td{white-space:nowrap}.prayer-box td span{display:block;font-size:11px}}
+/* Phones zoom the page in when a box has text under 16px. */
+@media (max-width:760px){input,select,textarea{font-size:16px!important}}
