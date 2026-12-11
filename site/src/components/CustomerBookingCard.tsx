@@ -69,6 +69,7 @@ export function CustomerBookingCard({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [payMethod, setPayMethod] = useState<string>(PAY_METHODS[0]);
+  const [copied, setCopied] = useState(false);
   const card = useCardPayment();
 
   const runAction = async (key: string, action: () => Promise<void>) => {
@@ -230,7 +231,20 @@ export function CustomerBookingCard({
             </>
           ) : null}
           {offer?.payment_instructions ? (
-            <p className="pre">{offer.payment_instructions}</p>
+            <>
+              <p className="pre">{offer.payment_instructions}</p>
+              <p>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(offer.payment_instructions!).then(() => setCopied(true));
+                  }}
+                >
+                  {copied ? 'Copied' : 'Copy payment details'}
+                </button>
+              </p>
+            </>
           ) : (
             <>
               <p>Message us and we will send you the account to pay into.</p>

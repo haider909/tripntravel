@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { fareStops, fareTime, type Fare } from '@/lib/flights';
 import { LiveFares } from './LiveFares';
+import { AirlineLogo } from './AirlineLogo';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -699,6 +700,23 @@ export function BookFlightClient() {
           {step === 3 && validatedTrip ? (
             <>
               {tripSummaryCard}
+              {fare ? (
+                <div className="chosen-flight">
+                  <AirlineLogo flightNumbers={fare.flightNumbers} icon={fare.logo} />
+                  <span>
+                    <b>
+                      {fareTime(fare.departs, validatedTrip.depart)} → {fareTime(fare.arrives, validatedTrip.depart)}
+                    </b>
+                    <small>
+                      {fare.airline} · {fareStops(fare.stops)}
+                    </small>
+                  </span>
+                  <b>{formatPKR(fare.price)}</b>
+                  <button type="button" className="textlink" onClick={() => go(2)}>
+                    Change flight
+                  </button>
+                </div>
+              ) : null}
               <form className="panel-card" onSubmit={handleStep2Submit}>
                 <h2>Who is travelling?</h2>
                 <p className="note">Names exactly as on the passport or CNIC.</p>

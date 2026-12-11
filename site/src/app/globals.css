@@ -1313,3 +1313,11 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 /* Policy pages: comfortable reading width. */
 .prose{max-width:760px;margin-left:auto;margin-right:auto}.prose h2{margin-top:28px}
 .foot-end{flex-wrap:wrap;gap:10px 18px}
+
+/* Flight filters, the chosen flight on the travellers step, and easier tapping on phones. */
+.fare-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.fare-filters button{font:inherit;font-size:14px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.fare-filters button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#161616;font-weight:700}
+.chosen-flight{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px}
+.chosen-flight>span{display:grid;margin-right:auto}
+@media (pointer:coarse){.fare-filters button{min-height:44px}.places li{min-height:44px;align-content:center}.textlink{padding-block:10px}}

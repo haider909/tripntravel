@@ -18,6 +18,15 @@ function matches(fare: Fare, typed: string): boolean {
 /** How many flights show before "Show all". */
 const FIRST = 6;
 
+const TIMES = [
+  ['any', 'Any time', 0, 24],
+  ['morning', 'Morning', 0, 12],
+  ['afternoon', 'Afternoon', 12, 17],
+  ['evening', 'Evening', 17, 24],
+] as const;
+
+const departHour = (f: Fare) => Number(f.departs.split(' ')[1]?.split(':')[0] ?? 0);
+
 type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
 
 /**
@@ -42,6 +51,8 @@ export function LiveFares({
 
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [time, setTime] = useState<(typeof TIMES)[number][0]>('any');
+  const [directOnly, setDirectOnly] = useState(false);
 
   useEffect(() => {
     if (!from || !to) return;
@@ -80,7 +91,12 @@ export function LiveFares({
   const earliest = byDeparture[0];
   const byScore = [...fares].sort((a, b) => score(a) - score(b));
   const recommended = byScore[0];
-  const sorted = (sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore).filter((f) => matches(f, search));
+  const [, , fromHour, toHour] = TIMES.find(([id]) => id === time)!;
+  const sorted = (sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore).filter(
+    (f) => matches(f, search) && departHour(f) >= fromHour && departHour(f) < toHour && (!directOnly || f.stops === 0),
+  );
+  // "Direct only" is offered only when it would change something.
+  const mixedStops = fares.some((f) => f.stops === 0) && fares.some((f) => f.stops > 0);
   const airlines = [...new Set(byPrice.map((f) => f.airline))];
   const isChosen = (f: Fare) => chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;
   // A short list first; the flight already picked is never left out of sight.
@@ -146,9 +162,32 @@ export function LiveFares({
               return { name, short, note: `from ${formatPKR(fare.price)}` };
             })}
           />
+          <div className="fare-filters" role="group" aria-label="Filter flights">
+            {TIMES.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={time === id} onClick={() => setTime(id)}>
+                {label}
+              </button>
+            ))}
+            {mixedStops ? (
+              <button type="button" aria-pressed={directOnly} onClick={() => setDirectOnly((v) => !v)}>
+                Direct only
+              </button>
+            ) : null}
+          </div>
           {sorted.length === 0 ? (
             <p className="note" role="status">
-              No “{search.trim()}” flights on this date. Airlines here: {airlines.join(', ')}.
+              No flights match.{' '}
+              <button
+                type="button"
+                className="textlink"
+                onClick={() => {
+                  setSearch('');
+                  setTime('any');
+                  setDirectOnly(false);
+                }}
+              >
+                Show all flights
+              </button>
             </p>
           ) : null}
           <ul className="fare-list">

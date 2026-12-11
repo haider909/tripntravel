@@ -234,6 +234,7 @@ export function StaffPortal() {
   const [offersReady, setOffersReady] = useState(true);
   const [lastInstructions, setLastInstructions] = useState('');
   const [bookingFilter, setBookingFilter] = useState('all');
+  const [bookingSearch, setBookingSearch] = useState('');
 
   const [packageRows, setPackageRows] = useState<PackageRecord[]>([]);
 
@@ -990,8 +991,12 @@ export function StaffPortal() {
           .toLowerCase()
           .includes(searchTerm)),
   );
+  const bookingTerm = bookingSearch.trim().toLowerCase();
   const visibleBookings = bookingRows.filter(
-    (b) => bookingFilter === 'all' || b.status === bookingFilter,
+    (b) =>
+      (bookingFilter === 'all' || b.status === bookingFilter) &&
+      (!bookingTerm ||
+        [b.ref, b.lead_name, b.phone, b.product_title].filter(Boolean).join(' ').toLowerCase().includes(bookingTerm)),
   );
   const staffEmails = useMemo(
     () =>
@@ -1253,6 +1258,18 @@ export function StaffPortal() {
                       BOOKING_STATUS,
                       bookingRows,
                     )}
+                    <div className="portal-search">
+                      <input
+                        type="search"
+                        aria-label="Search bookings"
+                        placeholder="Search by reference, name, phone or trip"
+                        value={bookingSearch}
+                        onChange={(e) => setBookingSearch(e.target.value)}
+                      />
+                      <span className="note" role="status">
+                        {visibleBookings.length} of {bookingRows.length}
+                      </span>
+                    </div>
 
                     {!offersReady ? (
                       <p className="note">
