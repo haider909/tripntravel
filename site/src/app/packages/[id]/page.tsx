@@ -172,7 +172,9 @@ export default async function PackagePage({ params }: Props) {
               <p className="note">
                 {buyable
                   ? 'Your booking is confirmed after we check your payment and seats.'
-                  : 'Ask us to confirm the price and seats before you pay.'}
+                  : p.type === 'hotel' || p.type === 'transport'
+                    ? 'We confirm the price for your dates before you pay.'
+                    : 'Ask us to confirm the price and seats before you pay.'}
               </p>
             </div>
           </div>

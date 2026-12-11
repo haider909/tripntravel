@@ -494,7 +494,7 @@ export function RequestBookingClient() {
                   />
                 </label>
 
-                {item && item.type !== 'visa' ? (
+                {item && (item.type === 'umrah' || item.type === 'tour') ? (
                   <AddOns options={PACKAGE_ADDONS} chosen={addOns} onChange={setAddOns} />
                 ) : null}
 
@@ -668,7 +668,11 @@ export function RequestBookingClient() {
                   </dl>
                   <p className="note">
                     {!perPerson
-                      ? 'This price depends on your family size. We will confirm the total.'
+                      ? item.type === 'hotel'
+                        ? 'This price is for one night. We will confirm the total for your dates.'
+                        : item.type === 'transport'
+                          ? 'The price depends on your route and date. We will confirm the total.'
+                          : 'This price depends on your family size. We will confirm the total.'
                       : buying
                         ? 'Your booking is confirmed after we check your payment and seats. Your receipt is then emailed to you.'
                         : 'This is the starting price. Nothing is charged until you accept the confirmed total.'}
