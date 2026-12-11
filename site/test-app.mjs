@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { readTrip } from './src/lib/trip.ts';
+import { readTrip, samePlace } from './src/lib/trip.ts';
 import { SITE } from './src/lib/site.ts';
 
 // Load .env.local then .env when running directly via `node` (matching Next.js precedence)
@@ -24,6 +24,8 @@ assert.equal(readTrip({ ...good, to: 'karachi' }).field, 'to');
 assert.equal(readTrip({ ...good, back: '2099-01-01' }).field, 'back');
 assert.equal(readTrip({ ...good, depart: '2000-01-01' }).field, 'depart');
 assert.equal(readTrip({ ...good, infants: 3 }).field, 'travellers');
+assert.ok(samePlace('Lahore (LHE)', 'lahore') && samePlace('LHE', 'Lahore (LHE)'), 'same city however it is typed');
+assert.ok(!samePlace('Lahore (LHE)', 'Karachi (KHI)'));
 
 const mode = process.env.NEXT_PUBLIC_APP_MODE || 'local';
 

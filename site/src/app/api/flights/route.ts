@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { saveFares, savedFares, searchesThisHour } from '@/lib/fare-cache.server';
 import type { Fare, FareReply } from '@/lib/flights';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { CABINS } from '@/lib/trip';
@@ -75,9 +76,16 @@ export async function GET(req: NextRequest) {
   const id = search.toString();
   const saved = cache.get(id);
   if (saved && Date.now() - saved.at < CACHE_MS) return reply({ enabled: true, fares: saved.fares });
+  // Another server copy may already have asked.
+  const shared = await savedFares(id, CACHE_MS);
+  if (shared) return reply({ enabled: true, fares: shared });
 
   // The free plan has a monthly allowance, so one visitor (or a bot) must not use it all up.
-  if (!rateLimit(`flights:${clientIp(req)}`, 15, 10 * 60 * 1000).ok || !rateLimit('flights:all', 40, 60 * 60 * 1000).ok) {
+  if (
+    !rateLimit(`flights:${clientIp(req)}`, 15, 10 * 60 * 1000).ok ||
+    !rateLimit('flights:all', 40, 60 * 60 * 1000).ok ||
+    (await searchesThisHour()) >= 40
+  ) {
     return reply({ enabled: true }, 429);
   }
 
@@ -101,6 +109,7 @@ export async function GET(req: NextRequest) {
       .slice(0, 30);
     if (cache.size > 200) cache.clear();
     cache.set(id, { at: Date.now(), fares });
+    await saveFares(id, fares);
     return reply({ enabled: true, fares });
   } catch {
     return reply({ enabled: true }, 502);
