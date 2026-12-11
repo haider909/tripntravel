@@ -11,6 +11,8 @@ export interface Fare {
   stops: number;
   /** In rupees, as Google Flights shows it. */
   price: number;
+  /** The airline's logo. */
+  logo?: string;
 }
 
 export interface FareReply {
@@ -28,11 +30,13 @@ export function airportCode(place: string): string {
   return PLACE_LISTS.air.find((p) => p.value.toLowerCase().startsWith(text.toLowerCase()))?.code ?? '';
 }
 
-/** "2026-12-20 08:15" → "08:15", with "+1" when it lands on a later day than the trip starts. */
+/** "2026-12-20 20:15" → "8:15 PM", with "+1" when it lands on a later day than the trip starts. */
 export function fareTime(time: string, startDay: string): string {
   const [day, clock = ''] = time.split(' ');
   const later = Math.round((Date.parse(day) - Date.parse(startDay)) / 86400000);
-  return later > 0 ? `${clock} +${later}` : clock;
+  const [hour, minute] = clock.split(':');
+  const shown = minute ? `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}` : clock;
+  return later > 0 ? `${shown} +${later}` : shown;
 }
 
 export const fareLength = (minutes: number) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;

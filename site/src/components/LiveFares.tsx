@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { airportCode, fareLength, fareStops, fareTime, type Fare, type FareReply } from '@/lib/flights';
-import { formatPKR } from '@/lib/site';
+import { formatPKR, formatWeekdayDate } from '@/lib/site';
 import type { ValidatedTrip } from '@/lib/trip';
 
 type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
@@ -22,7 +22,10 @@ export function LiveFares({
 }) {
   const from = airportCode(trip.from);
   const to = airportCode(trip.to);
+  const people = trip.adults + trip.children + trip.infants;
   const [state, setState] = useState<State>(from && to ? { status: 'loading' } : { status: 'off' });
+
+  const [sort, setSort] = useState<'price' | 'time'>('price');
 
   useEffect(() => {
     if (!from || !to) return;
@@ -50,10 +53,22 @@ export function LiveFares({
     return () => stop.abort();
   }, [from, to, trip]);
 
+  const fares = state.status === 'done' ? state.fares : [];
+  const cheapest = [...fares].sort((a, b) => a.price - b.price || a.minutes - b.minutes)[0];
+  const quickest = [...fares].sort((a, b) => a.minutes - b.minutes || a.price - b.price)[0];
+  const sorted = [...fares].sort((a, b) =>
+    sort === 'price' ? a.price - b.price || a.minutes - b.minutes : a.minutes - b.minutes || a.price - b.price,
+  );
+
   return (
     <section className="panel-card fares" aria-live="polite">
       <h2>Flights</h2>
-      {state.status === 'off' ? (
+      {!from || !to ? (
+        <p className="note">
+          We do not know the airport for “{from ? trip.to : trip.from}”. Go back and pick one from the list, or continue
+          and we will find your flights.
+        </p>
+      ) : state.status === 'off' ? (
         <p className="note">Live flight prices are not available right now. Continue and we will send you the flights and fares.</p>
       ) : state.status === 'loading' ? (
         <p className="note">Finding flights and today’s prices…</p>
@@ -66,25 +81,60 @@ export function LiveFares({
           <p className="note">
             From Google Flights. Prices change quickly, so we confirm the final price before you pay.
             {trip.back ? ' The price covers the return trip; the times are for the way there.' : ''}
+            {people > 1 ? <b> Each price is the total for all {people} travellers.</b> : null}
           </p>
+          <div className="fare-sort" role="group" aria-label="Sort flights">
+            {(
+              [
+                ['price', 'Cheapest', cheapest],
+                ['time', 'Quickest', quickest],
+              ] as const
+            ).map(([id, label, best]) => (
+              <button key={id} type="button" aria-pressed={sort === id} onClick={() => setSort(id)}>
+                <b>{label}</b>
+                <small>
+                  {formatPKR(best.price)} · {fareLength(best.minutes)}
+                </small>
+              </button>
+            ))}
+          </div>
           <ul className="fare-list">
-            {state.fares.map((f) => {
+            {sorted.map((f) => {
               const on = chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;
               return (
                 <li key={`${f.flightNumbers} ${f.departs} ${f.price}`}>
                   <button type="button" className={`fare${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChoose(on ? null : f)}>
-                    <span>
-                      <b>
-                        {fareTime(f.departs, trip.depart)} → {fareTime(f.arrives, trip.depart)}
-                      </b>
-                      <small>
-                        {f.airline} · {fareLength(f.minutes)} · {fareStops(f.stops)}
-                      </small>
+                    <span className="fare-top">
+                      <span>Departure · {formatWeekdayDate(trip.depart)}</span>
+                      {f === cheapest ? <em>Cheapest</em> : f === quickest ? <em>Quickest</em> : null}
                     </span>
-                    <span>
+                    <span className="fare-airline">
+                      {f.logo ? (
+                        <img src={f.logo} alt="" width={36} height={36} />
+                      ) : null}
+                      <span>
+                        <b>{f.airline}</b>
+                        <small>{fareStops(f.stops)}</small>
+                      </span>
+                    </span>
+                    <span className="fare-way">
+                      <span>
+                        <b>{fareTime(f.departs, trip.depart)}</b>
+                        <small>{from}</small>
+                      </span>
+                      <span className="fare-length">
+                        <i>{fareLength(f.minutes)}</i>
+                      </span>
+                      <span>
+                        <b>{fareTime(f.arrives, trip.depart)}</b>
+                        <small>{to}</small>
+                      </span>
+                    </span>
+                    <span className="fare-price">
                       <b>{formatPKR(f.price)}</b>
-                      <small>{on ? '✓ Selected' : 'Select'}</small>
+                      <small>{trip.back ? 'Round trip' : 'One way'}</small>
                     </span>
+                    <span className="fare-pick">{on ? '✓ Selected' : 'Select'}</span>
                   </button>
                 </li>
               );

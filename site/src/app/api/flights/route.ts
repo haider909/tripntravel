@@ -13,6 +13,7 @@ interface Segment {
   departure_airport?: { time?: string };
   arrival_airport?: { time?: string };
   airline?: string;
+  airline_logo?: string;
   flight_number?: string;
 }
 interface Itinerary {
@@ -34,6 +35,7 @@ function toFare(item: Itinerary): Fare | null {
     minutes: item.total_duration ?? 0,
     stops: legs.length - 1,
     price: item.price,
+    logo: legs[0]?.airline_logo,
   };
 }
 
@@ -75,7 +77,7 @@ export async function GET(req: NextRequest) {
   if (saved && Date.now() - saved.at < CACHE_MS) return reply({ enabled: true, fares: saved.fares });
 
   // The free plan has a monthly allowance, so one visitor (or a bot) must not use it all up.
-  if (!rateLimit(`flights:${clientIp(req)}`, 8, 10 * 60 * 1000).ok || !rateLimit('flights:all', 40, 60 * 60 * 1000).ok) {
+  if (!rateLimit(`flights:${clientIp(req)}`, 15, 10 * 60 * 1000).ok || !rateLimit('flights:all', 40, 60 * 60 * 1000).ok) {
     return reply({ enabled: true }, 429);
   }
 
@@ -96,7 +98,7 @@ export async function GET(req: NextRequest) {
       .map(toFare)
       .filter((f): f is Fare => f !== null)
       .sort((a, b) => a.price - b.price)
-      .slice(0, 6);
+      .slice(0, 10);
     if (cache.size > 200) cache.clear();
     cache.set(id, { at: Date.now(), fares });
     return reply({ enabled: true, fares });

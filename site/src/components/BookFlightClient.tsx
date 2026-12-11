@@ -122,7 +122,10 @@ export function BookFlightClient() {
       trip: qTrip, from: qFrom, to: qTo, depart: qDepart, back: qBack, cabin: qCabin,
       adults: qAdults, children: qChildren, infants: qInfants,
     });
-    if ('field' in result) return;
+    if ('field' in result) {
+      setError(result.error);
+      return;
+    }
     setValidatedTrip(result);
     setStep(2);
     window.history.pushState({ step: 2 }, '');
@@ -415,7 +418,7 @@ export function BookFlightClient() {
     <section className="sec booking">
       <div className="wrap">
         <h1>Book a flight</h1>
-        <p>Tell us your trip. We reply with the fare, and you pay only after you agree.</p>
+        <p>Pick your flight and send your details. You pay only after we confirm the price.</p>
         <p id="who" className="note">
           {signedInEmail ? (
             <>
@@ -486,6 +489,7 @@ export function BookFlightClient() {
               required
               value={from}
               onValueChange={setFrom}
+              exclude={to}
             />
             <button
               type="button"
@@ -506,6 +510,7 @@ export function BookFlightClient() {
               required
               value={to}
               onValueChange={setTo}
+              exclude={from}
             />
           </div>
 
@@ -844,6 +849,9 @@ export function BookFlightClient() {
                       <dt>Price seen online</dt>
                       <dd>
                         <b>{formatPKR(fare.price)}</b>
+                        {validatedTrip.adults + validatedTrip.children + validatedTrip.infants > 1
+                          ? ' for all travellers'
+                          : ''}
                       </dd>
                     </>
                   ) : null}

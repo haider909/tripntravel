@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AIRLINES, formatShortDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, trackEvent } from '@/lib/supabase';
+import { flagField } from '@/lib/form';
+import { SAME_PLACE, samePlace } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
 import { ListSelect } from './ListSelect';
 import { DateField } from './Calendar';
@@ -145,9 +147,14 @@ export function QuoteBox() {
 
   const handleFlightSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const origin = from.trim() || 'Karachi (KHI)';
+    if (samePlace(origin, to)) {
+      flagField((e.currentTarget as HTMLFormElement).elements.namedItem('to') as Element, SAME_PLACE);
+      return;
+    }
     const query = new URLSearchParams({
       trip,
-      from: from.trim() || 'Karachi (KHI)',
+      from: origin,
       to: to.trim(),
       depart,
       back: trip === 'return' ? back : '',
@@ -317,6 +324,7 @@ export function QuoteBox() {
               placeholder="Karachi (KHI)"
               value={from}
               onValueChange={setFrom}
+              exclude={to}
             />
 
             <PlacesInput
@@ -327,6 +335,7 @@ export function QuoteBox() {
               placeholder="Jeddah, Dubai, Lahore…"
               value={to}
               onValueChange={setTo}
+              exclude={from || 'Karachi (KHI)'}
               required
             />
 

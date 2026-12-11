@@ -2,6 +2,7 @@
 
 import React, { useId, useRef, useState } from 'react';
 import { matchPlaces, type PlaceKind, type PlaceOption } from '@/lib/places';
+import { samePlace } from '@/lib/trip';
 
 interface PlacesInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue'> {
   kind: PlaceKind;
@@ -10,6 +11,8 @@ interface PlacesInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEleme
   defaultValue?: string;
   onValueChange?: (next: string) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  /** A place already used in the other box, left out of the list. */
+  exclude?: string;
 }
 
 export function PlacesInput({
@@ -19,6 +22,7 @@ export function PlacesInput({
   defaultValue,
   onValueChange,
   inputRef,
+  exclude,
   onChange,
   onFocus,
   onClick,
@@ -35,7 +39,7 @@ export function PlacesInput({
   const [active, setActive] = useState(0);
 
   const openList = (typed: string) => {
-    const matches = matchPlaces(kind, typed);
+    const matches = matchPlaces(kind, typed).filter((p) => !exclude || !samePlace(p.value, exclude));
     if (!matches.length) {
       setOpen(false);
       setFound([]);

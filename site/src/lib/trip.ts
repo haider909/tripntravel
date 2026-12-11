@@ -31,6 +31,19 @@ export interface TripValidationError {
   error: string;
 }
 
+export const SAME_PLACE = 'From and To are the same city. Pick a different one.';
+
+/** Whether two typed places are the same: "Lahore", "LHE" and "Lahore (LHE)" all match. */
+export function samePlace(a: string, b: string): boolean {
+  const names = (p: string) => {
+    const lower = p.trim().toLowerCase();
+    const code = /\(([a-z]{3})\)/.exec(lower)?.[1];
+    return [lower, lower.replace(/\s*\(.*\)/, ''), code].filter(Boolean);
+  };
+  const other = names(b);
+  return names(a).some((n) => other.includes(n));
+}
+
 const text = (v: unknown, max = 60): string => String(v ?? '').trim().slice(0, max);
 const count = (v: unknown, min: number): number => Math.min(9, Math.max(min, Number.parseInt(String(v ?? ''), 10) || min));
 
@@ -59,7 +72,7 @@ export function readTrip(q: TripInput): ValidatedTrip | TripValidationError {
 
   if (!s.from) return fail('from', 'Enter where you are flying from.');
   if (!s.to) return fail('to', 'Enter where you are flying to.');
-  if (s.from.toLowerCase() === s.to.toLowerCase()) return fail('to', 'From and To are the same place.');
+  if (samePlace(s.from, s.to)) return fail('to', SAME_PLACE);
   if (!isDate(s.depart) || s.depart < today) return fail('depart', 'Pick a departure date from today onwards.');
   if (s.trip === 'return' && (!isDate(s.back) || s.back < s.depart)) {
     return fail('back', 'Pick a return date on or after departure.');
