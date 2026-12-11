@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { filterOpenPackages } from '@/lib/packages';
 import { FLIGHT_ROUTES, routePath, VISA_COUNTRIES, visaPath } from '@/lib/destinations';
+import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE, todayIso } from '@/lib/site';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
@@ -24,6 +25,9 @@ const INDEXED_PATHS = [
   '/refund-policy/',
   ...FLIGHT_ROUTES.map(routePath),
   ...VISA_COUNTRIES.map(visaPath),
+  '/umrah-calendar/',
+  '/guides/',
+  ...GUIDES.map(guidePath),
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

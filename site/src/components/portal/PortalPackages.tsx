@@ -40,6 +40,8 @@ function PackageForm({
   const [highlights, setHighlights] = useState((pkg.highlights || []).join('\n'));
   const [active, setActive] = useState(Boolean(pkg.active));
   const [removePic, setRemovePic] = useState(false);
+  const [seats, setSeats] = useState(pkg.seats_left === null || pkg.seats_left === undefined ? '' : String(pkg.seats_left));
+  const [distance, setDistance] = useState(pkg.haram_distance || '');
   const [previewSrc, setPreviewSrc] = useState(pkg.image_url || '');
   const [busy, setBusy] = useState(false);
 
@@ -86,6 +88,12 @@ function PackageForm({
           if (!Number.isInteger(off) || off < 0 || off > 90) {
             throw new Error('Enter a discount from 0 to 90 percent.');
           }
+          const left = seats.trim() === '' ? null : Number(seats);
+          if (left !== null && (!Number.isInteger(left) || left < 0 || left > 999)) {
+            throw new Error('Seats left must be a number from 0 to 999.');
+          }
+          body.seats_left = type === 'umrah' ? left : null;
+          body.haram_distance = type === 'umrah' ? distance.trim() || null : null;
           body.old_price = off ? body.price : null;
           body.price = off ? salePrice : body.price;
         }
@@ -174,6 +182,18 @@ function PackageForm({
               <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
             ) : null}
           </label>
+        )}
+        {IS_LOCAL_MODE || type !== 'umrah' ? null : (
+          <>
+            <label>
+              Seats left (optional)
+              <input type="number" min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
+            </label>
+            <label>
+              Hotel distance from the Haram (optional)
+              <input maxLength={60} placeholder="400 m" value={distance} onChange={(e) => setDistance(e.target.value)} />
+            </label>
+          </>
         )}
       </div>
 

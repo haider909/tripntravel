@@ -141,6 +141,17 @@ export function StaffBookingCard({
     'After paying, upload your receipt under My account on our website, or send it here.',
   ].join('\n\n');
 
+  // A ready-written update for the other stages (waiting for payment has its own button above).
+  const updateText: Record<string, string> = {
+    quote_requested: 'We have your request and are checking prices. We will send them shortly.',
+    payment_review: 'We have received your payment receipt and are checking it.',
+    confirmed: 'Your booking is confirmed. Your documents are under My account on our website.',
+    cancelled: 'Your booking has been cancelled. Message us if you have any questions.',
+  };
+  const update = updateText[booking.status]
+    ? `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\n${updateText[booking.status]}`
+    : '';
+
   const total = amountOf(priceStr);
   const people = Math.max(1, booking.travellers);
   const perPersonText =
@@ -201,6 +212,19 @@ export function StaffBookingCard({
         ) : (
           <p className="note">Add your payment details at the top of this tab to send them on WhatsApp.</p>
         )
+      ) : null}
+
+      {update ? (
+        <p>
+          <a
+            className="btn ghost"
+            href={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(update)}`}
+            target="_blank"
+            rel="noopener"
+          >
+            Send update on WhatsApp
+          </a>
+        </p>
       ) : null}
 
       {booking.receipt_path ? (

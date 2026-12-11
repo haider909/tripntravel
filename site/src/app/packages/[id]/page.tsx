@@ -6,7 +6,8 @@ import { ReviewsSection } from '@/components/ReviewsSection';
 import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
-import { startsFrom, orderLink, tripDays } from '@/lib/packages';
+import { SavingsPlan } from '@/components/SavingsPlan';
+import { startsFrom, orderLink, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
@@ -112,6 +113,13 @@ export default async function PackagePage({ params }: Props) {
             <div>
               <h1>{p.title}</h1>
               {meta ? <p className="note">{meta}</p> : null}
+              {p.type === 'umrah' && (p.haram_distance || seatsText(p)) ? (
+                <p>
+                  <b>
+                    {[p.haram_distance ? `Hotel ${p.haram_distance} from the Haram` : '', seatsText(p)].filter(Boolean).join(' · ')}
+                  </b>
+                </p>
+              ) : null}
               <p className="package-price">
                 {startsFrom(p, today) ? <small>From</small> : null} {formatPKR(p.price)}
                 <WasPrice p={p} />
@@ -121,6 +129,8 @@ export default async function PackagePage({ params }: Props) {
               ) : p.departures?.length ? (
                 <p>The listed dates have passed. Ask us for new ones.</p>
               ) : null}
+
+              {p.type === 'umrah' && dates.length ? <SavingsPlan title={p.title} price={p.price} departure={dates[0]} /> : null}
 
               <div className="actions">
                 {dates.length ? null : (

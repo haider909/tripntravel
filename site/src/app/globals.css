@@ -1332,3 +1332,13 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .travellers li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .travellers li span{display:grid}
 .travellers small.warn{color:var(--bad);font-weight:700}
+
+/* Umrah group dates, savings planner and fare alert. */
+.departures{list-style:none;padding:0;margin:0 0 28px}
+.departures li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.departures li>span{display:grid;margin-right:auto;gap:2px}
+.savings{margin:12px 0;padding:10px 16px;border:1px solid var(--line);border-radius:12px}
+.savings summary{cursor:pointer;font-weight:700}
+.savings select{max-width:120px}
+.fare-alert{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:12px}
+.fare-alert label{margin:0}

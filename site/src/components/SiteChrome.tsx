@@ -522,6 +522,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <Link href="/track/">Track request</Link>
                 <Link href="/account/">My account</Link>
                 <Link href="/#faq">Help</Link>
+                <Link href="/guides/">Travel guides</Link>
                 <Link href="/contact/">Contact</Link>
               </div>
 

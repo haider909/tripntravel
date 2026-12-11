@@ -6,6 +6,7 @@ import { AIRLINES, formatPKR, formatWeekdayDate } from '@/lib/site';
 import type { ValidatedTrip } from '@/lib/trip';
 import { AirlineLogo } from './AirlineLogo';
 import { AirlineSearch } from './AirlineSearch';
+import { FareAlert } from './FareAlert';
 
 /** "PIA", "airsial" and "pa 402" all find their flights: spaces and capitals do not matter. */
 function matches(fare: Fare, typed: string): boolean {
@@ -237,6 +238,7 @@ export function LiveFares({
               Show all {sorted.length} flights
             </button>
           ) : null}
+          <FareAlert trip={trip} price={cheapest.price} />
         </>
       )}
     </section>

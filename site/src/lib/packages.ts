@@ -11,6 +11,9 @@ export interface PackageRecord {
   price: number;
   /** The regular price while a discount is on; `price` is what the customer pays. */
   old_price?: number | null;
+  /** Umrah groups, typed by staff. */
+  seats_left?: number | null;
+  haram_distance?: string | null;
   departures: string[] | null;
   highlights: string[] | null;
   includes: string[] | null;
@@ -38,6 +41,11 @@ export const PACKAGE_TYPE_LABELS: ReadonlyArray<readonly [PackageType, string]> 
 export function discountPercent(p: Pick<PackageRecord, 'price' | 'old_price'>): number {
   const old = Number(p.old_price);
   return old > p.price ? Math.round((1 - p.price / old) * 100) : 0;
+}
+
+export function seatsText(p: Pick<PackageRecord, 'seats_left'>): string {
+  if (p.seats_left === null || p.seats_left === undefined) return '';
+  return p.seats_left === 0 ? 'Fully booked' : `${p.seats_left} ${p.seats_left === 1 ? 'seat' : 'seats'} left`;
 }
 
 export interface PackageFilters {

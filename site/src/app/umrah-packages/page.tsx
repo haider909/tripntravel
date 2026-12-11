@@ -45,6 +45,14 @@ export default async function UmrahPackagesPage() {
         }
       />
 
+      <div className="wrap">
+        <p>
+          <Link className="btn ghost" href="/umrah-calendar/">
+            See all group departure dates
+          </Link>
+        </p>
+      </div>
+
       <PackageSection
         mode="umrah"
         heading="Umrah packages and prices"
