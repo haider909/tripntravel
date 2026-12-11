@@ -136,7 +136,6 @@ export function BookFlightClient() {
   useEffect(() => {
     if (draftRestored.current) return;
     draftRestored.current = true;
-    if (searchParams.get('to')) return; // a link from the home page wins over an old draft
     try {
       const raw = sessionStorage.getItem(BOOK_DRAFT_KEY);
       if (!raw) return;
@@ -145,7 +144,11 @@ export function BookFlightClient() {
       const num = (v: unknown, min: number, max: number, fallback: number) =>
         typeof v === 'number' && v >= min && v <= max ? v : fallback;
       // sessionStorage can only be read after mount, so the draft has to be applied from an effect.
+      const saved = d.details as Partial<TravellerDetails> | undefined;
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved && typeof saved === 'object') setDetails({ ...NO_DETAILS, ...saved });
+      // The trip in a link wins over an old draft; the names and phone number above are still kept.
+      if (searchParams.get('to')) return;
       if (d.tripType === 'return' || d.tripType === 'oneway') setTripType(d.tripType);
       if (str(d.from)) setFrom(str(d.from));
       setTo(str(d.to));
@@ -157,8 +160,6 @@ export function BookFlightClient() {
       if ((CABINS as readonly string[]).includes(str(d.cabin))) {
         setCabin(d.cabin as (typeof CABINS)[number]);
       }
-      const saved = d.details as Partial<TravellerDetails> | undefined;
-      if (saved && typeof saved === 'object') setDetails({ ...NO_DETAILS, ...saved });
     } catch {
       // storage blocked or old draft: start fresh
     }
@@ -688,15 +689,8 @@ export function BookFlightClient() {
                 <button type="button" className="btn ghost" onClick={() => go(1)}>
                   Back
                 </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    setFare(null);
-                    go(3);
-                  }}
-                >
-                  Continue
+                <button type="button" className="btn" onClick={() => go(3)}>
+                  {fare ? 'Continue' : 'Continue without choosing'}
                 </button>
               </div>
             </>

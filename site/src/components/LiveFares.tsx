@@ -35,14 +35,14 @@ export function LiveFares({
 }: {
   trip: ValidatedTrip;
   chosen: Fare | null;
-  onChoose: (fare: Fare | null) => void;
+  onChoose: (fare: Fare) => void;
 }) {
   const from = airportCode(trip.from);
   const to = airportCode(trip.to);
   const people = trip.adults + trip.children + trip.infants;
   const [state, setState] = useState<State>(from && to ? { status: 'loading' } : { status: 'off' });
 
-  const [sort, setSort] = useState<'price' | 'time'>('price');
+  const [sort, setSort] = useState<'best' | 'price' | 'time'>('best');
 
   useEffect(() => {
     if (!from || !to) return;
@@ -71,11 +71,15 @@ export function LiveFares({
   }, [from, to, trip]);
 
   const fares = state.status === 'done' ? state.fares : [];
-  const cheapest = [...fares].sort((a, b) => a.price - b.price || a.minutes - b.minutes)[0];
-  const quickest = [...fares].sort((a, b) => a.minutes - b.minutes || a.price - b.price)[0];
-  const sorted = [...fares].sort((a, b) =>
-    sort === 'price' ? a.price - b.price || a.minutes - b.minutes : a.minutes - b.minutes || a.price - b.price,
-  );
+  const byPrice = [...fares].sort((a, b) => a.price - b.price || a.minutes - b.minutes);
+  const byTime = [...fares].sort((a, b) => a.minutes - b.minutes || a.price - b.price);
+  const cheapest = byPrice[0];
+  const quickest = byTime[0];
+  // Recommended weighs price most, then time in the air, and marks down every change of plane.
+  const score = (f: Fare) => f.price / cheapest.price + (f.minutes / Math.max(1, quickest.minutes)) * 0.5 + f.stops * 0.25;
+  const byScore = [...fares].sort((a, b) => score(a) - score(b));
+  const recommended = byScore[0];
+  const sorted = sort === 'price' ? byPrice : sort === 'time' ? byTime : byScore;
 
   return (
     <section className="panel-card fares" aria-live="polite">
@@ -103,6 +107,7 @@ export function LiveFares({
           <div className="fare-sort" role="group" aria-label="Sort flights">
             {(
               [
+                ['best', 'Recommended', recommended],
                 ['price', 'Cheapest', cheapest],
                 ['time', 'Quickest', quickest],
               ] as const
@@ -120,10 +125,13 @@ export function LiveFares({
               const on = chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;
               return (
                 <li key={`${f.flightNumbers} ${f.departs} ${f.price}`}>
-                  <button type="button" className={`fare${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChoose(on ? null : f)}>
+                  <button type="button" className={`fare${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChoose(f)}>
                     <span className="fare-top">
                       <span>Departure · {formatWeekdayDate(trip.depart)}</span>
-                      {f === cheapest ? <em>Cheapest</em> : f === quickest ? <em>Quickest</em> : null}
+                      <span>
+                        {f === recommended ? <em>Recommended</em> : null}
+                        {f === cheapest ? <em>Cheapest</em> : f === quickest ? <em>Quickest</em> : null}
+                      </span>
                     </span>
                     <span className="fare-airline">
                       <AirlineLogo fare={f} />
