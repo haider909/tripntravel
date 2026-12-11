@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
-import { formatPKR, IS_LOCAL_MODE } from '@/lib/site';
+import { formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
 import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
@@ -229,9 +229,25 @@ export function CustomerBookingCard({
               </p>
             </>
           ) : null}
-          <p className="pre">
-            {offer?.payment_instructions || 'Contact us for our bank details.'}
-          </p>
+          {offer?.payment_instructions ? (
+            <p className="pre">{offer.payment_instructions}</p>
+          ) : (
+            <>
+              <p>Message us and we will send you the account to pay into.</p>
+              <p>
+                <a
+                  className="btn ghost"
+                  href={SITE.wa(
+                    `Salam TripnTravel. Please send me the payment details for booking ${booking.ref} (${formatPKR(booking.amount)}).`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Get payment details on WhatsApp
+                </a>
+              </p>
+            </>
+          )}
           <label>
             How did you pay?
             <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
@@ -242,8 +258,7 @@ export function CustomerBookingCard({
           </label>
           {payMethod !== 'Bank transfer' ? (
             <p className="note">
-              Send the money to the {payMethod} number in the payment details above. If there is no
-              number there, message us first. Then upload a screenshot of the payment.
+              Send the money to our {payMethod} number, then upload a screenshot of the payment.
             </p>
           ) : null}
           <label>
