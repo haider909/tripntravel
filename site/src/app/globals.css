@@ -1353,3 +1353,4 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 @media (max-width:500px){.prayer-box th,.prayer-box td{font-size:13px;text-align:center}.prayer-box tr>:first-child{text-align:left}.prayer-box td{white-space:nowrap}.prayer-box td span{display:block;font-size:11px}}
 /* Phones zoom the page in when a box has text under 16px. */
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
+.section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}

@@ -636,7 +636,7 @@ export function AccountClient() {
                 </div>
               </div>
 
-              <h2>My bookings</h2>
+              <h2 className="section-gap">My bookings</h2>
               <div className="stack">
                 {bookingsLoading ? (
                   <p className="note">Loading your bookings…</p>
@@ -657,9 +657,18 @@ export function AccountClient() {
                     />
                   ))
                 ) : (
-                  <p className="note">
-                    No bookings yet. Requests you send while signed in appear here.
-                  </p>
+                  <div className="box empty-bookings">
+                    <b>No bookings yet</b>
+                    <p className="note">Requests you send while signed in appear here, with their price and status.</p>
+                    <span className="actions middle">
+                      <Link className="btn" href="/request/">
+                        Send a request
+                      </Link>
+                      <Link className="btn ghost" href="/umrah-packages/">
+                        See Umrah packages
+                      </Link>
+                    </span>
+                  </div>
                 )}
               </div>
 
