@@ -40,6 +40,8 @@ staff check the money arrived and upload the e-ticket > customer downloads it.
 
 ## Database scripts (`database/`)
 
+The full list, in the order to run them, is in `database/README.md`.
+
 The first four below were run on the live project on 2026-12-08. Do not run them again there.
 Also applied there: `lead-fields.sql`, `staff-positions.sql`, `profiles.sql` and `auto-tasks.sql`.
 `staff-list.sql` is a template to fill in when adding staff.
@@ -107,6 +109,17 @@ If you leave Supabase or Krosyn:
 
 Calls are one to one, ring only while the portal is open, and have no relay server, so some networks block them.
 Any staff account can read chat attachments.
+
+## Hotels, transport and insurance
+
+Staff add them under Packages in `/admin/` by choosing the type. Hotels and transport are always quoted first;
+the customer cannot pay a listed price directly.
+
+## Umrah page extras
+
+Prayer times come from [AlAdhan](https://aladhan.com) and exchange rates from
+[ExchangeRate-API](https://www.exchangerate-api.com) (its credit link must stay on the page). Both are free and need
+no key. If one is down, its box is left out.
 
 ## Live flight prices
 

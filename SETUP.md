@@ -90,7 +90,7 @@ On first run (or automatically on the first request), `getLocalDb()` creates all
 |---|---|
 | `users` | Auth accounts with `scrypt` password hashes and metadata |
 | `profiles` | User profile info (`full_name`, `phone`, `position`, `is_admin`, `details` JSON) |
-| `products` | Packages (Umrah, Tours, Visas, Hotels, Insurance) |
+| `products` | Packages (Umrah, Tours, Visas, Hotels, Transport, Insurance) |
 | `quote_requests` | Public lead / quote inquiries (`TT-XXXXXX` reference, spam-limited) |
 | `bookings` | Authenticated customer bookings and receipt metadata |
 | `booking_offers` | Up to 3 staff fare options, bank instructions, chosen index, e-ticket path |
@@ -132,7 +132,7 @@ sqlite3 site/data/tripntravel.db "UPDATE profiles SET is_admin = 1, position = '
 
 ### B. Cloud Supabase Setup (`NEXT_PUBLIC_APP_MODE="supabase"`)
 
-SQL migration scripts live in `site/database/`:
+SQL migration scripts live in `site/database/`. The full list, in the order to run them, is in `site/database/README.md`. The main early ones:
 
 | File | Purpose |
 |---|---|
@@ -160,9 +160,14 @@ To grant staff access in Supabase:
 ## 5. Application Routes
 
 ### Public & SEO Routes
-- `/` — Home page (tabbed quick quote/flight status widget, featured packages, airlines marquee, FAQs)
+- `/` — Home page (flight search, featured packages, airlines marquee, FAQs)
 - `/air-tickets/` — Air tickets service page
-- `/umrah-packages/` — Umrah packages catalog
+- `/umrah-packages/` — Umrah packages, prayer times and currency converter
+- `/umrah-calendar/` — Umrah group departure dates
+- `/hotels/`, `/transport/`, `/insurance/` — Items staff add under Packages
+- `/flight-status/` — Opens a flight's live times on FlightAware
+- `/flights/<route>/`, `/visa-services/<country>/`, `/guides/` — Route, visa and guide pages
+- `/privacy/`, `/terms/`, `/refund-policy/` — Policies
 - `/visa-services/` — Visa services catalog
 - `/tours/` — Tour packages catalog
 - `/packages/` — All active packages with type filter chips, search, sort, poster preview & details modal
