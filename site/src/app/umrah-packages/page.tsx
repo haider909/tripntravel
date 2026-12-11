@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookingSteps } from '@/components/BookingSteps';
+import { CurrencyConverter } from '@/components/CurrencyConverter';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroPhoto, HeroSection, RelatedServices } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
+import { PrayerTimes } from '@/components/PrayerTimes';
 import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { fetchPrayerTimes, fetchRates } from '@/lib/umrah-info.server';
 import { requestLink, todayIso } from '@/lib/site';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
@@ -16,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata(PAGE_META.umrah);
 
 export default async function UmrahPackagesPage() {
   const today = todayIso();
-  const packages = await fetchActivePackages();
+  const [packages, prayers, rates] = await Promise.all([fetchActivePackages(), fetchPrayerTimes(), fetchRates()]);
 
   return (
     <>
@@ -59,6 +62,18 @@ export default async function UmrahPackagesPage() {
         packages={packages}
         initialToday={today}
       />
+
+      {prayers.length || rates ? (
+        <section className="sec">
+          <div className="wrap">
+            <h2>Useful for your trip</h2>
+            <div className="trip-info">
+              {prayers.length ? <PrayerTimes cities={prayers} /> : null}
+              {rates ? <CurrencyConverter rates={rates} /> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="sec">
         <div className="wrap">
