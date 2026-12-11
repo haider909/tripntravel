@@ -22,11 +22,12 @@ function call(path: string, init: RequestInit = {}) {
 
 const since = (ms: number) => new Date(Date.now() - ms).toISOString();
 
-export async function savedFares(search: string, maxAgeMs: number): Promise<Fare[] | null> {
+// Hotel results are kept in the same table; their search text starts differently.
+export async function savedFares<T = Fare>(search: string, maxAgeMs: number): Promise<T[] | null> {
   if (!key()) return null;
   try {
     const res = await call(`fare_cache?select=fares&search=eq.${encodeURIComponent(search)}&fetched_at=gte.${since(maxAgeMs)}`);
-    const rows = res.ok ? ((await res.json()) as Array<{ fares: Fare[] }>) : [];
+    const rows = res.ok ? ((await res.json()) as Array<{ fares: T[] }>) : [];
     return rows[0]?.fares ?? null;
   } catch {
     return null;
@@ -47,7 +48,7 @@ export async function searchesThisHour(): Promise<number> {
   }
 }
 
-export async function saveFares(search: string, fares: Fare[]): Promise<void> {
+export async function saveFares(search: string, fares: unknown[]): Promise<void> {
   if (!key()) return;
   try {
     await call('fare_cache?on_conflict=search', {

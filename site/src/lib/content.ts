@@ -121,7 +121,7 @@ export const SERVICE_CARDS = [
     glyph: 'hotel',
     title: 'Hotels',
     text: 'Hotels for holidays, business visits, delegations and events, including group room blocks.',
-    href: requestLink('Hotel booking. City, dates, rooms'),
+    href: '/hotels/',
     link: 'Book a hotel',
   },
   {

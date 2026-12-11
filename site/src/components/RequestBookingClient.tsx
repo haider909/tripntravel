@@ -80,6 +80,9 @@ export function RequestBookingClient() {
   const hint = (searchParams.get('hint') || '').slice(0, 120);
   const wantsToBuy = searchParams.get('buy') === '1';
   const askedDate = searchParams.get('date') || '';
+  // The hotel search fills these in.
+  const askedNote = (searchParams.get('note') || '').slice(0, 400);
+  const askedPeople = Math.min(50, Math.max(1, Number.parseInt(searchParams.get('people') || '', 10) || 1));
   const card = useCardPayment();
 
   const [today, setToday] = useState('');
@@ -155,7 +158,11 @@ export function RequestBookingClient() {
       setItem(loadedItem);
       setDraft((prev) => ({
         ...prev,
-        date: openDates.includes(askedDate) ? askedDate : openDates[0] || '',
+        date: openDates.includes(askedDate)
+          ? askedDate
+          : openDates[0] || (!loadedItem && /^\d{4}-\d{2}-\d{2}$/.test(askedDate) && askedDate >= todayIso() ? askedDate : ''),
+        notes: prev.notes || askedNote,
+        travellers: loadedItem ? prev.travellers : askedPeople,
         room: loadedItem?.type === 'umrah' ? 'Sharing' : '',
         lead: me.full_name || '',
         phone: me.phone || '',
@@ -167,7 +174,7 @@ export function RequestBookingClient() {
     return () => {
       active = false;
     };
-  }, [packageId, askedDate]);
+  }, [packageId, askedDate, askedNote, askedPeople]);
 
   const futureDates = useMemo(
     () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
