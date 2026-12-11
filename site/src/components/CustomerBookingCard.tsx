@@ -7,6 +7,7 @@ import { checkFile, downloadFile, uploadFile } from '@/lib/files';
 import { formatPKR, IS_LOCAL_MODE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
 import { ReviewForm } from './ReviewForm';
+import { BookingReceipt } from './BookingReceipt';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { newRef, request } from '@/lib/supabase';
 
@@ -19,6 +20,8 @@ export interface CustomerBooking {
   amount: number;
   status: string;
   lead_name?: string;
+  travellers?: number;
+  payment_method?: string | null;
   phone?: string;
   details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
@@ -309,6 +312,8 @@ export function CustomerBookingCard({
           </button>
         </p>
       ) : null}
+
+      {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
 
       {booking.status === 'confirmed' && !IS_LOCAL_MODE ? <ReviewForm bookingId={booking.id} /> : null}
 

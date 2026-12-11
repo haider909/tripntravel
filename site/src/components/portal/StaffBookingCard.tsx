@@ -7,6 +7,7 @@ import { SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ETicketBuilder } from './ETicketBuilder';
 import { MoneyInput } from './MoneyInput';
+import { BookingReceipt } from '../BookingReceipt';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
 const STATUSES = [
@@ -143,6 +144,8 @@ export function StaffBookingCard({
         {booking.details?.lines ? booking.details.lines.join('\n') : booking.travel_date || ''}
       </p>
       <p className="note">Received {new Date(booking.created_at).toLocaleString()}</p>
+
+      {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
 
       {booking.receipt_path ? (
         <p>

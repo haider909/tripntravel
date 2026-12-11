@@ -112,7 +112,7 @@ export function AccountClient() {
     try {
       const user = await asCustomer<CustomerUser>('/auth/v1/user');
       const rows = await asCustomer<CustomerBooking[]>(
-        `/rest/v1/bookings?select=id,ref,product_type,product_title,travel_date,amount,status,lead_name,phone,details,created_at&order=created_at.desc&user_id=eq.${user.id}`,
+        `/rest/v1/bookings?select=id,ref,product_type,product_title,travel_date,travellers,amount,status,lead_name,phone,payment_method,details,created_at&order=created_at.desc&user_id=eq.${user.id}`,
       );
       const offerRows = rows.length
         ? await asCustomer<BookingOffer[]>('/rest/v1/booking_offers?select=*').catch((e) => {

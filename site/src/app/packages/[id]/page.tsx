@@ -4,11 +4,12 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { WasPrice } from '@/components/WasPrice';
+import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { startsFrom, orderLink } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, buildPageMetadata } from '@/lib/seo';
-import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
+import { formatPKR, SITE, todayIso } from '@/lib/site';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
 export const revalidate = 60;
@@ -116,17 +117,17 @@ export default async function PackagePage({ params }: Props) {
                 <WasPrice p={p} />
               </p>
               {dates.length ? (
-                <p>
-                  <b>Departures:</b> {dates.map(formatShortDate).join(', ')}
-                </p>
+                <PriceCalendar dates={dates} price={p.price} href={order.href} label={order.label} />
               ) : p.departures?.length ? (
                 <p>The listed dates have passed. Ask us for new ones.</p>
               ) : null}
 
               <div className="actions">
-                <Link className="btn" href={order.href}>
-                  {order.label}
-                </Link>
+                {dates.length ? null : (
+                  <Link className="btn" href={order.href}>
+                    {order.label}
+                  </Link>
+                )}
                 <a
                   className="btn ghost"
                   href={SITE.wa(`Hi, I am interested in "${p.title}" (${url})`)}

@@ -5,7 +5,6 @@ import { useRevealOnChange } from './useReveal';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
-import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { canBuy, type PackageRecord } from '@/lib/packages';
@@ -21,21 +20,25 @@ const METHODS = [
     name: 'Online bank transfer',
     text: 'Pay from your banking app after we confirm the total, then upload the receipt in My account.',
     ready: true,
+    logos: ['bank', 'raast'],
   },
   {
     name: 'JazzCash',
     text: 'Send to our JazzCash number after we confirm the total, then upload a screenshot in My account.',
     ready: true,
+    logos: ['jazzcash'],
   },
   {
     name: 'Easypaisa',
     text: 'Send to our Easypaisa number after we confirm the total, then upload a screenshot in My account.',
     ready: true,
+    logos: ['easypaisa'],
   },
   {
     name: CARD,
     text: 'Not available yet.',
     ready: false,
+    logos: ['visa', 'mastercard'],
   },
 ] as const;
 
@@ -73,6 +76,7 @@ export function RequestBookingClient() {
   const about = (searchParams.get('about') || '').slice(0, 80);
   const hint = (searchParams.get('hint') || '').slice(0, 120);
   const wantsToBuy = searchParams.get('buy') === '1';
+  const askedDate = searchParams.get('date') || '';
   const card = useCardPayment();
 
   const [today, setToday] = useState('');
@@ -113,7 +117,7 @@ export function RequestBookingClient() {
       if (packageId) {
         try {
           const rows = await request<PackageRecord[]>(
-            `/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights&active=eq.true&id=eq.${packageId}`,
+            `/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights,image_url&active=eq.true&id=eq.${packageId}`,
           );
           loadedItem = rows[0] || null;
         } catch {
@@ -146,7 +150,7 @@ export function RequestBookingClient() {
       setItem(loadedItem);
       setDraft((prev) => ({
         ...prev,
-        date: openDates[0] || '',
+        date: openDates.includes(askedDate) ? askedDate : openDates[0] || '',
         room: loadedItem?.type === 'umrah' ? 'Sharing' : '',
         lead: me.full_name || '',
         phone: me.phone || '',
@@ -158,7 +162,7 @@ export function RequestBookingClient() {
     return () => {
       active = false;
     };
-  }, [packageId]);
+  }, [packageId, askedDate]);
 
   const futureDates = useMemo(
     () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
@@ -501,107 +505,115 @@ export function RequestBookingClient() {
           ) : step === 'checkout' && item ? (
             <>
               <ProgressBar step={2} />
-              <form
-                className="panel-card"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void placeBooking(draft, method);
-                }}
-              >
-                <h2>Your order</h2>
-                <dl className="review">
-                  <dt>Package</dt>
-                  <dd>{item.title}</dd>
-                  {draft.date ? (
-                    <>
-                      <dt>Date</dt>
-                      <dd>{formatShortDate(draft.date)}</dd>
-                    </>
-                  ) : null}
-                  <dt>Travellers</dt>
-                  <dd>{draft.travellers}</dd>
-                  {draft.room ? (
-                    <>
-                      <dt>Room</dt>
-                      <dd>{draft.room}</dd>
-                    </>
-                  ) : null}
-                  <dt>Name</dt>
-                  <dd>{draft.lead}</dd>
-                  <dt>Mobile</dt>
-                  <dd>{draft.phone}</dd>
-                  {draft.email ? (
-                    <>
-                      <dt>Email</dt>
-                      <dd>{draft.email}</dd>
-                    </>
-                  ) : null}
-                  <dt>{perPerson ? 'Price per person' : 'Listed price'}</dt>
-                  <dd>
-                    {buying ? '' : 'From '}
-                    {formatPKR(item.price)}
-                  </dd>
-                </dl>
+              <div className="checkout">
+                <form
+                  className="checkout-pay"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void placeBooking(draft, method);
+                  }}
+                >
+                  <h2>Payment</h2>
+                  <p className="note">All card payments are secure and encrypted.</p>
+                  <div className="pay-list" role="radiogroup" aria-label="Payment method">
+                    {/* Cards come first when they can be used. */}
+                    {[...METHODS].sort((a, b) => Number(b.name === CARD) - Number(a.name === CARD)).map((m) => {
+                      // Cards work when buying at a fixed price, once Safepay is switched on.
+                      const isCard = m.name === CARD;
+                      const ready = isCard ? buying && card.enabled : m.ready;
+                      const chosen = method === m.name;
+                      const text = isCard && ready
+                        ? `You will type your card details on Safepay’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
+                        : buying ? m.text.replace(' after we confirm the total', '') : m.text;
+                      return (
+                        <label key={m.name} className={`pay-row${chosen ? ' on' : ''}${ready ? '' : ' off'}`}>
+                          <input
+                            type="radio"
+                            name="method"
+                            value={m.name}
+                            checked={chosen}
+                            disabled={!ready}
+                            onChange={() => setMethod(m.name)}
+                          />
+                          <b>{m.name}</b>
+                          <span className="pay-logos" aria-hidden="true">
+                            {m.logos.map((file) => (
+                              <img key={file} src={`/img/pay/${file}.webp`} alt="" />
+                            ))}
+                          </span>
+                          {chosen || !ready ? <small>{text}</small> : null}
+                        </label>
+                      );
+                    })}
+                  </div>
 
-                {perPerson ? (
-                  <p className="total">
-                    {buying ? 'Total to pay' : 'Estimated total'} <b>{formatPKR(orderTotal)}</b>
-                  </p>
-                ) : (
-                  <p className="total">
-                    This price depends on your family size. We will confirm the total.
-                  </p>
-                )}
-
-                <p className="note">
-                  {buying
-                    ? 'Pay this amount after placing the order. Your booking is confirmed after we check your payment and seats.'
-                    : 'This is the starting price. Room type, dates and availability can change it. Nothing is charged until you accept the confirmed total.'}
-                </p>
-
-                <h2>Payment method</h2>
-                <PaymentBadges />
-                {METHODS.map((m) => {
-                  // Cards work when buying at a fixed price, once Safepay is switched on.
-                  const isCard = m.name === CARD;
-                  const ready = isCard ? buying && card.enabled : m.ready;
-                  const text = isCard && ready
-                    ? `Pay now on Safepay’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
-                    : buying ? m.text.replace(' after we confirm the total', '') : m.text;
-                  return (
-                  <label key={m.name} className={ready ? 'method' : 'method off'}>
-                    <input
-                      type="radio"
-                      name="method"
-                      value={m.name}
-                      checked={method === m.name}
-                      disabled={!ready}
-                      onChange={() => setMethod(m.name)}
-                    />
-                    <span>
-                      <b>{m.name}</b>
-                      <small>{text}</small>
-                    </span>
-                  </label>
-                  );
-                })}
-
-                <div className="actions">
+                  <button type="submit" className="btn pay-now" disabled={submitting}>
+                    {submitting ? 'Sending…' : buying ? `Pay now · ${formatPKR(orderTotal)}` : 'Place booking'}
+                  </button>
                   <button
                     type="button"
-                    className="btn ghost"
+                    className="textlink"
                     onClick={() => {
                       setError('');
                       setStep('form');
                     }}
                   >
-                    Back
+                    Back to details
                   </button>
-                  <button type="submit" className="btn" disabled={submitting}>
-                    {submitting ? 'Sending…' : buying ? `Book & pay · ${formatPKR(orderTotal)}` : 'Place booking'}
-                  </button>
-                </div>
-              </form>
+                </form>
+
+                <aside className="checkout-summary" aria-label="Your order">
+                  <div className="summary-item">
+                    {item.image_url ? (
+                      <span className="summary-pic">
+                        <img src={item.image_url} alt="" />
+                        <span aria-hidden="true">{draft.travellers}</span>
+                      </span>
+                    ) : null}
+                    <div>
+                      <b>{item.title}</b>
+                      <small>
+                        {[
+                          draft.date ? formatShortDate(draft.date) : '',
+                          `${draft.travellers} ${draft.travellers === 1 ? 'traveller' : 'travellers'}`,
+                          draft.room ? `${draft.room} room` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </small>
+                      <small>
+                        {[draft.lead, draft.phone].join(' · ')}
+                      </small>
+                    </div>
+                  </div>
+                  <dl className="summary-sums">
+                    <dt>{perPerson ? 'Price per person' : 'Listed price'}</dt>
+                    <dd>
+                      {buying ? '' : 'From '}
+                      {formatPKR(item.price)}
+                    </dd>
+                    {perPerson && item.old_price && item.old_price > item.price ? (
+                      <>
+                        <dt>You save</dt>
+                        <dd>{formatPKR((item.old_price - item.price) * draft.travellers)}</dd>
+                      </>
+                    ) : null}
+                    {perPerson ? (
+                      <>
+                        <dt className="summary-total">{buying ? 'Total' : 'Estimated total'}</dt>
+                        <dd className="summary-total">{formatPKR(orderTotal)}</dd>
+                      </>
+                    ) : null}
+                  </dl>
+                  <p className="note">
+                    {!perPerson
+                      ? 'This price depends on your family size. We will confirm the total.'
+                      : buying
+                        ? 'Your booking is confirmed after we check your payment and seats.'
+                        : 'This is the starting price. Nothing is charged until you accept the confirmed total.'}
+                  </p>
+                </aside>
+              </div>
             </>
           ) : doneData ? (
             <>
