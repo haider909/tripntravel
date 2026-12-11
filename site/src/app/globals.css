@@ -1066,7 +1066,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 /* Staff only. On smaller screens it is inside the menu instead. */
 @media (max-width:1199px){.head .cta .staff-link{display:none}}
 /* Make room for the extra link so the menu stays on one line. */
-@media (min-width:1200px) and (max-width:1440px){.head:has(.staff-link) .nav .main-link,.head:has(.staff-link) .more-menu summary{padding-inline:6px}.head:has(.staff-link) .nav .main-link svg{display:none}.head:has(.staff-link) .cta .account-link{padding:0 8px}}
+@media (min-width:1200px) and (max-width:1440px){.head:has(.staff-link) .nav .main-link,.head:has(.staff-link) .more-menu summary{padding-inline:6px}.head:has(.staff-link) .nav .main-link{gap:5px}.head:has(.staff-link) .nav .main-link svg{width:17px;height:17px}.head:has(.staff-link) .cta .account-link{padding:0 8px}}
 
 .pay-badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:10px 0 14px;padding:0}
 .pay-badges li{padding:5px 12px;border:1px solid #C9C5BA;border-radius:6px;background:#fff;color:#161616;font-size:13px;font-weight:700}
