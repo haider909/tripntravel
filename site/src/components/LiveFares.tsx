@@ -41,10 +41,13 @@ export function LiveFares({
   trip,
   chosen,
   onChoose,
+  onList,
 }: {
   trip: ValidatedTrip;
   chosen: Fare | null;
   onChoose: (fare: Fare) => void;
+  /** Tells the page whether there are flights on the screen to pick from. */
+  onList?: (listed: boolean) => void;
 }) {
   const from = airportCode(trip.from);
   const to = airportCode(trip.to);
@@ -85,6 +88,10 @@ export function LiveFares({
       });
     return () => stop.abort();
   }, [from, to, trip, tooFar]);
+
+  useEffect(() => {
+    onList?.(state.status === 'done' && state.fares.length > 0);
+  }, [state, onList]);
 
   const fares = state.status === 'done' ? state.fares : [];
   const byPrice = [...fares].sort((a, b) => a.price - b.price || a.minutes - b.minutes);

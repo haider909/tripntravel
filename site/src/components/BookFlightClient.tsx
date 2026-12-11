@@ -69,6 +69,7 @@ export function BookFlightClient() {
   // Validated trip + Step 2 details + Done state
   const [validatedTrip, setValidatedTrip] = useState<ValidatedTrip | null>(null);
   const [fare, setFare] = useState<Fare | null>(null);
+  const [flightsListed, setFlightsListed] = useState(false);
   const [details, setDetails] = useState<TravellerDetails>(NO_DETAILS);
   const [sending, setSending] = useState(false);
   const [sentRef, setSentRef] = useState<{ ref: string; signedIn: boolean } | null>(null);
@@ -696,6 +697,7 @@ export function BookFlightClient() {
                 key={JSON.stringify(validatedTrip)}
                 trip={validatedTrip}
                 chosen={fare}
+                onList={setFlightsListed}
                 onChoose={(picked) => {
                   setFare(picked);
                   go(3);
@@ -706,7 +708,7 @@ export function BookFlightClient() {
                   Back
                 </button>
                 <button type="button" className="btn" onClick={() => go(3)}>
-                  {fare ? 'Continue' : 'Continue without choosing'}
+                  {fare || !flightsListed ? 'Continue' : 'Continue without choosing'}
                 </button>
               </div>
             </>
