@@ -56,6 +56,17 @@ export async function GET(req: NextRequest) {
   if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || from === to || !isDate(depart) || (back && !isDate(back))) {
     return reply({ enabled: true }, 400);
   }
+  // Trips that cannot exist never reach the paid search: dates in the past or too far ahead, a return before the
+  // departure, or more babies than adults.
+  const day = (d: string) => Date.parse(`${d}T00:00:00Z`) / 864e5;
+  const today = Math.floor(Date.now() / 864e5) - 1;
+  if (
+    !(day(depart) >= today && day(depart) - today <= 331) ||
+    (back && !(day(back) >= day(depart) && day(back) - today <= 331)) ||
+    count('infants', 0) > count('adults', 1)
+  ) {
+    return reply({ enabled: true }, 400);
+  }
 
   const search = new URLSearchParams({
     engine: 'google_flights',
