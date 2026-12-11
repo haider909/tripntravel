@@ -7,20 +7,20 @@ export function PrayerTimes({ cities }: { cities: CityPrayers[] }) {
       <table>
         <thead>
           <tr>
-            <th scope="col">Prayer</th>
-            {cities.map((c) => (
-              <th key={c.city} scope="col">
-                {c.city}
+            <th scope="col">City</th>
+            {cities[0].times.map((t) => (
+              <th key={t.name} scope="col">
+                {t.name}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {cities[0].times.map((t, i) => (
-            <tr key={t.name}>
-              <th scope="row">{t.name}</th>
-              {cities.map((c) => (
-                <td key={c.city}>{c.times[i].time}</td>
+          {cities.map((c) => (
+            <tr key={c.city}>
+              <th scope="row">{c.city}</th>
+              {c.times.map((t) => (
+                <td key={t.name}>{t.time}</td>
               ))}
             </tr>
           ))}

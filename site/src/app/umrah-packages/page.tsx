@@ -48,6 +48,13 @@ export default async function UmrahPackagesPage() {
         }
       />
 
+      {prayers.length || rates ? (
+        <section className="wrap trip-info" aria-label="Prayer times and currency">
+          {prayers.length ? <PrayerTimes cities={prayers} /> : null}
+          {rates ? <CurrencyConverter rates={rates} /> : null}
+        </section>
+      ) : null}
+
       <div className="wrap">
         <p>
           <Link className="btn ghost" href="/umrah-calendar/">
@@ -62,18 +69,6 @@ export default async function UmrahPackagesPage() {
         packages={packages}
         initialToday={today}
       />
-
-      {prayers.length || rates ? (
-        <section className="sec">
-          <div className="wrap">
-            <h2>Useful for your trip</h2>
-            <div className="trip-info">
-              {prayers.length ? <PrayerTimes cities={prayers} /> : null}
-              {rates ? <CurrencyConverter rates={rates} /> : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section className="sec">
         <div className="wrap">
