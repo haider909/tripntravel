@@ -1,0 +1,102 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { FaqSection } from '@/components/FaqSection';
+import { HeroSection } from '@/components/HeroSection';
+import { JsonLd } from '@/components/JsonLd';
+import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY } from '@/lib/content';
+import { FLIGHT_ROUTES, routePath } from '@/lib/destinations';
+import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { requestLink } from '@/lib/site';
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return FLIGHT_ROUTES.map((r) => ({ route: r.slug }));
+}
+
+type Props = { params: Promise<{ route: string }> };
+
+const find = (slug: string) => FLIGHT_ROUTES.find((r) => r.slug === slug);
+
+function pageInfo(r: (typeof FLIGHT_ROUTES)[number]) {
+  return {
+    path: routePath(r),
+    crumb: `Karachi to ${r.city}`,
+    title: `Karachi to ${r.city} Flights: Prices & Booking | TripnTravel`,
+    description: `Karachi to ${r.city} flights: see today’s prices and times, then book with TripnTravel in PECHS, Karachi.`,
+  };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = find((await params).route);
+  return r ? buildPageMetadata(pageInfo(r)) : {};
+}
+
+export default async function FlightRoutePage({ params }: Props) {
+  const r = find((await params).route);
+  if (!r) notFound();
+  const info = pageInfo(r);
+  const search = `/book/?${new URLSearchParams({ from: 'Karachi (KHI)', to: r.place })}`;
+
+  return (
+    <>
+      <JsonLd json={buildPageJsonLd(info)} />
+      <HeroSection
+        crumb={info.crumb}
+        title={`Flights from Karachi to ${r.city}`}
+        intro={r.intro}
+        actions={
+          <>
+            <Link className="btn" href={search}>
+              See flights and prices
+            </Link>{' '}
+            <Link className="btn ghost light" href={requestLink(`Karachi to ${r.city} group fare. Dates, travellers`)}>
+              Group fare
+            </Link>
+          </>
+        }
+      />
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Flight time</h2>
+          <p>
+            A direct flight from Karachi to {r.city} takes {r.time}. Pick your date to see which airlines
+            fly that day and what they charge.
+          </p>
+          <h2>Before you book</h2>
+          <ul className="ticks">
+            {r.tips.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <FaqSection
+        items={[
+          {
+            q: `How much is a ticket from Karachi to ${r.city}?`,
+            a: 'It changes with the date, airline and how early you book. Search your date to see today’s prices.',
+          },
+          FAQ_PAY,
+          FAQ_HOW,
+          FAQ_CHANGE,
+        ]}
+      />
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Other routes</h2>
+          <p className="row">
+            {FLIGHT_ROUTES.filter((o) => o.slug !== r.slug).map((o) => (
+              <Link key={o.slug} className="btn ghost" href={routePath(o)}>
+                Karachi to {o.city}
+              </Link>
+            ))}
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

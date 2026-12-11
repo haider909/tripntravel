@@ -528,7 +528,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               <div>
                 <b>Company</b>
                 <Link href="/about/">About</Link>
-                <Link href="/corporate-travel/">Corporate travel</Link>
+                <Link href="/corporate-travel/">Company travel</Link>
               </div>
 
               <div>
@@ -565,6 +565,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <div className="wrap foot-end">
               <span>© TripnTravel.pk · Since 2024</span>
               <span>Visa decisions rest with the embassy or authority.</span>
+              <Link href="/privacy/">Privacy</Link>
+              <Link href="/terms/">Terms</Link>
+              <Link href="/refund-policy/">Refund policy</Link>
               <a href="#main">Back to top ↑</a>
             </div>
           </footer>

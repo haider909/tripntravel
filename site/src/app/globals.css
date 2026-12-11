@@ -1309,3 +1309,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .fare-wait{display:grid;gap:12px}.fare-wait span{height:84px;border-radius:14px;background:var(--line);animation:fare-wait 1.2s ease-in-out infinite alternate}
 @keyframes fare-wait{from{opacity:.35}to{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.fare-wait span{animation:none;opacity:.5}}
+
+/* Policy pages: comfortable reading width. */
+.prose{max-width:760px;margin-left:auto;margin-right:auto}.prose h2{margin-top:28px}
+.foot-end{flex-wrap:wrap;gap:10px 18px}

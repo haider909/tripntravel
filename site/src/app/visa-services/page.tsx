@@ -4,6 +4,7 @@ import { FaqSection } from '@/components/FaqSection';
 import { HeroSection, RelatedServices } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
+import { VISA_COUNTRIES, visaPath } from '@/lib/destinations';
 import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
@@ -73,6 +74,13 @@ export default async function VisaServicesPage() {
             Ask us about visas for the UAE, Saudi Arabia, Turkey, Azerbaijan, Uzbekistan, Malaysia,
             Thailand, Singapore, Indonesia, Sri Lanka, Cambodia, the Philippines, South Korea, Hong
             Kong, China, the UK, the USA, Canada, Australia, Spain, Morocco and Egypt.
+          </p>
+          <p className="row">
+            {VISA_COUNTRIES.map((v) => (
+              <Link key={v.slug} className="btn ghost" href={visaPath(v)}>
+                {v.title}
+              </Link>
+            ))}
           </p>
         </div>
       </section>

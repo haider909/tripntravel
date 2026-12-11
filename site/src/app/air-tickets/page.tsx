@@ -5,6 +5,7 @@ import { BookingSteps } from '@/components/BookingSteps';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroSection, RelatedServices } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
+import { FLIGHT_ROUTES, routePath } from '@/lib/destinations';
 import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink } from '@/lib/site';
@@ -54,6 +55,19 @@ export default function AirTicketsPage() {
           <p>
             Message us with your booking details. What can be changed or refunded, and any fee,
             depends on the rules of your fare.
+          </p>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Popular flights from Karachi</h2>
+          <p className="row">
+            {FLIGHT_ROUTES.map((r) => (
+              <Link key={r.slug} className="btn ghost" href={routePath(r)}>
+                Karachi to {r.city}
+              </Link>
+            ))}
           </p>
         </div>
       </section>

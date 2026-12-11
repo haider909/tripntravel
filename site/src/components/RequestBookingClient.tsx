@@ -574,6 +574,10 @@ export function RequestBookingClient() {
                     })}
                   </div>
 
+                  <p className="note">
+                    By continuing you agree to our <Link href="/terms/" target="_blank">terms</Link> and{' '}
+                    <Link href="/refund-policy/" target="_blank">refund policy</Link>.
+                  </p>
                   <button type="submit" className="btn pay-now" disabled={submitting}>
                     {submitting
                       ? 'Sending…'

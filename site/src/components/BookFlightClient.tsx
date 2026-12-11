@@ -873,7 +873,8 @@ export function BookFlightClient() {
 
                 <p className="note">
                   We check the seat and confirm the price on WhatsApp or by phone. Nothing is booked
-                  or charged until you agree.
+                  or charged until you agree. See our <Link href="/terms/" target="_blank">terms</Link> and{' '}
+                  <Link href="/refund-policy/" target="_blank">refund policy</Link>.
                 </p>
 
                 <div className="actions">
