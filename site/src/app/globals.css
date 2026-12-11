@@ -1321,3 +1321,14 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .chosen-flight{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px}
 .chosen-flight>span{display:grid;margin-right:auto}
 @media (pointer:coarse){.fare-filters button{min-height:44px}.places li{min-height:44px;align-content:center}.textlink{padding-block:10px}}
+
+/* Add-ons and saved travellers. */
+.addons{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}
+.addons legend{font-weight:700;padding:0 6px}
+.addons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px}
+.addons .note{margin-bottom:0}
+.fare-filters button:disabled{opacity:.45;cursor:default}
+.travellers ul{list-style:none;padding:0;margin:0 0 12px}
+.travellers li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.travellers li span{display:grid}
+.travellers small.warn{color:var(--bad);font-weight:700}

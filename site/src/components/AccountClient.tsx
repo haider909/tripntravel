@@ -33,6 +33,7 @@ import {
 } from './CustomerBookingCard';
 import { ProfileDetailsFields } from './ProfileDetailsFields';
 import { RevealablePassword } from './RevealablePassword';
+import { SavedTravellers } from './SavedTravellers';
 
 type ViewMode =
   | 'loading'
@@ -661,6 +662,8 @@ export function AccountClient() {
                   </p>
                 )}
               </div>
+
+              <SavedTravellers />
 
               <div>
                 {profileError ? (

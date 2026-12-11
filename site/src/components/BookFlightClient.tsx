@@ -7,8 +7,11 @@ import { flagField } from '@/lib/form';
 import { fareStops, fareTime, type Fare } from '@/lib/flights';
 import { LiveFares } from './LiveFares';
 import { AirlineLogo } from './AirlineLogo';
+import { AddOns } from './AddOns';
+import { fetchSavedTravellers, type SavedTraveller } from './SavedTravellers';
+import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
@@ -23,6 +26,7 @@ interface TravellerDetails {
   time: string;
   direct: boolean;
   notes: string;
+  addOns: string[];
 }
 
 const NO_DETAILS: TravellerDetails = {
@@ -32,6 +36,7 @@ const NO_DETAILS: TravellerDetails = {
   time: 'Any time',
   direct: false,
   notes: '',
+  addOns: [],
 };
 
 const QUICK_DAYS: ReadonlyArray<readonly [string, number]> = [
@@ -47,6 +52,7 @@ export function BookFlightClient() {
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [today, setToday] = useState('');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedTraveller[]>([]);
 
   // Step 1 form state
   const [tripType, setTripType] = useState<'oneway' | 'return'>('oneway');
@@ -90,6 +96,14 @@ export function BookFlightClient() {
       window.removeEventListener('storage', syncAuth);
     };
   }, []);
+
+  // The family saved in My account, to fill names in one tap.
+  useEffect(() => {
+    if (!signedInEmail || IS_LOCAL_MODE) return;
+    fetchSavedTravellers()
+      .then(setSaved)
+      .catch(() => setSaved([]));
+  }, [signedInEmail]);
 
   useEffect(() => {
     const qTrip = searchParams.get('trip');
@@ -327,6 +341,7 @@ export function BookFlightClient() {
       fare
         ? `Chosen flight: ${fare.airline} ${fare.flightNumbers}, ${fareTime(fare.departs, validatedTrip.depart)} → ${fareTime(fare.arrives, validatedTrip.depart)}, ${fareStops(fare.stops)}. Online price when chosen: ${formatPKR(fare.price)}`
         : '',
+      addOnLine(details.addOns),
       details.notes ? `Notes: ${details.notes}` : '',
     ].filter(Boolean);
 
@@ -720,6 +735,30 @@ export function BookFlightClient() {
               <form className="panel-card" onSubmit={handleStep2Submit}>
                 <h2>Who is travelling?</h2>
                 <p className="note">Names exactly as on the passport or CNIC.</p>
+                {signedInEmail && saved.length ? (
+                  <p className="fare-filters">
+                    {saved.map((t) => {
+                      const used = details.passengers.includes(t.name);
+                      const free = passengerLabels.findIndex((_, i) => !(details.passengers[i] || '').trim());
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          disabled={used || free < 0}
+                          onClick={() =>
+                            setDetails((prev) => {
+                              const next = passengerLabels.map((_, i) => prev.passengers[i] || '');
+                              next[free] = t.name;
+                              return { ...prev, passengers: next };
+                            })
+                          }
+                        >
+                          + {t.name}
+                        </button>
+                      );
+                    })}
+                  </p>
+                ) : null}
                 <div className="two">
                   {passengerLabels.map((label, i) => (
                     <label key={label}>
@@ -814,6 +853,12 @@ export function BookFlightClient() {
                   Direct flights only
                 </label>
 
+                <AddOns
+                  options={FLIGHT_ADDONS}
+                  chosen={details.addOns}
+                  onChange={(addOns) => setDetails((prev) => ({ ...prev, addOns }))}
+                />
+
                 <div className="actions">
                   <button type="button" className="btn ghost" onClick={() => go(2)}>
                     Back
@@ -881,6 +926,12 @@ export function BookFlightClient() {
                   <dd>{details.time}</dd>
                   <dt>Stops</dt>
                   <dd>{details.direct ? 'Direct only' : 'Any'}</dd>
+                  {details.addOns.length ? (
+                    <>
+                      <dt>Add-ons</dt>
+                      <dd>{details.addOns.join(', ')}</dd>
+                    </>
+                  ) : null}
                   {details.notes ? (
                     <>
                       <dt>Notes</dt>

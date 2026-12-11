@@ -13,6 +13,8 @@ import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { DateField } from './Calendar';
 import { CouponBox, type Coupon } from './CouponBox';
+import { AddOns } from './AddOns';
+import { addOnLine, PACKAGE_ADDONS } from '@/lib/addons';
 
 const CARD = 'Debit or credit card';
 
@@ -98,6 +100,7 @@ export function RequestBookingClient() {
   });
   const [picked, setMethod] = useState('');
   const [coupon, setCoupon] = useState<Coupon | null>(null);
+  const [addOns, setAddOns] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [doneData, setDoneData] = useState<{ ref: string; signedIn: boolean } | null>(null);
   const [error, setError] = useState('');
@@ -203,6 +206,7 @@ export function RequestBookingClient() {
       `Travellers: ${order.travellers}`,
       order.room ? `Room: ${order.room}` : '',
       payMethod ? `Payment method: ${payMethod}` : '',
+      item ? addOnLine(addOns) : '',
       order.email ? `Email: ${order.email}` : '',
       order.notes ? `Notes: ${order.notes}` : '',
     ].filter(Boolean);
@@ -479,6 +483,10 @@ export function RequestBookingClient() {
                   />
                 </label>
 
+                {item && item.type !== 'visa' ? (
+                  <AddOns options={PACKAGE_ADDONS} chosen={addOns} onChange={setAddOns} />
+                ) : null}
+
                 {buying && item?.type === 'umrah' ? (
                   <p className="note">
                     This price is for a sharing room. For another room,{' '}
@@ -618,6 +626,9 @@ export function RequestBookingClient() {
                       {draft.travellers} {draft.travellers === 1 ? 'traveller' : 'travellers'}
                     </li>
                     {draft.room ? <li>{draft.room} room</li> : null}
+                    {addOns.map((name) => (
+                      <li key={name}>+ {name}</li>
+                    ))}
                   </ul>
                   {buying ? <CouponBox coupon={coupon} onChange={setCoupon} /> : null}
                   <dl className="summary-sums">

@@ -35,3 +35,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 25 | coupons.sql | Coupon codes |
 | 26 | gmail-mail.sql | Sending email through Gmail (see gmail-sender.gs) |
 | 27 | speed-and-fare-cache.sql | Speed fixes and shared flight-price cache |
+| 28 | saved-travellers.sql | Saved family travellers |
