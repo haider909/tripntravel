@@ -2,9 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { airportCode, fareLength, fareStops, fareTime, type Fare, type FareReply } from '@/lib/flights';
-import { formatPKR, formatWeekdayDate } from '@/lib/site';
+import { AIRLINES, formatPKR, formatWeekdayDate } from '@/lib/site';
 import type { ValidatedTrip } from '@/lib/trip';
 import { AirlineLogo } from './AirlineLogo';
+
+/** "PIA", "airsial" and "pa 402" all find their flights: spaces and capitals do not matter. */
+function matches(fare: Fare, typed: string): boolean {
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const wanted = plain(typed);
+  const shortNames = fare.flightNumbers.split(', ').map((n) => AIRLINES.find(([code]) => n.startsWith(`${code} `))?.[1] ?? '');
+  return [fare.airline, fare.flightNumbers, ...shortNames].some((text) => plain(text).includes(wanted));
+}
 
 type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
 
@@ -27,6 +35,8 @@ export function LiveFares({
   const [state, setState] = useState<State>(from && to ? { status: 'loading' } : { status: 'off' });
 
   const [sort, setSort] = useState<'best' | 'price' | 'early'>('best');
+
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (!from || !to) return;
@@ -65,7 +75,8 @@ export function LiveFares({
   const earliest = byDeparture[0];
   const byScore = [...fares].sort((a, b) => score(a) - score(b));
   const recommended = byScore[0];
-  const sorted = sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore;
+  const sorted = (sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore).filter((f) => matches(f, search));
+  const airlines = [...new Set(byPrice.map((f) => f.airline))];
 
   return (
     <section className="panel-card fares" aria-live="polite">
@@ -106,6 +117,31 @@ export function LiveFares({
               </button>
             ))}
           </div>
+          <label className="fare-search">
+            Search airline
+            <input
+              type="search"
+              value={search}
+              placeholder="e.g. PIA, Airblue, Emirates"
+              list="fare-airlines"
+              autoComplete="off"
+              onChange={(e) => setSearch(e.target.value)}
+              // Enter must not submit anything around the list.
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.preventDefault();
+              }}
+            />
+            <datalist id="fare-airlines">
+              {airlines.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </label>
+          {sorted.length === 0 ? (
+            <p className="note" role="status">
+              No “{search.trim()}” flights on this date. Airlines here: {airlines.join(', ')}.
+            </p>
+          ) : null}
           <ul className="fare-list">
             {sorted.map((f) => {
               const on = chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;

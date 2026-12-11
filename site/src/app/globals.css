@@ -1300,3 +1300,4 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .staff-flight{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:10px 0;padding:12px 14px;border:2px solid var(--y);border-radius:12px}
 .staff-flight b,.staff-flight small{display:block}.staff-flight small{color:var(--muted);font-size:13px}
 .staff-flight>span:last-child{margin-left:auto;text-align:right}
+.fare-search{display:block;margin-top:14px;font-weight:700;font-size:14px}.fare-search input{width:100%;margin-top:6px}

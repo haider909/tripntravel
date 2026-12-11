@@ -98,7 +98,7 @@ export async function GET(req: NextRequest) {
       .map(toFare)
       .filter((f): f is Fare => f !== null)
       .sort((a, b) => a.price - b.price)
-      .slice(0, 10);
+      .slice(0, 30);
     if (cache.size > 200) cache.clear();
     cache.set(id, { at: Date.now(), fares });
     return reply({ enabled: true, fares });
