@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asCustomer } from '@/lib/auth';
 import { formatShortDate, IS_LOCAL_MODE, todayIso } from '@/lib/site';
+import { useConfirm } from './useConfirm';
 
 export interface SavedTraveller {
   id: string;
@@ -30,6 +31,8 @@ export function SavedTravellers() {
   const [expiry, setExpiry] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [added, setAdded] = useState('');
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(() => fetchSavedTravellers().then(setRows), []);
 
@@ -43,6 +46,7 @@ export function SavedTravellers() {
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setProblem('');
+    setAdded('');
     try {
       await action();
       await load();
@@ -58,6 +62,7 @@ export function SavedTravellers() {
     <div className="panel-card travellers">
       <h2>Family and friends</h2>
       <p className="note">Save the people you book for, so you do not type their names again.</p>
+      {rows.length === 0 ? <p className="note">No one saved yet. Add the first person below.</p> : null}
       {rows.length ? (
         <ul>
           {rows.map((t) => {
@@ -70,10 +75,13 @@ export function SavedTravellers() {
                 </span>
                 <button
                   type="button"
-                  className="textlink"
+                  className="btn ghost small"
                   disabled={busy}
                   aria-label={`Remove ${t.name}`}
-                  onClick={() => void run(() => asCustomer(`/rest/v1/saved_travellers?id=eq.${t.id}`, { method: 'DELETE' }))}
+                  onClick={async () => {
+                    if (!(await confirm(`Remove ${t.name} from your saved people?`, { confirmLabel: 'Remove' }))) return;
+                    void run(() => asCustomer(`/rest/v1/saved_travellers?id=eq.${t.id}`, { method: 'DELETE' }));
+                  }}
                 >
                   Remove
                 </button>
@@ -82,6 +90,7 @@ export function SavedTravellers() {
           })}
         </ul>
       ) : null}
+      <h3 className="add-person">Add a person</h3>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -97,29 +106,43 @@ export function SavedTravellers() {
             });
             setName('');
             setExpiry('');
+            setAdded(`${name.trim()} saved.`);
           });
         }}
       >
         <div className="two">
           <label>
             Full name (as on passport)
-            <input value={name} maxLength={80} autoComplete="off" onChange={(e) => setName(e.target.value)} />
+            <input
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              placeholder="For example, Ahmed Khan"
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
           <label>
             Passport expiry (optional)
             {/* A plain date box, because passports run up to ten years and the calendar stops at two. */}
             <input type="date" value={expiry} max="2099-12-31" onChange={(e) => setExpiry(e.target.value)} />
+            <small className="hint">We warn you before it expires.</small>
           </label>
         </div>
-        <button type="submit" className="btn ghost" disabled={busy}>
+        <button type="submit" className="btn" disabled={busy}>
           {busy ? 'Saving…' : 'Add person'}
         </button>
       </form>
+      {added ? (
+        <p className="sent" role="status">
+          {added}
+        </p>
+      ) : null}
       {problem ? (
         <p className="error" role="alert">
           {problem}
         </p>
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

@@ -1355,3 +1355,4 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}
 .btn.ghost.danger-outline{color:#ff7b7b;border-color:#ff7b7b}.btn.ghost.danger-outline:hover{background:#C62828;border-color:#C62828;color:#fff}
+.travellers .add-person{margin:18px 0 8px;font-size:16px}.travellers .hint{display:block;margin-top:4px;color:var(--muted);font-weight:400}.travellers form>.btn{margin-top:14px}.travellers li .btn.small{min-width:0;padding:6px 14px;font-size:14px}
