@@ -2,12 +2,15 @@
 
 import React, { useRef, useState } from 'react';
 import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
+import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ETicketBuilder } from './ETicketBuilder';
 import { MoneyInput } from './MoneyInput';
 import { BookingReceipt } from '../BookingReceipt';
+import { AirlineLogo } from '../AirlineLogo';
+import { PayLogo } from './PayLogo';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
 const STATUSES = [
@@ -20,6 +23,9 @@ const STATUSES = [
 
 const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
+
+/** A Pakistani mobile as WhatsApp wants it: "0300 1234567" → "923001234567". */
+const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92');
 
 export function StaffBookingCard({
   booking,
@@ -126,6 +132,14 @@ export function StaffBookingCard({
       }
     });
 
+  const flight = chosenFlight(booking.details?.lines || []);
+  const payMessage = [
+    `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.`,
+    `Amount to pay: ${pkr(booking.amount)}`,
+    instructions.trim(),
+    'After paying, upload your receipt under My account on our website, or send it here.',
+  ].join('\n\n');
+
   const total = amountOf(priceStr);
   const people = Math.max(1, booking.travellers);
   const perPersonText =
@@ -140,12 +154,53 @@ export function StaffBookingCard({
       <p>
         {booking.lead_name} · {booking.phone} · {booking.travellers} traveller(s)
       </p>
+      {flight ? (
+        <div className="staff-flight">
+          <AirlineLogo flightNumbers={flight.flightNumbers} />
+          <span>
+            <b>
+              {flight.departs} → {flight.arrives}
+            </b>
+            <small>
+              {flight.airline} {flight.flightNumbers} · {flight.stops}
+            </small>
+          </span>
+          <span>
+            <b>{flight.price}</b>
+            <small>online price when chosen</small>
+          </span>
+        </div>
+      ) : null}
       <p className="pre">
         {booking.details?.lines ? booking.details.lines.join('\n') : booking.travel_date || ''}
       </p>
       <p className="note">Received {new Date(booking.created_at).toLocaleString()}</p>
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
+
+      {booking.payment_method ? (
+        <p className="pay-label">
+          <PayLogo method={booking.payment_method} />
+          Paid by {booking.payment_method}
+        </p>
+      ) : null}
+
+      {booking.status === 'pending_payment' && booking.amount > 0 ? (
+        instructions.trim() ? (
+          <p>
+            <a
+              className="btn ghost"
+              href={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(payMessage)}`}
+              target="_blank"
+              rel="noopener"
+            >
+              Send payment details on WhatsApp
+            </a>
+          </p>
+        ) : (
+          <p className="note">Add your payment details at the top of this tab to send them on WhatsApp.</p>
+        )
+      ) : null}
 
       {booking.receipt_path ? (
         <p>

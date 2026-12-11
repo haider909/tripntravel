@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { PayLogo } from './PayLogo';
 import type { PortalTools } from './types';
 
 const FIELDS = [
@@ -63,7 +64,10 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
         <div className="two">
           {FIELDS.map(([key, label]) => (
             <label key={key}>
-              {label}
+              <span className="pay-label">
+                {key === 'bank' || key === 'jazzcash' || key === 'easypaisa' || key === 'raast' ? <PayLogo method={key} /> : null}
+                {label}
+              </span>
               <input
                 maxLength={80}
                 readOnly={!tools.isOwner}

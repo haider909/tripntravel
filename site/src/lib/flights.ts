@@ -39,6 +39,15 @@ export function fareTime(time: string, startDay: string): string {
   return later > 0 ? `${shown} +${later}` : shown;
 }
 
+/** Reads back the "Chosen flight: …" line the booking page saves with a request. */
+export function chosenFlight(lines: readonly string[]) {
+  for (const line of lines) {
+    const m = /^Chosen flight: (.+?) ((?:[A-Z0-9]{2} \d{1,4})(?:, [A-Z0-9]{2} \d{1,4})*), (.+?) → (.+?), (.+?)\. Online price when chosen: (PKR [\d,]+)$/.exec(line);
+    if (m) return { airline: m[1], flightNumbers: m[2], departs: m[3], arrives: m[4], stops: m[5], price: m[6] };
+  }
+  return null;
+}
+
 export const fareLength = (minutes: number) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
 export const fareStops = (stops: number) => (stops === 0 ? 'Direct' : `${stops} ${stops === 1 ? 'stop' : 'stops'}`);
