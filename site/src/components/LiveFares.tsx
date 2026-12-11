@@ -28,7 +28,10 @@ const TIMES = [
 
 const departHour = (f: Fare) => Number(f.departs.split(' ')[1]?.split(':')[0] ?? 0);
 
-type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
+/** Airlines sell seats about eleven months ahead; before that there is nothing to find. */
+const SALE_DAYS = 330;
+
+type State = { status: 'loading' } | { status: 'off' } | { status: 'far' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
 
 /**
  * Today's prices for the trip, for the customer to pick from. Give it a `key` that changes with the
@@ -46,7 +49,9 @@ export function LiveFares({
   const from = airportCode(trip.from);
   const to = airportCode(trip.to);
   const people = trip.adults + trip.children + trip.infants;
-  const [state, setState] = useState<State>(from && to ? { status: 'loading' } : { status: 'off' });
+  // Worked out once per search, so the screen does not change by itself.
+  const [tooFar] = useState(() => (new Date(trip.depart).getTime() - Date.now()) / 864e5 > SALE_DAYS);
+  const [state, setState] = useState<State>(!from || !to ? { status: 'off' } : tooFar ? { status: 'far' } : { status: 'loading' });
 
   const [sort, setSort] = useState<'best' | 'price' | 'early'>('best');
 
@@ -56,7 +61,7 @@ export function LiveFares({
   const [directOnly, setDirectOnly] = useState(false);
 
   useEffect(() => {
-    if (!from || !to) return;
+    if (!from || !to || tooFar) return;
     const stop = new AbortController();
     const query = new URLSearchParams({
       from,
@@ -79,7 +84,7 @@ export function LiveFares({
         if (!stop.signal.aborted) setState({ status: 'failed' });
       });
     return () => stop.abort();
-  }, [from, to, trip]);
+  }, [from, to, trip, tooFar]);
 
   const fares = state.status === 'done' ? state.fares : [];
   const byPrice = [...fares].sort((a, b) => a.price - b.price || a.minutes - b.minutes);
@@ -118,6 +123,11 @@ export function LiveFares({
         </p>
       ) : state.status === 'off' ? (
         <p className="note">Live flight prices are not available right now. Continue and we will send you the flights and fares.</p>
+      ) : state.status === 'far' ? (
+        <p className="note">
+          Airlines have not opened seats for {formatWeekdayDate(trip.depart)} yet, so there are no prices to show. Continue
+          and we will find your flights and send you the fare.
+        </p>
       ) : state.status === 'loading' ? (
         <div role="status">
           <p className="note">Finding flights and today’s prices…</p>
