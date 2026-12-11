@@ -191,6 +191,7 @@ export function QuoteBox() {
     setSendingPanel(panelId);
     let ref: string | null = null;
     let timedOutRef: string | null = null;
+    let refused = '';
     const candidate = newRef();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -208,9 +209,11 @@ export function QuoteBox() {
         },
       });
       ref = candidate;
-    } catch {
+    } catch (err) {
       // A timeout can happen after the server already saved the request, so it is not a plain failure.
       if (controller.signal.aborted) timedOutRef = candidate;
+      const message = err instanceof Error ? err.message : '';
+      if (/^(Too many requests|That request is too long)/.test(message)) refused = `Not sent. ${message}.`;
     } finally {
       clearTimeout(timer);
     }
@@ -242,7 +245,7 @@ export function QuoteBox() {
         ...prev,
         [panelId]: {
           ok: false,
-          text: 'Not sent. Check your connection and try again, or call us.',
+          text: refused || 'Not sent. Check your connection and try again, or call us.',
         },
       }));
     }

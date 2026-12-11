@@ -11,7 +11,7 @@ import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
-import { DateField } from './Calendar';
+import { addDays, DateField } from './Calendar';
 
 const BOOK_DRAFT_KEY = 'tt-book-draft';
 
@@ -268,9 +268,7 @@ export function BookFlightClient() {
   };
 
   const setQuickDeparture = (days: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    const val = d.toLocaleDateString('en-CA');
+    const val = addDays(todayIso(), days);
     setDepart(val);
     if (back && back < val) setBack('');
     setError('');
@@ -374,7 +372,7 @@ export function BookFlightClient() {
       const err = e as SupabaseError;
       if (signedIn && err.status === 401) {
         setSignedInEmail(null);
-        say('Your sign-in expired. Press Send again to send without signing in.');
+        say('Your sign-in expired. Press Confirm booking again to send without signing in.');
       } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
         say(`Your request was not sent. ${err.message}.`);
       } else {

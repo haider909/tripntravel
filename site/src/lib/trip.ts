@@ -67,7 +67,8 @@ export function readTrip(q: TripInput): ValidatedTrip | TripValidationError {
   };
 
   const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
-  const today = new Date().toLocaleDateString('en-CA');
+  // Pakistan's date, the same one the calendar uses.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
   const fail = (field: string, error: string): TripValidationError => ({ field, error });
 
   if (!s.from) return fail('from', 'Enter where you are flying from.');

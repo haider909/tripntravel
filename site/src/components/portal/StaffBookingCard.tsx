@@ -24,8 +24,9 @@ const STATUSES = [
 const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
 
-/** A Pakistani mobile as WhatsApp wants it: "0300 1234567" → "923001234567". */
-const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92');
+/** A Pakistani mobile as WhatsApp wants it: "0300 1234567" or "300 1234567" → "923001234567". */
+const waNumber = (phone: string) =>
+  phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92').replace(/^(3\d{9})$/, '92$1');
 
 export function StaffBookingCard({
   booking,
