@@ -115,6 +115,13 @@ Any staff account can read chat attachments.
 Staff add them under Packages in `/admin/` by choosing the type. Hotels and transport are always quoted first;
 the customer cannot pay a listed price directly.
 
+## Payments
+
+Customers can always pay by bank transfer, Raast, JazzCash or Easypaisa: staff enter the account details under
+**Bookings > Payment details**, the customer uploads a receipt, and staff confirm after checking the money in the bank app.
+Card payment (Visa, Mastercard) goes through Safepay and switches on by itself when the Safepay keys are set. The footer
+shows the card wording and logos only then.
+
 ## Umrah page extras
 
 Prayer times come from [AlAdhan](https://aladhan.com) and exchange rates from
