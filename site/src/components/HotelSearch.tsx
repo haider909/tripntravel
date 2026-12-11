@@ -78,6 +78,7 @@ export function HotelSearch() {
   if (sort === 'rating') hotels.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   const visible = showAll ? hotels : hotels.slice(0, FIRST);
   const asked: Stay = { city: city.trim(), checkin, checkout, adults };
+  const nights = result.status === 'done' ? Math.round((Date.parse(result.stay.checkout) - Date.parse(result.stay.checkin)) / 86400000) : 0;
 
   return (
     <>
@@ -173,7 +174,14 @@ export function HotelSearch() {
                   </div>
                   <div className="hotel-price">
                     <b>{formatPKR(h.perNight)}</b>
-                    <small>per night{h.total ? ` · ${formatPKR(h.total)} total` : ''}</small>
+                    <small>
+                      per night
+                      {h.total && nights > 1 ? (
+                        <span>
+                          {formatPKR(h.total)} for {nights} nights
+                        </span>
+                      ) : null}
+                    </small>
                     <Link className="btn" href={askLink(result.stay, h)} aria-label={`Request ${h.name}`}>
                       Request
                     </Link>
