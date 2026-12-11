@@ -27,21 +27,18 @@ import { startsFrom,
 } from '@/lib/packages';
 
 // Wording for the pages that are not trip packages.
-const SERVICE_TEXT: Record<string, { noun: string; prices: string; empty: string }> = {
+const SERVICE_TEXT: Record<string, { noun: string; prices: string }> = {
   hotel: {
     noun: 'hotels',
     prices: 'Hotel prices depend on your dates and rooms. We confirm the price before you pay.',
-    empty: 'No hotels are listed right now. Message us with your city and dates.',
   },
   transport: {
     noun: 'options',
     prices: 'Prices depend on the route, date and number of people. We confirm the price before you pay.',
-    empty: 'No transport is listed right now. Message us with your pickup point and date.',
   },
   insurance: {
     noun: 'plans',
     prices: 'Prices are per person unless a plan says otherwise.',
-    empty: 'No insurance plans are listed right now. Message us with your travel dates.',
   },
 };
 
@@ -186,7 +183,7 @@ export function PackageSection({
         <div className="wrap">
           <h2>{heading}</h2>
           <p className="note">
-            {SERVICE_TEXT[mode]?.empty ?? 'No packages are open right now. Message us and we will plan one for your dates.'}
+            No packages are open right now. Message us and we will plan one for your dates.
           </p>
           <a
             className="btn"

@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { filterOpenPackages } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd } from '@/lib/seo';
-import { requestLink, todayIso } from '@/lib/site';
+import { requestLink, SITE, todayIso } from '@/lib/site';
+import { BookingSteps } from './BookingSteps';
 import { HeroSection } from './HeroSection';
 import { JsonLd } from './JsonLd';
 import { PackageSection } from './PackageSection';
@@ -27,6 +29,7 @@ export async function ServiceListPage({
 }) {
   const today = todayIso();
   const packages = await fetchActivePackages();
+  const listed = filterOpenPackages(packages, today).some((p) => p.type === mode);
 
   return (
     <>
@@ -36,12 +39,19 @@ export async function ServiceListPage({
         title={title}
         intro={intro}
         actions={
-          <Link className="btn" href={requestLink(request)}>
-            {ask}
-          </Link>
+          <span className="actions">
+            <Link className="btn" href={requestLink(request)}>
+              {ask}
+            </Link>
+            <a className="btn ghost" href={SITE.wa(`Hi, I am looking for: ${info.crumb}`)} target="_blank" rel="noopener">
+              Ask on WhatsApp
+            </a>
+          </span>
         }
       />
-      <PackageSection mode={mode} heading={heading} packages={packages} initialToday={today} />
+      {/* With nothing listed yet, the page goes straight to how booking works instead of an empty list. */}
+      {listed ? <PackageSection mode={mode} heading={heading} packages={packages} initialToday={today} /> : null}
+      <BookingSteps />
     </>
   );
 }
