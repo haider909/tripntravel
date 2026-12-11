@@ -197,6 +197,8 @@ const MAIN_LINKS: Array<{
 
 const MORE_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
+  { href: '/transport/', label: 'Transport' },
+  { href: '/insurance/', label: 'Travel insurance' },
   { href: '/flight-status/', label: 'Flight status' },
   { href: '/featured/', label: 'Featured' },
   { href: '/contact/', label: 'Contact' },

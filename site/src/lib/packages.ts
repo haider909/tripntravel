@@ -1,6 +1,6 @@
 import { SITE } from './site';
 
-export type PackageType = 'umrah' | 'tour' | 'visa' | 'hotel' | 'insurance';
+export type PackageType = 'umrah' | 'tour' | 'visa' | 'hotel' | 'insurance' | 'transport';
 
 export interface PackageRecord {
   id: string;
@@ -28,6 +28,8 @@ export const PACKAGE_PAGES: Record<string, { type: PackageType | 'all'; heading:
   '/tours/': { type: 'tour', heading: 'Tour packages and prices' },
   '/visa-services/': { type: 'visa', heading: 'Visa fees' },
   '/hotels/': { type: 'hotel', heading: 'Hotels and prices' },
+  '/transport/': { type: 'transport', heading: 'Transport and prices' },
+  '/insurance/': { type: 'insurance', heading: 'Insurance plans and prices' },
   '/packages/': { type: 'all', heading: 'Every package we have open' },
 };
 
@@ -36,6 +38,7 @@ export const PACKAGE_TYPE_LABELS: ReadonlyArray<readonly [PackageType, string]> 
   ['tour', 'Tours'],
   ['visa', 'Visas'],
   ['hotel', 'Hotels'],
+  ['transport', 'Transport'],
   ['insurance', 'Insurance'],
 ];
 
@@ -99,7 +102,7 @@ export function matchesFilters(p: PackageRecord, f: PackageFilters, today: strin
  */
 export function canBuy(p: PackageRecord, today: string): boolean {
   // Hotel prices depend on dates and rooms, and the database always quotes them first.
-  if (p.type === 'hotel' || !(p.price > 0) || p.seats_left === 0) return false;
+  if (p.type === 'hotel' || p.type === 'transport' || !(p.price > 0) || p.seats_left === 0) return false;
   if ((p.highlights || []).some((h) => /not per person|for \d+ adults|^minimum \d|ask us whether/i.test(h))) return false;
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }

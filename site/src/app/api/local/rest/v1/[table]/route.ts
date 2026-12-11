@@ -280,7 +280,7 @@ export async function POST(
     let status = auth.isAdmin && body.status ? String(body.status) : 'quote_requested';
     let amount = auth.isAdmin && body.amount ? Number(body.amount) : 0;
     // Buying a package: the price comes from the package, never from the browser (as in price_booking).
-    const buys = !auth.isAdmin && !['flight', 'hotel', 'custom'].includes(String(body.product_type || 'custom'));
+    const buys = !auth.isAdmin && !['flight', 'hotel', 'transport', 'custom'].includes(String(body.product_type || 'custom'));
     if (buys) {
       const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
       const product = db

@@ -1,5 +1,4 @@
 import { SITE } from './site';
-import { requestLink } from './site';
 
 export interface FaqItem {
   q: string;
@@ -128,14 +127,14 @@ export const SERVICE_CARDS = [
     glyph: 'shield',
     title: 'Travel insurance',
     text: 'Medical and Schengen-compliant cover where the trip or visa needs it.',
-    href: requestLink('Travel insurance. Travel dates'),
+    href: '/insurance/',
     link: 'Get cover',
   },
   {
     glyph: 'bus',
     title: 'Transport',
     text: 'Airport transfers, intercity travel, private cars and group coaches.',
-    href: requestLink('Transport booking. Pickup point, date and time'),
+    href: '/transport/',
     link: 'Book transport',
   },
   {

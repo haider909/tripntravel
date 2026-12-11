@@ -37,3 +37,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 27 | speed-and-fare-cache.sql | Speed fixes and shared flight-price cache |
 | 28 | saved-travellers.sql | Saved family travellers |
 | 29 | umrah-details.sql | Seats left and hotel distance for Umrah |
+| 30 | transport-packages.sql | Transport packages; hotels and transport are quoted first |

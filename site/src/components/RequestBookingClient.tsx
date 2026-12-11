@@ -318,8 +318,9 @@ export function RequestBookingClient() {
     }
   };
 
+  // Hotel and transport prices are per night or per trip, so they are not multiplied by travellers.
   const perPerson = item
-    ? !(item.highlights || []).some((h) => /not per person/i.test(h))
+    ? item.type !== 'hotel' && item.type !== 'transport' && !(item.highlights || []).some((h) => /not per person/i.test(h))
     : true;
 
   const nextUrl =

@@ -15,7 +15,8 @@ import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
-const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'insurance'];
+const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'transport', 'insurance'];
+const PRICE_LABEL: Partial<Record<PackageType, string>> = { hotel: 'Price per night (PKR)', transport: 'Price per trip or day (PKR)' };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function PackageForm({
@@ -130,7 +131,7 @@ function PackageForm({
           >
             {PACKAGE_TYPES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {capital(t)}
               </option>
             ))}
           </select>
@@ -163,7 +164,7 @@ function PackageForm({
           />
         </label>
         <label>
-          Price per person (PKR)
+          {PRICE_LABEL[type] ?? 'Price per person (PKR)'}
           <MoneyInput value={priceStr} onChange={setPriceStr} required />
         </label>
         {IS_LOCAL_MODE ? null : (
