@@ -13,7 +13,7 @@ export const FAQ_PAY: FaqItem = {
 
 export const FAQ_HOW: FaqItem = {
   q: 'How do I pay?',
-  a: 'By bank transfer, JazzCash or Easypaisa, using the details we send you with your quote. Sign in, then upload the receipt under My account. Card payment is not available yet.',
+  a: 'By bank transfer, Raast, JazzCash or Easypaisa, using the details we send you with your quote. Sign in, then upload the receipt under My account. When your booking shows a Pay by card button, you can also pay with Visa or Mastercard there.',
 };
 
 export const FAQ_CHANGE: FaqItem = {
