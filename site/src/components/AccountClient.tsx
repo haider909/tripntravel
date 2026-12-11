@@ -756,7 +756,7 @@ export function AccountClient() {
               <p>
                 <button
                   type="button"
-                  className="textlink"
+                  className="btn ghost danger-outline"
                   onClick={() => void handleDeleteAccount()}
                 >
                   Delete my account

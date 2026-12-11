@@ -1354,3 +1354,4 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 /* Phones zoom the page in when a box has text under 16px. */
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}
+.btn.ghost.danger-outline{color:#ff7b7b;border-color:#ff7b7b}.btn.ghost.danger-outline:hover{background:#C62828;border-color:#C62828;color:#fff}
