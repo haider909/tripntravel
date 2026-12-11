@@ -24,7 +24,7 @@ Copy the values from `site/.env` on your computer. Type them into the host's set
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_APP_MODE` | `supabase` |
+| `NEXT_PUBLIC_APP_MODE` | `supabase` (a live site without it also uses the real database, and the local test routes answer "Not found") |
 | `NEXT_PUBLIC_SUPABASE_URL` | from `site/.env` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from `site/.env` |
 | `NEXT_PUBLIC_SITE_URL` | your real address, e.g. `https://tripntravel.pk` |
