@@ -1301,3 +1301,11 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .staff-flight b,.staff-flight small{display:block}.staff-flight small{color:var(--muted);font-size:13px}
 .staff-flight>span:last-child{margin-left:auto;text-align:right}
 .fare-search{position:relative;display:block;max-width:300px;margin-top:14px;font-weight:700;font-size:13px}.fare-search input{width:100%;height:40px;margin-top:4px;font-size:14px}.fare-search .places{max-height:260px;min-width:100%;max-width:min(380px,90vw);font-weight:400}.fare-search .places small{white-space:nowrap}
+/* Flight list: count, loading placeholders and the "Show all" button. */
+.booking .progress{scroll-margin-top:90px}
+.fare-count{margin:0 0 4px;font-weight:700}
+.fare .fare-top{justify-content:flex-start;gap:6px;min-height:0}
+.fare-more{width:100%;margin-top:12px}
+.fare-wait{display:grid;gap:12px}.fare-wait span{height:84px;border-radius:14px;background:var(--line);animation:fare-wait 1.2s ease-in-out infinite alternate}
+@keyframes fare-wait{from{opacity:.35}to{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.fare-wait span{animation:none;opacity:.5}}

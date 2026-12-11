@@ -129,6 +129,8 @@ export function BookFlightClient() {
     setValidatedTrip(result);
     setStep(2);
     window.history.pushState({ step: 2 }, '');
+    // Bring the flights into view instead of leaving the visitor at the page heading.
+    requestAnimationFrame(() => progressRef.current?.scrollIntoView({ block: 'start' }));
   }, [searchParams]);
 
   // Keep the half-filled request for this tab, so a refresh or accidental close does not lose it.

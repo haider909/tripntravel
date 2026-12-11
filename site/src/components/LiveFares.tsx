@@ -15,6 +15,9 @@ function matches(fare: Fare, typed: string): boolean {
   return [fare.airline, fare.flightNumbers, ...shortNames].some((text) => plain(text).includes(wanted));
 }
 
+/** How many flights show before "Show all". */
+const FIRST = 6;
+
 type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
 
 /**
@@ -38,6 +41,7 @@ export function LiveFares({
   const [sort, setSort] = useState<'best' | 'price' | 'early'>('best');
 
   const [search, setSearch] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     if (!from || !to) return;
@@ -78,10 +82,18 @@ export function LiveFares({
   const recommended = byScore[0];
   const sorted = (sort === 'price' ? byPrice : sort === 'early' ? byDeparture : byScore).filter((f) => matches(f, search));
   const airlines = [...new Set(byPrice.map((f) => f.airline))];
+  const isChosen = (f: Fare) => chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;
+  // A short list first; the flight already picked is never left out of sight.
+  const visible = showAll || search || sorted.findIndex(isChosen) >= FIRST ? sorted : sorted.slice(0, FIRST);
 
   return (
     <section className="panel-card fares" aria-live="polite">
       <h2>Flights</h2>
+      {state.status === 'done' && fares.length > 0 ? (
+        <p className="fare-count">
+          {sorted.length} {sorted.length === 1 ? 'flight' : 'flights'} · {formatWeekdayDate(trip.depart)}
+        </p>
+      ) : null}
       {!from || !to ? (
         <p className="note">
           We do not know the airport for “{from ? trip.to : trip.from}”. Go back and pick one from the list, or continue
@@ -90,7 +102,14 @@ export function LiveFares({
       ) : state.status === 'off' ? (
         <p className="note">Live flight prices are not available right now. Continue and we will send you the flights and fares.</p>
       ) : state.status === 'loading' ? (
-        <p className="note">Finding flights and today’s prices…</p>
+        <div role="status">
+          <p className="note">Finding flights and today’s prices…</p>
+          <div className="fare-wait" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
       ) : state.status === 'failed' ? (
         <p className="note">We could not get live prices just now. Continue and we will send you the fare.</p>
       ) : state.fares.length === 0 ? (
@@ -133,18 +152,17 @@ export function LiveFares({
             </p>
           ) : null}
           <ul className="fare-list">
-            {sorted.map((f) => {
-              const on = chosen !== null && chosen.flightNumbers === f.flightNumbers && chosen.departs === f.departs;
+            {visible.map((f) => {
+              const on = isChosen(f);
               return (
                 <li key={`${f.flightNumbers} ${f.departs} ${f.price}`}>
                   <button type="button" className={`fare${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChoose(f)}>
-                    <span className="fare-top">
-                      <span>Departure · {formatWeekdayDate(trip.depart)}</span>
-                      <span>
+                    {f === recommended || f === cheapest ? (
+                      <span className="fare-top">
                         {f === recommended ? <em>Recommended</em> : null}
-                        {f === cheapest ? <em>Cheapest</em> : f === quickest ? <em>Quickest</em> : null}
+                        {f === cheapest ? <em>Cheapest</em> : null}
                       </span>
-                    </span>
+                    ) : null}
                     <span className="fare-airline">
                       <AirlineLogo flightNumbers={f.flightNumbers} icon={f.logo} />
                       <span>
@@ -175,6 +193,11 @@ export function LiveFares({
               );
             })}
           </ul>
+          {visible.length < sorted.length ? (
+            <button type="button" className="btn ghost fare-more" onClick={() => setShowAll(true)}>
+              Show all {sorted.length} flights
+            </button>
+          ) : null}
         </>
       )}
     </section>
