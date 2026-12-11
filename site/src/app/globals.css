@@ -1348,3 +1348,4 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .trip-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:stretch;margin-top:20px}.trip-info>.box h3{margin-top:0}
 .prayer-box table{width:100%;border-collapse:collapse}.prayer-box th,.prayer-box td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.prayer-box td{font-variant-numeric:tabular-nums}
 .converted{font-size:16px;margin:10px 0 4px}.converted b{font-size:22px}
+.saudi-clock{margin:0 0 8px}.saudi-clock b{font-size:18px;font-variant-numeric:tabular-nums}.prayer-box td.next{background:var(--y);color:#161616;font-weight:700;border-radius:4px}
