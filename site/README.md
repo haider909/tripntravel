@@ -119,7 +119,8 @@ the customer cannot pay a listed price directly.
 
 Prayer times come from [AlAdhan](https://aladhan.com) and exchange rates from
 [ExchangeRate-API](https://www.exchangerate-api.com) (its credit link must stay on the page). Both are free and need
-no key. If one is down, its box is left out.
+no key. If one is down, its box is left out. The prayer box shows a live Makkah clock, highlights the next prayer
+and loads the new day's times by itself.
 
 ## Live flight prices
 

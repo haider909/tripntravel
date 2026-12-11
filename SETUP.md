@@ -162,7 +162,7 @@ To grant staff access in Supabase:
 ### Public & SEO Routes
 - `/` — Home page (flight search, featured packages, airlines marquee, FAQs)
 - `/air-tickets/` — Air tickets service page
-- `/umrah-packages/` — Umrah packages, prayer times and currency converter
+- `/umrah-packages/` — Umrah packages, live prayer times and currency converter
 - `/umrah-calendar/` — Umrah group departure dates
 - `/hotels/`, `/transport/`, `/insurance/` — Items staff add under Packages
 - `/flight-status/` — Opens a flight's live times on FlightAware
