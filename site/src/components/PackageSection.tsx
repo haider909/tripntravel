@@ -41,16 +41,6 @@ interface PeekState {
   top: number;
 }
 
-function showDatePicker(el: HTMLInputElement) {
-  try {
-    el.showPicker();
-  } catch {
-    // older browsers use the built-in icon
-  }
-}
-
-export { showDatePicker };
-
 export function PackageSection({
   mode,
   heading,

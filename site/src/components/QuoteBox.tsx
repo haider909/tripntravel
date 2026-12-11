@@ -6,7 +6,7 @@ import { AIRLINES, formatShortDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, trackEvent } from '@/lib/supabase';
 import { PlacesInput } from './PlacesInput';
 import { ListSelect } from './ListSelect';
-import { showDatePicker } from './PackageSection';
+import { DateField } from './Calendar';
 
 type TabId = 'flights' | 'hotels' | 'umrah' | 'visa' | 'tour' | 'status';
 
@@ -330,16 +330,14 @@ export function QuoteBox() {
 
             <label>
               Depart
-              <input
+              <DateField
                 name="depart"
-                type="date"
                 data-label="Depart"
                 min={today || undefined}
                 required
                 value={depart}
-                onClick={(e) => showDatePicker(e.currentTarget)}
-                onChange={(e) => {
-                  const val = e.target.value;
+                till={trip === 'return' ? back : undefined}
+                onChange={(val) => {
                   setDepart(val);
                   if (back && val && back < val) setBack('');
                 }}
@@ -348,15 +346,14 @@ export function QuoteBox() {
 
             <label hidden={trip !== 'return'}>
               Return
-              <input
+              <DateField
                 name="back"
-                type="date"
                 data-label="Return"
                 min={depart || today || undefined}
                 required={trip === 'return'}
                 value={back}
-                onClick={(e) => showDatePicker(e.currentTarget)}
-                onChange={(e) => setBack(e.target.value)}
+                from={depart}
+                onChange={setBack}
               />
             </label>
 
@@ -414,12 +411,7 @@ export function QuoteBox() {
                     return (
                       <label key={f.label}>
                         {f.label}
-                        <input
-                          type="date"
-                          data-label={f.label}
-                          min={today || undefined}
-                          onClick={(e) => showDatePicker(e.currentTarget)}
-                        />
+                        <DateField data-label={f.label} min={today || undefined} />
                       </label>
                     );
                   }

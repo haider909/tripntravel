@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
-import { canBuy, type PackageRecord } from '@/lib/packages';
+import { canBuy, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
-import { daysUntil, formatPKR, formatShortDate, todayIso } from '@/lib/site';
+import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
-import { showDatePicker } from './PackageSection';
+import { DateField } from './Calendar';
+import { CouponBox, type Coupon } from './CouponBox';
 
 const CARD = 'Debit or credit card';
 
@@ -95,7 +96,8 @@ export function RequestBookingClient() {
     notes: '',
     travellers: 1,
   });
-  const [method, setMethod] = useState<string>(METHODS[0].name);
+  const [picked, setMethod] = useState('');
+  const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [doneData, setDoneData] = useState<{ ref: string; signedIn: boolean } | null>(null);
   const [error, setError] = useState('');
@@ -172,7 +174,15 @@ export function RequestBookingClient() {
   const subject = item ? item.title : about || 'Travel request';
   // Buying: the price is fixed now and the customer pays straight away, so they need an account.
   const buying = Boolean(wantsToBuy && item && today && canBuy(item, today));
-  const orderTotal = item ? item.price * draft.travellers : 0;
+  const fullTotal = item ? item.price * draft.travellers : 0;
+  // The database works this out again when the order is saved.
+  const couponOff = buying && coupon ? Math.round((fullTotal * coupon.percent) / 100) : 0;
+  const orderTotal = fullTotal - couponOff;
+  // Cards come first when they can be used; until the customer picks, the first one that works is chosen.
+  const cardReady = buying && card.enabled;
+  const method = picked || (cardReady ? CARD : METHODS[0].name);
+  const byCard = method === CARD;
+  const setTravellers = (n: number) => setDraft((p) => ({ ...p, travellers: Math.min(50, Math.max(1, n || 1)) }));
   const headingText = notFoundPkg
     ? 'Package not available'
     : step === 'done'
@@ -222,7 +232,7 @@ export function RequestBookingClient() {
             travellers: order.travellers,
             lead_name: order.lead,
             phone: order.phone,
-            details: { lines, product_id: item?.id || null },
+            details: { lines, product_id: item?.id || null, ...(buying && coupon ? { coupon: coupon.code } : {}) },
           },
         });
       } else {
@@ -255,6 +265,9 @@ export function RequestBookingClient() {
       const err = e as SupabaseError;
       if (isAuthed && err.status === 401) {
         setError('Your sign-in expired. Please sign in again from My account.');
+      } else if (/coupon code is not valid/.test(err.message)) {
+        setCoupon(null);
+        setError('That coupon code has stopped working, so it was removed. Check the new total and try again.');
       } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
         setError(`Not sent. ${err.message}.`);
       } else {
@@ -352,54 +365,50 @@ export function RequestBookingClient() {
                   {futureDates.length ? (
                     <label>
                       Departure date
-                      <select
+                      <DateField
                         name="date"
+                        required
+                        dates={futureDates}
+                        days={tripDays(item?.duration ?? null) ?? undefined}
+                        price={buying && item ? item.price : undefined}
                         value={draft.date}
-                        onChange={(e) => setDraft((p) => ({ ...p, date: e.target.value }))}
-                      >
-                        {futureDates.map((d) => {
-                          const n = today ? daysUntil(d, today) : 0;
-                          const leftLabel =
-                            n === 0 ? 'today' : `${n} ${n === 1 ? 'day' : 'days'} left`;
-                          return (
-                            <option key={d} value={d}>
-                              {formatShortDate(d)} ({leftLabel})
-                            </option>
-                          );
-                        })}
-                      </select>
+                        onChange={(date) => setDraft((p) => ({ ...p, date }))}
+                      />
                     </label>
                   ) : (
                     <label>
                       Travel date (if you know it)
-                      <input
+                      <DateField
                         name="date"
-                        type="date"
                         min={today || undefined}
                         value={draft.date}
-                        onClick={(e) => showDatePicker(e.currentTarget)}
-                        onChange={(e) => setDraft((p) => ({ ...p, date: e.target.value }))}
+                        onChange={(date) => setDraft((p) => ({ ...p, date }))}
                       />
                     </label>
                   )}
 
-                  <label>
-                    Number of travellers
-                    <input
-                      name="travellers"
-                      type="number"
-                      min={1}
-                      max={50}
-                      required
-                      value={draft.travellers}
-                      onChange={(e) =>
-                        setDraft((p) => ({
-                          ...p,
-                          travellers: Number.parseInt(e.target.value || '1', 10) || 1,
-                        }))
-                      }
-                    />
-                  </label>
+                  <div className="field">
+                    <span id="travellers-label">Number of travellers</span>
+                    <div className="qty" role="group" aria-labelledby="travellers-label">
+                      <button
+                        type="button"
+                        aria-label="One traveller less"
+                        disabled={draft.travellers <= 1}
+                        onClick={() => setTravellers(draft.travellers - 1)}
+                      >
+                        −
+                      </button>
+                      <output aria-live="polite">{draft.travellers}</output>
+                      <button
+                        type="button"
+                        aria-label="One traveller more"
+                        disabled={draft.travellers >= 50}
+                        onClick={() => setTravellers(draft.travellers + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
 
                   {item?.type === 'umrah' ? (
                     <label>
@@ -513,14 +522,32 @@ export function RequestBookingClient() {
                     void placeBooking(draft, method);
                   }}
                 >
-                  <h2>Payment</h2>
-                  <p className="note">All card payments are secure and encrypted.</p>
+                  <section className="checkout-box">
+                    <div className="checkout-box-head">
+                      <h2>Your details</h2>
+                      <button
+                        type="button"
+                        className="textlink"
+                        onClick={() => {
+                          setError('');
+                          setStep('form');
+                        }}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <p>
+                      <b>{draft.lead}</b>
+                      <span>{[draft.phone, draft.email].filter(Boolean).join(' · ')}</span>
+                    </p>
+                  </section>
+
+                  <h2>{buying ? 'How would you like to pay?' : 'How will you pay later?'}</h2>
                   <div className="pay-list" role="radiogroup" aria-label="Payment method">
-                    {/* Cards come first when they can be used. */}
                     {[...METHODS].sort((a, b) => Number(b.name === CARD) - Number(a.name === CARD)).map((m) => {
                       // Cards work when buying at a fixed price, once Safepay is switched on.
                       const isCard = m.name === CARD;
-                      const ready = isCard ? buying && card.enabled : m.ready;
+                      const ready = isCard ? cardReady : m.ready;
                       const chosen = method === m.name;
                       const text = isCard && ready
                         ? `You will type your card details on Safepay’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
@@ -548,18 +575,25 @@ export function RequestBookingClient() {
                   </div>
 
                   <button type="submit" className="btn pay-now" disabled={submitting}>
-                    {submitting ? 'Sending…' : buying ? `Pay now · ${formatPKR(orderTotal)}` : 'Place booking'}
+                    {submitting
+                      ? 'Sending…'
+                      : !buying
+                        ? 'Place booking'
+                        : byCard
+                          ? `Pay ${formatPKR(orderTotal)}`
+                          : `Place order · ${formatPKR(orderTotal)}`}
                   </button>
-                  <button
-                    type="button"
-                    className="textlink"
-                    onClick={() => {
-                      setError('');
-                      setStep('form');
-                    }}
-                  >
-                    Back to details
-                  </button>
+                  <p className="secure">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
+                    {!buying
+                      ? 'Nothing is charged now.'
+                      : byCard
+                        ? 'Secure, encrypted payment. We never see your card number.'
+                        : 'Next: pay from your phone and upload the receipt in My account.'}
+                  </p>
                 </form>
 
                 <aside className="checkout-summary" aria-label="Your order">
@@ -567,35 +601,36 @@ export function RequestBookingClient() {
                     {item.image_url ? (
                       <span className="summary-pic">
                         <img src={item.image_url} alt="" />
-                        <span aria-hidden="true">{draft.travellers}</span>
                       </span>
                     ) : null}
                     <div>
                       <b>{item.title}</b>
-                      <small>
-                        {[
-                          draft.date ? formatShortDate(draft.date) : '',
-                          `${draft.travellers} ${draft.travellers === 1 ? 'traveller' : 'travellers'}`,
-                          draft.room ? `${draft.room} room` : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </small>
-                      <small>
-                        {[draft.lead, draft.phone].join(' · ')}
-                      </small>
+                      <small>{[item.location, item.duration].filter(Boolean).join(' · ')}</small>
                     </div>
                   </div>
+                  <ul className="summary-chips">
+                    {draft.date ? <li>{formatShortDate(draft.date)}</li> : null}
+                    <li>
+                      {draft.travellers} {draft.travellers === 1 ? 'traveller' : 'travellers'}
+                    </li>
+                    {draft.room ? <li>{draft.room} room</li> : null}
+                  </ul>
+                  {buying ? <CouponBox coupon={coupon} onChange={setCoupon} /> : null}
                   <dl className="summary-sums">
-                    <dt>{perPerson ? 'Price per person' : 'Listed price'}</dt>
-                    <dd>
-                      {buying ? '' : 'From '}
-                      {formatPKR(item.price)}
-                    </dd>
+                    <dt>
+                      {perPerson ? `${formatPKR(item.price)} × ${draft.travellers}` : 'Listed price'}
+                    </dt>
+                    <dd>{formatPKR(perPerson ? fullTotal : item.price)}</dd>
                     {perPerson && item.old_price && item.old_price > item.price ? (
                       <>
-                        <dt>You save</dt>
-                        <dd>{formatPKR((item.old_price - item.price) * draft.travellers)}</dd>
+                        <dt className="summary-save">You save</dt>
+                        <dd className="summary-save">{formatPKR((item.old_price - item.price) * draft.travellers)}</dd>
+                      </>
+                    ) : null}
+                    {couponOff ? (
+                      <>
+                        <dt className="summary-save">Coupon {coupon?.code}</dt>
+                        <dd className="summary-save">− {formatPKR(couponOff)}</dd>
                       </>
                     ) : null}
                     {perPerson ? (
@@ -609,7 +644,7 @@ export function RequestBookingClient() {
                     {!perPerson
                       ? 'This price depends on your family size. We will confirm the total.'
                       : buying
-                        ? 'Your booking is confirmed after we check your payment and seats.'
+                        ? 'Your booking is confirmed after we check your payment and seats. Your receipt is then emailed to you.'
                         : 'This is the starting price. Nothing is charged until you accept the confirmed total.'}
                   </p>
                 </aside>

@@ -29,7 +29,9 @@ import { CallPanel } from './CallPanel';
 import { ChatDock } from './ChatDock';
 import { VoiceAudio, VoicePill } from './VoiceRoom';
 import { useVoiceRoom } from './useVoiceRoom';
+import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
+import { CouponPanel } from './CouponPanel';
 import { PosPanel } from './PosPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
@@ -1282,7 +1284,12 @@ export function StaffPortal() {
 
                 {tab === 'pos' && <PosPanel tools={tools} />}
 
-                {tab === 'packages' && <PortalPackages rows={packageRows} tools={tools} />}
+                {tab === 'packages' && (
+                  <>
+                    <CouponPanel tools={tools} />
+                    <PortalPackages rows={packageRows} tools={tools} />
+                  </>
+                )}
 
                 {tab === 'tasks' && (
                   <>
@@ -1337,7 +1344,7 @@ export function StaffPortal() {
                       </label>
                       <label>
                         Due date
-                        <input name="due" type="date" />
+                        <DateField name="due" placeholder="No date" />
                       </label>
                       <button className="btn" type="submit">
                         + Add task

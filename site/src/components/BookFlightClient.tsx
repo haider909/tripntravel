@@ -9,7 +9,7 @@ import { formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
-import { showDatePicker } from './PackageSection';
+import { DateField } from './Calendar';
 
 const BOOK_DRAFT_KEY = 'tt-book-draft';
 
@@ -501,15 +501,13 @@ export function BookFlightClient() {
           <div className="when">
             <label>
               Departure
-              <input
+              <DateField
                 name="depart"
-                type="date"
                 required
                 min={today || undefined}
                 value={depart}
-                onClick={(e) => showDatePicker(e.currentTarget)}
-                onChange={(e) => {
-                  const val = e.target.value;
+                till={tripType === 'return' ? back : undefined}
+                onChange={(val) => {
                   setDepart(val);
                   if (back && val && back < val) setBack('');
                 }}
@@ -518,14 +516,13 @@ export function BookFlightClient() {
 
             <label hidden={tripType !== 'return'}>
               Return
-              <input
+              <DateField
                 name="back"
-                type="date"
                 min={depart || today || undefined}
                 required={tripType === 'return'}
                 value={back}
-                onClick={(e) => showDatePicker(e.currentTarget)}
-                onChange={(e) => setBack(e.target.value)}
+                from={depart}
+                onChange={setBack}
               />
             </label>
 

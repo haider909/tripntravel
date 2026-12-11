@@ -2,13 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { formatPKR, formatShortDate } from '@/lib/site';
-import { monthLabel } from '@/lib/packages';
-
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-// 269999 → "270k": short enough to sit under a day number.
-const short = (price: number) => (price >= 1000 ? `${Math.round(price / 1000)}k` : String(price));
+import { formatShortDate } from '@/lib/site';
+import { addDays, CalendarMonth } from './Calendar';
 
 /** A month view of the departure dates, each with its price. Choosing one carries it to booking. */
 export function PriceCalendar({
@@ -16,67 +11,50 @@ export function PriceCalendar({
   price,
   href,
   label,
+  days,
 }: {
   /** Upcoming departures as year-month-day, soonest first. */
   dates: string[];
   price: number;
   href: string;
   label: string;
+  /** How long the trip lasts, so the calendar can show it from start till end. */
+  days?: number | null;
 }) {
-  const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
-  const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState(dates[0]);
-  const month = months[index];
-  const [year, m] = month.split('-').map(Number);
-  const blanks = (new Date(Date.UTC(year, m - 1, 1)).getUTCDay() + 6) % 7;
-  const length = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  const [month, setMonth] = useState(dates[0].slice(0, 7));
 
-  const go = (to: number) => {
-    setIndex(to);
-    setChosen(dates.find((d) => d.startsWith(months[to]))!);
+  const end = days && days > 1 ? addDays(chosen, days - 1) : '';
+
+  // Jump straight to months that have a departure, skipping the empty ones in between.
+  const go = (to: string) => {
+    const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
+    const next = to > month ? months.find((m) => m >= to) : months.findLast((m) => m <= to);
+    if (!next) {
+      // No departure there: this is only the month the trip ends in.
+      setMonth(to);
+      return;
+    }
+    setMonth(next);
+    // Going back to the month the chosen trip starts in keeps that choice.
+    if (!chosen.startsWith(next)) setChosen(dates.find((d) => d.startsWith(next))!);
   };
 
   return (
     <div className="price-cal">
-      <div className="cal-head">
-        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Earlier month">
-          ‹
-        </button>
-        <b aria-live="polite">{monthLabel(month)}</b>
-        <button type="button" onClick={() => go(index + 1)} disabled={index === months.length - 1} aria-label="Later month">
-          ›
-        </button>
-      </div>
-      <div className="cal-grid">
-        {WEEKDAYS.map((d) => (
-          <span key={d} className="cal-weekday" aria-hidden="true">
-            {d}
-          </span>
-        ))}
-        {Array.from({ length: blanks }, (_, i) => (
-          <span key={`blank${i}`} />
-        ))}
-        {Array.from({ length }, (_, i) => {
-          const date = `${month}-${String(i + 1).padStart(2, '0')}`;
-          return dates.includes(date) ? (
-            <button
-              key={date}
-              type="button"
-              className="cal-day open"
-              aria-pressed={chosen === date}
-              aria-label={`${formatShortDate(date)}, ${formatPKR(price)}`}
-              onClick={() => setChosen(date)}
-            >
-              <span>{i + 1}</span>
-              <small>{short(price)}</small>
-            </button>
-          ) : (
-            <span key={date} className="cal-day">
-              <span>{i + 1}</span>
-            </span>
-          );
-        })}
-      </div>
+      <CalendarMonth
+        month={month}
+        onMonth={go}
+        first={dates[0].slice(0, 7)}
+        // A trip can run into the next month, so let that month be opened too.
+        last={(end > dates[dates.length - 1] ? end : dates[dates.length - 1]).slice(0, 7)}
+        chosen={chosen}
+        isOpen={(d) => dates.includes(d)}
+        onPick={setChosen}
+        price={price}
+        from={chosen}
+        till={end}
+      />
       <Link className="btn cal-book" href={`${href}&date=${chosen}`}>
         {label} · {formatShortDate(chosen)}
       </Link>
