@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, requestLink, SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
 import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession, getStaffSession } from '@/lib/auth';
@@ -196,6 +196,8 @@ const MAIN_LINKS: Array<{
 ];
 
 const MORE_LINKS = [
+  { href: requestLink('Hotel booking. City, dates, rooms'), label: 'Hotels' },
+  { href: '/flight-status/', label: 'Flight status' },
   { href: '/featured/', label: 'Featured' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
