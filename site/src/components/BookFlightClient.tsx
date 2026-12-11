@@ -913,7 +913,12 @@ export function BookFlightClient() {
                           : ''}
                       </dd>
                     </>
-                  ) : null}
+                  ) : (
+                    <>
+                      <dt>Flight</dt>
+                      <dd>Not chosen. We will find your flights and send you the fare.</dd>
+                    </>
+                  )}
                   <dt>Class</dt>
                   <dd>{validatedTrip.cabin}</dd>
                   <dt>Mobile</dt>
