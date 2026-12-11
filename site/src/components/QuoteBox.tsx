@@ -168,7 +168,8 @@ export function QuoteBox() {
       .filter((i) => i.value.trim())
       .map((i) => {
         const label = i.dataset.label || '';
-        if (i.type === 'date') return `${label}: ${formatShortDate(i.value)}`;
+        // Date fields hold year-month-day; staff should read "23 Jan 2027".
+        if (/^\d{4}-\d{2}-\d{2}$/.test(i.value)) return `${label}: ${formatShortDate(i.value)}`;
         if (i.tagName === 'SELECT') {
           const sel = i as HTMLSelectElement;
           return `${label}: ${sel.selectedOptions[0]?.dataset.en || sel.selectedOptions[0]?.text || sel.value}`;

@@ -164,6 +164,11 @@ export function DateField({
     if (open && !dialogRef.current?.open) dialogRef.current?.showModal();
   }, [open]);
 
+  // A date set from here fires no event of its own, and form error messages wait for one to go away.
+  useEffect(() => {
+    if (current) inputRef.current?.dispatchEvent(new Event('change'));
+  }, [current]);
+
   // form.reset() does not reach React state, so follow it by hand.
   useEffect(() => {
     const form = inputRef.current?.form;
