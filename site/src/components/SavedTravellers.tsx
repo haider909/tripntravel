@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { asCustomer } from '@/lib/auth';
 import { formatShortDate, IS_LOCAL_MODE, todayIso } from '@/lib/site';
-import { DateField } from './Calendar';
 
 export interface SavedTraveller {
   id: string;
@@ -108,7 +107,8 @@ export function SavedTravellers() {
           </label>
           <label>
             Passport expiry (optional)
-            <DateField value={expiry} onChange={setExpiry} />
+            {/* A plain date box, because passports run up to ten years and the calendar stops at two. */}
+            <input type="date" value={expiry} max="2099-12-31" onChange={(e) => setExpiry(e.target.value)} />
           </label>
         </div>
         <button type="submit" className="btn ghost" disabled={busy}>

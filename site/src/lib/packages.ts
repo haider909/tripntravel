@@ -98,7 +98,7 @@ export function matchesFilters(p: PackageRecord, f: PackageFilters, today: strin
  */
 export function canBuy(p: PackageRecord, today: string): boolean {
   // Hotel prices depend on dates and rooms, and the database always quotes them first.
-  if (p.type === 'hotel' || !(p.price > 0)) return false;
+  if (p.type === 'hotel' || !(p.price > 0) || p.seats_left === 0) return false;
   if ((p.highlights || []).some((h) => /not per person|for \d+ adults|^minimum \d|ask us whether/i.test(h))) return false;
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }

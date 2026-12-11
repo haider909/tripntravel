@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { payByCard, useCardPayment } from '@/lib/card-pay';
-import { canBuy, tripDays, type PackageRecord } from '@/lib/packages';
+import { canBuy, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -122,7 +122,7 @@ export function RequestBookingClient() {
       if (packageId) {
         try {
           const rows = await request<PackageRecord[]>(
-            `/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights,image_url&active=eq.true&id=eq.${packageId}`,
+            `/rest/v1/products?select=id,type,title,location,duration,price,old_price,departures,highlights,image_url,seats_left&active=eq.true&id=eq.${packageId}`,
           );
           loadedItem = rows[0] || null;
         } catch {
@@ -272,7 +272,7 @@ export function RequestBookingClient() {
       } else if (/coupon code is not valid/.test(err.message)) {
         setCoupon(null);
         setError('That coupon code has stopped working, so it was removed. Check the new total and try again.');
-      } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
+      } else if (/^(Too many requests|That request is too long|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
         setError(`Not sent. ${err.message}.`);
       } else {
         setError('Not sent. Check your connection and try again, or call us.');
@@ -302,6 +302,11 @@ export function RequestBookingClient() {
     if (cleaned.phone.replace(/\D/g, '').length < 10) {
       setError('Enter a mobile number with at least 10 digits.');
       flagField(fields.namedItem('phone') as Element, 'At least 10 digits, like 0300 1234567.');
+      return;
+    }
+    const seats = item?.seats_left;
+    if (buying && item && typeof seats === 'number' && cleaned.travellers > seats) {
+      setError(`${seatsText(item)} in this group. Lower the number of travellers, or call us.`);
       return;
     }
     setDraft(cleaned);
@@ -362,6 +367,11 @@ export function RequestBookingClient() {
                     <b>{buying ? `${formatPKR(item.price)} per person` : `From ${formatPKR(item.price)}`}</b>{' '}
                     {[item.location, item.duration].filter(Boolean).join(' · ')}{' '}
                     <WasPrice p={item} />
+                  </p>
+                ) : null}
+                {item && seatsText(item) ? (
+                  <p className="note">
+                    {item.seats_left === 0 ? 'This group is fully booked. Send a request and we will tell you if a seat opens.' : seatsText(item)}
                   </p>
                 ) : null}
 

@@ -71,8 +71,8 @@ export default async function PackagePage({ params }: Props) {
           price: p.price,
           priceCurrency: 'PKR',
           url,
-          // Sold out once every listed date has passed.
-          availability: `https://schema.org/${p.departures?.length && !dates.length ? 'SoldOut' : 'InStock'}`,
+          // Sold out when no seats are left, or every listed date has passed.
+          availability: `https://schema.org/${p.seats_left === 0 || (p.departures?.length && !dates.length) ? 'SoldOut' : 'InStock'}`,
           ...(dates.length ? { priceValidUntil: dates[dates.length - 1] } : {}),
           seller: { '@id': AGENCY_SCHEMA['@id'] },
         },
