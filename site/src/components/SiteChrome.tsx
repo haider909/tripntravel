@@ -592,6 +592,17 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           >
             <WhatsAppFloatIcon />
           </a>
+
+          {/* On phones the three things most visitors want stay in reach at the bottom of the screen. */}
+          <nav className="mobile-bar" aria-label="Quick contact">
+            <a href={`tel:+${SITE.phoneDigits}`}>Call</a>
+            <a href={SITE.wa('Salam TripnTravel. I would like a price.')} target="_blank" rel="noopener">
+              WhatsApp
+            </a>
+            <Link href="/request/" className="main">
+              Get a quote
+            </Link>
+          </nav>
         </>
       )}
     </div>
