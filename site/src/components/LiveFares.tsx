@@ -5,6 +5,7 @@ import { airportCode, fareLength, fareStops, fareTime, type Fare, type FareReply
 import { AIRLINES, formatPKR, formatWeekdayDate } from '@/lib/site';
 import type { ValidatedTrip } from '@/lib/trip';
 import { AirlineLogo } from './AirlineLogo';
+import { AirlineSearch } from './AirlineSearch';
 
 /** "PIA", "airsial" and "pa 402" all find their flights: spaces and capitals do not matter. */
 function matches(fare: Fare, typed: string): boolean {
@@ -117,26 +118,15 @@ export function LiveFares({
               </button>
             ))}
           </div>
-          <label className="fare-search">
-            Search airline
-            <input
-              type="search"
-              value={search}
-              placeholder="e.g. PIA, Airblue, Emirates"
-              list="fare-airlines"
-              autoComplete="off"
-              onChange={(e) => setSearch(e.target.value)}
-              // Enter must not submit anything around the list.
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') e.preventDefault();
-              }}
-            />
-            <datalist id="fare-airlines">
-              {airlines.map((name) => (
-                <option key={name} value={name} />
-              ))}
-            </datalist>
-          </label>
+          <AirlineSearch
+            value={search}
+            onChange={setSearch}
+            choices={airlines.map((name) => {
+              const fare = byPrice.find((f) => f.airline === name)!;
+              const short = AIRLINES.find(([code]) => fare.flightNumbers.startsWith(`${code} `))?.[1];
+              return { name, short, note: `from ${formatPKR(fare.price)}` };
+            })}
+          />
           {sorted.length === 0 ? (
             <p className="note" role="status">
               No “{search.trim()}” flights on this date. Airlines here: {airlines.join(', ')}.
