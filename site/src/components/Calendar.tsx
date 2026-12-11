@@ -126,6 +126,7 @@ export function DateField({
   from,
   till,
   days,
+  onRange,
   placeholder = 'Choose date',
   'data-label': dataLabel,
 }: {
@@ -144,6 +145,8 @@ export function DateField({
   till?: string;
   /** This field picks the start of a trip this many days long. */
   days?: number;
+  /** Both ends are chosen in this one calendar: first tap departs, second tap returns. */
+  onRange?: (start: string, end: string) => void;
   placeholder?: string;
   'data-label'?: string;
 }) {
@@ -151,6 +154,7 @@ export function DateField({
   const current = value ?? own;
   const [month, setMonth] = useState('');
   const [hover, setHover] = useState('');
+  const [returning, setReturning] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -170,20 +174,38 @@ export function DateField({
 
   const pick = (date: string) => {
     setHover('');
+    if (onRange) {
+      // The calendar stays open so the line from one date till the other can be seen.
+      if (returning && date > current) {
+        onRange(current, date);
+        setReturning(false);
+      } else {
+        onRange(date, '');
+        setReturning(true);
+      }
+      return;
+    }
     setOwn(date);
     onChange?.(date);
     setMonth('');
     buttonRef.current?.focus();
   };
 
-  const show = () => setMonth((current || dates?.[0] || min || todayIso()).slice(0, 7));
+  const show = () => {
+    setReturning(false);
+    setMonth((current || dates?.[0] || min || todayIso()).slice(0, 7));
+  };
   const thisMonth = todayIso().slice(0, 7);
   const first = dates?.[0]?.slice(0, 7) ?? min?.slice(0, 7) ?? addMonths(thisMonth, -24);
   const last = dates?.[dates.length - 1]?.slice(0, 7) ?? addMonths(thisMonth, 24);
   // While the pointer is over a day, show what the trip would look like if it were chosen.
   const aim = hover || current;
-  const spanFrom = from || (till || days ? aim : '');
-  const spanTill = from ? aim : till || (days && aim ? addDays(aim, days - 1) : '');
+  let spanFrom = from || (till || days ? aim : '');
+  let spanTill = from ? aim : till || (days && aim ? addDays(aim, days - 1) : '');
+  if (onRange) {
+    spanFrom = current;
+    spanTill = returning ? hover : (till ?? '');
+  }
 
   return (
     <span className="datefield">
@@ -233,13 +255,18 @@ export function DateField({
                   onHover={dates ? undefined : setHover}
                 />
                 <div className="cal-foot">
+                  {onRange ? (
+                    <span role="status">
+                      {returning ? 'Now tap your return date' : till ? '' : 'Tap your departure date'}
+                    </span>
+                  ) : null}
                   {!required && current ? (
                     <button type="button" className="textlink" onClick={() => pick('')}>
                       Clear
                     </button>
                   ) : null}
                   <button type="button" className="textlink" onClick={() => setMonth('')}>
-                    Close
+                    {!onRange ? 'Close' : returning ? 'Done, one way' : 'Done'}
                   </button>
                 </div>
               </div>

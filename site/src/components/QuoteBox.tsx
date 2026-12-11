@@ -336,10 +336,11 @@ export function QuoteBox() {
                 min={today || undefined}
                 required
                 value={depart}
-                till={trip === 'return' ? back : undefined}
-                onChange={(val) => {
-                  setDepart(val);
-                  if (back && val && back < val) setBack('');
+                till={back}
+                onRange={(start, end) => {
+                  setDepart(start);
+                  setBack(end);
+                  setTrip(end ? 'return' : 'oneway');
                 }}
               />
             </label>

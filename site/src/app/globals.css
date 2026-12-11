@@ -547,7 +547,7 @@ dialog.info-view[open]{display:flex}dialog.info-view::backdrop{background:rgba(0
   main .hero{padding:24px 0}
   .hero h1{font-size:38px;margin:0 0 10px}.hero .eyebrow{margin-bottom:8px}.hero .lead{font-size:16px;margin:0 0 4px}.hero .crumb{margin-bottom:6px}
   .hero .photo{max-height:200px;width:100%;object-fit:cover}
-  .quote{margin-top:16px;padding:12px 16px}.quote .tabs{margin-bottom:10px}.quote .panel{margin-bottom:6px}.quote .note{margin-top:4px}.quote input,.quote select{height:44px}
+  .quote{margin-top:16px;padding:12px 16px}.quote .tabs{margin-bottom:10px}.quote .panel{margin-bottom:6px}.quote .note{margin-top:4px}.quote input,.quote select,.quote .datefield-btn{height:44px}
 }
 main:has(.package-tools) .hero{padding:20px 0}
 main:has(.package-tools) .hero h1{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
@@ -1102,9 +1102,9 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 /* Looks like the text fields beside it, with a small arrow. */
 .list-select{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:500 16px var(--font-body),sans-serif;text-align:start;white-space:nowrap;overflow:hidden;cursor:pointer}
 .list-select::after{content:"\25BE"}
-@media (max-width:420px){.quote .list-select{height:44px}}
+@media (max-width:420px){.quote .list-select,.quote .datefield-btn{height:44px}}
 /* Short screens use shorter fields. */
-@media (min-width:761px) and (max-height:820px){.quote .list-select{height:44px}}
+@media (min-width:761px) and (max-height:820px){.quote .list-select,.quote .datefield-btn{height:44px}}
 /* Every drop-down list looks like the airport list. Browsers that cannot style the list keep their own. */
 @supports (appearance:base-select){
   select,select::picker(select){appearance:base-select}
@@ -1218,6 +1218,8 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .datefield{display:block;position:relative;margin-top:6px}
 .datefield-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:500 16px var(--font-body),sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
 .datefield-btn.empty{color:var(--muted)}
+/* some forms give their buttons a margin, which would lift this one out of line */
+.datefield>button.datefield-btn.datefield-btn{margin:0}
 .datefield-btn svg{flex:none}
 .datefield-value{position:absolute;left:12px;bottom:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
 .cal-dialog{width:min(380px,calc(100vw - 24px));max-width:none;padding:0;border:0;border-radius:16px;background:transparent;color:var(--text)}
@@ -1225,7 +1227,8 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .cal-dialog .price-cal{margin:0;max-width:none}
 .cal-day.open:hover>span{box-shadow:inset 0 0 0 2px var(--y)}
 .cal-day.today>span{text-decoration:underline;text-underline-offset:3px}
-.cal-foot{display:flex;justify-content:flex-end;gap:18px;margin-top:6px}
+.cal-foot{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:6px}
+.cal-foot>span{margin-right:auto;font-size:14px;font-weight:700}
 
 /* booking receipt */
 .pos-receipt.receipt{max-width:420px;padding:0 24px 20px;border-top:6px solid #F5D000;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.18)}

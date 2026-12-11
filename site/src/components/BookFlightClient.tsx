@@ -506,10 +506,11 @@ export function BookFlightClient() {
                 required
                 min={today || undefined}
                 value={depart}
-                till={tripType === 'return' ? back : undefined}
-                onChange={(val) => {
-                  setDepart(val);
-                  if (back && val && back < val) setBack('');
+                till={back}
+                onRange={(start, end) => {
+                  setDepart(start);
+                  setBack(end);
+                  setTripType(end ? 'return' : 'oneway');
                 }}
               />
             </label>
