@@ -39,6 +39,9 @@ Without a domain yet, use the address the host gives you for both site address s
 ## 4. After it is online
 
 - [ ] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
+- [ ] Safepay live account: create a Production account at getsafepay.pk, finish the Onboarding form (needs the owner's NTN,
+      CNIC, a business bank account and the FBR certificate), then email support@getsafepay.com. Live keys appear under
+      Developer, then API, only after Safepay approves. Sandbox keys are for testing and never become live keys.
 - [ ] Safepay dashboard: set the webhook to `https://YOUR-ADDRESS/api/pay/safepay/webhook/`.
 - [ ] Resend: verify your domain, or customers will not receive the booking emails.
 - [ ] The logo in sign-up emails loads from GitHub, so keep the repository public or update the email templates.
