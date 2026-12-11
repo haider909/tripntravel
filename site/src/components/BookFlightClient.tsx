@@ -389,7 +389,7 @@ export function BookFlightClient() {
       const err = e as SupabaseError;
       if (signedIn && err.status === 401) {
         setSignedInEmail(null);
-        say('Your sign-in expired. Press Confirm booking again to send without signing in.');
+        say('Your sign-in expired. Press Send request again to send without signing in.');
       } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
         say(`Your request was not sent. ${err.message}.`);
       } else {
@@ -452,7 +452,7 @@ export function BookFlightClient() {
         </p>
 
         <ol ref={progressRef} className="progress">
-          {['Trip', 'Flights', 'Travellers', 'Checkout'].map((label, i) => (
+          {['Trip', 'Flights', 'Travellers', 'Review'].map((label, i) => (
             <li
               key={label}
               className={step > i + 1 ? 'done' : undefined}
@@ -877,7 +877,7 @@ export function BookFlightClient() {
             <>
               {tripSummaryCard}
               <div className="panel-card">
-                <h2>Check out</h2>
+                <h2>Check your request</h2>
                 <div className="leg">
                   <b>Outward</b>
                   <span>
@@ -958,7 +958,7 @@ export function BookFlightClient() {
                     disabled={sending}
                     onClick={() => void handleSendBooking()}
                   >
-                    {sending ? 'Sending…' : 'Confirm booking'}
+                    {sending ? 'Sending…' : 'Send request'}
                   </button>
                 </div>
               </div>
