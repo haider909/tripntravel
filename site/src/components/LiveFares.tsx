@@ -2,8 +2,25 @@
 
 import { useEffect, useState } from 'react';
 import { airportCode, fareLength, fareStops, fareTime, type Fare, type FareReply } from '@/lib/flights';
-import { formatPKR, formatWeekdayDate } from '@/lib/site';
+import { AIRLINES, formatPKR, formatWeekdayDate } from '@/lib/site';
 import type { ValidatedTrip } from '@/lib/trip';
+
+/** The airline's official logo from our own set; the fare service's small icon only for airlines we have none for. */
+function AirlineLogo({ fare }: { fare: Fare }) {
+  const code = fare.flightNumbers.split(' ')[0];
+  if (AIRLINES.some(([c]) => c === code)) {
+    return (
+      <span className="fare-logo" aria-hidden="true">
+        <span className={`lg lg-${code}`} />
+      </span>
+    );
+  }
+  return fare.logo ? (
+    <span className="fare-logo">
+      <img src={fare.logo} alt="" width={34} height={34} />
+    </span>
+  ) : null;
+}
 
 type State = { status: 'loading' } | { status: 'off' } | { status: 'failed' } | { status: 'done'; fares: Fare[] };
 
@@ -109,9 +126,7 @@ export function LiveFares({
                       {f === cheapest ? <em>Cheapest</em> : f === quickest ? <em>Quickest</em> : null}
                     </span>
                     <span className="fare-airline">
-                      {f.logo ? (
-                        <img src={f.logo} alt="" width={36} height={36} />
-                      ) : null}
+                      <AirlineLogo fare={f} />
                       <span>
                         <b>{f.airline}</b>
                         <small>{fareStops(f.stops)}</small>
