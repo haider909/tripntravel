@@ -1358,3 +1358,51 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .travellers .add-person{margin:18px 0 8px;font-size:16px}.travellers .hint{display:block;margin-top:4px;color:var(--muted);font-weight:400}.travellers form>.btn{margin-top:14px}.travellers li .btn.small{min-width:0;padding:6px 14px;font-size:14px}
 .mobile-bar{display:none}
 @media (max-width:640px){.mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.mobile-bar a{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;color:inherit}.mobile-bar a.main{background:var(--y);border-color:var(--y);color:#161616}.wa-float{display:none}body:has(.mobile-bar){padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+
+/* Home banner: a full-width photo with the search card on the right */
+.hero.banner,.hero.banner:has(.quote){background:linear-gradient(90deg,rgba(12,12,12,.88),rgba(12,12,12,.45)),url(/img/mountain-lake.webp) center/cover no-repeat #141414}
+.banner-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:36px;align-items:center}
+.banner-in>.wrap{max-width:none;padding:0}
+.banner .quote{margin-top:0}
+.banner .quote .fields,.banner .quote .fields:has(input[name=back]:required){grid-template-columns:repeat(2,minmax(0,1fr))}
+.banner .quote .fields>.btn,.banner .quote .fields>.wide{grid-column:1/-1;margin-top:0}
+.banner .quote .fields:has(input[name=back]:required) .datefield-btn svg{display:block}
+@media (max-width:980px){.banner-in{grid-template-columns:minmax(0,1fr)}}
+.quote .panel[hidden]{display:none}
+.quote .panel-card{background:none;border:0;border-radius:0;padding:0;margin:0}
+
+/* Airline logos are links */
+.airlines li a{display:block;border-radius:8px}
+
+/* Destination cards */
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.dest{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}
+.dest:hover{border-color:var(--y)}
+.dest img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.dest span{display:block;padding:12px 14px}.dest b{display:block;font-size:17px}.dest small{color:var(--muted);font-size:14px}
+
+/* Travel news */
+.news-card{display:flex;flex-direction:column;gap:6px}.news-card h3{margin:0;font-size:17px;line-height:1.35}.news-card .more{margin-top:auto}
+.news-tag{align-self:flex-start;padding:3px 10px;border-radius:999px;background:#FFF3B0;color:#161616;font-size:12px;font-weight:700}
+.news-pop{position:fixed;left:16px;bottom:16px;z-index:40;width:min(320px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.news-pop b{font-size:14px;line-height:1.4;padding-right:6px}.news-pop small{color:var(--muted);font-size:12px}
+.news-pop a{font-size:14px;font-weight:700;color:inherit}
+.news-pop button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
+@media (max-width:760px){.news-pop{bottom:76px}}
+
+/* Countries under "Visas" */
+.visa-menu{position:relative;display:flex}.visa-menu>.main-link{flex:1}
+.visa-list{display:none}
+@media (min-width:1200px){
+  .visa-menu:hover .visa-list,.visa-menu:has(:focus-visible) .visa-list{display:block}
+  .visa-list{position:absolute;top:100%;left:0;z-index:50;width:420px;padding:14px 16px;border:1px solid #E4E1D8;border-radius:14px;background:#fff;color:#161616;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+  .visa-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:8px 0 0;padding:0;list-style:none}
+  .head .nav .visa-list a{display:block;padding:7px 8px;border-radius:8px;font-size:14px}
+  .head .nav .visa-list a:hover{background:#FFF3B0}
+}
+
+/* Receipts: one column, one step after another */
+.pos-views{margin:0}
+.pos-new{width:100%;max-width:720px;margin:0 auto}
+.pos-new h3{margin:18px 0 10px}.pos-new h3:first-child{margin-top:0}
+.pos-more{margin:12px 0}.pos-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}

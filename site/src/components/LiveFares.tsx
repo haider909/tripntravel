@@ -224,7 +224,9 @@ export function LiveFares({
                       <AirlineLogo flightNumbers={f.flightNumbers} icon={f.logo} />
                       <span>
                         <b>{f.airline}</b>
-                        <small>{fareStops(f.stops)}</small>
+                        <small>
+                          <span translate="no">{f.flightNumbers}</span> · {fareStops(f.stops)}
+                        </small>
                       </span>
                     </span>
                     <span className="fare-way">

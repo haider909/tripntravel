@@ -91,6 +91,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const [find, setFind] = useState('');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [shown, setShown] = useState(20);
+  const [view, setView] = useState<'new' | 'sales'>('new');
   const priceRef = useRef<HTMLLabelElement>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
 
@@ -174,7 +175,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const sell = () => {
     if (busy) return;
     void tools.run(async () => {
-      if (!lines.length) throw new Error('Add something to the sale first.');
+      if (!lines.length) throw new Error('Add something to the receipt first.');
+      if (received === '') throw new Error('Enter the amount received, or choose “Pay later”.');
       if (paid > total) throw new Error('The amount received is more than the total.');
       if (paid < total && !name.trim() && !phone.trim()) {
         throw new Error('Add the customer’s name or phone so the balance can be collected.');
@@ -257,45 +259,30 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
 
   return (
     <div className="pos">
-      <div className="pos-summary">
-        <div>
-          <span>Received today</span>
-          <b>{formatPKR(takenToday)}</b>
-        </div>
-        <div>
-          <span>Sales today</span>
-          <b>{soldToday}</b>
-        </div>
-        {Object.entries(takings).map(([m, amount]) => (
-          <div key={m}>
-            <span>{m}</span>
-            <b>{formatPKR(amount)}</b>
-          </div>
-        ))}
-        <div>
-          <span>Still owed</span>
-          <b>{formatPKR(owed)}</b>
-        </div>
+      <div className="pos-chips pos-views">
+        <button type="button" aria-pressed={view === 'new'} onClick={() => setView('new')}>
+          New receipt
+        </button>
+        <button type="button" aria-pressed={view === 'sales'} onClick={() => setView('sales')}>
+          Past receipts
+        </button>
       </div>
 
-      <div className="pos-grid">
-        <section className="box">
-          <h3>Add items</h3>
-          <label>
-            Find a package
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Baku, Umrah, visa…" />
-          </label>
-          <div className="pos-products">
-            {matches.map((p) => (
-              <button type="button" key={p.id} onClick={() => add(p.title, Number(p.price))}>
-                <span>{p.title}</span>
-                <b>{formatPKR(p.price)}</b>
-              </button>
-            ))}
-            {!matches.length ? <p className="note">No package matches.</p> : null}
-          </div>
+      <div ref={receiptRef} className="pos-receipt-spot">
+        {receipt ? (
+          <PosReceipt
+            key={receipt.id}
+            sale={receipt}
+            onClose={() => setReceipt(null)}
+            onPayment={(amount, how) => takePayment(receipt, amount, how)}
+            onCancelSale={(reason) => voidSale(receipt, reason)}
+          />
+        ) : null}
+      </div>
 
-          <p className="pos-label">Quick items</p>
+      {view === 'new' ? (
+        <section className="box pos-new">
+          <h3>1. What is it for?</h3>
           <div className="pos-chips">
             {SERVICES.map((s) => (
               <button type="button" key={s} aria-pressed={customTitle === s} onClick={() => pickService(s)}>
@@ -305,24 +292,35 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
           </div>
           <form className="pos-custom" onSubmit={addCustom}>
             <label>
-              Other item
+              Item
               <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder="Air ticket KHI to DXB" maxLength={150} />
             </label>
             <label ref={priceRef}>
               Price
-              <MoneyInput value={customPrice} onChange={setCustomPrice} ariaLabel="Price of other item" />
+              <MoneyInput value={customPrice} onChange={setCustomPrice} ariaLabel="Price of item" />
             </label>
             <button type="submit" className="btn ghost" disabled={!customTitle.trim() || !customPrice}>
               Add
             </button>
           </form>
-        </section>
+          <details className="pos-more">
+            <summary>Or pick one of our packages</summary>
+            <label>
+              Find a package
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Baku, Umrah, visa…" />
+            </label>
+            <div className="pos-products">
+              {matches.map((p) => (
+                <button type="button" key={p.id} onClick={() => add(p.title, Number(p.price))}>
+                  <span>{p.title}</span>
+                  <b>{formatPKR(p.price)}</b>
+                </button>
+              ))}
+              {!matches.length ? <p className="note">No package matches.</p> : null}
+            </div>
+          </details>
 
-        <section className="box">
-          <h3>Sale</h3>
-          {!lines.length ? (
-            <p className="note">Tap a package or quick item to add it.</p>
-          ) : (
+          {lines.length ? (
             <ul className="pos-cart">
               {lines.map((l) => (
                 <li key={l.key}>
@@ -348,28 +346,23 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                 </li>
               ))}
             </ul>
+          ) : (
+            <p className="note">Nothing added yet.</p>
           )}
 
+          <h3>2. Customer</h3>
           <div className="two">
             <label>
-              Customer name
+              Name
               <input value={name} onChange={(e) => set({ name: e.target.value })} maxLength={100} />
             </label>
             <label>
               Phone
               <input type="tel" value={phone} onChange={(e) => set({ phone: e.target.value })} maxLength={30} />
             </label>
-            <label>
-              Discount (PKR)
-              <MoneyInput value={discount} onChange={(v) => set({ discount: v })} ariaLabel="Discount" />
-            </label>
-            <label>
-              Note (optional)
-              <input value={note} onChange={(e) => set({ note: e.target.value })} maxLength={300} />
-            </label>
           </div>
 
-          <p className="pos-label">Paid by</p>
+          <h3>3. Payment</h3>
           <div className="pos-chips">
             {METHODS.map((m) => (
               <button type="button" key={m} aria-pressed={method === m} onClick={() => set({ method: m })}>
@@ -377,40 +370,55 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               </button>
             ))}
           </div>
-
-          <label>
-            Amount received now
-            <MoneyInput value={received ?? (total ? withCommas(total) : '')} onChange={(v) => set({ received: v })} ariaLabel="Amount received" />
-          </label>
           <div className="pos-chips">
             <button type="button" aria-pressed={received === null} onClick={() => set({ received: null })}>
               Paid in full
             </button>
-            <button type="button" disabled={!total} onClick={() => set({ received: withCommas(Math.round(total / 2)) })}>
-              Half now
+            <button type="button" aria-pressed={received !== null && received !== '0'} onClick={() => set({ received: '' })}>
+              Part paid
             </button>
             <button type="button" aria-pressed={received === '0'} onClick={() => set({ received: '0' })}>
               Pay later
             </button>
           </div>
-
-          {method === 'Cash' && paid > 0 ? (
-            <div className="pos-change">
-              <label>
-                Cash given by customer
-                <MoneyInput value={cashGiven} onChange={setCashGiven} ariaLabel="Cash given by customer" />
-              </label>
-              {given ? (
-                <p aria-live="polite">
-                  {given >= paid ? 'Give back ' : 'Short by '}
-                  <b>{formatPKR(Math.abs(given - paid))}</b>
-                </p>
-              ) : null}
-            </div>
+          {received !== null && received !== '0' ? (
+            <label>
+              Amount received now
+              <MoneyInput value={received} onChange={(v) => set({ received: v })} ariaLabel="Amount received" />
+            </label>
           ) : null}
+
+          <details className="pos-more">
+            <summary>Discount, note or change</summary>
+            <div className="two">
+              <label>
+                Discount (PKR)
+                <MoneyInput value={discount} onChange={(v) => set({ discount: v })} ariaLabel="Discount" />
+              </label>
+              <label>
+                Note on the receipt
+                <input value={note} onChange={(e) => set({ note: e.target.value })} maxLength={300} />
+              </label>
+            </div>
+            {method === 'Cash' && paid > 0 ? (
+              <div className="pos-change">
+                <label>
+                  Cash given by customer
+                  <MoneyInput value={cashGiven} onChange={setCashGiven} ariaLabel="Cash given by customer" />
+                </label>
+                {given ? (
+                  <p aria-live="polite">
+                    {given >= paid ? 'Give back ' : 'Short by '}
+                    <b>{formatPKR(Math.abs(given - paid))}</b>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </details>
 
           <p className="pos-total">
             Total <b>{formatPKR(total)}</b>
+            {off > 0 ? <small>after {formatPKR(off)} discount</small> : null}
             {total > paid ? <span>Balance {formatPKR(total - paid)}</span> : null}
           </p>
           <div className="actions">
@@ -418,75 +426,86 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               Clear
             </button>
             <button type="button" className="btn" onClick={sell} disabled={busy || !lines.length}>
-              {busy ? 'Saving…' : 'Complete sale'}
+              {busy ? 'Saving…' : 'Make receipt'}
             </button>
           </div>
         </section>
-      </div>
-
-      <div ref={receiptRef} className="pos-receipt-spot">
-        {receipt ? (
-          <PosReceipt
-            key={receipt.id}
-            sale={receipt}
-            onClose={() => setReceipt(null)}
-            onPayment={(amount, how) => takePayment(receipt, amount, how)}
-            onCancelSale={(reason) => voidSale(receipt, reason)}
-          />
-        ) : null}
-      </div>
-
-      <section className="box">
-        <h3>Sales</h3>
-        {sales === null ? (
-          <p className="note">Sales could not be loaded.</p>
-        ) : !sales.length ? (
-          <p className="note">No sales yet.</p>
-        ) : (
-          <>
-            <label>
-              Find a sale
-              <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Receipt number, name or phone" />
-            </label>
-            <div className="pos-chips">
-              {FILTERS.map((f) => (
-                <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                  {f}
-                </button>
-              ))}
+      ) : (
+        <>
+          <div className="pos-summary">
+            <div>
+              <span>Received today</span>
+              <b>{formatPKR(takenToday)}</b>
             </div>
-            {!listed.length ? <p className="note">No sale matches.</p> : null}
-            <ul className="pos-sales">
-              {listed.slice(0, shown).map((s) => (
-                <li key={s.id} className={s.voided ? 'voided' : undefined}>
-                  <button type="button" onClick={() => setReceipt(s)}>
-                    <span>
-                      <b>{s.receipt_no}</b> {s.customer_name || 'Walk-in'}
-                      <small>{when(s.created_at)}</small>
-                    </span>
-                    <span>
-                      {formatPKR(s.total)}
-                      <small>
-                        {s.voided ? 'Cancelled' : s.paid < s.total ? `Owes ${formatPKR(s.total - s.paid)}` : 'Paid'}
-                      </small>
-                    </span>
+            <div>
+              <span>Sales today</span>
+              <b>{soldToday}</b>
+            </div>
+            {Object.entries(takings).map(([m, amount]) => (
+              <div key={m}>
+                <span>{m}</span>
+                <b>{formatPKR(amount)}</b>
+              </div>
+            ))}
+            <div>
+              <span>Still owed</span>
+              <b>{formatPKR(owed)}</b>
+            </div>
+          </div>
+
+          <section className="box">
+            <h3>Past receipts</h3>
+            {sales === null ? (
+              <p className="note">Sales could not be loaded.</p>
+            ) : !sales.length ? (
+              <p className="note">No sales yet.</p>
+            ) : (
+              <>
+                <label>
+                  Find a sale
+                  <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Receipt number, name or phone" />
+                </label>
+                <div className="pos-chips">
+                  {FILTERS.map((f) => (
+                    <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+                {!listed.length ? <p className="note">No sale matches.</p> : null}
+                <ul className="pos-sales">
+                  {listed.slice(0, shown).map((s) => (
+                    <li key={s.id} className={s.voided ? 'voided' : undefined}>
+                      <button type="button" onClick={() => setReceipt(s)}>
+                        <span>
+                          <b>{s.receipt_no}</b> {s.customer_name || 'Walk-in'}
+                          <small>{when(s.created_at)}</small>
+                        </span>
+                        <span>
+                          {formatPKR(s.total)}
+                          <small>
+                            {s.voided ? 'Cancelled' : s.paid < s.total ? `Owes ${formatPKR(s.total - s.paid)}` : 'Paid'}
+                          </small>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="actions">
+                  {listed.length > shown ? (
+                    <button type="button" className="btn ghost" onClick={() => setShown((n) => n + 20)}>
+                      Show more
+                    </button>
+                  ) : null}
+                  <button type="button" className="btn ghost" onClick={() => downloadCsv(listed)} disabled={!listed.length}>
+                    Download list (Excel)
                   </button>
-                </li>
-              ))}
-            </ul>
-            <div className="actions">
-              {listed.length > shown ? (
-                <button type="button" className="btn ghost" onClick={() => setShown((n) => n + 20)}>
-                  Show more
-                </button>
-              ) : null}
-              <button type="button" className="btn ghost" onClick={() => downloadCsv(listed)} disabled={!listed.length}>
-                Download list (Excel)
-              </button>
-            </div>
-          </>
-        )}
-      </section>
+                </div>
+              </>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

@@ -8,11 +8,20 @@ import { SAME_PLACE, samePlace } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
 import { ListSelect } from './ListSelect';
 import { DateField } from './Calendar';
+import { FlightStatus } from './FlightStatus';
+import { HotelSearch } from './HotelSearch';
 
-/** The flight search on the home page. */
+const TABS = [
+  ['flights', 'Flights'],
+  ['hotels', 'Hotels'],
+  ['status', 'Flight status'],
+] as const;
+
+/** The search box on the home page: flights, a hotel request and flight status. */
 export function QuoteBox() {
   const router = useRouter();
   const [today, setToday] = useState('');
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('flights');
 
   const [trip, setTrip] = useState<'oneway' | 'return'>('oneway');
   const [from, setFrom] = useState('');
@@ -50,7 +59,18 @@ export function QuoteBox() {
   return (
     <div className="wrap">
       <div className="quote has-tabs">
+        <div className="tabs" role="group" aria-label="What do you need?">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === 'hotels' ? <HotelSearch today={today} /> : null}
+        {tab === 'status' ? <FlightStatus /> : null}
+        {/* Hidden, not removed, so what was typed is still there on coming back. */}
         <form
+          hidden={tab !== 'flights'}
           className="panel"
           id="panel-flights"
           data-service="Flight"

@@ -95,7 +95,8 @@ export function RequestBookingClient() {
     lead: '',
     phone: '',
     email: '',
-    notes: '',
+    // A search box elsewhere on the site can fill in what was already asked.
+    notes: (searchParams.get('details') || '').slice(0, 300),
     travellers: 1,
   });
   const [picked, setMethod] = useState('');

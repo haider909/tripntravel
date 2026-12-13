@@ -1163,7 +1163,7 @@ export function StaffPortal() {
                           setOpenedRef(null);
                         }}
                       >
-                        {name === 'pos' ? 'POS' : capital(name)}
+                        {name === 'pos' ? 'Receipts' : capital(name)}
                       </button>
                     );
                   })}

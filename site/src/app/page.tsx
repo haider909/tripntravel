@@ -3,14 +3,16 @@ import Link from 'next/link';
 import { AirlineStrip } from '@/components/AirlineStrip';
 import { BookingSteps } from '@/components/BookingSteps';
 import { FaqSection } from '@/components/FaqSection';
-import { HeroPhoto } from '@/components/HeroSection';
+import { Destinations } from '@/components/Destinations';
 import { Glyph } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
+import { NewsCards } from '@/components/NewsCards';
 import { PackageSection } from '@/components/PackageSection';
 import { QuoteBox } from '@/components/QuoteBox';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { TrustStrip } from '@/components/TrustStrip';
 import { HOME_FAQS, PAGE_META, SERVICE_CARDS, WHY_BOOK_CARDS } from '@/lib/content';
+import { fetchTravelNews } from '@/lib/news.server';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { todayIso } from '@/lib/site';
@@ -21,14 +23,14 @@ export const metadata: Metadata = buildPageMetadata(PAGE_META.home);
 
 export default async function HomePage() {
   const today = todayIso();
-  const packages = await fetchActivePackages();
+  const [packages, news] = await Promise.all([fetchActivePackages(), fetchTravelNews()]);
 
   return (
     <>
       <JsonLd json={buildPageJsonLd({ ...PAGE_META.home, packages, today })} />
 
-      <section className="hero">
-        <div className="wrap hero-in split">
+      <section className="hero banner">
+        <div className="wrap banner-in">
           <div>
             <p className="eyebrow">Travel agency · PECHS, Karachi · since 2024</p>
             <h1>
@@ -43,15 +45,8 @@ export default async function HomePage() {
               .
             </p>
           </div>
-          <HeroPhoto
-            file="travellers.webp"
-            alt="A group of travellers at sunset"
-            width={800}
-            height={533}
-            lazy={false}
-          />
+          <QuoteBox />
         </div>
-        <QuoteBox />
       </section>
 
       <TrustStrip />
@@ -62,6 +57,8 @@ export default async function HomePage() {
         packages={packages}
         initialToday={today}
       />
+
+      <Destinations packages={packages} today={today} />
 
       <AirlineStrip />
 
@@ -111,6 +108,20 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {news.length ? (
+        <section className="sec">
+          <div className="wrap">
+            <h2>Travel news worldwide</h2>
+            <NewsCards items={news.slice(0, 3)} />
+            <p>
+              <Link className="btn ghost" href="/news/">
+                More travel news
+              </Link>
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       <BookingSteps />
 

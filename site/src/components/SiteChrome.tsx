@@ -8,6 +8,8 @@ import { NewsletterForm } from './NewsletterForm';
 import { PaymentBadges } from './PaymentBadges';
 import { asCustomer, getCustomerSession, getStaffSession } from '@/lib/auth';
 import { useCardPayment } from '@/lib/card-pay';
+import { VISA_MENU } from '@/lib/destinations';
+import { LatestNews } from './LatestNews';
 import { trackEvent } from '@/lib/supabase';
 import {
   FacebookBadge,
@@ -196,11 +198,31 @@ const MAIN_LINKS: Array<{
   { href: '/packages/', label: 'Packages', icon: 'packages' },
 ];
 
+// The country list opens under "Visas" on wide screens, by mouse or keyboard. Phones go to the visa page.
+function VisaMenu({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="visa-menu">
+      {children}
+      <div className="visa-list" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
+        <b>Visa information</b>
+        <ul>
+          {VISA_MENU.map(([country, href]) => (
+            <li key={country}>
+              <Link href={href}>{country}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 const MORE_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
   { href: '/insurance/', label: 'Travel insurance' },
   { href: '/flight-status/', label: 'Flight status' },
+  { href: '/news/', label: 'Travel news' },
   { href: '/featured/', label: 'Featured' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
@@ -383,17 +405,20 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   <NavIcon name="home" />
                   Home
                 </Link>
-                {MAIN_LINKS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="main-link"
-                    aria-current={normalizedPath === item.href ? 'page' : undefined}
-                  >
-                    <NavIcon name={item.icon} />
-                    {item.label}
-                  </Link>
-                ))}
+                {MAIN_LINKS.map((item) => {
+                  const link = (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="main-link"
+                      aria-current={normalizedPath === item.href ? 'page' : undefined}
+                    >
+                      <NavIcon name={item.icon} />
+                      {item.label}
+                    </Link>
+                  );
+                  return item.icon === 'visas' ? <VisaMenu key={item.href}>{link}</VisaMenu> : link;
+                })}
                 <details
                   ref={moreRef}
                   className="more-menu"
@@ -592,6 +617,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           >
             <WhatsAppFloatIcon />
           </a>
+
+          {showLangToggle && normalizedPath !== '/news/' ? <LatestNews /> : null}
 
           {/* On phones the three things most visitors want stay in reach at the bottom of the screen. */}
           <nav className="mobile-bar" aria-label="Quick contact">

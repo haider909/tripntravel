@@ -1,3 +1,5 @@
+import { requestLink } from './site';
+
 // Search landing pages: popular flight routes from Karachi, and visa help by country.
 // Flight times are approximate for a direct flight. No fares, fees or processing times are written
 // here because they change: the live search and the staff give the current ones.
@@ -168,6 +170,28 @@ export const VISA_COUNTRIES: readonly VisaCountry[] = [
       'We can arrange the insurance the application asks for',
     ],
   },
+];
+
+const visaRequest = (country: string) => requestLink(`${country} visa. Visa type and travel date`);
+
+/** Countries in the "Visas" menu: those with their own page, and those with a visa package on sale. */
+export const VISA_MENU: ReadonlyArray<readonly [string, string]> = [
+  ['Azerbaijan', visaRequest('Azerbaijan')],
+  ['Cambodia', visaRequest('Cambodia')],
+  ['Indonesia (Bali)', visaRequest('Indonesia')],
+  ['Malaysia', visaRequest('Malaysia')],
+  ['Philippines', visaRequest('Philippines')],
+  ['Saudi Arabia', '/visa-services/saudi-arabia/'],
+  ['Schengen (Europe)', '/visa-services/schengen/'],
+  ['Singapore', visaRequest('Singapore')],
+  ['South Korea', visaRequest('South Korea')],
+  ['Sri Lanka', visaRequest('Sri Lanka')],
+  ['Thailand', visaRequest('Thailand')],
+  ['Turkey', '/visa-services/turkey/'],
+  ['UAE (Dubai)', '/visa-services/dubai/'],
+  ['United Kingdom', '/visa-services/uk/'],
+  ['Uzbekistan', visaRequest('Uzbekistan')],
+  ['All visas and fees', '/visa-services/'],
 ];
 
 export const routePath = (r: FlightRoute) => `/flights/${r.slug}/`;
