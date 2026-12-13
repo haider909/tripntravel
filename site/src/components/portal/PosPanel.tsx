@@ -191,9 +191,14 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         .join(', ')
         .slice(0, 150 - end.length) + end;
     const price = Number(b.amount) || 0;
+    // Lines picked for another customer must not end up on this one's receipt.
+    if ((b.phone || '') !== phone) setLines((prev) => prev.filter((l) => !l.key.startsWith('booking-')));
     set({ name: b.lead_name || '', phone: b.phone || '' });
+    setCustomPrice('');
     if (price > 0) {
-      if (!lines.some((l) => l.title === title)) add(title, price);
+      setLines((prev) =>
+        prev.some((l) => l.key === `booking-${b.id}`) ? prev : [...prev, { key: `booking-${b.id}`, title, qty: 1, price }],
+      );
     } else {
       setCustomTitle(title);
       priceRef.current?.querySelector('input')?.focus();
@@ -203,6 +208,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const clear = () => {
     setDraft(EMPTY);
     setCashGiven('');
+    setCustomTitle('');
+    setCustomPrice('');
   };
 
   const sell = () => {

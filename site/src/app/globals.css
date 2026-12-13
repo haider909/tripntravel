@@ -999,8 +999,8 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pos-side .btn{justify-content:center;text-align:center}
 .pos-side .pos-custom{margin-top:8px}
 .pos-void{min-height:44px;align-self:center;margin-top:12px}
-.pos-slip table td:last-child{white-space:nowrap}
-.pos-slip tr.sum td{color:#161616}
+.pos-slip.receipt table td:last-child{white-space:nowrap}
+.pos-slip.receipt tr.sum td{color:#161616}
 .receipt-paid.owes{background:#FDF0CC;color:#7A5300}
 .receipt-paid.void{background:#FBE3E1;color:#A32117}
 @media (max-width:760px){.pos-view{grid-template-columns:minmax(0,420px)}}
