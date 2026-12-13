@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { chosenFlight } from '@/lib/flights';
 import type { PackageRecord } from '@/lib/packages';
 import { formatPKR, todayIso } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { MoneyInput } from './MoneyInput';
 import { METHODS, PosReceipt, when, type Sale } from './PosReceipt';
-import type { PortalTools } from './types';
+import type { PortalTools, StaffBookingRow } from './types';
 
 // Things sold at the counter that are not packages. Tapping one fills in the name; staff type the price.
 const SERVICES = ['Air ticket', 'Visa fee', 'Umrah visa', 'Hotel booking', 'Travel insurance', 'Transport'];
@@ -45,6 +46,8 @@ function savedDraft(): Draft {
 
 const pakistanDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 
+const statusWords = (status: string) => (status.charAt(0).toUpperCase() + status.slice(1)).replace(/_/g, ' ');
+
 function downloadCsv(sales: Sale[]) {
   const cell = (value: string | number) => {
     const text = String(value);
@@ -82,6 +85,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const [products, setProducts] = useState<PackageRecord[]>([]);
   const [sales, setSales] = useState<Sale[] | null>(null);
   const [search, setSearch] = useState('');
+  const [bookings, setBookings] = useState<StaffBookingRow[]>([]);
+  const [bookingSearch, setBookingSearch] = useState('');
   const [draft, setDraft] = useState<Draft>(savedDraft);
   const [customTitle, setCustomTitle] = useState('');
   const [customPrice, setCustomPrice] = useState('');
@@ -128,6 +133,10 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
       .db<PackageRecord[]>('products?select=*&active=eq.true&order=title')
       .then(setProducts)
       .catch(() => setProducts([]));
+    tools
+      .db<StaffBookingRow[]>('bookings?select=*&status=neq.cancelled&order=created_at.desc&limit=200')
+      .then(setBookings)
+      .catch(() => setBookings([]));
     void loadSales();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once when the tab opens
   }, []);
@@ -140,6 +149,11 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     const q = search.trim().toLowerCase();
     return (q ? products.filter((p) => `${p.title} ${p.location || ''}`.toLowerCase().includes(q)) : products).slice(0, 8);
   }, [products, search]);
+
+  const bookingQuery = bookingSearch.trim().toLowerCase();
+  const foundBookings = bookings
+    .filter((b) => !bookingQuery || `${b.ref} ${b.lead_name || ''} ${b.phone || ''} ${b.product_title}`.toLowerCase().includes(bookingQuery))
+    .slice(0, 8);
 
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const off = Math.min(amountOf(discount), subtotal);
@@ -165,6 +179,25 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const pickService = (service: string) => {
     setCustomTitle(service);
     priceRef.current?.querySelector('input')?.focus();
+  };
+
+  // Fills the receipt from a booking. A booking with no price yet leaves the price for staff to type.
+  const pickBooking = (b: StaffBookingRow) => {
+    const flight = chosenFlight(b.details?.lines || []);
+    const end = ` (${b.ref})`;
+    const title =
+      [b.product_title, flight ? `${flight.airline} ${flight.flightNumbers}` : '', b.travel_date || '']
+        .filter(Boolean)
+        .join(', ')
+        .slice(0, 150 - end.length) + end;
+    const price = Number(b.amount) || 0;
+    set({ name: b.lead_name || '', phone: b.phone || '' });
+    if (price > 0) {
+      if (!lines.some((l) => l.title === title)) add(title, price);
+    } else {
+      setCustomTitle(title);
+      priceRef.current?.querySelector('input')?.focus();
+    }
   };
 
   const clear = () => {
@@ -306,6 +339,34 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               Add
             </button>
           </form>
+          <details className="pos-more">
+            <summary>Or pick a customer’s booking</summary>
+            <label>
+              Find a booking
+              <input type="search" value={bookingSearch} onChange={(e) => setBookingSearch(e.target.value)} placeholder="Name, phone or reference" />
+            </label>
+            <div className="pos-products">
+              {foundBookings.map((b) => (
+                <button
+                  type="button"
+                  key={b.id}
+                  onClick={(e) => {
+                    e.currentTarget.closest('details')?.removeAttribute('open');
+                    pickBooking(b);
+                  }}
+                >
+                  <span>
+                    {b.lead_name || 'No name'}, {b.product_title}
+                    <small>
+                      {b.ref} · {statusWords(b.status)}
+                    </small>
+                  </span>
+                  <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : 'No price yet'}</b>
+                </button>
+              ))}
+              {!foundBookings.length ? <p className="note">No booking matches.</p> : null}
+            </div>
+          </details>
           <details className="pos-more">
             <summary>Or pick one of our packages</summary>
             <label>
