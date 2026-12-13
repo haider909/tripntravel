@@ -33,6 +33,22 @@ export const PACKAGE_PAGES: Record<string, { type: PackageType | 'all'; heading:
   '/packages/': { type: 'all', heading: 'Every package we have open' },
 };
 
+/** Words in a package's name that tell what it is. The first rule that matches wins. */
+const NAME_RULES: ReadonlyArray<readonly [RegExp, PackageType]> = [
+  [/\binsurance\b/i, 'insurance'],
+  [/^\s*umrah visa\b/i, 'visa'],
+  [/\b(umrah|ziyarat)\b/i, 'umrah'],
+  [/\bvisas?\b/i, 'visa'],
+  [/\b(transport|transfers?|pick ?up|car rental|rent a car|coaster|bus)\b/i, 'transport'],
+  [/\b(tours?|trips?|holidays?|cruise)\b/i, 'tour'],
+  [/\b(hotels?|apartments?|resorts?|rooms?)\b/i, 'hotel'],
+  [/\bpackages?\b/i, 'tour'],
+];
+
+/** The type a name suggests, or null when it gives no clue. */
+export const guessPackageType = (title: string): PackageType | null =>
+  NAME_RULES.find(([words]) => words.test(title))?.[1] ?? null;
+
 export const PACKAGE_TYPE_LABELS: ReadonlyArray<readonly [PackageType, string]> = [
   ['umrah', 'Umrah'],
   ['tour', 'Tours'],

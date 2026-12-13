@@ -9,7 +9,7 @@ import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
 import { refreshSite } from './refreshSite';
-import { discountPercent } from '@/lib/packages';
+import { discountPercent, guessPackageType } from '@/lib/packages';
 import { NewsletterPanel } from './NewsletterPanel';
 import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
@@ -31,6 +31,8 @@ function PackageForm({
 }) {
   const [type, setType] = useState<PackageType>(pkg.type || 'umrah');
   const [title, setTitle] = useState(pkg.title || '');
+  // A new package takes its type from the name until staff choose one themselves.
+  const [typeChosen, setTypeChosen] = useState(Boolean(pkg.id || pkg.type));
   const [location, setLocation] = useState(pkg.location || '');
   const [duration, setDuration] = useState(pkg.duration || '');
   const [priceStr, setPriceStr] = useState(withCommas(pkg.old_price || pkg.price || ''));
@@ -128,7 +130,10 @@ function PackageForm({
           <select
             name="type"
             value={type}
-            onChange={(e) => setType(e.target.value as PackageType)}
+            onChange={(e) => {
+              setTypeChosen(true);
+              setType(e.target.value as PackageType);
+            }}
           >
             {PACKAGE_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -144,8 +149,13 @@ function PackageForm({
             name="title"
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              const guess = typeChosen ? null : guessPackageType(e.target.value);
+              if (guess) setType(guess);
+            }}
           />
+          {!typeChosen && guessPackageType(title) ? <small>Type picked from the name. Change it if it is wrong.</small> : null}
         </label>
         <label>
           Location
