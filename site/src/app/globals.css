@@ -1408,3 +1408,4 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pos-more{margin:12px 0}.pos-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .quote .leg-row{margin-top:10px}
 .quote .panel>.actions{margin-top:14px}
+.dest img.poster{object-fit:contain;object-position:center;background:#0f0f0f}

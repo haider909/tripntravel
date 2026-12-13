@@ -20,7 +20,7 @@ const TABLES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 // Internal codes and file locations mean nothing in Excel, and a ticket link opens a private ticket.
-const LEFT_OUT = new Set(['id', 'user_id', 'receipt_path', 'ticket_path', 'ticket_link', 'payment_instructions', 'photo', 'posterSize']);
+const LEFT_OUT = new Set(['id', 'user_id', 'receipt_path', 'ticket_path', 'ticket_link', 'payment_instructions', 'booking_id', 'photo', 'posterSize']);
 
 function words(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -31,7 +31,12 @@ function words(value: unknown): string {
       .map(([key, v]) => `${key}: ${words(v)}`)
       .join(', ');
   }
-  return String(value);
+  const text = String(value);
+  // Stored times such as "2026-12-13T17:00:00+00:00" are shown as Pakistan time.
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text) && !Number.isNaN(Date.parse(text))) {
+    return new Date(text).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'short' });
+  }
+  return text;
 }
 
 const title = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');

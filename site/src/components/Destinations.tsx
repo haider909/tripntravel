@@ -38,7 +38,7 @@ export function Destinations({ packages, today }: { packages: PackageRecord[]; t
             <div className="dest-grid">
               {cards.map((c) => (
                 <Link key={c.title} className="dest" href={c.href}>
-                  {c.photo ? <img src={c.photo} alt="" loading="lazy" /> : null}
+                  {c.photo ? <img className={c.photo.startsWith('/img/') ? undefined : 'poster'} src={c.photo} alt="" loading="lazy" /> : null}
                   <span>
                     <b>{c.title}</b>
                     <small>From {formatPKR(c.from)}</small>

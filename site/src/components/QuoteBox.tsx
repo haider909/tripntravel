@@ -68,17 +68,21 @@ export function QuoteBox() {
             </button>
           ))}
         </div>
-        {tab === 'hotels' ? <HotelSearch today={today} /> : null}
+        <div hidden={tab !== 'hotels'}>
+          <HotelSearch today={today} />
+        </div>
         {tab === 'status' ? <FlightStatus /> : null}
-        {tab === 'flights' && multi ? (
-          <MultiCity
-            today={today}
-            onTrip={(next) => {
-              setMulti(false);
-              setTrip(next);
-              if (next === 'oneway') setBack('');
-            }}
-          />
+        {multi ? (
+          <div hidden={tab !== 'flights'}>
+            <MultiCity
+              today={today}
+              onTrip={(next) => {
+                setMulti(false);
+                setTrip(next);
+                if (next === 'oneway') setBack('');
+              }}
+            />
+          </div>
         ) : null}
         {/* Hidden, not removed, so what was typed is still there on coming back. */}
         <form
