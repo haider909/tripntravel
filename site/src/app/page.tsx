@@ -109,6 +109,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <BookingSteps />
+
+      <FaqSection items={HOME_FAQS} id="faq" />
+
       {news.length ? (
         <section className="sec">
           <div className="wrap">
@@ -122,10 +126,6 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
-
-      <BookingSteps />
-
-      <FaqSection items={HOME_FAQS} id="faq" />
     </>
   );
 }
