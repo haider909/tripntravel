@@ -1401,3 +1401,15 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pos-more{margin:12px 0}.pos-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .quote .leg-row{margin-top:10px}
 .quote .panel>.actions{margin-top:14px}
+
+/* How booking works: one card for each step, and a list down the page on phones */
+.sec.ink .steps{gap:16px;margin-top:28px}
+.sec.ink .steps li{background:#1f1f1f;border:1px solid #333;border-radius:16px;padding:24px 18px;line-height:1.55}
+.sec.ink .steps li::after{display:none}
+.steps-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 0}
+@media (max-width:640px){
+  .sec.ink .steps{grid-template-columns:minmax(0,1fr);gap:10px}
+  .sec.ink .steps li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-content:start;padding:16px;text-align:start}
+  .sec.ink .steps li::before{grid-row:1/span 2;width:44px;height:44px;margin:0;font-size:20px;box-shadow:none}
+  .steps-actions>*{flex:1 1 100%;justify-content:center;text-align:center}
+}

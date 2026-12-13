@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useCardPayment } from '@/lib/card-pay';
 import { BOOKING_STEPS } from '@/lib/content';
+import { SITE } from '@/lib/site';
 
 export function BookingSteps() {
   const cards = useCardPayment().enabled;
@@ -17,6 +19,15 @@ export function BookingSteps() {
             </li>
           ))}
         </ol>
+        {/* The next thing to do, right where the reader finishes. */}
+        <p className="steps-actions">
+          <Link className="btn" href="/request/">
+            Send a request
+          </Link>
+          <a className="btn ghost light" href={SITE.wa('Salam TripnTravel. I would like a price.')} target="_blank" rel="noopener">
+            Ask on WhatsApp
+          </a>
+        </p>
       </div>
     </section>
   );
