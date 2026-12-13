@@ -33,6 +33,7 @@ import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
 import { PosPanel } from './PosPanel';
+import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
 import { StaffBookingCard } from './StaffBookingCard';
@@ -1542,6 +1543,8 @@ export function StaffPortal() {
                     voice={{ ...voice, join: joinVoice }}
                   />
                 )}
+
+                {tab === 'profile' && isOwner ? <ExportPanel tools={tools} /> : null}
 
                 {tab === 'profile' && profileData && (
                   <form
