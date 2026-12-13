@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { payByCard, useCardPayment } from '@/lib/card-pay';
+import { checkCardPayment, payByCard, useCardPayment } from '@/lib/card-pay';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
 import { formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
@@ -84,6 +84,15 @@ export function CustomerBookingCard({
       setBusyKey(null);
     }
   };
+
+  // PayPro does not send the customer back or tell us, so a waiting booking is checked when it is shown.
+  useEffect(() => {
+    if (card.name !== 'PayPro' || booking.status !== 'pending_payment') return;
+    void checkCardPayment(booking.id)
+      .then((paid) => (paid ? onReload() : undefined))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each booking, not on every reload
+  }, [card.name, booking.id, booking.status]);
 
   const open = ['quote_requested', 'pending_payment'].includes(booking.status);
   const options = offer?.options || [];
@@ -220,10 +229,12 @@ export function CustomerBookingCard({
                 disabled={busyKey !== null}
                 onClick={() => void runAction('card', () => payByCard(booking.id))}
               >
-                {busyKey === 'card' ? 'Opening Safepay…' : 'Pay by card'}
+                {busyKey === 'card' ? 'Opening payment page…' : 'Pay by card'}
               </button>
               <p className="note">
-                Debit or credit card, on Safepay’s secure page.{card.test ? ' Test mode: no real money is taken.' : ''}
+                Debit or credit card, on {card.name}’s secure page.
+                {card.name === 'PayPro' ? ' After paying, come back to My account.' : ''}
+                {card.test ? ' Test mode: no real money is taken.' : ''}
               </p>
               <p>
                 <b>Or pay by transfer</b>

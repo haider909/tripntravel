@@ -31,7 +31,7 @@ async function safepay<T>(path: string, body?: unknown, method = 'POST'): Promis
 }
 
 /** Database access with the service key, which skips row security. Never send it to the browser. */
-async function db<T>(path: string, body?: unknown): Promise<T> {
+export async function db<T>(path: string, body?: unknown): Promise<T> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   const res = await fetch(`${SITE.supabaseUrl}/rest/v1/${path}`, {
     method: body ? 'POST' : 'GET',

@@ -39,3 +39,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 29 | umrah-details.sql | Seats left and hotel distance for Umrah |
 | 30 | transport-packages.sql | Transport packages; hotels and transport are quoted first |
 | 31 | receipt-method.sql | A receipt can only be sent with a real way to pay |
+| 32 | paypro.sql | Card payments through PayPro |

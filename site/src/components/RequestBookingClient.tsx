@@ -258,7 +258,7 @@ export function RequestBookingClient() {
         try {
           const rows = await asCustomer<Array<{ id: string }>>(`/rest/v1/bookings?select=id&ref=eq.${ref}`);
           await payByCard(rows[0].id);
-          return; // the browser is leaving for Safepay
+          return; // the browser is leaving for the payment page
         } catch {
           // The order is saved; they can pay from My account.
         }
@@ -565,12 +565,12 @@ export function RequestBookingClient() {
                   <h2>{buying ? 'How would you like to pay?' : 'How will you pay later?'}</h2>
                   <div className="pay-list" role="radiogroup" aria-label="Payment method">
                     {[...METHODS].sort((a, b) => Number(b.name === CARD) - Number(a.name === CARD)).map((m) => {
-                      // Cards work when buying at a fixed price, once Safepay is switched on.
+                      // Cards work when buying at a fixed price, once a payment company is switched on.
                       const isCard = m.name === CARD;
                       const ready = isCard ? cardReady : m.ready;
                       const chosen = method === m.name;
                       const text = isCard && ready
-                        ? `You will type your card details on Safepay’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
+                        ? `You will type your card details on ${card.name}’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
                         : buying ? m.text.replace(' after we confirm the total', '') : m.text;
                       return (
                         <label key={m.name} className={`pay-row${chosen ? ' on' : ''}${ready ? '' : ' off'}`}>
