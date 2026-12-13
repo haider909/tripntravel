@@ -49,11 +49,11 @@ export function LatestNews() {
       <button type="button" aria-label="Close latest news" onClick={close}>
         ×
       </button>
-      <span className="news-tag">Latest news</span>
+      <span className="news-tag">In travel today</span>
       <b>{item.title}</b>
       <small>{item.source}</small>
       <Link href="/news/" onClick={close}>
-        See the latest →
+        Read travel news →
       </Link>
     </aside>
   );

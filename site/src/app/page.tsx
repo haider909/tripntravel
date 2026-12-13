@@ -112,7 +112,7 @@ export default async function HomePage() {
       {news.length ? (
         <section className="sec">
           <div className="wrap">
-            <h2>Travel news worldwide</h2>
+            <h2>Travel news</h2>
             <NewsCards items={news.slice(0, 3)} />
             <p>
               <Link className="btn ghost" href="/news/">

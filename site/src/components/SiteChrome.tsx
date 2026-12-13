@@ -204,7 +204,7 @@ function VisaMenu({ children }: { children: React.ReactNode }) {
     <div className="visa-menu">
       {children}
       <div className="visa-list" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
-        <b>Visa information</b>
+        <b>Visas we handle</b>
         <ul>
           {VISA_MENU.map(([country, href]) => (
             <li key={country}>

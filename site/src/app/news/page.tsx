@@ -8,7 +8,7 @@ import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 const INFO = {
   path: '/news/',
   crumb: 'Travel news',
-  title: 'Travel News Worldwide | TripnTravel',
+  title: 'Travel News | TripnTravel',
   description: 'Latest headlines on visas, airlines, airports, tourism and Umrah from established news websites.',
 };
 
@@ -20,7 +20,7 @@ export default async function NewsPage() {
   return (
     <>
       <JsonLd json={buildPageJsonLd(INFO)} />
-      <HeroSection crumb={INFO.crumb} title="Travel news worldwide" intro="Visas, airlines, airports, tourism and Umrah." />
+      <HeroSection crumb={INFO.crumb} title="Travel news" intro="Visas, airlines, airports, tourism and Umrah." />
       <section className="sec">
         <div className="wrap">
           {items.length ? (

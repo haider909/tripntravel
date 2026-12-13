@@ -33,7 +33,7 @@ export function Destinations({ packages, today }: { packages: PackageRecord[]; t
       {cards.length ? (
         <section className="sec">
           <div className="wrap">
-            <h2>Best international tours</h2>
+            <h2>Trips abroad from Karachi</h2>
             <div className="dest-grid">
               {cards.map((c) => (
                 <Link key={c.title} className="dest" href={c.href}>
@@ -51,7 +51,7 @@ export function Destinations({ packages, today }: { packages: PackageRecord[]; t
 
       <section className="sec">
         <div className="wrap">
-          <h2>Most popular domestic tours</h2>
+          <h2>Explore northern Pakistan</h2>
           <div className="grid">
             {DOMESTIC.map(([place, text]) => (
               <div key={place} className="box">
