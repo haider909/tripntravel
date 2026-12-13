@@ -1365,6 +1365,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .banner h1{font-size:clamp(34px,4.2vw,52px);line-height:1.08}
 .banner .quote{margin-top:40px;border:1px solid rgba(245,208,0,.45);border-top:4px solid var(--y);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 @media (max-width:760px){.hero.banner,.hero.banner:has(.quote){padding:24px 0}.banner .quote{margin-top:18px}}
+@media (min-width:761px) and (max-height:820px){.hero.banner,.hero.banner:has(.quote){padding:34px 0 28px}.banner h1{font-size:42px}.banner .quote{margin-top:24px}}
 .quote .panel[hidden]{display:none}
 .quote .panel-card{background:none;border:0;border-radius:0;padding:0;margin:0}
 
