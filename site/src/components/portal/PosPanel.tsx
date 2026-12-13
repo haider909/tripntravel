@@ -364,7 +364,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                   <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : 'No price yet'}</b>
                 </button>
               ))}
-              {!foundBookings.length ? <p className="note">No booking matches.</p> : null}
+              {!foundBookings.length ? <p className="note">{bookings.length ? 'No booking matches.' : 'No bookings yet.'}</p> : null}
             </div>
           </details>
           <details className="pos-more">
