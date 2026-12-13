@@ -1415,3 +1415,15 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
   .sec.ink .steps li::before{grid-row:1/span 2;width:44px;height:44px;margin:0;font-size:20px;box-shadow:none}
   .steps-actions>*{flex:1 1 100%;justify-content:center;text-align:center}
 }
+
+/* What we book: icon beside the title, and the link along the bottom of each card */
+.services .grid>.box{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:14px 12px;padding:20px;overflow:hidden}
+.services .grid>.box::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--y);opacity:0;transition:opacity .18s}
+.services .grid>.box:hover::after,.services .grid>.box:focus-within::after{opacity:1}
+.services .grid>.box .glyph{width:44px;height:44px;margin:0;border-radius:12px;background:#161616;color:var(--y)}
+.services .grid>.box:hover .glyph{background:var(--y);color:#161616}
+.services .grid>.box h3{align-self:center;margin:0;font-size:18px}
+.services .grid>.box p{grid-column:1/-1;margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.services .grid>.box .more{grid-column:1/-1;align-self:stretch;display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.services .grid>.box:hover .more{text-decoration:none}
+.services .grid>.box:has(.more:focus-visible){outline:3px solid var(--y);outline-offset:2px}
