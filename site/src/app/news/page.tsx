@@ -27,8 +27,8 @@ export default async function NewsPage() {
             <>
               <NewsCards items={items} />
               <p className="note">
-                Headlines are gathered by the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> and
-                belong to their publishers. Check visa and entry rules with us before you travel.
+                Headlines come from each publisher’s own news feed and
+                belong to them. Check visa and entry rules with us before you travel.
               </p>
             </>
           ) : (

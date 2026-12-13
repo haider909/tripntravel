@@ -1,51 +1,54 @@
-// World travel headlines from the GDELT Project's free news search (no key needed).
+// Travel headlines from publishers' own RSS feeds (no key needed).
 // Only the headline, the publisher and a link are shown; the story stays on the publisher's site.
 import type { NewsItem } from './news';
 
-const PUBLISHERS = ['dawn.com', 'tribune.com.pk', 'thenews.com.pk', 'gulfnews.com', 'arabnews.com', 'aljazeera.com', 'thenationalnews.com', 'bbc.com'];
-const TOPICS = '(visa OR airline OR flights OR airport OR tourism OR umrah OR passport)';
-const QUERY = `${TOPICS} (${PUBLISHERS.map((d) => `domain:${d}`).join(' OR ')}) sourcelang:english`;
+/** `general` feeds carry all kinds of news, so only their travel headlines are kept. */
+const FEEDS = [
+  { source: 'Travel Daily News', url: 'https://www.traveldailynews.com/feed/', general: false },
+  { source: 'Simple Flying', url: 'https://simpleflying.com/feed/', general: false },
+  { source: 'Gulf News', url: 'https://gulfnews.com/feed', general: true },
+  { source: 'Dawn', url: 'https://www.dawn.com/feeds/world', general: true },
+];
+const TRAVEL = /\b(visas?|airlines?|flights?|airports?|touris[mt]s?|travell?ers?|umrah|hajj|passports?)\b/i;
 
-interface Article {
-  url?: string;
-  title?: string;
-  domain?: string;
-  seendate?: string;
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+const decode = (text: string) =>
+  text
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#(x?)([0-9a-f]+);/gi, (all, hex, n) => {
+      const code = Number.parseInt(n, hex ? 16 : 10);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : all;
+    })
+    .replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => ENTITIES[name])
+    .trim();
+
+const tag = (xml: string, name: string) => decode(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(xml)?.[1] ?? '');
+
+async function readFeed({ source, url, general }: (typeof FEEDS)[number]): Promise<Array<NewsItem & { time: number }>> {
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return [];
+    return (await res.text())
+      .split(/<item[\s>]/)
+      .slice(1)
+      .flatMap((item) => {
+        const title = tag(item, 'title');
+        const link = tag(item, 'link');
+        const time = Date.parse(tag(item, 'pubDate'));
+        if (!title || !link.startsWith('https://') || Number.isNaN(time) || (general && !TRAVEL.test(title))) return [];
+        return [{ title, url: link, source, time, date: new Date(time).toISOString().slice(0, 10) }];
+      })
+      .slice(0, 3); // so one busy website does not fill the whole list
+  } catch {
+    return [];
+  }
 }
 
-// If the service is busy, the last list it gave is shown instead.
-let lastGood: NewsItem[] = [];
-
 export async function fetchTravelNews(): Promise<NewsItem[]> {
-  const params = new URLSearchParams({
-    query: QUERY,
-    mode: 'artlist',
-    format: 'json',
-    maxrecords: '30',
-    sort: 'datedesc',
-    timespan: '1week',
-  });
-  try {
-    const res = await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?${params}`, {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(6000),
-    });
-    const data = (await res.json()) as { articles?: Article[] };
-    const seen = new Set<string>();
-    const items: NewsItem[] = [];
-    for (const a of data.articles ?? []) {
-      // GDELT puts spaces before punctuation in headlines.
-      const title = (a.title ?? '').replace(/\s+([,.:;!?%])/g, '$1').trim();
-      const key = title.toLowerCase();
-      if (!title || seen.has(key) || !a.url?.startsWith('https://') || !a.seendate) continue;
-      seen.add(key);
-      const d = a.seendate;
-      items.push({ title, url: a.url, source: a.domain ?? '', date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` });
-      if (items.length === 9) break;
-    }
-    if (items.length) lastGood = items;
-  } catch {
-    // Keep whatever we had.
-  }
-  return lastGood;
+  const all = (await Promise.all(FEEDS.map(readFeed))).flat();
+  return all
+    .sort((a, b) => b.time - a.time)
+    .slice(0, 9)
+    .map(({ title, url, source, date }) => ({ title, url, source, date }));
 }

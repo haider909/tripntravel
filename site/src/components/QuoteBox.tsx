@@ -10,6 +10,7 @@ import { ListSelect } from './ListSelect';
 import { DateField } from './Calendar';
 import { FlightStatus } from './FlightStatus';
 import { HotelSearch } from './HotelSearch';
+import { MultiCity } from './MultiCity';
 
 const TABS = [
   ['flights', 'Flights'],
@@ -24,6 +25,7 @@ export function QuoteBox() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('flights');
 
   const [trip, setTrip] = useState<'oneway' | 'return'>('oneway');
+  const [multi, setMulti] = useState(false);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [depart, setDepart] = useState('');
@@ -68,9 +70,19 @@ export function QuoteBox() {
         </div>
         {tab === 'hotels' ? <HotelSearch today={today} /> : null}
         {tab === 'status' ? <FlightStatus /> : null}
+        {tab === 'flights' && multi ? (
+          <MultiCity
+            today={today}
+            onTrip={(next) => {
+              setMulti(false);
+              setTrip(next);
+              if (next === 'oneway') setBack('');
+            }}
+          />
+        ) : null}
         {/* Hidden, not removed, so what was typed is still there on coming back. */}
         <form
-          hidden={tab !== 'flights'}
+          hidden={tab !== 'flights' || multi}
           className="panel"
           id="panel-flights"
           data-service="Flight"
@@ -86,6 +98,10 @@ export function QuoteBox() {
                 data-label="Trip"
                 value={trip}
                 onChange={(e) => {
+                  if (e.target.value === 'multi') {
+                    setMulti(true);
+                    return;
+                  }
                   const next = e.target.value as 'oneway' | 'return';
                   setTrip(next);
                   if (next === 'oneway') setBack('');
@@ -96,6 +112,9 @@ export function QuoteBox() {
                 </option>
                 <option value="return" data-en="Round trip">
                   Round trip
+                </option>
+                <option value="multi" data-en="Multi-city">
+                  Multi-city
                 </option>
               </select>
             </label>
