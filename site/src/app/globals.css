@@ -1361,7 +1361,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 
 /* Home banner: words on plain dark, the photo on the right side only so it never sits behind them */
 .hero.banner,.hero.banner:has(.quote){background:#141414}
-.hero.banner::before{content:"";position:absolute;inset:0 0 0 42%;background:linear-gradient(90deg,#141414,rgba(20,20,20,.35) 30%,rgba(20,20,20,0) 55%),url(/img/banner-jet.webp) center 30%/cover no-repeat}
+.hero.banner::before{content:"";position:absolute;inset:0 0 185px 44%;background:linear-gradient(0deg,#141414,rgba(20,20,20,0) 30%),linear-gradient(90deg,#141414,rgba(20,20,20,0) 35%),url(/img/banner-takeoff.webp) center 72%/cover no-repeat}
 .banner>.wrap{position:relative;z-index:1}
 .banner-in>div{max-width:640px}
 @media (max-width:860px){.hero.banner::before{inset:0;opacity:.18}}
