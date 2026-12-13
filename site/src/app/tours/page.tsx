@@ -55,7 +55,7 @@ export default async function ToursPage() {
           <div className="grid">
             <div className="box">
               <h3>Northern Pakistan</h3>
-              <p>Hunza and other northern destinations.</p>
+              <p>Northern trips, planned on request.</p>
             </div>
             <div className="box">
               <h3>The Gulf</h3>

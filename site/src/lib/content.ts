@@ -163,6 +163,7 @@ export const PAGE_META = {
   umrah: {
     path: '/umrah-packages/',
     crumb: 'Umrah packages',
+    image: 'makkah.webp',
     title: 'Umrah Packages from Karachi | TripnTravel',
     description:
       'Umrah from Karachi with visa, flights, hotels near the Haram, transport and ziyarat. For individuals, families and groups. Ask for a quote.',
@@ -177,6 +178,7 @@ export const PAGE_META = {
   tours: {
     path: '/tours/',
     crumb: 'Tours',
+    image: 'istanbul.webp',
     title: 'Tour Packages from Karachi & Pakistan | TripnTravel',
     description:
       'Tours to Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned from Karachi around your days and budget.',

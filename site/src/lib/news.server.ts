@@ -11,6 +11,10 @@ const FEEDS = [
 ];
 const TRAVEL = /\b(visas?|airlines?|flights?|airports?|touris[mt]s?|travell?ers?|umrah|hajj|passports?)\b/i;
 
+/** Headlines that would put a customer off travelling are left out. */
+const UPSETTING =
+  /\b(crash\w*|abort\w*|emergency|accident|dead|deaths?|dies|died|kill\w*|injur\w*|attack\w*|war|missiles?|drones?|bomb\w*|blasts?|fire|hijack\w*|shoot\w*|shot|terror\w*|strikes?|protests?|arrest\w*|outbreak|disaster|collision|collide\w*|mayday)\b/i;
+
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 const decode = (text: string) =>
@@ -36,10 +40,10 @@ async function readFeed({ source, url, general }: (typeof FEEDS)[number]): Promi
         const title = tag(item, 'title');
         const link = tag(item, 'link');
         const time = Date.parse(tag(item, 'pubDate'));
-        if (!title || !link.startsWith('https://') || Number.isNaN(time) || (general && !TRAVEL.test(title))) return [];
+        if (!title || !link.startsWith('https://') || Number.isNaN(time) || (general && !TRAVEL.test(title)) || UPSETTING.test(title)) return [];
         return [{ title, url: link, source, time, date: new Date(time).toISOString().slice(0, 10) }];
       })
-      .slice(0, 3); // so one busy website does not fill the whole list
+      .slice(0, 4); // so one busy website does not fill the whole list
   } catch {
     return [];
   }

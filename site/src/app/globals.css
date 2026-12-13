@@ -1387,6 +1387,8 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .news-pop a{font-size:14px;font-weight:700;color:inherit}
 .news-pop button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
 @media (max-width:760px){.news-pop{bottom:76px}}
+html[dir=rtl] .news-pop{left:auto;right:16px}
+html[dir=rtl] .news-pop button{right:auto;left:4px}
 
 /* Countries under "Visas" */
 .visa-menu{position:relative;display:flex}.visa-menu>.main-link{flex:1}

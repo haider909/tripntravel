@@ -282,6 +282,9 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
 
       {view === 'new' ? (
         <section className="box pos-new">
+          <p className="note">
+            Received today: <b>{formatPKR(takenToday)}</b>
+          </p>
           <h3>1. What is it for?</h3>
           <div className="pos-chips">
             {SERVICES.map((s) => (
@@ -388,8 +391,22 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             </label>
           ) : null}
 
+          {method === 'Cash' && paid > 0 ? (
+            <div className="pos-change">
+              <label>
+                Cash given by customer
+                <MoneyInput value={cashGiven} onChange={setCashGiven} ariaLabel="Cash given by customer" />
+              </label>
+              {given ? (
+                <p aria-live="polite">
+                  {given >= paid ? 'Give back ' : 'Short by '}
+                  <b>{formatPKR(Math.abs(given - paid))}</b>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <details className="pos-more">
-            <summary>Discount, note or change</summary>
+            <summary>Discount or note</summary>
             <div className="two">
               <label>
                 Discount (PKR)
@@ -400,20 +417,6 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                 <input value={note} onChange={(e) => set({ note: e.target.value })} maxLength={300} />
               </label>
             </div>
-            {method === 'Cash' && paid > 0 ? (
-              <div className="pos-change">
-                <label>
-                  Cash given by customer
-                  <MoneyInput value={cashGiven} onChange={setCashGiven} ariaLabel="Cash given by customer" />
-                </label>
-                {given ? (
-                  <p aria-live="polite">
-                    {given >= paid ? 'Give back ' : 'Short by '}
-                    <b>{formatPKR(Math.abs(given - paid))}</b>
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
           </details>
 
           <p className="pos-total">

@@ -13,7 +13,8 @@ const INFO = {
 };
 
 export const revalidate = 3600;
-export const metadata: Metadata = buildPageMetadata(INFO);
+// Only links to other websites, so search engines are asked not to list it.
+export const metadata: Metadata = { ...buildPageMetadata(INFO), robots: { index: false, follow: true } };
 
 export default async function NewsPage() {
   const items = await fetchTravelNews();

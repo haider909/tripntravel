@@ -173,6 +173,8 @@ export function buildPageMetadata(opts: {
   title: string;
   description: string;
   path?: string;
+  /** A link preview picture of its own, from /img/. Without one the site's picture is used. */
+  image?: string;
 }): Metadata {
   if (!opts.path) {
     return {
@@ -187,6 +189,9 @@ export function buildPageMetadata(opts: {
     };
   }
   const url = SITE.url + opts.path;
+  const picture = opts.image
+    ? { url: `${SITE.url}/img/${opts.image}`, alt: opts.title }
+    : { url: `${SITE.url}/img/og-image.jpg`, width: 1200, height: 630, alt: opts.title };
   return {
     title: opts.title,
     description: opts.description,
@@ -198,20 +203,13 @@ export function buildPageMetadata(opts: {
       title: opts.title,
       description: opts.description,
       url,
-      images: [
-        {
-          url: `${SITE.url}/img/og-image.jpg`,
-          width: 1200,
-          height: 630,
-          alt: opts.title,
-        },
-      ],
+      images: [picture],
     },
     twitter: {
       card: 'summary_large_image',
       title: opts.title,
       description: opts.description,
-      images: [`${SITE.url}/img/og-image.jpg`],
+      images: [picture.url],
     },
   };
 }

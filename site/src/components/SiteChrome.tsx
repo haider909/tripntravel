@@ -203,12 +203,15 @@ function VisaMenu({ children }: { children: React.ReactNode }) {
   return (
     <div className="visa-menu">
       {children}
-      <div className="visa-list" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
+      <div className="visa-list">
         <b>Visas we handle</b>
         <ul>
           {VISA_MENU.map(([country, href]) => (
             <li key={country}>
-              <Link href={href}>{country}</Link>
+              {/* Letting go of the link closes the list after a choice. */}
+              <Link href={href} onClick={(e) => e.currentTarget.blur()}>
+                {country}
+              </Link>
             </li>
           ))}
         </ul>

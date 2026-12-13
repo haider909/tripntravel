@@ -89,7 +89,11 @@ export function MultiCity({ today, onTrip }: { today: string; onTrip: (trip: 'on
               min={legs[i - 1]?.date || today || undefined}
               required
               value={leg.date}
-              onChange={(date) => change(i, { date })}
+              onChange={(date) =>
+                setLegs((prev) =>
+                  prev.map((l, n) => (n === i ? { ...l, date } : n > i && l.date && l.date < date ? { ...l, date: '' } : l)),
+                )
+              }
             />
           </label>
         </div>
