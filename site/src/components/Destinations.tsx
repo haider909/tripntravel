@@ -1,15 +1,9 @@
 import Link from 'next/link';
 import { filterOpenPackages, type PackageRecord } from '@/lib/packages';
-import { formatPKR, requestLink } from '@/lib/site';
+import { formatPKR } from '@/lib/site';
 
-// Northern Pakistan trips are priced on request.
-const DOMESTIC: ReadonlyArray<readonly [string, string]> = [
-  ['Hunza', 'Karimabad, Attabad Lake and the Passu peaks.'],
-  ['Skardu', 'Shangrila, Upper Kachura Lake and the Deosai plains.'],
-  ['Swat Valley', 'Mingora, Malam Jabba and Kalam.'],
-  ['Naran & Kaghan', 'Saif-ul-Malook lake and the road to Babusar Top.'],
-  ['Murree', 'Hill station walks, Patriata and the Galiyat.'],
-];
+// Northern Pakistan places. A card shows only while a tour package for that place is on sale.
+const DOMESTIC = ['Hunza', 'Skardu', 'Swat', 'Naran', 'Murree'];
 
 /** International and domestic destination cards on the home page. */
 export function Destinations({ packages, today }: { packages: PackageRecord[]; today: string }) {
@@ -26,6 +20,13 @@ export function Destinations({ packages, today }: { packages: PackageRecord[]; t
       .sort((a, b) => a.price - b.price);
     if (!found.length) return [];
     return [{ ...card, from: found[0].price, photo: card.photo || found[0].image_url || '' }];
+  });
+
+  const domestic = DOMESTIC.flatMap((place) => {
+    const prices = open
+      .filter((p) => p.type === 'tour' && p.title.toLowerCase().includes(place.toLowerCase()) && p.price > 0)
+      .map((p) => p.price);
+    return prices.length ? [{ place, from: Math.min(...prices) }] : [];
   });
 
   return (
@@ -49,22 +50,24 @@ export function Destinations({ packages, today }: { packages: PackageRecord[]; t
         </section>
       ) : null}
 
-      <section className="sec">
-        <div className="wrap">
-          <h2>Explore northern Pakistan</h2>
-          <div className="grid">
-            {DOMESTIC.map(([place, text]) => (
-              <div key={place} className="box">
-                <h3>{place}</h3>
-                <p>{text}</p>
-                <Link className="more" href={requestLink(`${place} tour. Dates, days and number of travellers`)}>
-                  Ask for a price
-                </Link>
-              </div>
-            ))}
+      {domestic.length ? (
+        <section className="sec">
+          <div className="wrap">
+            <h2>Explore northern Pakistan</h2>
+            <div className="grid">
+              {domestic.map((d) => (
+                <div key={d.place} className="box">
+                  <h3>{d.place}</h3>
+                  <p>From {formatPKR(d.from)}</p>
+                  <Link className="more" href="/tours/">
+                    See the tours
+                  </Link>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </>
   );
 }
