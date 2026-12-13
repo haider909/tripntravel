@@ -466,18 +466,16 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               ) : null}
             </div>
           ) : null}
+          <label>
+            Discount (PKR), if any
+            <MoneyInput value={discount} onChange={(v) => set({ discount: v })} ariaLabel="Discount" />
+          </label>
           <details className="pos-more">
-            <summary>Discount or note</summary>
-            <div className="two">
-              <label>
-                Discount (PKR)
-                <MoneyInput value={discount} onChange={(v) => set({ discount: v })} ariaLabel="Discount" />
-              </label>
-              <label>
-                Note on the receipt
-                <input value={note} onChange={(e) => set({ note: e.target.value })} maxLength={300} />
-              </label>
-            </div>
+            <summary>Add a note</summary>
+            <label>
+              Note on the receipt
+              <input value={note} onChange={(e) => set({ note: e.target.value })} maxLength={300} />
+            </label>
           </details>
 
           <p className="pos-total">
