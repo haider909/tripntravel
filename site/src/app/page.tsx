@@ -6,13 +6,11 @@ import { FaqSection } from '@/components/FaqSection';
 import { Destinations } from '@/components/Destinations';
 import { Glyph } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
-import { NewsCards } from '@/components/NewsCards';
 import { PackageSection } from '@/components/PackageSection';
 import { QuoteBox } from '@/components/QuoteBox';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { TrustStrip } from '@/components/TrustStrip';
-import { HOME_FAQS, PAGE_META, SERVICE_CARDS, WHY_BOOK_CARDS } from '@/lib/content';
-import { fetchTravelNews } from '@/lib/news.server';
+import { HOME_FAQS, PAGE_META, SERVICE_CARDS } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { todayIso } from '@/lib/site';
@@ -23,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata(PAGE_META.home);
 
 export default async function HomePage() {
   const today = todayIso();
-  const [packages, news] = await Promise.all([fetchActivePackages(), fetchTravelNews()]);
+  const packages = await fetchActivePackages();
 
   return (
     <>
@@ -62,32 +60,6 @@ export default async function HomePage() {
 
       <AirlineStrip />
 
-      <section className="sec feature why">
-        <div className="wrap">
-          <h2>Why book with us</h2>
-          <div className="grid">
-            {WHY_BOOK_CARDS.map((card) => (
-              <div key={card.title} className="box">
-                <Glyph name={card.glyph} />
-                <h3>
-                  {'hasUrdu' in card && card.hasUrdu ? (
-                    <>
-                      English or{' '}
-                      <span className="ur" lang="ur" dir="rtl">
-                        اردو
-                      </span>
-                    </>
-                  ) : (
-                    card.title
-                  )}
-                </h3>
-                <p>{card.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <ReviewsSection />
 
       <section className="sec feature services">
@@ -113,19 +85,6 @@ export default async function HomePage() {
 
       <FaqSection items={HOME_FAQS} id="faq" />
 
-      {news.length ? (
-        <section className="sec">
-          <div className="wrap">
-            <h2>Travel news</h2>
-            <NewsCards items={news.slice(0, 3)} />
-            <p>
-              <Link className="btn ghost" href="/news/">
-                More travel news
-              </Link>
-            </p>
-          </div>
-        </section>
-      ) : null}
     </>
   );
 }
