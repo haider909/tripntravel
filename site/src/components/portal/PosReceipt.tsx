@@ -73,23 +73,25 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
     setPaying(false);
   };
 
+  const state = sale.voided ? 'Cancelled' : balance > 0 ? `Owes ${formatPKR(balance)}` : '✓ Paid';
+  const customer = [sale.customer_name, sale.customer_phone].filter(Boolean).join(' · ');
+
   return (
-    <section className="box">
-      <div className="pos-receipt">
-        <img src="/img/logo.webp" alt="TripnTravel.pk" width={160} height={51} />
-        <p>
-          <b>Receipt {sale.receipt_no}</b>
-          <br />
-          {when(sale.created_at)}
-          <br />
-          {[sale.customer_name, sale.customer_phone].filter(Boolean).join(' · ')}
-        </p>
-        {sale.voided ? (
-          <p>
-            <b>CANCELLED SALE</b>
-            {sale.void_reason ? `: ${sale.void_reason}` : ''}
-          </p>
-        ) : null}
+    <section className="box pos-view">
+      <div className="pos-receipt receipt pos-slip">
+        <div className="receipt-top">
+          <img src="/img/logo.webp" alt={SITE.name} width={140} height={45} />
+          <span className={`receipt-paid${sale.voided ? ' void' : balance > 0 ? ' owes' : ''}`}>{state}</span>
+        </div>
+        <div className="receipt-total">
+          <small>Total</small>
+          <b>{formatPKR(sale.total)}</b>
+          <span>
+            Receipt {sale.receipt_no} · {when(sale.created_at)}
+          </span>
+        </div>
+        {customer ? <p className="receipt-title">{customer}</p> : null}
+        {sale.voided && sale.void_reason ? <p>Cancelled: {sale.void_reason}</p> : null}
         <table>
           <tbody>
             {sale.items.map((i, n) => (
@@ -125,74 +127,74 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
           </tbody>
         </table>
         {sale.note ? <p>Note: {sale.note}</p> : null}
-        <p>
-          Thank you. {SITE.name} · {SITE.phone}
+        <p className="receipt-foot">
+          <span>Thank you.</span>
+          <span>
+            {SITE.name} · {SITE.phone}
+          </span>
         </p>
       </div>
 
-      {!sale.voided && balance > 0 ? (
-        <div className="pos-custom no-print">
-          <label>
-            Receive balance
-            <MoneyInput value={amount} onChange={setAmount} ariaLabel="Payment towards balance" />
-          </label>
-          <label>
-            Paid by
-            <select value={method} onChange={(e) => setMethod(e.target.value)}>
-              {METHODS.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="btn ghost" onClick={() => setAmount(withCommas(balance))}>
-            All {formatPKR(balance)}
-          </button>
-          <button type="button" className="btn" onClick={pay} disabled={paying}>
-            {paying ? 'Saving…' : 'Add payment'}
-          </button>
-        </div>
-      ) : null}
-
-      {cancelling && !sale.voided ? (
-        <form
-          className="pos-custom no-print"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onCancelSale(reason.trim());
-          }}
-        >
-          <label>
-            Why is this sale cancelled?
-            <input value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={200} autoFocus />
-          </label>
-          <button type="button" className="btn ghost" onClick={() => setCancelling(false)}>
-            Keep sale
-          </button>
-          <button type="submit" className="btn">
-            Cancel sale
-          </button>
-        </form>
-      ) : null}
-
-      <div className="actions no-print">
-        <button type="button" className="btn ghost" onClick={onClose}>
-          Close
-        </button>
-        {!sale.voided ? (
-          <>
-            {!cancelling ? (
-              <button type="button" className="btn ghost" onClick={() => setCancelling(true)}>
-                Cancel sale
-              </button>
-            ) : null}
-            <a className="btn ghost" href={whatsAppLink(sale)} target="_blank" rel="noopener noreferrer">
-              Send on WhatsApp
-            </a>
-          </>
-        ) : null}
+      <div className="pos-side no-print">
         <button type="button" className="btn" onClick={() => window.print()}>
           Print receipt
         </button>
+        {!sale.voided ? (
+          <a className="btn ghost" href={whatsAppLink(sale)} target="_blank" rel="noopener noreferrer">
+            Send on WhatsApp
+          </a>
+        ) : null}
+        <button type="button" className="btn ghost" onClick={onClose}>
+          Done
+        </button>
+
+        {!sale.voided && balance > 0 ? (
+          <div className="pos-custom">
+            <label>
+              Receive balance
+              <MoneyInput value={amount} onChange={setAmount} ariaLabel="Payment towards balance" />
+            </label>
+            <label>
+              Paid by
+              <select value={method} onChange={(e) => setMethod(e.target.value)}>
+                {METHODS.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="btn ghost" onClick={() => setAmount(withCommas(balance))}>
+              All {formatPKR(balance)}
+            </button>
+            <button type="button" className="btn" onClick={pay} disabled={paying}>
+              {paying ? 'Saving…' : 'Add payment'}
+            </button>
+          </div>
+        ) : null}
+
+        {sale.voided ? null : cancelling ? (
+          <form
+            className="pos-custom"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onCancelSale(reason.trim());
+            }}
+          >
+            <label>
+              Why is this sale cancelled?
+              <input value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={200} autoFocus />
+            </label>
+            <button type="button" className="btn ghost" onClick={() => setCancelling(false)}>
+              Keep sale
+            </button>
+            <button type="submit" className="btn">
+              Cancel sale
+            </button>
+          </form>
+        ) : (
+          <button type="button" className="textlink pos-void" onClick={() => setCancelling(true)}>
+            Cancel this sale
+          </button>
+        )}
       </div>
     </section>
   );

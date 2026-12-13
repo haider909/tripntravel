@@ -293,10 +293,10 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   return (
     <div className="pos">
       <div className="pos-chips pos-views">
-        <button type="button" aria-pressed={view === 'new'} onClick={() => setView('new')}>
+        <button type="button" aria-pressed={view === 'new'} onClick={() => { setReceipt(null); setView('new'); }}>
           New receipt
         </button>
-        <button type="button" aria-pressed={view === 'sales'} onClick={() => setView('sales')}>
+        <button type="button" aria-pressed={view === 'sales'} onClick={() => { setReceipt(null); setView('sales'); }}>
           Past receipts
         </button>
       </div>
@@ -313,7 +313,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         ) : null}
       </div>
 
-      {view === 'new' ? (
+      {/* An open receipt takes the screen; the form or list comes back with Done. */}
+      {receipt ? null : view === 'new' ? (
         <section className="box pos-new">
           <p className="note">
             Received today: <b>{formatPKR(takenToday)}</b>

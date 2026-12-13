@@ -982,7 +982,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pos-chips button:disabled{opacity:.4;cursor:default}
 .pos-change{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}.pos-change label{flex:1 1 180px}.pos-change p{margin:0 0 14px;font-size:16px}.pos-change p b{font-size:20px}
 .payment-note{margin:20px 0 0;padding:14px 16px;border:2px solid var(--y);border-radius:10px;font-weight:600}
-.pos-receipt-spot{scroll-margin-top:80px}.pos-receipt-spot:empty{display:none}
+.pos-receipt-spot{scroll-margin-top:150px}.pos-receipt-spot:empty{display:none}
 .pos-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:18px}
 .pos-total b{font-size:26px}.pos-total span{color:var(--bad);font-weight:700;font-size:15px}
 .pos-sales li{margin-bottom:6px}.pos-sales span:last-child{text-align:end;white-space:nowrap}
@@ -992,6 +992,19 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pos-receipt td{padding:6px 0;border-bottom:1px solid #ddd;vertical-align:top}
 .pos-receipt td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
 .pos-receipt tr.sum td{font-weight:700}
+/* An open counter receipt, with its buttons beside it */
+.pos-view{display:grid;grid-template-columns:minmax(0,420px) minmax(0,300px);gap:24px;justify-content:center;align-items:start}
+.pos-view .pos-slip{width:100%;margin:0}
+.pos-side{display:flex;flex-direction:column;gap:10px}
+.pos-side .btn{justify-content:center;text-align:center}
+.pos-side .pos-custom{margin-top:8px}
+.pos-void{min-height:44px;align-self:center;margin-top:12px}
+.pos-slip table td:last-child{white-space:nowrap}
+.pos-slip tr.sum td{color:#161616}
+.receipt-paid.owes{background:#FDF0CC;color:#7A5300}
+.receipt-paid.void{background:#FBE3E1;color:#A32117}
+@media (max-width:760px){.pos-view{grid-template-columns:minmax(0,420px)}}
+
 /* Printing a receipt prints only the receipt */
 @media print{
   body:has(.pos-receipt) *{visibility:hidden}
