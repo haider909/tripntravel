@@ -374,8 +374,12 @@ export function PackageSection({
 
         {mounted && hasAnyDaysLeft && (
           <p className="days-key">
-            <span className="soon">Leaving within 14 days: book soon</span>
-            <span className="later">More than 14 days left</span>
+            <span className="soon">
+              <b>Book soon</b> leaves within 14 days
+            </span>
+            <span className="later">
+              <b>More time</b> leaves after 14 days
+            </span>
           </p>
         )}
 
