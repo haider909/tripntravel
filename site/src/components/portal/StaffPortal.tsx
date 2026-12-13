@@ -823,6 +823,12 @@ export function StaffPortal() {
   useEffect(() => {
     if (!verifiedStaff || !session) return;
     sessionStorage.setItem(TAB_KEY, tab);
+    // On phones the tabs scroll sideways, so the open one is brought into view.
+    const bar = document.querySelector<HTMLElement>('.portal-bar');
+    const open = bar?.querySelector<HTMLElement>('.portal-tab[aria-current]');
+    if (bar && open) {
+      bar.scrollLeft += open.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - open.offsetWidth) / 2;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading a tab fetches data and flags loading state
     void run(() => loadTab(tab, openedRef));
   }, [verifiedStaff, session, tab, openedRef, loadTab, run]);
