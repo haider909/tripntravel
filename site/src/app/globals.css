@@ -1372,13 +1372,6 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 /* Airline logos are links */
 .airlines li a{display:block;border-radius:8px}
 
-/* Destination cards */
-.dest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.dest{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}
-.dest:hover{border-color:var(--y)}
-.dest img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top}
-.dest span{display:block;padding:12px 14px}.dest b{display:block;font-size:17px}.dest small{color:var(--muted);font-size:14px}
-
 /* Travel news */
 .news-card{display:flex;flex-direction:column;gap:6px}.news-card h3{margin:0;font-size:17px;line-height:1.35}.news-card .more{margin-top:auto}
 .news-tag{align-self:flex-start;padding:3px 10px;border-radius:999px;background:#FFF3B0;color:#161616;font-size:12px;font-weight:700}
@@ -1408,4 +1401,3 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pos-more{margin:12px 0}.pos-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .quote .leg-row{margin-top:10px}
 .quote .panel>.actions{margin-top:14px}
-.dest img.poster{object-fit:contain;object-position:center;background:#0f0f0f}
