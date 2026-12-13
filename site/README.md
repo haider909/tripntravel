@@ -119,7 +119,8 @@ the customer cannot pay a listed price directly.
 
 Customers can always pay by bank transfer, Raast, JazzCash or Easypaisa: staff enter the account details under
 **Bookings > Payment details**, the customer uploads a receipt, and staff confirm after checking the money in the bank app.
-Card payment (Visa, Mastercard) goes through Safepay and switches on by itself when the Safepay keys are set. The footer
+Card payment (Visa, Mastercard) goes through Safepay and switches on by itself when the Safepay keys are set. If the
+PayPro keys are set (see `.env.example`), PayPro is used instead; run `database/paypro.sql` first. The footer
 shows the card wording and logos only then.
 
 ## Umrah page extras
