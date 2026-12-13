@@ -45,8 +45,8 @@ export default async function HomePage() {
               .
             </p>
           </div>
-          <QuoteBox />
         </div>
+        <QuoteBox />
       </section>
 
       <TrustStrip />
