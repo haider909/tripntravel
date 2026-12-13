@@ -55,7 +55,10 @@ export const BOOKING_STEPS = [
   },
   {
     title: 'Pay and send the receipt',
-    text: 'Pay by bank transfer, JazzCash or Easypaisa using the details we give you, then upload the receipt in My account.',
+    text: 'Pay by bank transfer, Raast, JazzCash or Easypaisa using the details we give you, then upload the receipt in My account.',
+    // Said instead once card payment is switched on.
+    cardText:
+      'Pay by bank transfer, Raast, JazzCash or Easypaisa and upload the receipt in My account. Packages bought online can also be paid by card.',
   },
   {
     title: 'Get your documents',
