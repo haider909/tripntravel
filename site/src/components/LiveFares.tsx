@@ -62,6 +62,13 @@ export function LiveFares({
   const [showAll, setShowAll] = useState(false);
   const [time, setTime] = useState<(typeof TIMES)[number][0]>('any');
   const [directOnly, setDirectOnly] = useState(false);
+  // The first search of a route can take a while, so say so instead of looking stuck.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (state.status !== 'loading') return;
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [state.status]);
 
   useEffect(() => {
     if (!from || !to || tooFar) return;
@@ -137,7 +144,11 @@ export function LiveFares({
         </p>
       ) : state.status === 'loading' ? (
         <div role="status">
-          <p className="note">Finding flights and today’s prices…</p>
+          <p className="note">
+            {slow
+              ? 'Still searching. You can wait, or continue now and we will send you the fare.'
+              : 'Finding flights and today’s prices…'}
+          </p>
           <div className="fare-wait" aria-hidden="true">
             <span />
             <span />

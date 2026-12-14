@@ -55,6 +55,21 @@ interface OrderDraft {
   travellers: number;
 }
 
+/** What the customer typed is kept for this tab, so a refresh or a trip to another page does not lose it. */
+const DRAFT_KEY = 'tt-request-draft';
+
+function savedDraft(about: string): Partial<OrderDraft> {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null') as { about: string; draft: OrderDraft } | null;
+    if (!kept) return {};
+    const { lead, phone, email, notes, travellers, date, room } = kept.draft;
+    // Name and number suit any request. The rest only fits the one it was typed for.
+    return kept.about === about ? { lead, phone, email, notes, travellers, date, room } : { lead, phone, email };
+  } catch {
+    return {};
+  }
+}
+
 function ProgressBar({ step }: { step: 1 | 2 | 4 }) {
   return (
     <ol className="progress">
@@ -154,13 +169,18 @@ export function RequestBookingClient() {
       if (!active) return;
       const openDates = (loadedItem?.departures || []).filter((d) => d >= todayIso()).sort();
       setItem(loadedItem);
+      const kept = savedDraft(packageId || about);
+      const keptDate = kept.date && openDates.includes(kept.date) ? kept.date : '';
       setDraft((prev) => ({
         ...prev,
-        date: openDates.includes(askedDate) ? askedDate : openDates[0] || '',
-        room: loadedItem?.type === 'umrah' ? 'Sharing' : '',
-        lead: me.full_name || '',
-        phone: me.phone || '',
-        email: session?.email || '',
+        date: openDates.includes(askedDate) ? askedDate : keptDate || openDates[0] || '',
+        room: loadedItem?.type === 'umrah' ? kept.room || 'Sharing' : '',
+        lead: kept.lead || me.full_name || '',
+        phone: kept.phone || me.phone || '',
+        email: session?.email || kept.email || '',
+        // What the link asks for wins over what was typed earlier.
+        notes: prev.notes || kept.notes || '',
+        travellers: kept.travellers || prev.travellers,
       }));
       setLoading(false);
     })();
@@ -168,7 +188,17 @@ export function RequestBookingClient() {
     return () => {
       active = false;
     };
-  }, [packageId, askedDate]);
+  }, [packageId, askedDate, about]);
+
+  useEffect(() => {
+    if (loading) return;
+    try {
+      if (step === 'done') sessionStorage.removeItem(DRAFT_KEY);
+      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ about: packageId || about, draft }));
+    } catch {
+      // private browsing: nothing is kept
+    }
+  }, [loading, step, draft, packageId, about]);
 
   const futureDates = useMemo(
     () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
@@ -257,6 +287,9 @@ export function RequestBookingClient() {
       if (buying && payMethod === CARD) {
         try {
           const rows = await asCustomer<Array<{ id: string }>>(`/rest/v1/bookings?select=id&ref=eq.${ref}`);
+          try {
+            sessionStorage.removeItem(DRAFT_KEY); // the order is saved
+          } catch {}
           await payByCard(rows[0].id);
           return; // the browser is leaving for the payment page
         } catch {

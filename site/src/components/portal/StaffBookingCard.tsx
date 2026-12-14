@@ -26,6 +26,52 @@ const STATUSES = [
 const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
 
+interface Activity {
+  created_at: string;
+  actor: string | null;
+  action: string;
+}
+
+/** Who did what on this booking. Read only when opened, and again each time it is opened. */
+function BookingHistory({ bookingRef, tools }: { bookingRef: string; tools: PortalTools }) {
+  const [rows, setRows] = useState<Activity[] | 'failed' | null>(null);
+  return (
+    <details
+      className="history"
+      onToggle={(e) => {
+        if (!e.currentTarget.open) return;
+        tools
+          .db<Activity[]>(
+            `staff_activity?select=created_at,actor,action&ref=eq.${encodeURIComponent(bookingRef)}&order=created_at.desc&limit=30`,
+          )
+          .then(setRows)
+          .catch(() => setRows('failed'));
+      }}
+    >
+      <summary>History</summary>
+      {rows === null ? (
+        <p className="note">Loading…</p>
+      ) : rows === 'failed' ? (
+        <p className="note">The history could not be loaded. Close this and open it again.</p>
+      ) : rows.length === 0 ? (
+        <p className="note">No staff changes yet.</p>
+      ) : (
+        <ul>
+          {rows.map((r) => (
+            <li key={`${r.created_at} ${r.action}`}>
+              {r.action.replace(/_/g, ' ')}
+              <small>
+                {new Date(r.created_at).toLocaleString()}
+                {r.actor ? ` · ${r.actor}` : ''}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 /** A Pakistani mobile as WhatsApp wants it: "0300 1234567" or "300 1234567" → "923001234567". */
 const waNumber = (phone: string) =>
   phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92').replace(/^(3\d{9})$/, '92$1');
@@ -221,6 +267,7 @@ export function StaffBookingCard({
         {booking.details?.lines ? booking.details.lines.join('\n') : booking.travel_date || ''}
       </p>
       <p className="note">Received {new Date(booking.created_at).toLocaleString()}</p>
+      <BookingHistory bookingRef={booking.ref} tools={tools} />
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
 

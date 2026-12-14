@@ -168,7 +168,9 @@ function RequestCard({
         {digits ? (
           <a
             className="btn ghost"
-            href={`https://wa.me/${digits}`}
+            href={`https://wa.me/${digits}?text=${encodeURIComponent(
+              `Salam${row.name ? ` ${row.name}` : ''}. TripnTravel here, about your request${row.ref ? ` ${row.ref}` : ''}. `,
+            )}`}
             target="_blank"
             rel="noopener"
           >
