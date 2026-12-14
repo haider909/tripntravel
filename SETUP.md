@@ -178,7 +178,7 @@ To grant staff access in Supabase:
 - `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts`
 
 ### Customer Interactive Routes
-- `/book/` — 3-step flight request wizard (Trip → Travellers → Review)
+- `/book/` — 4-step flight request wizard (Trip → Flights → Travellers → Review); one way or round trip with live prices, or multi-city (up to four flights) sent to staff for a price
 - `/request/` — Package checkout (`?package=<uuid>`) or custom travel request (`?about=...&hint=...`)
 - `/track/` — Guest request status lookup by reference (`TT-XXXXXX`) + mobile number
 - `/account/` — Customer sign-in, registration, profile & avatar upload, booking options, bank receipt upload, e-ticket download, and account deletion
