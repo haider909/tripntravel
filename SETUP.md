@@ -184,7 +184,7 @@ To grant staff access in Supabase:
 - `/account/` — Customer sign-in, registration, profile & avatar upload, booking options, bank receipt upload, e-ticket download, and account deletion
 
 ### Staff Portal
-- `/admin/` — Staff dashboard with live alert badges, **Requests**, **Bookings** (send up to 3 fare options, payment instructions, upload e-ticket), **Packages** (create/edit/hide/upload picture), **Tasks** (3-column Kanban board), **Chat** (team/DM messages, file attachments, WebRTC voice/video calls), **Receipts** (walk-in sales: fill from a customer's booking or a package, discount, part payment, print or WhatsApp), and **Profile** (the owner can download all data as Excel)
+- `/admin/` — Staff dashboard with live alert badges, **Today** (counts of what is waiting), **Requests**, **Bookings** (send up to 3 fare options, payment instructions, upload e-ticket), **Packages** (create/edit/hide/upload picture), **Tasks** (3-column Kanban board), **Chat** (team/DM messages, file attachments, WebRTC voice/video calls), **Receipts** (walk-in sales: fill from a customer's booking or a package, discount, part payment, print or WhatsApp), and **Profile** (the owner can download all data as Excel)
 
 ### Local Backend API Routes (`site/src/app/api/local/`)
 - `/api/local/auth/v1/*` — `token`, `signup`, `user`, `recover`, `logout`
