@@ -621,7 +621,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <WhatsAppFloatIcon />
           </a>
 
-          {showLangToggle && normalizedPath !== '/news/' ? <LatestNews /> : null}
+          {/* Not over a package or a booking form, where it gets in the way of deciding and paying. */}
+          {showLangToggle && !/^\/(news|book|request|account|packages\/[^/]+)\//.test(normalizedPath) ? <LatestNews /> : null}
 
           {/* On phones the three things most visitors want stay in reach at the bottom of the screen. */}
           <nav className="mobile-bar" aria-label="Quick contact">

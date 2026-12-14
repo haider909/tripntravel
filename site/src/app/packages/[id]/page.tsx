@@ -54,6 +54,9 @@ export default async function PackagePage({ params }: Props) {
   const meta = [p.location, p.duration].filter(Boolean).join(' · ');
   const url = `${SITE.url}/packages/${p.id}/`;
   const order = orderLink(p, today);
+  // Staff type "… not included" among the notes; those get their own list.
+  const excluded = (p.highlights || []).filter((line) => /\bnot included\b/i.test(line));
+  const notes = (p.highlights || []).filter((line) => !excluded.includes(line));
   const buyable = order.label === 'Book & pay';
 
   const jsonLd = JSON.stringify({
@@ -164,11 +167,21 @@ export default async function PackagePage({ params }: Props) {
                   </ul>
                 </>
               ) : null}
-              {p.highlights?.length ? (
+              {excluded.length ? (
+                <>
+                  <h2>Not included</h2>
+                  <ul className="excluded">
+                    {excluded.map((line, i) => (
+                      <li key={i}>{line.replace(/\s*(\b(is|are)\s+)?\bnot included\.?\s*$/i, '') || line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {notes.length ? (
                 <>
                   <h2>Good to know</h2>
                   <ul>
-                    {p.highlights.map((line, i) => (
+                    {notes.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}
                   </ul>

@@ -1461,7 +1461,10 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pay-check-proof{flex:0 1 240px;display:grid;gap:8px;justify-items:center;align-content:start}
 .pay-check-proof img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}
 
-/* What a package includes, with ticks */
-.included{list-style:none;padding:0;display:grid;gap:8px}
-.included li{position:relative;padding-inline-start:28px}
+/* What a package includes (ticks) and leaves out (crosses) */
+.included,.excluded{list-style:none;padding:0;display:grid;gap:8px}
+.included li,.excluded li{position:relative;padding-inline-start:28px}
+.excluded li::before{content:'×';position:absolute;inset-inline-start:5px;top:0;font-size:20px;line-height:1.2;font-weight:700;color:var(--muted)}
+/* The poster stays in view while the details scroll past it */
+@media (min-width:761px){.package-page .package-poster{position:sticky;top:90px}.package-page .package-poster img{width:auto;max-width:100%;max-height:calc(100vh - 110px);margin:0 auto}}
 .included li::before{content:'';position:absolute;inset-inline-start:7px;top:.3em;width:6px;height:11px;border:solid #1E8E5A;border-width:0 2px 2px 0;transform:rotate(45deg)}
