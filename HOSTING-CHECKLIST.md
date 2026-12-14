@@ -34,7 +34,7 @@ Copy the values from `site/.env` on your computer. Type them into the host's set
 | `SUPABASE_SERVICE_ROLE_KEY` | secret, from `site/.env` |
 | `SAFEPAY_ENV` | `sandbox` for testing, `production` for real money (needs live Safepay keys) |
 
-Optional, for cards through PayPro instead of Safepay (used when all four keys and `SUPABASE_SERVICE_ROLE_KEY` are set):
+Not in use for now (the site takes cards through Safepay). Only for switching to PayPro later (used when all four keys and `SUPABASE_SERVICE_ROLE_KEY` are set):
 
 | Name | Value |
 |---|---|
