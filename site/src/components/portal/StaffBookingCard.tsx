@@ -284,7 +284,7 @@ export function StaffBookingCard({
           tools={tools}
           busy={busyAction !== null}
           askAgainLink={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(
-            `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\nWe have not received the payment of ${pkr(booking.amount)} yet. Please check it and send the receipt again.`,
+            `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\nWe have not received the payment of ${pkr(booking.amount)} yet. Please check it${booking.receipt_path ? ' and send the receipt again' : ''}.`,
           )}`}
           onConfirm={() => runBtn('confirm-payment', () => setPaymentStatus('confirmed'))}
           onAskAgain={() => runBtn('ask-again', () => setPaymentStatus('pending_payment'))}
