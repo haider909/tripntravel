@@ -13,9 +13,23 @@ const MAX_FLIGHTS = 4;
 const blank = { from: '', to: '', date: '' };
 
 /** A trip with several flights. Live fares cannot price it, so it goes to staff as a request. */
-export function MultiCity({ today, onTrip }: { today: string; onTrip: (trip: 'oneway' | 'return') => void }) {
+export function MultiCity({
+  today,
+  onTrip,
+  header,
+  className = 'panel',
+  first,
+}: {
+  today: string;
+  onTrip?: (trip: 'oneway' | 'return') => void;
+  /** The booking page's own trip buttons, shown instead of the Trip list. */
+  header?: React.ReactNode;
+  className?: string;
+  /** What was already typed before choosing multi-city. */
+  first?: typeof blank;
+}) {
   const router = useRouter();
-  const [legs, setLegs] = useState([blank, blank]);
+  const [legs, setLegs] = useState(() => [first || blank, { ...blank, from: first?.to || '' }]);
   const [adults, setAdults] = useState('1');
   const [cabin, setCabin] = useState('Economy');
 
@@ -39,17 +53,19 @@ export function MultiCity({ today, onTrip }: { today: string; onTrip: (trip: 'on
   };
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h2 className="panel-title">Multi-city flights</h2>
+    <form className={className} onSubmit={submit}>
+      {header || <h2 className="panel-title">Multi-city flights</h2>}
       <div className="fields">
-        <label>
-          Trip
-          <select value="multi" onChange={(e) => e.target.value !== 'multi' && onTrip(e.target.value as 'oneway' | 'return')}>
-            <option value="oneway">One way</option>
-            <option value="return">Round trip</option>
-            <option value="multi">Multi-city</option>
-          </select>
-        </label>
+        {header ? null : (
+          <label>
+            Trip
+            <select value="multi" onChange={(e) => e.target.value !== 'multi' && onTrip?.(e.target.value as 'oneway' | 'return')}>
+              <option value="oneway">One way</option>
+              <option value="return">Round trip</option>
+              <option value="multi">Multi-city</option>
+            </select>
+          </label>
+        )}
         <ListSelect
           label="Adults"
           name="adults"
@@ -114,6 +130,7 @@ export function MultiCity({ today, onTrip }: { today: string; onTrip: (trip: 'on
           Request price
         </button>
       </div>
+      {header ? <p className="note">Live prices are not shown for multi-city trips. We send you the price before you pay.</p> : null}
     </form>
   );
 }

@@ -15,6 +15,7 @@ import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE, SITE, todayIso } from '@/l
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
+import { MultiCity } from './MultiCity';
 import { addDays, DateField } from './Calendar';
 
 const BOOK_DRAFT_KEY = 'tt-book-draft';
@@ -56,6 +57,8 @@ export function BookFlightClient() {
 
   // Step 1 form state
   const [tripType, setTripType] = useState<'oneway' | 'return'>('oneway');
+  // Several flights in one trip go to staff as a request: live fares cannot price them.
+  const [multi, setMulti] = useState(false);
   const [from, setFrom] = useState('Karachi (KHI)');
   const [to, setTo] = useState('');
   const [depart, setDepart] = useState('');
@@ -432,6 +435,31 @@ export function BookFlightClient() {
     </div>
   ) : null;
 
+  const tripButtons = (
+    <fieldset className="segmented">
+      <legend>Trip type</legend>
+      <label>
+        <input type="radio" name="trip" value="oneway" checked={!multi && tripType === 'oneway'} onChange={() => {
+          setMulti(false);
+          setTripType('oneway');
+          setBack('');
+        }} />
+        <span>One way</span>
+      </label>
+      <label>
+        <input type="radio" name="trip" value="return" checked={!multi && tripType === 'return'} onChange={() => {
+          setMulti(false);
+          setTripType('return');
+        }} />
+        <span>Round trip</span>
+      </label>
+      <label>
+        <input type="radio" name="trip" value="multi" checked={multi} onChange={() => setMulti(true)} />
+        <span>Multi-city</span>
+      </label>
+    </fieldset>
+  );
+
   return (
     <section className="sec booking">
       <div className="wrap">
@@ -451,7 +479,7 @@ export function BookFlightClient() {
           )}
         </p>
 
-        <ol ref={progressRef} className="progress">
+        <ol ref={progressRef} className="progress" hidden={multi}>
           {['Trip', 'Flights', 'Travellers', 'Review'].map((label, i) => (
             <li
               key={label}
@@ -468,36 +496,11 @@ export function BookFlightClient() {
           id="search"
           className="panel-card"
           noValidate
-          hidden={step !== 1}
+          hidden={step !== 1 || multi}
           onSubmit={handleStep1Submit}
           onInput={() => setError('')}
         >
-          <fieldset className="segmented">
-            <legend>Trip type</legend>
-            <label>
-              <input
-                type="radio"
-                name="trip"
-                value="oneway"
-                checked={tripType === 'oneway'}
-                onChange={() => {
-                  setTripType('oneway');
-                  setBack('');
-                }}
-              />
-              <span>One way</span>
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="trip"
-                value="return"
-                checked={tripType === 'return'}
-                onChange={() => setTripType('return')}
-              />
-              <span>Round trip</span>
-            </label>
-          </fieldset>
+          {tripButtons}
 
           <div className="route">
             <PlacesInput
@@ -688,6 +691,10 @@ export function BookFlightClient() {
             </button>
           </div>
         </form>
+
+        {multi && step === 1 ? (
+          <MultiCity today={today} className="panel-card" header={tripButtons} first={{ from, to, date: depart }} />
+        ) : null}
 
         <div id="stage">
           {step === 2 && validatedTrip ? (

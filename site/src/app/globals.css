@@ -1468,3 +1468,8 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 /* The poster stays in view while the details scroll past it */
 @media (min-width:761px){.package-page .package-poster{position:sticky;top:90px}.package-page .package-poster img{width:auto;max-width:100%;max-height:calc(100vh - 110px);margin:0 auto}}
 .included li::before{content:'';position:absolute;inset-inline-start:7px;top:.3em;width:6px;height:11px;border:solid #1E8E5A;border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+/* Multi-city on the booking page */
+.progress[hidden]{display:none}
+.panel-card .leg-row{margin-top:12px}
+.panel-card>.actions{margin-top:16px}
