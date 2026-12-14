@@ -12,6 +12,7 @@ import { MoneyInput } from './MoneyInput';
 import { BookingReceipt } from '../BookingReceipt';
 import { AirlineLogo } from '../AirlineLogo';
 import { PayLogo } from './PayLogo';
+import { PaymentCheck } from './PaymentCheck';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
 const STATUSES = [
@@ -159,6 +160,13 @@ export function StaffBookingCard({
       }
     });
 
+  const setPaymentStatus = async (next: 'confirmed' | 'pending_payment') => {
+    await updateBooking({ status: next });
+    await tools.log(`booking status: ${next}`, booking.ref);
+    await tools.finishTasks(booking.ref, next);
+    await tools.redraw();
+  };
+
   const flight = chosenFlight(booking.details?.lines || []);
   const payMessage = [
     `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.`,
@@ -270,7 +278,20 @@ export function StaffBookingCard({
         </p>
       ) : null}
 
-      {booking.receipt_path ? (
+      {booking.status === 'payment_review' ? (
+        <PaymentCheck
+          booking={booking}
+          tools={tools}
+          busy={busyAction !== null}
+          askAgainLink={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(
+            `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\nWe have not received the payment of ${pkr(booking.amount)} yet. Please check it and send the receipt again.`,
+          )}`}
+          onConfirm={() => runBtn('confirm-payment', () => setPaymentStatus('confirmed'))}
+          onAskAgain={() => runBtn('ask-again', () => setPaymentStatus('pending_payment'))}
+        />
+      ) : null}
+
+      {booking.receipt_path && booking.status !== 'payment_review' ? (
         <p>
           <button
             type="button"

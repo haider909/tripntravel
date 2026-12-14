@@ -156,8 +156,8 @@ export default async function PackagePage({ params }: Props) {
 
               {p.includes?.length ? (
                 <>
-                  <h2>Included</h2>
-                  <ul>
+                  <h2>What is included</h2>
+                  <ul className="included">
                     {p.includes.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}

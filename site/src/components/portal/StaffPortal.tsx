@@ -33,6 +33,7 @@ import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
 import { PosPanel } from './PosPanel';
+import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
@@ -48,10 +49,10 @@ import type {
   StaffTaskRow,
 } from './types';
 
-type TabName = 'requests' | 'bookings' | 'pos' | 'packages' | 'tasks' | 'chat' | 'profile';
+type TabName = 'today' | 'requests' | 'bookings' | 'pos' | 'packages' | 'tasks' | 'chat' | 'profile';
 // The point of sale needs the cloud database.
 const TAB_NAMES: TabName[] = (
-  ['requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'] as TabName[]
+  ['today', 'requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'] as TabName[]
 ).filter((t) => !(IS_LOCAL_MODE && t === 'pos'));
 const TAB_KEY = 'tt-staff-tab';
 const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'] as const;
@@ -216,7 +217,7 @@ export function StaffPortal() {
   const [session, setSession] = useState<StaffSession | null>(null);
   const [verifiedStaff, setVerifiedStaff] = useState(false);
   const [authView, setAuthView] = useState<'signin' | 'forgot' | 'forgot_sent'>('signin');
-  const [tab, setTab] = useState<TabName>('requests');
+  const [tab, setTab] = useState<TabName>('today');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -812,7 +813,7 @@ export function StaffPortal() {
   // Logo home reset listener
   useEffect(() => {
     const onHome = () => {
-      setTab('requests');
+      setTab('today');
       setOpenedRef(null);
     };
     window.addEventListener('tt-staff-home', onHome);
@@ -1200,6 +1201,26 @@ export function StaffPortal() {
               </div>
 
               <div className="stack">
+                {tab === 'today' && (
+                  <TodayPanel
+                    tools={tools}
+                    email={session.email}
+                    changed={`${waiting.requests}-${waiting.bookings}`}
+                    onOpen={({ tab: target, filter }) => {
+                      // Show the whole list, not an earlier search.
+                      if (target === 'requests') {
+                        setRequestFilter(filter || 'all');
+                        setRequestSearch('');
+                      } else if (target === 'bookings') {
+                        setBookingFilter(filter || 'all');
+                        setBookingSearch('');
+                      }
+                      setOpenedRef(null);
+                      setTab(target);
+                    }}
+                  />
+                )}
+
                 {tab === 'requests' && (
                   <>
                     {renderFilterBar(

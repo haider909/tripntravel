@@ -1442,3 +1442,26 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .services .grid>.box .more{grid-column:1/-1;align-self:stretch;display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .services .grid>.box:hover .more{text-decoration:none}
 .services .grid>.box:has(.more:focus-visible){outline:3px solid var(--y);outline-offset:2px}
+
+/* Staff "Today" screen */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.today-box{display:grid;gap:4px;justify-items:start;min-height:96px;padding:16px 18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;font:inherit;text-align:start;cursor:pointer}
+.today-box b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.today-box span{font-size:14px;color:var(--muted)}
+.today-box.due{border-inline-start:4px solid var(--y)}
+.today-box:hover{border-color:var(--y)}
+.today-box:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+
+/* Payment check: the facts beside the receipt */
+.pay-check{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;padding:16px;border:1px solid var(--line);border-inline-start:4px solid var(--y);border-radius:10px}
+.pay-check-facts{flex:1 1 260px;display:grid;gap:4px;align-content:start}
+.pay-check-facts small{color:var(--muted)}
+.pay-check-facts b{font-size:26px}
+.pay-check-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pay-check-proof{flex:0 1 240px;display:grid;gap:8px;justify-items:center;align-content:start}
+.pay-check-proof img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}
+
+/* What a package includes, with ticks */
+.included{list-style:none;padding:0;display:grid;gap:8px}
+.included li{position:relative;padding-inline-start:28px}
+.included li::before{content:'';position:absolute;inset-inline-start:7px;top:.3em;width:6px;height:11px;border:solid #1E8E5A;border-width:0 2px 2px 0;transform:rotate(45deg)}
