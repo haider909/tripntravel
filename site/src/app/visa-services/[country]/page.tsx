@@ -22,6 +22,7 @@ function pageInfo(v: (typeof VISA_COUNTRIES)[number]) {
   return {
     path: visaPath(v),
     crumb: `${v.country} visa`,
+    parent: { name: 'Visa services', path: '/visa-services/' },
     title: `${v.title}: Documents & Help | TripnTravel`,
     description: `${v.title}: the documents you need and help applying, from TripnTravel in PECHS, Karachi.`,
   };

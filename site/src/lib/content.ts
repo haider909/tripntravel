@@ -159,6 +159,7 @@ export const PAGE_META = {
   tickets: {
     path: '/air-tickets/',
     crumb: 'Air tickets',
+    image: 'banner-wing.webp',
     title: 'Air Tickets from Karachi | Travel Agency | TripnTravel',
     description:
       'Domestic and international air tickets from Karachi, plus group fares, date changes, reissues and refunds. Ask TripnTravel for a fare on WhatsApp.',
@@ -174,6 +175,7 @@ export const PAGE_META = {
   visas: {
     path: '/visa-services/',
     crumb: 'Visa services',
+    image: 'travellers.webp',
     title: 'Visa Services in Karachi | Tourist & Business | TripnTravel',
     description:
       'Help with tourist, business and visit visas in Karachi: requirements, document checklist, appointments and submission. The embassy decides.',

@@ -127,6 +127,8 @@ export function buildPageJsonLd(opts: {
   title: string;
   description: string;
   crumb?: string;
+  /** The page above this one, shown between Home and it in Google's path line. */
+  parent?: { name: string; path: string };
   packages?: PackageRecord[];
   today?: string;
 }): string {
@@ -158,9 +160,10 @@ export function buildPageJsonLd(opts: {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
-        { '@type': 'ListItem', position: 2, name: opts.crumb, item: SITE.url + opts.path },
-      ],
+        { name: 'Home', path: '/' },
+        ...(opts.parent ? [opts.parent] : []),
+        { name: opts.crumb, path: opts.path },
+      ].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE.url + c.path })),
     });
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(

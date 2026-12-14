@@ -22,6 +22,7 @@ function pageInfo(r: (typeof FLIGHT_ROUTES)[number]) {
   return {
     path: routePath(r),
     crumb: `Karachi to ${r.city}`,
+    parent: { name: 'Air tickets', path: '/air-tickets/' },
     title: `Karachi to ${r.city} Flights: Prices & Booking | TripnTravel`,
     description: `Karachi to ${r.city} flights: see today’s prices and times, then book with TripnTravel in PECHS, Karachi.`,
   };

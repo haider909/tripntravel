@@ -771,7 +771,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .msg-row.grouped{margin-top:2px}
 .msg-row.mine{justify-content:flex-end}
 .msg-row .msg{align-self:auto;max-width:min(75%,560px)}
-.msg small{text-align:end;font-size:11px;margin-top:3px}
+.msg small{text-align:end;font-size:12px;margin-top:3px}
 .chat-send{padding:12px 14px 6px;border-top:1px solid var(--line);gap:8px;align-items:flex-end}
 .chat-send textarea{border-radius:14px;height:46px;min-height:46px;max-height:140px;padding:11px 14px}
 .chat-send-btn{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--y);color:#161616;cursor:pointer;display:grid;place-items:center;transition:transform .12s,opacity .12s}
@@ -950,7 +950,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .timeline li[aria-current]{color:var(--text);font-weight:700}
 .timeline li[aria-current]>span[aria-hidden]{border-color:var(--y)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:520px){.timeline{font-size:11px}}
+@media (max-width:520px){.timeline{font-size:12px}}
 /* More filters: let the row wrap */
 .package-tools{flex-wrap:wrap}
 
@@ -1251,7 +1251,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .receipt-top img{width:140px;height:auto}
 .receipt-paid{background:#E3F5EA;color:#146C43;font-weight:800;font-size:13px;padding:5px 14px;border-radius:999px}
 .receipt-total{text-align:center;padding:18px 0 16px;border-bottom:2px dashed #DEDBD2}
-.receipt-total small{display:block;text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:700;color:#6B6B6B}
+.receipt-total small{display:block;text-transform:uppercase;letter-spacing:1px;font-size:12px;font-weight:700;color:#6B6B6B}
 .receipt-total b{display:block;font-size:34px;line-height:1.3}
 .receipt-total span{font-size:13px;color:#6B6B6B}
 .receipt-title{font-weight:800;font-size:17px;margin:14px 0 4px}
@@ -1305,7 +1305,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .fare-length i{font-style:normal;white-space:nowrap}
 .fare-price{grid-area:price;text-align:right;white-space:nowrap}
 .fare-pick{grid-area:pick;padding:10px 18px;border-radius:10px;background:var(--y);color:#111;font-weight:700;text-align:center;white-space:nowrap}
-@media (max-width:700px){.fare-sort{gap:6px}.fare-sort button{padding:8px 4px;text-align:center}.fare-sort b{font-size:11.5px}.fare-sort small{font-size:11px}.fare{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "air air" "way way" "price pick"}.fare-price{text-align:left}}
+@media (max-width:700px){.fare-sort{gap:6px}.fare-sort button{padding:8px 4px;text-align:center}.fare-sort b{font-size:12px}.fare-sort small{font-size:12px}.fare{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "air air" "way way" "price pick"}.fare-price{text-align:left}}
 /* An error under one search box must not push that box out of line with the others. */
 @media (min-width:1180px){.quote .fields:has(.field-error)>*{align-self:start}.quote .fields:has(.field-error)>.btn{margin-top:25px}}
 /* Staff portal: payment logos and the flight a customer chose. */
@@ -1365,7 +1365,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .converted{font-size:16px;margin:10px 0 4px}.converted b{font-size:22px}
 .saudi-clock{margin:0 0 8px}.saudi-clock b{font-size:18px;font-variant-numeric:tabular-nums}.prayer-box td.next{background:var(--y);color:#161616;font-weight:700;border-radius:4px}
 .money-in{display:flex;align-items:center;gap:0;position:relative}.money-in>span{position:absolute;left:12px;top:calc(50% + 3px);transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}.money-in input{padding-left:52px}
-@media (max-width:500px){.prayer-box th,.prayer-box td{font-size:13px;text-align:center}.prayer-box tr>:first-child{text-align:left}.prayer-box td{white-space:nowrap}.prayer-box td span{display:block;font-size:11px}}
+@media (max-width:500px){.prayer-box th,.prayer-box td{font-size:13px;text-align:center}.prayer-box tr>:first-child{text-align:left}.prayer-box td{white-space:nowrap}.prayer-box td span{display:block;font-size:12px}}
 /* Phones zoom the page in when a box has text under 16px. */
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}

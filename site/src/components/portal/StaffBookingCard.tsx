@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { checkCardPayment, useCardPayment } from '@/lib/card-pay';
 import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
@@ -27,6 +28,9 @@ const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
 /** A Pakistani mobile as WhatsApp wants it: "0300 1234567" or "300 1234567" → "923001234567". */
 const waNumber = (phone: string) =>
   phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92').replace(/^(3\d{9})$/, '92$1');
+
+// When each booking was last asked about, so typing in the search box does not ask again and again.
+const lastChecked = new Map<string, number>();
 
 export function StaffBookingCard({
   booking,
@@ -64,6 +68,28 @@ export function StaffBookingCard({
   const [noticeKind, setNoticeKind] = useState<string>(FLIGHT_NOTICE_KINDS[0].value);
   const [noticeText, setNoticeText] = useState('');
   const ticketFileRef = useRef<HTMLInputElement>(null);
+
+  // PayPro does not tell the site when someone pays, so ask when the booking is shown.
+  const card = useCardPayment();
+  const askPayPro = card.enabled && card.name === 'PayPro' && booking.status === 'pending_payment' && booking.amount > 0;
+
+  /** True when the payment had gone through; the list is then read again. */
+  const checkPaid = async () => {
+    lastChecked.set(booking.id, Date.now());
+    if (!(await checkCardPayment(booking.id, await tools.token()))) return false;
+    tools.saved(`Card payment received for ${booking.ref}. Check it and confirm.`);
+    await tools.redraw();
+    return true;
+  };
+  const checkRef = useRef(checkPaid);
+  useEffect(() => {
+    checkRef.current = checkPaid;
+  });
+  useEffect(() => {
+    if (!askPayPro || Date.now() - (lastChecked.get(booking.id) || 0) < 5 * 60 * 1000) return;
+    // A failed check stays quiet here; the button shows the reason.
+    void checkRef.current().catch(() => {});
+  }, [askPayPro, booking.id]);
 
   const saveOffer = async (fields: Record<string, unknown>) => {
     const rows = await tools.db<StaffBookingOffer[]>('booking_offers?on_conflict=booking_id', {
@@ -212,6 +238,23 @@ export function StaffBookingCard({
         ) : (
           <p className="note">Add your payment details at the top of this tab to send them on WhatsApp.</p>
         )
+      ) : null}
+
+      {askPayPro ? (
+        <p>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runBtn('card', async () => {
+                if (!(await checkPaid())) tools.saved(`No card payment yet for ${booking.ref}.`);
+              })
+            }
+          >
+            {busyAction === 'card' ? 'Please wait…' : 'Check card payment'}
+          </button>
+        </p>
       ) : null}
 
       {update ? (

@@ -17,7 +17,8 @@ const find = (slug: string) => GUIDES.find((g) => g.slug === slug);
 
 const pageInfo = (g: (typeof GUIDES)[number]) => ({
   path: guidePath(g),
-  crumb: 'Travel guide',
+  crumb: g.title,
+  parent: { name: 'Travel guides', path: '/guides/' },
   title: `${g.title} | TripnTravel`,
   description: g.description,
 });
