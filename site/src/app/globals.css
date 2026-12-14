@@ -1444,7 +1444,7 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .services .grid>.box:has(.more:focus-visible){outline:3px solid var(--y);outline-offset:2px}
 
 /* Staff "Today" screen */
-.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.today-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .today-box{display:grid;gap:4px;justify-items:start;min-height:96px;padding:16px 18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;font:inherit;text-align:start;cursor:pointer}
 .today-box b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .today-box span{font-size:14px;color:var(--muted)}

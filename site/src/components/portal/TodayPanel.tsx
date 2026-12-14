@@ -59,7 +59,7 @@ export function TodayPanel({
 
   if (!counts) return <p className="note" role="status">Loading…</p>;
   return (
-    <div className="today">
+    <div className="today-grid">
       {counts.map((c) => (
         <button key={c.label} type="button" className={c.value ? 'today-box due' : 'today-box'} onClick={() => onOpen(c.target)}>
           <b>{c.value}</b>
