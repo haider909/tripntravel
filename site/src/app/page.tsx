@@ -1,19 +1,19 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { AirlineStrip } from '@/components/AirlineStrip';
-import { BookingSteps } from '@/components/BookingSteps';
-import { FaqSection } from '@/components/FaqSection';
-import { Destinations } from '@/components/Destinations';
-import { Glyph } from '@/components/Icons';
-import { JsonLd } from '@/components/JsonLd';
-import { PackageSection } from '@/components/PackageSection';
-import { QuoteBox } from '@/components/QuoteBox';
-import { ReviewsSection } from '@/components/ReviewsSection';
-import { TrustStrip } from '@/components/TrustStrip';
-import { HOME_FAQS, PAGE_META, SERVICE_CARDS } from '@/lib/content';
-import { fetchActivePackages } from '@/lib/packages.server';
-import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
-import { todayIso } from '@/lib/site';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AirlineStrip } from "@/components/AirlineStrip";
+import { BookingSteps } from "@/components/BookingSteps";
+import { FaqSection } from "@/components/FaqSection";
+import { Destinations } from "@/components/Destinations";
+import { Glyph } from "@/components/Icons";
+import { JsonLd } from "@/components/JsonLd";
+import { PackageSection } from "@/components/PackageSection";
+import { QuoteBox } from "@/components/QuoteBox";
+import { ReviewsSection } from "@/components/ReviewsSection";
+import { TrustStrip } from "@/components/TrustStrip";
+import { HOME_FAQS, PAGE_META, SERVICE_CARDS } from "@/lib/content";
+import { fetchActivePackages } from "@/lib/packages.server";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
+import { todayIso } from "@/lib/site";
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
@@ -30,13 +30,14 @@ export default async function HomePage() {
       <section className="hero banner">
         <div className="wrap banner-in">
           <div>
-            <p className="eyebrow">Travel agency · PECHS, Karachi · since 2024</p>
             <h1>
-              Umrah, air tickets, visas and tours. <span>Booked from Karachi.</span>
+              Umrah, air tickets, visas and tours.{" "}
+              <span>Booked from Karachi.</span>
             </h1>
             <p className="lead">
-              Tell us where you want to go and when. Book here, we confirm the price, and you pay
-              once you say yes. English or{' '}
+              Tell us where you want to go and when. Book here, we confirm the
+              price, and you pay once you say yes. Our office is in PECHS,
+              Karachi, since 2024. English or{" "}
               <span className="ur" lang="ur" dir="rtl">
                 اردو
               </span>
@@ -84,7 +85,6 @@ export default async function HomePage() {
       <BookingSteps />
 
       <FaqSection items={HOME_FAQS} id="faq" />
-
     </>
   );
 }

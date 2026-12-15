@@ -1,7 +1,7 @@
 /* Design tokens: one scale for corners, text, spacing and shadows, used across the site and the staff portal. */
 :root{--r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px;--fs-xs:13px;--fs-sm:14px;--fs-md:15px;--fs-base:16px;--fs-lg:18px;--fs-xl:20px;--fs-2xl:22px;--fs-3xl:24px;--fs-4xl:30px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--shadow-1:0 10px 28px rgba(0,0,0,.18);--shadow-2:0 14px 30px rgba(0,0,0,.35);--danger:#C62828;--tap:44px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--danger:#FF8A80}}:root[data-theme=dark]{--danger:#FF8A80}
-:root{--bg:#F6F4EE;--card:#fff;--text:#161616;--muted:#5E5E5E;--line:#E4E1D8;--y:#F5D000}
+:root{--bg:#F4F4F0;--card:#fff;--text:#161616;--muted:#5E5E5E;--line:#E3E3DD;--y:#F5D000}
 /* Follows the device unless the visitor picks a theme with the header button (data-theme). */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--card:#1E1E1E;--text:#EDEDED;--muted:#B5B5B5;--line:#333}}
 :root[data-theme=dark]{--bg:#121212;--card:#1E1E1E;--text:#EDEDED;--muted:#B5B5B5;--line:#333}
@@ -18,11 +18,11 @@ h3{font-size:var(--fs-xl)}
 mark{background:var(--y);color:#161616;padding:0 4px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--y);color:#161616;padding:8px 12px}
-.head{position:sticky;top:0;z-index:20;background:#fff;color:#161616;border-bottom:1px solid #E4E1D8}
+.head{position:sticky;top:0;z-index:20;background:#fff;color:#161616;border-bottom:1px solid #E3E3DD}
 .head-in{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
 .logo{display:block;line-height:0}.logo img{height:44px;width:auto}
 .nav{display:flex;gap:6px;flex:1;font-weight:600;font-size:var(--fs-md);overflow-x:auto;white-space:nowrap}
-.nav a{text-decoration:none;padding:4px 8px;border-radius:var(--r-xs)}.nav a:hover{background:#F1EEE4}.nav a[aria-current]{background:var(--y)}
+.nav a{text-decoration:none;padding:4px 8px;border-radius:var(--r-xs)}.nav a:hover{background:#EFEFE9}.nav a[aria-current]{background:var(--y)}
 .cta{display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:0;border-radius:var(--r-xs);background:var(--y);color:#161616;font:700 var(--fs-md) var(--font-body),sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{background:#FFE033}.btn.ghost{background:transparent;border:1px solid #8A8578}
@@ -52,7 +52,7 @@ input,select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;
 .box p{margin:0 0 12px;flex:1;font-size:var(--fs-md)}
 .more{font-weight:700;font-size:var(--fs-sm)}
 .ticks{padding:0;list-style:none;display:grid;gap:10px;align-content:start}
-.ticks li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--y);border-radius:var(--r-sm);padding:12px 16px;font-weight:600}
+.ticks li{background:color-mix(in srgb,var(--y) 9%,var(--card));border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));border-radius:var(--r-sm);padding:12px 16px;font-weight:600}
 .split-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .steps{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;counter-reset:s}
 .steps li{counter-increment:s;border-left:3px solid var(--y);padding-left:16px;color:#C9C9C9}
@@ -117,7 +117,7 @@ input,select{color-scheme:light dark}
 :root[data-theme=light],:root[data-theme=light] input,:root[data-theme=light] select{color-scheme:light}
 :root[data-theme=dark],:root[data-theme=dark] input,:root[data-theme=dark] select{color-scheme:dark}
 /* The header stays white in both themes (the logo needs it), so these colours are fixed. */
-.theme-btn{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;align-self:center;padding:0;border:1px solid #C9C5BA;border-radius:var(--r-sm);background:#fff;color:#161616;cursor:pointer}
+.theme-btn{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;align-self:center;padding:0;border:1px solid #C8C8C0;border-radius:var(--r-sm);background:#fff;color:#161616;cursor:pointer}
 .theme-btn:hover,.theme-btn:focus-visible{background:var(--y);border-color:var(--y)}
 .staff .theme-btn{margin-left:auto}.staff .theme-btn+.view-site{margin-left:0}
 /* Tighter header so the menu fits beside the buttons. If it still cannot, it wraps; no scrollbar. */
@@ -157,7 +157,7 @@ label{position:relative}
 .stepper>span:nth-child(2){display:flex;align-items:center;gap:12px}
 .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:var(--fs-lg);cursor:pointer}.stepper button:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}.actions .btn{min-width:150px}.actions.middle{justify-content:center}
-.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:var(--r-sm);padding:14px 18px;margin-bottom:14px}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm);padding:14px 18px;margin-bottom:14px}
 .summary b{display:block}.summary span{font-size:var(--fs-sm);color:var(--muted)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .leg{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -239,7 +239,7 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 .box .row{margin-top:8px}.box .row select{width:auto;min-width:150px;margin:0}
 .task-add{display:grid;grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}.task-add label{margin:0}.task-add .btn{height:48px}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.column{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--muted);border-radius:var(--r-sm);padding:12px;display:grid;gap:10px}
+.column{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;display:grid;gap:10px}
 .column.doing{border-top-color:var(--y)}.column.done{border-top-color:#2E9E5B}.column h3{font-size:var(--fs-base);margin:0}
 .task{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;display:grid;gap:8px;overflow-wrap:anywhere}
 .task-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--muted)}.task-meta:empty{display:none}.late{color:var(--bad);font-weight:700}
@@ -293,7 +293,7 @@ section[id]{scroll-margin-top:90px}
 .has-menu .menu-btn{display:flex}
 .has-menu .head-in{flex-wrap:wrap;column-gap:10px}
 .has-menu .cta{margin-left:auto;align-items:center}
-.has-menu .nav{display:none;order:3;flex:0 0 100%;flex-direction:column;gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid #E4E1D8;font-size:var(--fs-base);max-height:calc(100vh - 90px);overflow-y:auto}
+.has-menu .nav{display:none;order:3;flex:0 0 100%;flex-direction:column;gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid #E3E3DD;font-size:var(--fs-base);max-height:calc(100vh - 90px);overflow-y:auto}
 .has-menu.open .nav{display:flex}
 .has-menu .nav a{padding:12px 10px}
 .head.has-menu{position:sticky}
@@ -307,8 +307,8 @@ section[id]{scroll-margin-top:90px}
 .more-menu{position:relative}
 .more-menu summary{display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;padding:10px 14px;border-radius:var(--r-pill)}
 .more-menu summary::-webkit-details-marker{display:none}
-.more-menu summary:hover,.more-menu[open] summary{background:#F1EEE4}.more-menu summary.here{background:var(--y)}
-.more-menu>div{position:absolute;top:calc(100% + 8px);left:0;z-index:40;display:flex;flex-direction:column;min-width:200px;padding:8px;background:#fff;border:1px solid #E4E1D8;border-radius:var(--r-md);box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.more-menu summary:hover,.more-menu[open] summary{background:#EFEFE9}.more-menu summary.here{background:var(--y)}
+.more-menu>div{position:absolute;top:calc(100% + 8px);left:0;z-index:40;display:flex;flex-direction:column;min-width:200px;padding:8px;background:#fff;border:1px solid #E3E3DD;border-radius:var(--r-md);box-shadow:0 14px 34px rgba(0,0,0,.2)}
 .nav .more-menu>div a{padding:10px 12px;border-radius:var(--r-sm)}
 .nav .narrow-only{display:none}
 .cta{align-items:center}
@@ -331,24 +331,24 @@ section[id]{scroll-margin-top:90px}
 .sent{margin:12px 0 0;padding:10px 14px;border-radius:var(--r-sm);background:#1F7A45;color:#fff;font-weight:700}
 /* Header buttons: one height and shape. Small round ones first, then sign in, register, book. */
 .head .cta{gap:8px;align-items:center}
-.head .cta .theme-btn,.head .cta .call-btn{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:var(--r-pill);border:1px solid #D9D5C9;background:#fff;color:#161616;order:1}
+.head .cta .theme-btn,.head .cta .call-btn{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:var(--r-pill);border:1px solid #D6D6CF;background:#fff;color:#161616;order:1}
 .head .cta .theme-btn:hover,.head .cta .call-btn:hover{background:var(--y);border-color:var(--y)}
 .head .cta .call-btn span{display:none}.head .cta svg{width:20px;height:20px;flex:none}
 .head .cta .lang-btn span{font-size:var(--fs-md);line-height:1.8}
-.head .cta .account-link{order:2;min-height:40px;padding:0 10px;border-radius:var(--r-pill);font-size:var(--fs-sm);margin-left:6px}.head .cta .account-link:hover{background:#F1EEE4}
+.head .cta .account-link{order:2;min-height:40px;padding:0 10px;border-radius:var(--r-pill);font-size:var(--fs-sm);margin-left:6px}.head .cta .account-link:hover{background:#EFEFE9}
 .head .cta .register-btn,.head .cta .wa-btn{order:3;min-height:44px;padding:0 18px;border-radius:var(--r-pill);font-size:var(--fs-sm)}
 .head .cta .wa-btn{order:4}.head .cta .menu-btn{order:5}
-@media (max-width:640px){.head .cta{gap:6px}.head .cta .account-link{width:40px;padding:0;margin:0;border:1px solid #D9D5C9;justify-content:center}.head .cta .call-btn{display:none}.has-menu .cta .wa-btn{display:none}}
+@media (max-width:640px){.head .cta{gap:6px}.head .cta .account-link{width:40px;padding:0;margin:0;border:1px solid #D6D6CF;justify-content:center}.head .cta .call-btn{display:none}.has-menu .cta .wa-btn{display:none}}
 .method{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:14px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);cursor:pointer}.method input{width:18px;height:18px;margin:2px 0 0;flex:none}.method span{display:block}.method b{display:block;font-size:var(--fs-md)}.method small{display:block;font-weight:500;color:var(--muted)}.method:has(input:checked){border-color:var(--y);border-width:2px;padding:13px}.method.off{opacity:.55;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:14px;border-radius:var(--r-sm);background:var(--bg);font-weight:600}.total b{font-size:var(--fs-2xl)}
 /* Header in the plain style: bare icons in one colour, outlines only on sign in and register. */
 .nav .main-link svg{width:19px;height:19px;stroke-width:1.75;color:inherit;opacity:.75}.nav .main-link:hover svg,.nav .main-link[aria-current] svg{opacity:1}
 .head .cta{gap:4px}
 .head .cta .theme-btn,.head .cta .call-btn{border:0;background:transparent;border-radius:var(--r-sm)}
-.head .cta .theme-btn:hover,.head .cta .call-btn:hover{background:#F1EEE4}
+.head .cta .theme-btn:hover,.head .cta .call-btn:hover{background:#EFEFE9}
 .head .cta svg{stroke-width:1.75}
 .head .cta .lang-btn{width:auto;min-width:48px;padding:0 6px}
-.head .cta .account-link{margin-left:10px;padding:0 16px;border:1px solid #C9C5BA;border-radius:var(--r-sm)}.head .cta .account-link svg{display:none}
+.head .cta .account-link{margin-left:10px;padding:0 16px;border:1px solid #C8C8C0;border-radius:var(--r-sm)}.head .cta .account-link svg{display:none}
 .head .cta .register-btn,.head .cta .wa-btn{margin-left:4px;border-radius:var(--r-sm)}
 @media (max-width:640px){.head .cta{gap:2px}.head .cta .account-link{margin:0;padding:0;border:0}.head .cta .account-link svg{display:block}}
 /* Urdu in Jameel Noori Nastaleeq, from the visitor's computer; otherwise Noto Nastaliq Urdu.
@@ -488,21 +488,21 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--text);box-s
 
 /* Header: one primary button, a quieter "you are here" mark, and a tidier fold-away menu */
 .head .cta .account-link,.head .cta .register-btn{border:0;background:transparent;min-height:40px;padding:0 10px;color:#161616}
-.head .cta .account-link:hover,.head .cta .register-btn:hover{background:#F1EEE4}
+.head .cta .account-link:hover,.head .cta .register-btn:hover{background:#EFEFE9}
 .head .cta .account-link{margin-left:8px}.head .cta .register-btn{margin-left:0}
 .head .cta .wa-btn{margin-left:10px;padding:0 22px}
 .head .nav .main-link,.head .more-menu summary{position:relative}
 .head .nav .main-link[aria-current],.head .more-menu summary.here{background:transparent;font-weight:700}
-.head .nav .main-link:hover,.head .more-menu summary:hover{background:#F1EEE4}
+.head .nav .main-link:hover,.head .more-menu summary:hover{background:#EFEFE9}
 .head .nav .main-link[aria-current]::after,.head .more-menu summary.here::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:3px;background:var(--y)}
 .head .nav .more-menu>div a[aria-current]{background:#FFF3B0}
 @media (min-width:1200px){
   .head .cta .account-link{position:relative}
-  .head .cta .account-link::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:#E4E1D8}
+  .head .cta .account-link::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:#E3E3DD}
 }
 @media (max-width:1199px){
   .head .nav .main-link[aria-current]{background:#FFF3B0}.head .nav .main-link[aria-current]::after{display:none}
-  .has-menu .nav .more-menu{margin-top:6px;padding-top:6px;border-top:1px solid #E4E1D8}
+  .has-menu .nav .more-menu{margin-top:6px;padding-top:6px;border-top:1px solid #E3E3DD}
   .has-menu .nav .menu-book{display:flex;flex:none;margin-top:10px;padding:0 20px;background:var(--y)}
 }
 @media (min-width:641px) and (max-width:1199px){.has-menu .nav .menu-book{display:none}}
@@ -677,7 +677,7 @@ label.check small{display:block;margin:2px 0 0;font-weight:400;color:var(--muted
 /* Mobile menu: a full-width sheet under the header instead of a cramped list inside it.
    One scroll area, 48px rows, and "Book now" is a normal last button that never covers a link. */
 @media (max-width:1199px){
-  .has-menu.open .head-in .nav{position:absolute;left:0;right:0;top:100%;z-index:25;margin:0;padding:8px 12px 14px;background:#fff;border-top:1px solid #E4E1D8;border-bottom:1px solid #E4E1D8;box-shadow:0 18px 30px rgba(0,0,0,.25);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain}
+  .has-menu.open .head-in .nav{position:absolute;left:0;right:0;top:100%;z-index:25;margin:0;padding:8px 12px 14px;background:#fff;border-top:1px solid #E3E3DD;border-bottom:1px solid #E3E3DD;box-shadow:0 18px 30px rgba(0,0,0,.25);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain}
   .has-menu .nav .main-link,.has-menu .nav .more-menu>div a{min-height:48px}
 }
 @media (max-width:640px){
@@ -843,7 +843,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 
 /* Customer notification landing page (/notice/) */
 .notice-page .wrap{display:flex;justify-content:center}
-.notice-card{width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px 30px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.16);border-top:6px solid var(--y)}
+.notice-card{width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px 30px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.16);border:2px solid var(--y)}
 .notice-card h1{margin:4px 0 10px;font-size:clamp(28px,5vw,38px)}
 .notice-card .eyebrow{margin:10px 0 0}
 .notice-icon{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--y);color:#161616}
@@ -1087,7 +1087,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (min-width:1200px) and (max-width:1440px){.head:has(.staff-link) .nav .main-link,.head:has(.staff-link) .more-menu summary{padding-inline:6px}.head:has(.staff-link) .nav .main-link{gap:5px}.head:has(.staff-link) .nav .main-link svg{width:17px;height:17px}.head:has(.staff-link) .cta .account-link{padding:0 8px}}
 
 .pay-badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:10px 0 14px;padding:0}
-.pay-badges li{padding:5px 12px;border:1px solid #C9C5BA;border-radius:var(--r-xs);background:#fff;color:#161616;font-size:var(--fs-xs);font-weight:700}
+.pay-badges li{padding:5px 12px;border:1px solid #C8C8C0;border-radius:var(--r-xs);background:#fff;color:#161616;font-size:var(--fs-xs);font-weight:700}
 .foot-pay .pay-badges{margin-bottom:0}
 .pay-badges li{display:flex;align-items:center;gap:6px;height:36px}
 .pay-badges img{height:22px;width:auto}
@@ -1313,7 +1313,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 @media (min-width:1180px){.quote .fields:has(.field-error)>*{align-self:start}.quote .fields:has(.field-error)>.btn{margin-top:25px}}
 /* Staff portal: payment logos and the flight a customer chose. */
 .pay-label{display:flex;align-items:center;gap:8px}
-.pay-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:3px 8px;border:1px solid #C9C5BA;border-radius:var(--r-xs);background:#fff}
+.pay-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:3px 8px;border:1px solid #C8C8C0;border-radius:var(--r-xs);background:#fff}
 .pay-chip img{height:22px;width:auto}.pay-chip img[src*="visa"]{height:12px}.pay-chip img[src*="mastercard"]{height:18px}.pay-chip img[src*="bank"]{height:16px}
 .staff-flight{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:10px 0;padding:12px 14px;border:2px solid var(--y);border-radius:var(--r-md)}
 .staff-flight b,.staff-flight small{display:block}.staff-flight small{color:var(--muted);font-size:var(--fs-xs)}
@@ -1388,7 +1388,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .hero.banner,.hero.banner:has(.quote){padding:60px 0 36px;background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(90deg,#121212 8%,rgba(18,18,18,.86) 32%,rgba(18,18,18,.35) 58%,rgba(18,18,18,0) 80%),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),url(/img/banner-wing.webp) center 62%/cover no-repeat #121212;background-blend-mode:normal,normal,multiply,normal}
 .banner-in>div{max-width:660px}
 .banner h1{font-size:clamp(34px,4.2vw,52px);line-height:1.08}
-.banner .quote{margin-top:40px;border:1px solid rgba(245,208,0,.45);border-top:4px solid var(--y);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.banner .quote{margin-top:40px;border:2px solid rgba(245,208,0,.6);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 @media (max-width:760px){.hero.banner,.hero.banner:has(.quote){padding:24px 0}.banner .quote{margin-top:18px}}
 @media (min-width:761px) and (max-height:820px){.hero.banner,.hero.banner:has(.quote){padding:34px 0 28px}.banner h1{font-size:42px}.banner .quote{margin-top:24px}}
 .quote .panel[hidden]{display:none}
@@ -1413,7 +1413,7 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .visa-list{display:none}
 @media (min-width:1200px){
   .visa-menu:hover .visa-list,.visa-menu:has(:focus-visible) .visa-list{display:block}
-  .visa-list{position:absolute;top:100%;left:0;z-index:50;width:420px;padding:14px 16px;border:1px solid #E4E1D8;border-radius:var(--r-md);background:#fff;color:#161616;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+  .visa-list{position:absolute;top:100%;left:0;z-index:50;width:420px;padding:14px 16px;border:1px solid #E3E3DD;border-radius:var(--r-md);background:#fff;color:#161616;box-shadow:0 16px 40px rgba(0,0,0,.18)}
   .visa-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:8px 0 0;padding:0;list-style:none}
   .head .nav .visa-list a{display:block;padding:7px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm)}
   .head .nav .visa-list a:hover{background:#FFF3B0}
@@ -1441,8 +1441,8 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 
 /* What we book: icon beside the title, and the link along the bottom of each card */
 .services .grid>.box{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:14px 12px;padding:20px;overflow:hidden}
-.services .grid>.box::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--y);opacity:0;transition:opacity .18s}
-.services .grid>.box:hover::after,.services .grid>.box:focus-within::after{opacity:1}
+.services .grid>.box{transition:border-color .18s,background-color .18s,translate .18s,box-shadow .18s}
+.services .grid>.box:hover,.services .grid>.box:focus-within{border-color:var(--y);background:color-mix(in srgb,var(--y) 9%,var(--card))}
 .services .grid>.box .glyph{width:44px;height:44px;margin:0;border-radius:var(--r-md);background:#161616;color:var(--y)}
 .services .grid>.box:hover .glyph{background:var(--y);color:#161616}
 .services .grid>.box h3{align-self:center;margin:0;font-size:var(--fs-lg)}
@@ -1456,12 +1456,12 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .today-box{display:grid;gap:4px;justify-items:start;min-height:96px;padding:16px 18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r-md);font:inherit;text-align:start;cursor:pointer}
 .today-box b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .today-box span{font-size:var(--fs-sm);color:var(--muted)}
-.today-box.due{border-inline-start:4px solid var(--y)}
+.today-box.due{border-color:color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card))}
 .today-box:hover{border-color:var(--y)}
 .today-box:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 
 /* Payment check: the facts beside the receipt */
-.pay-check{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;padding:16px;border:1px solid var(--line);border-inline-start:4px solid var(--y);border-radius:var(--r-sm)}
+.pay-check{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;padding:16px;border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm)}
 .pay-check-facts{flex:1 1 260px;display:grid;gap:4px;align-content:start}
 .pay-check-facts small{color:var(--muted)}
 .pay-check-facts b{font-size:26px}
@@ -1542,3 +1542,14 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 details.box.coupon-panel>summary,details.box.newsletter-panel>summary{min-height:56px}
 @media (max-width:620px){.toolbar>span{flex-basis:100%}.sort-by:first-of-type{margin-left:0}.toolbar .btn{margin-left:auto}}
 @media (prefers-reduced-motion:reduce){.btn,.portal-tab{transition:none}.btn:active:not(:disabled){transform:none}}
+
+/* Fresh layer: same look, cleaner details. Tighter display lettering, calmer links, steady figures, more air between sections. */
+h1{letter-spacing:-.02em}h2{letter-spacing:-.015em}
+a{text-underline-offset:3px;text-decoration-thickness:1px}
+.price,.package p.price,.amount{font-variant-numeric:tabular-nums}
+.hero h1{line-height:1.04}
+.hero .lead{max-width:60ch}
+@media (min-width:761px){.sec{padding-top:64px}}
+.package-frame{border-radius:var(--r-md)}
+.package .card-actions .btn{min-height:var(--tap)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}

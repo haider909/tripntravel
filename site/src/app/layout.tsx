@@ -1,41 +1,50 @@
-import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, IBM_Plex_Sans } from 'next/font/google';
-import './globals.css';
-import './marquee.css';
-import { BackToTop } from '@/components/BackToTop';
-import { DragAutoScroll } from '@/components/DragAutoScroll';
-import { SiteChrome } from '@/components/SiteChrome';
-import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from '@/lib/site';
+import type { Metadata, Viewport } from "next";
+import {
+  Atkinson_Hyperlegible_Next,
+  Bricolage_Grotesque,
+} from "next/font/google";
+import "./globals.css";
+import "./marquee.css";
+import { BackToTop } from "@/components/BackToTop";
+import { DragAutoScroll } from "@/components/DragAutoScroll";
+import { SiteChrome } from "@/components/SiteChrome";
+import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
 
 // Served from our own site, so the text appears without waiting on Google.
-const headFont = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-head' });
-const bodyFont = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
+const headFont = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-head",
+});
+const bodyFont = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  variable: "--font-body",
 });
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
-  themeColor: '#F5D000',
+  themeColor: "#F5D000",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   icons: {
-    icon: [{ url: '/img/icon-192.png', sizes: '192x192', type: 'image/png' }],
-    apple: [{ url: '/img/apple-touch-icon.png' }],
+    icon: [{ url: "/img/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/img/apple-touch-icon.png" }],
   },
 };
 
 async function savedPhone(): Promise<string> {
   if (IS_LOCAL_MODE) return DEFAULT_PHONE;
   try {
-    const res = await fetch(`${SITE.supabaseUrl}/rest/v1/business_settings?select=phone`, {
-      headers: { apikey: SITE.supabaseKey },
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(
+      `${SITE.supabaseUrl}/rest/v1/business_settings?select=phone`,
+      {
+        headers: { apikey: SITE.supabaseKey },
+        next: { revalidate: 60 },
+      },
+    );
     const rows = res.ok ? ((await res.json()) as Array<{ phone: string }>) : [];
     return rows[0]?.phone || DEFAULT_PHONE;
   } catch {
@@ -43,17 +52,26 @@ async function savedPhone(): Promise<string> {
   }
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const phone = await savedPhone();
   rememberPhone(phone);
 
   return (
-    <html lang="en" className={`${headFont.variable} ${bodyFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${headFont.variable} ${bodyFont.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `window.ttPhone=${JSON.stringify(phone).replace(/</g, '\\u003c')}`,
+            __html: `window.ttPhone=${JSON.stringify(phone).replace(/</g, "\\u003c")}`,
           }}
         />
         <script
@@ -64,7 +82,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&text=%D8%A7%D8%B1%D8%AF%D9%88&display=swap"
