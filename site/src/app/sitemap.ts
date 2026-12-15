@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { filterOpenPackages } from '@/lib/packages';
+import { filterOpenPackages, packageHref } from '@/lib/packages';
 import { FLIGHT_ROUTES, routePath, VISA_COUNTRIES, visaPath } from '@/lib/destinations';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE, todayIso } from '@/lib/site';
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}`, lastModified: new Date(`${todayIso()}T00:00:00Z`) })),
     ...packages.map((p) => ({
-      url: `${SITE.url}/packages/${p.id}/`,
+      url: `${SITE.url}${packageHref(p)}`,
       ...(p.created_at ? { lastModified: new Date(p.created_at) } : {}),
     })),
   ];

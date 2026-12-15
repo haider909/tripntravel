@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE } from './site';
-import { filterOpenPackages, PACKAGE_PAGES, type PackageRecord } from './packages';
+import { filterOpenPackages, packageHref, PACKAGE_PAGES, type PackageRecord } from './packages';
 
 export const SERVICES: Record<
   string,
@@ -97,7 +97,7 @@ function buildPackageItemList(
         ...(p.image_url
           ? { image: p.image_url.startsWith('/') ? SITE.url + p.image_url : p.image_url }
           : {}),
-        url: `${SITE.url}/packages/${p.id}/`,
+        url: `${SITE.url}${packageHref(p)}`,
         brand: { '@id': AGENCY_SCHEMA['@id'] },
         // Hotels, transport and insurance are priced per night, per trip or on request, so Google gets no price for them.
         ...(hasFixedPrice(p)
@@ -107,7 +107,7 @@ function buildPackageItemList(
                 priceCurrency: 'PKR',
                 price: Number(p.price),
                 availability: 'https://schema.org/InStock',
-                url: `${SITE.url}/packages/${p.id}/`,
+                url: `${SITE.url}${packageHref(p)}`,
                 seller: { '@id': AGENCY_SCHEMA['@id'] },
               },
             }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
-import { departureMonths, monthLabel, orderLink, seatsText } from '@/lib/packages';
+import { departureMonths, monthLabel, orderLink, packageHref, seatsText } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatWeekdayDate, requestLink, todayIso } from '@/lib/site';
@@ -41,7 +41,7 @@ export default async function UmrahCalendarPage() {
                       <li key={`${p.id} ${d}`}>
                         <span>
                           <b>{formatWeekdayDate(d)}</b>
-                          <Link href={`/packages/${p.id}/`}>{p.title}</Link>
+                          <Link href={packageHref(p)}>{p.title}</Link>
                           <small>
                             {[p.duration, p.haram_distance ? `Hotel ${p.haram_distance} from the Haram` : '', seatsText(p)]
                               .filter(Boolean)

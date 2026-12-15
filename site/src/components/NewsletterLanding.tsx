@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { packageHref } from '@/lib/packages';
 import { request } from '@/lib/supabase';
 import { IS_LOCAL_MODE, SITE, formatPKR } from '@/lib/site';
 
@@ -81,7 +82,7 @@ function FeaturedPackages({ ids }: { ids: string[] }) {
                 <article className="card" key={p.id}>
                   <p className="eyebrow">{p.type}</p>
                   <h2>
-                    <Link className="card-title" href={`/packages/${p.id}/`}>
+                    <Link className="card-title" href={packageHref(p)}>
                       {p.title}
                     </Link>
                   </h2>

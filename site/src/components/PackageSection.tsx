@@ -23,6 +23,7 @@ import { startsFrom,
   pickFeaturedPackages,
   soonestDeparture,
   orderLink,
+  packageHref,
   type PackageRecord,
 } from '@/lib/packages';
 
@@ -445,7 +446,7 @@ export function PackageSection({
                 ) : null}
 
                 <h3>
-                  <Link className="card-title" href={`/packages/${p.id}/`}>
+                  <Link className="card-title" href={packageHref(p)}>
                     {p.title}
                   </Link>
                 </h3>

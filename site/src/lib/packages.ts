@@ -167,3 +167,28 @@ export function isSupabaseMediaUrl(url: string | null | undefined): boolean {
       url?.startsWith(SITE.supabaseUrl + '/storage/v1/object/public/media/'),
   );
 }
+
+/** Readable web address for a package: its name, then its id (so the id still finds it if the name changes). */
+export function packageHref(p: Pick<PackageRecord, 'id' | 'title'>): string {
+  const slug = p.title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+  return `/packages/${slug ? `${slug}--` : ''}${p.id}/`;
+}
+
+/** The package id inside a package web address (readable or the older id-only form). */
+export function packageIdFromSlug(segment: string): string {
+  let raw = segment;
+  try {
+    raw = decodeURIComponent(segment);
+  } catch {
+    // A broken address is looked up as it is, and simply is not found.
+  }
+  const at = raw.lastIndexOf('--');
+  return at >= 0 ? raw.slice(at + 2) : raw;
+}

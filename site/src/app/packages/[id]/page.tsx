@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { startsFrom, orderLink, seatsText, tripDays } from '@/lib/packages';
+import { startsFrom, orderLink, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
@@ -22,7 +22,8 @@ type Props = { params: Promise<{ id: string }> };
 
 async function findPackage(id: string) {
   const packages = await fetchActivePackages();
-  return packages.find((p) => p.id === id) || null;
+  const wanted = packageIdFromSlug(id);
+  return packages.find((p) => p.id === wanted) || null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = buildPageMetadata({
     title: `${p.title} | TripnTravel`,
     description,
-    path: `/packages/${p.id}/`,
+    path: packageHref(p),
   });
   // Shows the package poster when the link is shared on WhatsApp.
   if (p.image_url) {
@@ -46,13 +47,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PackagePage({ params }: Props) {
-  const p = await findPackage((await params).id);
+  const segment = (await params).id;
+  const p = await findPackage(segment);
   if (!p) notFound();
+  // Older id-only links, and links with an old name, move to the current readable address.
+  if (`/packages/${segment}/` !== packageHref(p)) permanentRedirect(packageHref(p));
 
   const today = todayIso();
   const dates = (p.departures || []).filter((d) => d >= today).sort();
   const meta = [p.location, p.duration].filter(Boolean).join(' · ');
-  const url = `${SITE.url}/packages/${p.id}/`;
+  const url = `${SITE.url}${packageHref(p)}`;
   const order = orderLink(p, today);
   // Staff type "… not included" among the notes; those get their own list.
   const excluded = (p.highlights || []).filter((line) => /\bnot included\b/i.test(line));
