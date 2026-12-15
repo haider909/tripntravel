@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, IBM_Plex_Sans } from 'next/font/google';
 import './globals.css';
 import './marquee.css';
 import { BackToTop } from '@/components/BackToTop';
+import { DragAutoScroll } from '@/components/DragAutoScroll';
 import { SiteChrome } from '@/components/SiteChrome';
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from '@/lib/site';
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <SiteChrome>{children}</SiteChrome>
         <BackToTop />
+        <DragAutoScroll />
       </body>
     </html>
   );
