@@ -10,7 +10,6 @@ import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
 import { refreshSite } from './refreshSite';
 import { discountPercent, guessPackageType } from '@/lib/packages';
-import { NewsletterPanel } from './NewsletterPanel';
 import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
@@ -339,7 +338,6 @@ export function PortalPackages({
     <>
       {confirmDialog}
       {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
-      {IS_LOCAL_MODE ? null : <NewsletterPanel tools={tools} />}
       <div className="toolbar">
         <span>
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
