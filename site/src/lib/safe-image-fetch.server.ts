@@ -32,6 +32,13 @@ function privateAddress(ip: string): boolean {
   const v6 = ip.toLowerCase();
   const mapped = v6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
   if (mapped) return privateV4(mapped[1]);
+  // The web address parser writes an IPv4 address inside IPv6 in hex (::ffff:7f00:1), so read that form too.
+  const hex = v6.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (hex) {
+    const hi = parseInt(hex[1], 16);
+    const lo = parseInt(hex[2], 16);
+    return privateV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+  }
   return (
     v6 === "::" ||
     v6 === "::1" ||
