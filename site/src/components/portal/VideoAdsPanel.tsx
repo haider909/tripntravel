@@ -75,7 +75,7 @@ export function VideoAdsPanel({ tools }: { tools: PortalTools }) {
       <form className="video-add" onSubmit={add}>
         <label>
           Embed code or link (a Facebook or YouTube video, or your Facebook page)
-          <textarea name="embed" required rows={3} placeholder='Paste the whole "iframe" code, the link of a video, or your page link (facebook.com/yourpage) to show its newest posts automatically' />
+          <textarea name="embed" required rows={3} placeholder='Paste the whole "iframe" code, the link of a video, or your page link (facebook.com/yourpage) to show its newest posts (blank if Facebook does not allow your page to be embedded)' />
         </label>
         <label>
           Name (optional)
