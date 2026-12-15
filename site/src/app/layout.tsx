@@ -16,13 +16,13 @@ const headFont = Bricolage_Grotesque({
   axes: ["opsz"],
   variable: "--font-head",
 });
-// Next.js has no size data for this font, so it cannot make a matched fallback. Verdana has similar letter sizes,
-// which keeps the text from jumping when the font finishes loading.
+// Next.js has no size data for this font, so it cannot make a matched fallback. Verdana (set in globals.css) has
+// similar letter sizes. The fallback is kept out of --font-body on purpose: in Urdu that variable comes first, and
+// a system font there would show Urdu letters before the Nastaliq font gets a chance.
 const bodyFont = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
   variable: "--font-body",
   adjustFontFallback: false,
-  fallback: ["Verdana", "system-ui", "sans-serif"],
 });
 
 export const viewport: Viewport = {
