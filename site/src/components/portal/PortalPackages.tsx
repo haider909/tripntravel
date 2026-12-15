@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { sameOffer } from '@/lib/duplicate-offer';
 import { uploadPackagePicture } from '@/lib/files';
 import type { PackageRecord, PackageType } from '@/lib/packages';
 import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
@@ -102,6 +103,17 @@ function PackageForm({
         }
         if ((body.departures as string[]).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) {
           throw new Error('Write each date as year-month-day, like 2027-01-23.');
+        }
+        if (!pkg.id) {
+          // A new package that matches one already in the list is not saved a second time.
+          const existing = await tools.db<Array<{ title: string; price: number; departures: string[] | null }>>(
+            'products?select=title,price,departures',
+          );
+          const offer = { title: String(body.title), price: Number(body.price), departures: body.departures as string[] };
+          const twin = existing.find((k) =>
+            sameOffer({ title: k.title, price: Number(k.price), departures: k.departures ?? [] }, offer),
+          );
+          if (twin) throw new Error(`"${twin.title}" is already in your list. Edit that package instead of adding it again.`);
         }
         const file = fileRef.current?.files?.[0];
         if (file) body.image_url = await uploadPackagePicture(tools.token, file);

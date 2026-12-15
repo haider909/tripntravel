@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { uploadPackagePicture } from "@/lib/files";
+import { sameOffer, type OfferKey } from "@/lib/duplicate-offer";
 import { formatPKR } from "@/lib/site";
 import type { PosterReading } from "@/lib/poster-reader.server";
 import { refreshSite } from "./refreshSite";
@@ -9,34 +10,6 @@ import type { PortalTools } from "./types";
 
 const MAX_FILES = 10;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-interface Known {
-  title: string;
-  price: number;
-  departures: string[];
-}
-
-const FILLER = new Set(["package", "tour", "the", "and", "of", "with", "a"]);
-const words = (title: string) =>
-  new Set(
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .split(" ")
-      .filter((w) => w.length > 1 && !FILLER.has(w)),
-  );
-
-// The same offer read twice can come back with a slightly different title, so compare the words, not the exact text.
-function sameOffer(a: Known, b: Known): boolean {
-  const wa = words(a.title);
-  const wb = words(b.title);
-  const shared = [...wa].filter((w) => wb.has(w)).length;
-  if (!shared || shared / Math.max(wa.size, wb.size) < 0.75) return false;
-  const sameDates =
-    a.departures.length > 0 &&
-    a.departures.join(",") === b.departures.join(",");
-  return a.price === b.price || sameDates;
-}
 
 interface Picked {
   file: File;
@@ -163,7 +136,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const setLine = (i: number, line: Partial<Line>) =>
     setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));
 
-  const readOne = async (file: File, i: number, known: Known[]) => {
+  const readOne = async (file: File, i: number, known: OfferKey[]) => {
     if (!IMAGE_TYPES.includes(file.type))
       return setLine(i, {
         state: "skipped",
@@ -206,7 +179,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         text: `Skipped: no ${r.title ? "price" : "title"} found on the poster. Add it by hand with + Add package.`,
       });
     }
-    const offer: Known = {
+    const offer: OfferKey = {
       title: r.title,
       price: r.price,
       departures: r.departures ?? [],
