@@ -38,6 +38,7 @@ async function pictureForReader(file: File): Promise<string> {
 export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<File[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // The local test database has no staff sign-in for this.
@@ -91,7 +92,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
 
   const start = (e: React.FormEvent) => {
     e.preventDefault();
-    const files = Array.from(fileRef.current?.files ?? []).slice(0, MAX_FILES);
+    const files = picked.slice(0, MAX_FILES);
     if (!files.length || busy) return;
     setBusy(true);
     setLines(files.map((f) => ({ name: f.name, state: 'working', text: 'Reading…' })));
@@ -115,6 +116,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       })
       .finally(() => {
         setBusy(false);
+        setPicked([]);
         if (fileRef.current) fileRef.current.value = '';
       });
   };
@@ -123,22 +125,46 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     <details className="box coupon-panel">
       <summary>Add packages from posters (automatic)</summary>
       <form className="poster-add" onSubmit={start}>
-        <label>
-          Poster pictures (up to {MAX_FILES} at a time)
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple required />
+        <label className="poster-drop">
+          <span className="poster-drop-icon" aria-hidden="true">
+            ⬆
+          </span>
+          <b>Choose poster pictures, or drop them here</b>
+          <small>JPG, PNG or WebP. Up to {MAX_FILES} at a time.</small>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            disabled={busy}
+            onChange={(e) => setPicked(Array.from(e.target.files ?? []))}
+          />
         </label>
+        {picked.length ? (
+          <p className="poster-picked">
+            {Math.min(picked.length, MAX_FILES)} picture{Math.min(picked.length, MAX_FILES) === 1 ? '' : 's'} ready:{' '}
+            {picked
+              .slice(0, MAX_FILES)
+              .map((f) => f.name)
+              .join(', ')}
+            {picked.length > MAX_FILES ? ` (the other ${picked.length - MAX_FILES} are left out; add them in a second round)` : ''}
+          </p>
+        ) : null}
         <p className="note">
           Each poster is read for you. A package that looks right is saved <b>hidden</b>. Check the details, then press <b>Show</b> to
           put it on the website. Always check the price and dates.
         </p>
-        <button type="submit" className="btn" disabled={busy}>
+        <button type="submit" className="btn poster-go" disabled={busy || !picked.length}>
           {busy ? 'Reading…' : 'Read posters and add packages'}
         </button>
       </form>
       {lines.length ? (
-        <ul className="coupon-list">
+        <ul className="coupon-list poster-results" aria-live="polite">
           {lines.map((l, i) => (
-            <li key={i}>
+            <li key={i} className={`poster-${l.state}`}>
+              <span className="poster-mark" aria-hidden="true">
+                {l.state === 'done' ? '✓' : l.state === 'working' ? '…' : l.state === 'skipped' ? '!' : '✕'}
+              </span>
               <span>
                 <b>{l.name}</b>
                 <br />
