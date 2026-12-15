@@ -299,9 +299,12 @@ function PackageForm({
 
 export function PortalPackages({
   rows,
+  loaded = true,
   tools,
 }: {
   rows: PackageRecord[];
+  /** False until the first list has arrived, so staff do not see "0 packages" for a moment. */
+  loaded?: boolean;
   tools: PortalTools;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -340,7 +343,7 @@ export function PortalPackages({
       {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
       <div className="toolbar">
         <span>
-          {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
+          {loaded ? `${rows.length} package${rows.length === 1 ? '' : 's'} · ${activeCount} showing to customers` : 'Loading packages…'}
         </span>
         <label className="sort-by">
           Show
@@ -468,7 +471,9 @@ export function PortalPackages({
             })}
         </div>
       ) : (
-        <p className="empty">No packages yet.</p>
+        <p className="empty" role={loaded ? undefined : 'status'}>
+          {loaded ? 'No packages yet.' : 'Loading packages…'}
+        </p>
       )}
     </>
   );

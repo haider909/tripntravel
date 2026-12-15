@@ -242,6 +242,7 @@ export function StaffPortal() {
   const [bookingSearch, setBookingSearch] = useState('');
 
   const [packageRows, setPackageRows] = useState<PackageRecord[]>([]);
+  const [packagesLoaded, setPackagesLoaded] = useState(false);
 
   const [taskRows, setTaskRows] = useState<StaffTaskRow[]>([]);
   const [staffPeople, setStaffPeople] = useState<StaffPresenceRow[]>([]);
@@ -458,6 +459,7 @@ export function StaffPortal() {
       } else if (targetTab === 'packages') {
         const rows = await db<PackageRecord[]>('products?select=*&order=created_at.desc');
         setPackageRows(rows);
+        setPackagesLoaded(true);
       } else if (targetTab === 'tasks') {
         const [rows, people] = await Promise.all([
           db<StaffTaskRow[]>('staff_tasks?select=*&order=created_at.desc'),
@@ -1336,7 +1338,7 @@ export function StaffPortal() {
                   <>
                     <CouponPanel tools={tools} />
                     <PosterAgentPanel tools={tools} />
-                    <PortalPackages rows={packageRows} tools={tools} />
+                    <PortalPackages rows={packageRows} loaded={packagesLoaded} tools={tools} />
                   </>
                 )}
 
