@@ -1397,12 +1397,12 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 /* Travel news */
 .news-card{display:flex;flex-direction:column;gap:6px}.news-card h3{margin:0;font-size:17px;line-height:1.35}.news-card .more{margin-top:auto}
 .news-tag{align-self:flex-start;padding:3px 10px;border-radius:999px;background:#FFF3B0;color:#161616;font-size:12px;font-weight:700}
-.news-pop{position:fixed;left:16px;bottom:16px;z-index:40;width:min(320px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.news-pop{position:fixed;right:18px;bottom:86px;z-index:40;width:min(300px,calc(100vw - 36px));display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.28)}
 .news-pop b{font-size:14px;line-height:1.4;padding-right:6px}.news-pop small{color:var(--muted);font-size:12px}
 .news-pop a{font-size:14px;font-weight:700;color:inherit}
 .news-pop button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
-@media (max-width:760px){.news-pop{bottom:76px}}
-html[dir=rtl] .news-pop{left:auto;right:16px}
+@media (max-width:760px){.news-pop{right:12px;bottom:72px;width:min(300px,calc(100vw - 24px))}}
+html[dir=rtl] .news-pop{right:auto;left:18px}
 html[dir=rtl] .news-pop button{right:auto;left:4px}
 
 /* Countries under "Visas" */
