@@ -150,32 +150,6 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     });
   };
 
-  // Show or hide every package saved in this round at once.
-  const setAll = (shown: boolean) => {
-    if (busy) return;
-    const todo = lines
-      .map((l, i) => ({ l, i }))
-      .filter(({ l }) => l.saved && l.saved.shown !== shown);
-    if (!todo.length) return;
-    void tools.run(async () => {
-      for (const { l, i } of todo) {
-        const item = l.saved!;
-        await tools.change(`products?id=eq.${item.id}`, "PATCH", {
-          active: shown,
-        });
-        await tools.log(`package ${shown ? "shown" : "hidden"}: ${item.title}`);
-        setLine(i, { saved: { ...item, shown } });
-      }
-      await refreshSite(tools);
-      await tools.redraw();
-      tools.saved(
-        shown
-          ? "Those packages are now showing to customers."
-          : "Those packages are now hidden.",
-      );
-    });
-  };
-
   const toggle = (i: number) => {
     const item = lines[i]?.saved;
     if (!item || busy) return;
@@ -197,7 +171,11 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     if (!files.length || busy) return;
     setBusy(true);
     setLines(
-      files.map((f) => ({ name: f.name, state: "working", text: "Reading…" })),
+      files.map((f) => ({
+        name: f.name,
+        state: "working",
+        text: "Waiting for its turn…",
+      })),
     );
     void tools
       .run(async () => {
@@ -211,6 +189,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         }));
         for (let i = 0; i < files.length; i++) {
           try {
+            setLine(i, { text: "Reading…" });
             await readOne(files[i], i, known);
           } catch (err) {
             setLine(i, {
@@ -308,29 +287,6 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           {busy ? "Reading…" : "Read posters and add packages"}
         </button>
       </form>
-      {lines.some((l) => l.saved) ? (
-        <div className="poster-bulk">
-          <span>
-            <b>{lines.filter((l) => l.saved).length}</b> saved this round:
-          </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={busy || !lines.some((l) => l.saved && !l.saved.shown)}
-            onClick={() => setAll(true)}
-          >
-            Show all on website
-          </button>
-          <button
-            type="button"
-            className="btn ghost"
-            disabled={busy || !lines.some((l) => l.saved?.shown)}
-            onClick={() => setAll(false)}
-          >
-            Hide all
-          </button>
-        </div>
-      ) : null}
       {lines.length ? (
         <ul className="coupon-list poster-results" aria-live="polite">
           {lines.map((l, i) => (
