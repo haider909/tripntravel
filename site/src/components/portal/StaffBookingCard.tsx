@@ -84,12 +84,15 @@ export function StaffBookingCard({
   offer,
   offersReady,
   lastInstructions,
+  onMakeReceipt,
   tools,
 }: {
   booking: StaffBookingRow;
   offer: StaffBookingOffer | null;
   offersReady: boolean;
   lastInstructions: string;
+  /** Opens the Receipts tab with this booking filled in. */
+  onMakeReceipt: (booking: StaffBookingRow) => void;
   tools: PortalTools;
 }) {
   const [status, setStatus] = useState(booking.status);
@@ -324,6 +327,12 @@ export function StaffBookingCard({
           </a>
         </p>
       ) : null}
+
+      <p>
+        <button type="button" className="btn ghost" onClick={() => onMakeReceipt(booking)}>
+          Make receipt
+        </button>
+      </p>
 
       {booking.status === 'payment_review' ? (
         <PaymentCheck

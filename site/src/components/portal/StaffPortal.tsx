@@ -33,7 +33,7 @@ import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
 import { PosterAgentPanel } from './PosterAgentPanel';
-import { PosPanel } from './PosPanel';
+import { PosPanel, POS_PICK_KEY } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
@@ -825,6 +825,17 @@ export function StaffPortal() {
     return () => window.removeEventListener('tt-staff-home', onHome);
   }, []);
 
+  // The Receipts tab reads the booking once, fills in the customer and the booking, then forgets it.
+  const makeReceipt = (row: StaffBookingRow) => {
+    try {
+      sessionStorage.setItem(POS_PICK_KEY, JSON.stringify(row));
+    } catch {
+      // Without storage the tab still opens; staff pick the booking there.
+    }
+    setTab('pos');
+    setOpenedRef(null);
+  };
+
   // Load current tab data whenever verified/tab/openedRef changes
   useEffect(() => {
     if (!verifiedStaff || !session) return;
@@ -1320,6 +1331,7 @@ export function StaffPortal() {
                           offersReady={offersReady}
                           lastInstructions={lastInstructions}
                           tools={tools}
+                          onMakeReceipt={makeReceipt}
                         />
                       ))
                     ) : (
@@ -1422,6 +1434,7 @@ export function StaffPortal() {
                             offersReady={openedWorkData.offersReady}
                             lastInstructions={openedWorkData.lastInstructions}
                             tools={tools}
+                            onMakeReceipt={makeReceipt}
                           />
                         ) : openedWorkData.enquiry ? (
                           <RequestCard key={openedWorkData.enquiry.id} row={openedWorkData.enquiry} tools={tools} />

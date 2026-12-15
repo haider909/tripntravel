@@ -13,6 +13,8 @@ import type { PortalTools, StaffBookingRow } from './types';
 const SERVICES = ['Air ticket', 'Visa fee', 'Umrah visa', 'Hotel booking', 'Travel insurance', 'Transport'];
 const FILTERS = ['All', 'Today', 'Owes money', 'Cancelled'] as const;
 const DRAFT_KEY = 'tt-pos-draft';
+/** A booking sent here from the Bookings tab by its "Make receipt" button. */
+export const POS_PICK_KEY = 'tt-pos-pick';
 
 interface Line {
   key: string;
@@ -204,6 +206,20 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
       priceRef.current?.querySelector('input')?.focus();
     }
   };
+
+  // A booking sent from the Bookings tab is filled in once, as soon as this tab opens.
+  useEffect(() => {
+    let row: StaffBookingRow | null = null;
+    try {
+      row = JSON.parse(window.sessionStorage.getItem(POS_PICK_KEY) || 'null') as StaffBookingRow | null;
+      window.sessionStorage.removeItem(POS_PICK_KEY);
+    } catch {
+      row = null;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the sent booking lives in the browser, so it is read after the page is shown
+    if (row?.id) pickBooking(row);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, when the tab opens
+  }, []);
 
   const clear = () => {
     setDraft(EMPTY);
