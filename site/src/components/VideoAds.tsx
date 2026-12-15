@@ -1,17 +1,14 @@
-'use client';
-
-import { useState } from 'react';
 import { parseVideoEmbed, type VideoAd } from '@/lib/video-ads';
 
 function VideoCard({ ad, index }: { ad: VideoAd; index: number }) {
-  const [playing, setPlaying] = useState(false);
   const embed = parseVideoEmbed(ad.url);
   if (!embed) return null;
   const title = ad.title || (embed.shape === 'feed' ? 'Our Facebook page' : `Video ${index + 1}`);
 
   return (
-    <div className={`video-card ${embed.shape}`}>
-      {playing ? (
+    <figure className="video-item">
+      {/* The browser loads each frame only when it is near the screen, so the page stays fast. */}
+      <div className={`video-card ${embed.shape}`}>
         <iframe
           src={embed.src}
           title={title}
@@ -19,20 +16,13 @@ function VideoCard({ ad, index }: { ad: VideoAd; index: number }) {
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
           allowFullScreen
         />
-      ) : (
-        <button type="button" className="video-play" onClick={() => setPlaying(true)} aria-label={`${embed.shape === 'feed' ? 'Open' : 'Play video:'} ${title}`}>
-          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
-            <circle cx="12" cy="12" r="12" fill="currentColor" opacity=".2" />
-            <path d="M9.5 7.5v9l7.5-4.5z" fill="currentColor" />
-          </svg>
-          <span>{embed.shape === 'feed' ? `${title}: tap to open` : title}</span>
-        </button>
-      )}
-    </div>
+      </div>
+      {ad.title ? <figcaption>{ad.title}</figcaption> : null}
+    </figure>
   );
 }
 
-/** Short video ads from staff. Each video loads only when the visitor taps it, so the page stays fast. */
+/** Video ads and the Facebook page feed that staff add in the portal. */
 export function VideoAds({ ads }: { ads: VideoAd[] }) {
   if (!ads.length) return null;
   return (

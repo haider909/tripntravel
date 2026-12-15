@@ -34,32 +34,39 @@ export function VideoAdsPanel({ tools }: { tools: PortalTools }) {
   // The local test database has no site content table.
   if (process.env.NEXT_PUBLIC_APP_MODE === 'local') return null;
 
-  const save = (next: VideoAd[], message: string) =>
-    tools.run(async () => {
+  // Resolves true only when the change was saved, so the form is kept when saving fails.
+  const save = async (next: VideoAd[], message: string) => {
+    let saved = false;
+    await tools.run(async () => {
       if (rowExists) await tools.change(PATH, 'PATCH', { value: next, updated_at: new Date().toISOString() });
       else await tools.change('site_content', 'POST', { key: 'video_ads', value: next });
       setRowExists(true);
       setAds(next);
       await refreshSite(tools);
       tools.saved(message);
+      saved = true;
     });
+    return saved;
+  };
 
   const add = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    // Without the saved list, adding could overwrite the videos already there.
+    if (!ads) return setProblem('The saved videos could not be loaded. Refresh the page and try again.');
     const embed = parseVideoEmbed(String(data.get('embed') || ''));
     if (!embed) return setProblem('We could not read that. Paste the embed code or the link of a Facebook or YouTube video.');
-    if (ads?.some((a) => a.url === embed.src)) return setProblem('That video is already added.');
-    if ((ads?.length ?? 0) >= MAX_VIDEO_ADS) return setProblem(`You can show up to ${MAX_VIDEO_ADS} videos. Remove one first.`);
+    if (ads.some((a) => a.url === embed.src)) return setProblem('That video is already added.');
+    if (ads.length >= MAX_VIDEO_ADS) return setProblem(`You can show up to ${MAX_VIDEO_ADS} videos. Remove one first.`);
     setProblem('');
     const title = String(data.get('title') || '').trim().slice(0, 80);
-    void save([...(ads ?? []), { url: embed.src, title }], 'Video added. The website shows it within a minute or two.').then(() => form.reset());
+    void save([...ads, { url: embed.src, title }], 'Video added. The website shows it within a minute or two.').then((ok) => ok && form.reset());
   };
 
   const remove = async (ad: VideoAd) => {
     if (!(await confirm('Remove this video from the website?', { confirmLabel: 'Remove', danger: true }))) return;
-    await save((ads ?? []).filter((a) => a.url !== ad.url), 'Video removed.');
+    if (ads) await save(ads.filter((a) => a.url !== ad.url), 'Video removed.');
   };
 
   return (

@@ -43,11 +43,11 @@ function facebookPageName(href: URL): string | null {
 function facebookFeedEmbed(name: string): VideoEmbed {
   const page = encodeURIComponent(`https://www.facebook.com/${name}`);
   return {
-    src: `https://www.facebook.com/plugins/page.php?href=${page}&tabs=timeline&width=340&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`,
+    src: `https://www.facebook.com/plugins/page.php?href=${page}&tabs=timeline&width=340&height=476&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`,
     shape: 'feed',
     source: 'facebook',
     width: 340,
-    height: 500,
+    height: 476,
   };
 }
 
@@ -120,6 +120,7 @@ export function cleanVideoAds(value: unknown): VideoAd[] {
     const row = item as { url?: unknown; title?: unknown } | null;
     const embed = typeof row?.url === 'string' ? parseVideoEmbed(row.url) : null;
     if (!embed) continue;
+    if (ads.some((a) => a.url === embed.src)) continue;
     ads.push({ url: embed.src, title: typeof row?.title === 'string' ? row.title.trim().slice(0, 80) : '' });
   }
   return ads.slice(0, MAX_VIDEO_ADS);
