@@ -10,6 +10,34 @@ import type { PortalTools } from "./types";
 const MAX_FILES = 10;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+interface Known {
+  title: string;
+  price: number;
+  departures: string[];
+}
+
+const FILLER = new Set(["package", "tour", "the", "and", "of", "with", "a"]);
+const words = (title: string) =>
+  new Set(
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter((w) => w.length > 1 && !FILLER.has(w)),
+  );
+
+// The same offer read twice can come back with a slightly different title, so compare the words, not the exact text.
+function sameOffer(a: Known, b: Known): boolean {
+  const wa = words(a.title);
+  const wb = words(b.title);
+  const shared = [...wa].filter((w) => wb.has(w)).length;
+  if (!shared || shared / Math.max(wa.size, wb.size) < 0.75) return false;
+  const sameDates =
+    a.departures.length > 0 &&
+    a.departures.join(",") === b.departures.join(",");
+  return a.price === b.price || sameDates;
+}
+
 interface Picked {
   file: File;
   url: string;
@@ -52,11 +80,21 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const [linkError, setLinkError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // A picture that is already in the list (same name and size) is not added a second time.
   const addFiles = (files: File[]) =>
-    setPicked((all) => [
-      ...all,
-      ...files.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    ]);
+    setPicked((all) => {
+      const seen = new Set(all.map((p) => `${p.file.name}|${p.file.size}`));
+      const fresh = files.filter((f) => {
+        const key = `${f.name}|${f.size}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      return [
+        ...all,
+        ...fresh.map((file) => ({ file, url: URL.createObjectURL(file) })),
+      ];
+    });
   const dropAll = () => {
     picked.forEach((p) => URL.revokeObjectURL(p.url));
     setPicked([]);
@@ -125,11 +163,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const setLine = (i: number, line: Partial<Line>) =>
     setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));
 
-  const readOne = async (
-    file: File,
-    i: number,
-    known: Array<{ title: string; price: number }>,
-  ) => {
+  const readOne = async (file: File, i: number, known: Known[]) => {
     if (!IMAGE_TYPES.includes(file.type))
       return setLine(i, {
         state: "skipped",
@@ -172,16 +206,15 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         text: `Skipped: no ${r.title ? "price" : "title"} found on the poster. Add it by hand with + Add package.`,
       });
     }
-    if (
-      known.some(
-        (k) =>
-          k.title.toLowerCase() === r.title.toLowerCase() &&
-          k.price === r.price,
-      )
-    ) {
+    const offer: Known = {
+      title: r.title,
+      price: r.price,
+      departures: r.departures ?? [],
+    };
+    if (known.some((k) => sameOffer(k, offer))) {
       return setLine(i, {
         state: "skipped",
-        text: `Skipped: "${r.title}" at the same price is already in your list.`,
+        text: `Skipped: "${r.title}" is already in your list (same offer, not added twice).`,
       });
     }
 
@@ -207,7 +240,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       throw new Error(
         "The package was saved, but its number did not come back. Find it in the list below.",
       );
-    known.push({ title: r.title, price: r.price });
+    known.push(offer);
     await tools.log(`package drafted from poster: ${r.title}`);
     setLine(i, {
       state: "done",
@@ -246,12 +279,13 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     void tools
       .run(async () => {
         const known = (
-          await tools.db<Array<{ title: string; price: number }>>(
-            "products?select=title,price",
-          )
+          await tools.db<
+            Array<{ title: string; price: number; departures: string[] | null }>
+          >("products?select=title,price,departures")
         ).map((k) => ({
           title: k.title,
           price: Number(k.price),
+          departures: k.departures ?? [],
         }));
         for (let i = 0; i < files.length; i++) {
           try {
