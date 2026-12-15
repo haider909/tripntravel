@@ -8,8 +8,8 @@ export interface VideoAd {
 export interface VideoEmbed {
   /** Address for the iframe. Always on facebook.com or youtube-nocookie.com. */
   src: string;
-  /** Tall videos (reels, shorts) are shown narrow; the rest are wide. */
-  shape: 'tall' | 'wide';
+  /** Tall videos (reels, shorts) are shown narrow, the rest wide. A feed is a Facebook page's latest posts. */
+  shape: 'tall' | 'wide' | 'feed';
   source: 'facebook' | 'youtube';
   width: number;
   height: number;
@@ -30,7 +30,30 @@ function toUrl(text: string): URL | null {
   }
 }
 
+// First parts of Facebook addresses that are not a page's own name.
+const NOT_A_PAGE = new Set(['watch', 'reel', 'reels', 'share', 'videos', 'video', 'photo', 'photos', 'plugins', 'groups', 'events', 'marketplace', 'profile.php', 'login', 'people', 'story.php', 'permalink.php', 'hashtag', 'stories']);
+
+/** A Facebook page's own address, such as facebook.com/tripntravel.pk, becomes a feed that always shows its latest posts. */
+function facebookPageName(href: URL): string | null {
+  if (href.hostname.toLowerCase() === 'fb.watch') return null;
+  const parts = href.pathname.split('/').filter(Boolean);
+  return parts.length === 1 && !NOT_A_PAGE.has(parts[0].toLowerCase()) && /^[\w.-]{3,80}$/.test(parts[0]) ? parts[0] : null;
+}
+
+function facebookFeedEmbed(name: string): VideoEmbed {
+  const page = encodeURIComponent(`https://www.facebook.com/${name}`);
+  return {
+    src: `https://www.facebook.com/plugins/page.php?href=${page}&tabs=timeline&width=340&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`,
+    shape: 'feed',
+    source: 'facebook',
+    width: 340,
+    height: 500,
+  };
+}
+
 function facebookEmbed(href: URL): VideoEmbed {
+  const page = facebookPageName(href);
+  if (page) return facebookFeedEmbed(page);
   const tall = /\/reels?\//.test(href.pathname);
   const [width, height] = tall ? [267, 476] : [476, 268];
   const cleanHref = `${href.origin}${href.pathname}${href.search}`;
@@ -66,11 +89,17 @@ export function parseVideoEmbed(input: string): VideoEmbed | null {
   const host = url.hostname.toLowerCase();
 
   if (FACEBOOK_HOSTS.has(host)) {
+    if (url.pathname.startsWith('/plugins/page.php')) {
+      const inner = toUrl(url.searchParams.get('href') || '');
+      const page = inner && FACEBOOK_HOSTS.has(inner.hostname.toLowerCase()) ? facebookPageName(inner) : null;
+      return page ? facebookFeedEmbed(page) : null;
+    }
     if (url.pathname.startsWith('/plugins/video.php')) {
       const inner = toUrl(url.searchParams.get('href') || '');
       return inner && FACEBOOK_HOSTS.has(inner.hostname.toLowerCase()) ? facebookEmbed(inner) : null;
     }
-    return url.pathname.length > 1 ? facebookEmbed(url) : null;
+    const oneWord = url.pathname.split('/').filter(Boolean).length < 2 && host !== 'fb.watch';
+    return oneWord && !facebookPageName(url) ? null : facebookEmbed(url);
   }
 
   if (host === 'youtu.be') return youtubeEmbed(url.pathname.slice(1), false);
