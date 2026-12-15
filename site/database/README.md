@@ -41,3 +41,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 31 | receipt-method.sql | A receipt can only be sent with a real way to pay |
 | 32 | paypro.sql | Card payments through PayPro |
 | 33 | product-source.sql | Marks packages saved by the poster reader |
+| 34 | hide-expired-packages.sql | Hides a package every day once all its dates have passed |
