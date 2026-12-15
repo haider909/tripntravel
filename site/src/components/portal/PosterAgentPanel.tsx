@@ -308,14 +308,14 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         </label>
         <div className="poster-link">
           <label htmlFor="poster-link-input">
-            Or paste a link to a picture
+            Or paste a link to a picture or a public post
           </label>
           <div>
             <input
               id="poster-link-input"
               type="url"
               inputMode="url"
-              placeholder="https://…/poster.jpg"
+              placeholder="https://www.instagram.com/p/… or a picture link"
               value={link}
               disabled={busy || fetching}
               onChange={(e) => {
@@ -344,7 +344,8 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
             </p>
           ) : (
             <small>
-              The link must go straight to a JPG, PNG or WebP picture.
+              Works with a picture link or a public Instagram or Facebook post.
+              Private posts will not work.
             </small>
           )}
         </div>
