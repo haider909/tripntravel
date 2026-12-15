@@ -1,34 +1,36 @@
-'use client';
+"use client";
 
-import React, { useRef, useState } from 'react';
-import { uploadPackagePicture } from '@/lib/files';
-import { formatPKR } from '@/lib/site';
-import type { PosterReading } from '@/lib/poster-reader.server';
-import { refreshSite } from './refreshSite';
-import type { PortalTools } from './types';
+import React, { useRef, useState } from "react";
+import { uploadPackagePicture } from "@/lib/files";
+import { formatPKR } from "@/lib/site";
+import type { PosterReading } from "@/lib/poster-reader.server";
+import { refreshSite } from "./refreshSite";
+import type { PortalTools } from "./types";
 
 const MAX_FILES = 10;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface Line {
   name: string;
-  state: 'working' | 'done' | 'skipped' | 'error';
+  state: "working" | "done" | "skipped" | "error";
   text: string;
+  /** Set once the package is saved, so staff can show or hide it from here. */
+  saved?: { id: string; title: string; shown: boolean };
 }
 
 // A smaller copy for the reader, so each picture uploads quickly.
 async function pictureForReader(file: File): Promise<string> {
   const image = await createImageBitmap(file).catch(() => {
-    throw new Error('That picture could not be opened.');
+    throw new Error("That picture could not be opened.");
   });
   const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
-  const canvas = Object.assign(document.createElement('canvas'), {
+  const canvas = Object.assign(document.createElement("canvas"), {
     width: Math.round(image.width * scale),
     height: Math.round(image.height * scale),
   });
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-  return dataUrl.slice(dataUrl.indexOf(',') + 1);
+  canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+  return dataUrl.slice(dataUrl.indexOf(",") + 1);
 }
 
 /**
@@ -42,51 +44,113 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   // The local test database has no staff sign-in for this.
-  if (process.env.NEXT_PUBLIC_APP_MODE === 'local') return null;
+  if (process.env.NEXT_PUBLIC_APP_MODE === "local") return null;
 
-  const setLine = (i: number, line: Partial<Line>) => setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));
+  const setLine = (i: number, line: Partial<Line>) =>
+    setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));
 
-  const readOne = async (file: File, i: number, known: Array<{ title: string; price: number }>) => {
-    if (!IMAGE_TYPES.includes(file.type)) return setLine(i, { state: 'skipped', text: 'Skipped: use a JPG, PNG or WebP picture.' });
+  const readOne = async (
+    file: File,
+    i: number,
+    known: Array<{ title: string; price: number }>,
+  ) => {
+    if (!IMAGE_TYPES.includes(file.type))
+      return setLine(i, {
+        state: "skipped",
+        text: "Skipped: use a JPG, PNG or WebP picture.",
+      });
     const image = await pictureForReader(file);
-    const res = await fetch('/api/read-poster/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await tools.token()}` },
-      body: JSON.stringify({ image, type: 'image/jpeg' }),
+    const res = await fetch("/api/read-poster/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${await tools.token()}`,
+      },
+      body: JSON.stringify({ image, type: "image/jpeg" }),
     });
-    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; reading?: PosterReading } | null;
-    if (data?.error === 'not_configured') {
-      throw new Error('The poster reader is not switched on yet. The site owner adds a free Google key (GEMINI_API_KEY) to the .env file.');
+    const data = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+      reading?: PosterReading;
+    } | null;
+    if (data?.error === "not_configured") {
+      throw new Error(
+        "The poster reader is not switched on yet. The site owner adds a free Google key (GEMINI_API_KEY) to the .env file.",
+      );
     }
-    if (!res.ok || !data?.reading) return setLine(i, { state: 'error', text: data?.error || 'Could not read this picture.' });
+    if (!res.ok || !data?.reading)
+      return setLine(i, {
+        state: "error",
+        text: data?.error || "Could not read this picture.",
+      });
 
     const r = data.reading;
-    if (!r.isOffer) return setLine(i, { state: 'skipped', text: 'Skipped: this does not look like a package, tour or visa.' });
+    if (!r.isOffer)
+      return setLine(i, {
+        state: "skipped",
+        text: "Skipped: this does not look like a package, tour or visa.",
+      });
     if (!r.title || r.price === null) {
-      return setLine(i, { state: 'skipped', text: `Skipped: no ${r.title ? 'price' : 'title'} found on the poster. Add it by hand with + Add package.` });
+      return setLine(i, {
+        state: "skipped",
+        text: `Skipped: no ${r.title ? "price" : "title"} found on the poster. Add it by hand with + Add package.`,
+      });
     }
-    if (known.some((k) => k.title.toLowerCase() === r.title.toLowerCase() && k.price === r.price)) {
-      return setLine(i, { state: 'skipped', text: `Skipped: "${r.title}" at the same price is already in your list.` });
+    if (
+      known.some(
+        (k) =>
+          k.title.toLowerCase() === r.title.toLowerCase() &&
+          k.price === r.price,
+      )
+    ) {
+      return setLine(i, {
+        state: "skipped",
+        text: `Skipped: "${r.title}" at the same price is already in your list.`,
+      });
     }
 
     const image_url = await uploadPackagePicture(tools.token, file);
-    await tools.change('products', 'POST', {
-      type: r.type,
-      title: r.title,
-      location: r.location,
-      duration: r.duration,
-      price: r.price,
-      departures: r.departures,
-      highlights: r.highlights,
-      includes: r.includes,
-      image_url,
-      active: false,
+    const [created] = await tools.db<Array<{ id: string }>>("products", {
+      method: "POST",
+      prefer: "return=representation",
+      body: {
+        type: r.type,
+        title: r.title,
+        location: r.location,
+        duration: r.duration,
+        price: r.price,
+        departures: r.departures,
+        highlights: r.highlights,
+        includes: r.includes,
+        image_url,
+        active: false,
+      },
     });
+    if (!created?.id)
+      throw new Error(
+        "The package was saved, but its number did not come back. Find it in the list below.",
+      );
     known.push({ title: r.title, price: r.price });
     await tools.log(`package drafted from poster: ${r.title}`);
     setLine(i, {
-      state: 'done',
-      text: `Saved hidden: ${r.title}, ${formatPKR(r.price)}.${r.notes ? ` Check: ${r.notes}` : ''}`,
+      state: "done",
+      saved: { id: created.id, title: r.title, shown: false },
+      text: `Saved hidden: ${r.title}, ${formatPKR(r.price)}.${r.notes ? ` Check: ${r.notes}` : ""}`,
+    });
+  };
+
+  const toggle = (i: number) => {
+    const item = lines[i]?.saved;
+    if (!item || busy) return;
+    const shown = !item.shown;
+    void tools.run(async () => {
+      await tools.change(`products?id=eq.${item.id}`, "PATCH", {
+        active: shown,
+      });
+      await tools.log(`package ${shown ? "shown" : "hidden"}: ${item.title}`);
+      await refreshSite(tools);
+      await tools.redraw();
+      setLine(i, { saved: { ...item, shown } });
     });
   };
 
@@ -95,10 +159,16 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     const files = picked.slice(0, MAX_FILES);
     if (!files.length || busy) return;
     setBusy(true);
-    setLines(files.map((f) => ({ name: f.name, state: 'working', text: 'Reading…' })));
+    setLines(
+      files.map((f) => ({ name: f.name, state: "working", text: "Reading…" })),
+    );
     void tools
       .run(async () => {
-        const known = (await tools.db<Array<{ title: string; price: number }>>('products?select=title,price')).map((k) => ({
+        const known = (
+          await tools.db<Array<{ title: string; price: number }>>(
+            "products?select=title,price",
+          )
+        ).map((k) => ({
           title: k.title,
           price: Number(k.price),
         }));
@@ -106,18 +176,30 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           try {
             await readOne(files[i], i, known);
           } catch (err) {
-            setLine(i, { state: 'error', text: err instanceof Error ? err.message : 'Could not read this picture.' });
-            if (err instanceof Error && err.message.startsWith('The poster reader is not switched on')) break;
+            setLine(i, {
+              state: "error",
+              text:
+                err instanceof Error
+                  ? err.message
+                  : "Could not read this picture.",
+            });
+            if (
+              err instanceof Error &&
+              err.message.startsWith("The poster reader is not switched on")
+            )
+              break;
           }
         }
         await refreshSite(tools);
         await tools.redraw();
-        tools.saved('Finished reading. Check the hidden packages below, then press Show on each one that is right.');
+        tools.saved(
+          "Finished reading. Check the hidden packages below, then press Show on each one that is right.",
+        );
       })
       .finally(() => {
         setBusy(false);
         setPicked([]);
-        if (fileRef.current) fileRef.current.value = '';
+        if (fileRef.current) fileRef.current.value = "";
       });
   };
 
@@ -142,20 +224,28 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         </label>
         {picked.length ? (
           <p className="poster-picked">
-            {Math.min(picked.length, MAX_FILES)} picture{Math.min(picked.length, MAX_FILES) === 1 ? '' : 's'} ready:{' '}
+            {Math.min(picked.length, MAX_FILES)} picture
+            {Math.min(picked.length, MAX_FILES) === 1 ? "" : "s"} ready:{" "}
             {picked
               .slice(0, MAX_FILES)
               .map((f) => f.name)
-              .join(', ')}
-            {picked.length > MAX_FILES ? ` (the other ${picked.length - MAX_FILES} are left out; add them in a second round)` : ''}
+              .join(", ")}
+            {picked.length > MAX_FILES
+              ? ` (the other ${picked.length - MAX_FILES} are left out; add them in a second round)`
+              : ""}
           </p>
         ) : null}
         <p className="note">
-          Each poster is read for you. A package that looks right is saved <b>hidden</b>. Check the details, then press <b>Show</b> to
-          put it on the website. Always check the price and dates.
+          Each poster is read for you. A package that looks right is saved{" "}
+          <b>hidden</b>. Check the details, then press <b>Show</b> to put it on
+          the website. Always check the price and dates.
         </p>
-        <button type="submit" className="btn poster-go" disabled={busy || !picked.length}>
-          {busy ? 'Reading…' : 'Read posters and add packages'}
+        <button
+          type="submit"
+          className="btn poster-go"
+          disabled={busy || !picked.length}
+        >
+          {busy ? "Reading…" : "Read posters and add packages"}
         </button>
       </form>
       {lines.length ? (
@@ -163,13 +253,34 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           {lines.map((l, i) => (
             <li key={i} className={`poster-${l.state}`}>
               <span className="poster-mark" aria-hidden="true">
-                {l.state === 'done' ? '✓' : l.state === 'working' ? '…' : l.state === 'skipped' ? '!' : '✕'}
+                {l.state === "done"
+                  ? "✓"
+                  : l.state === "working"
+                    ? "…"
+                    : l.state === "skipped"
+                      ? "!"
+                      : "✕"}
               </span>
               <span>
                 <b>{l.name}</b>
                 <br />
                 {l.text}
               </span>
+              {l.saved ? (
+                <button
+                  type="button"
+                  className={
+                    l.saved.shown
+                      ? "btn ghost poster-toggle"
+                      : "btn poster-toggle"
+                  }
+                  onClick={() => toggle(i)}
+                >
+                  {l.saved.shown
+                    ? "Showing: press to hide"
+                    : "Hidden: press to show"}
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
