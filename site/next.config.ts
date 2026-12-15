@@ -14,7 +14,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.gstatic.com${isDev ? ' ws://localhost:* ws://127.0.0.1:*' : ''}`,
-  'frame-src * blob: data:',
+  "frame-src 'self' https://www.google.com https://translate.google.com https://translate.googleapis.com blob: data:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://wa.me",

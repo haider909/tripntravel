@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Packages whose dates have all passed are left out.
   const packages = filterOpenPackages(await fetchActivePackages(), todayIso());
   return [
-    ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}` })),
+    ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}`, lastModified: new Date(`${todayIso()}T00:00:00Z`) })),
     ...packages.map((p) => ({
       url: `${SITE.url}/packages/${p.id}/`,
       ...(p.created_at ? { lastModified: new Date(p.created_at) } : {}),

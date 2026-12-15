@@ -79,6 +79,7 @@ Without a domain yet, use the address the host gives you for both site address s
 - [ ] Google Search Console: add the domain and submit `/sitemap.xml`.
 - [ ] Google Business Profile: claim the office with the same name, address and phone.
 - [ ] Put the website link on Facebook and Instagram.
+- [ ] Supabase dashboard, Authentication, Passwords: turn on "Leaked password protection".
 
 ## 8. If you hand it over to a client
 

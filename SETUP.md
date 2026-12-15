@@ -175,7 +175,7 @@ To grant staff access in Supabase:
 - `/corporate-travel/` — Corporate & MICE travel page
 - `/about/` — About TripnTravel
 - `/contact/` — Karachi office details, hours & embedded map
-- `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts`
+- `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts` (the sitemap gives every page a last-modified date)
 
 ### Customer Interactive Routes
 - `/book/` — 4-step flight request wizard (Trip → Flights → Travellers → Review); one way or round trip with live prices, or multi-city (up to four flights) sent to staff for a price
