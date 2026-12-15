@@ -307,6 +307,7 @@ export function PortalPackages({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
+  const [status, setStatus] = useState<'all' | 'shown' | 'hidden' | 'expired'>('all');
   const [confirm, confirmDialog] = useConfirm();
   const today = todayIso();
 
@@ -314,7 +315,20 @@ export function PortalPackages({
     editing === 'new' ? {} : rows.find((p) => p.id === editing) || null;
   const activeCount = rows.filter((p) => p.active).length;
   // The list arrives newest first, so oldest first is the same list turned round.
-  const shownRows = newestFirst ? rows : [...rows].reverse();
+  // Expired: the package has dates and every one of them has passed.
+  const isExpired = (p: PackageRecord) => Boolean(p.departures?.length) && (p.departures || []).every((d) => d < today);
+  const counts = {
+    all: rows.length,
+    shown: rows.filter((p) => p.active && !isExpired(p)).length,
+    hidden: rows.filter((p) => !p.active).length,
+    expired: rows.filter(isExpired).length,
+  };
+  const matchesStatus = (p: PackageRecord) =>
+    status === 'all' ||
+    (status === 'shown' && p.active && !isExpired(p)) ||
+    (status === 'hidden' && !p.active) ||
+    (status === 'expired' && isExpired(p));
+  const shownRows = (newestFirst ? rows : [...rows].reverse()).filter(matchesStatus);
 
   return (
     <>
@@ -326,6 +340,15 @@ export function PortalPackages({
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
         </span>
         <label className="sort-by">
+          Show
+          <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+            <option value="all">All ({counts.all})</option>
+            <option value="shown">Showing ({counts.shown})</option>
+            <option value="hidden">Hidden ({counts.hidden})</option>
+            <option value="expired">Expired ({counts.expired})</option>
+          </select>
+        </label>
+        <label className="sort-by sort-next">
           Sort
           <select value={newestFirst ? 'new' : 'old'} onChange={(e) => setNewestFirst(e.target.value === 'new')}>
             <option value="new">Newest first</option>
@@ -346,14 +369,14 @@ export function PortalPackages({
         />
       ) : null}
 
+      {rows.length && !shownRows.length ? <p className="note">No packages match this filter.</p> : null}
+
       {rows.length ? (
         <div className="cards">
           {shownRows
             .filter((p) => p.id !== editing)
             .map((p) => {
-              const allPassed =
-                Boolean(p.departures?.length) &&
-                (p.departures || []).every((d) => d < today);
+              const allPassed = isExpired(p);
               return (
                 <article key={p.id} className="box">
                   {p.image_url ? (
