@@ -169,6 +169,7 @@ To grant staff access in Supabase:
 - `/flight-status/` — Opens a flight's live times on FlightAware
 - `/flights/<route>/`, `/visa-services/<country>/`, `/guides/` — Route, visa and guide pages
 - `/privacy/`, `/terms/`, `/refund-policy/` — Policies
+- Every page: a back-to-top button (bottom left, `site/src/components/BackToTop.tsx`) and smooth scrolling that respects the visitor's reduce-motion setting
 - `/visa-services/` — Visa services catalog
 - `/tours/` — Tour packages catalog
 - `/packages/` — All active packages with type filter chips, search, sort, poster preview & details modal
