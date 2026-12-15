@@ -1478,3 +1478,5 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .progress[hidden]{display:none}
 .panel-card .leg-row{margin-top:12px}
 .panel-card>.actions{margin-top:16px}
+.poster-add{display:grid;gap:12px;margin-top:12px}
+.poster-add label{margin:0}

@@ -1,0 +1,153 @@
+'use client';
+
+import React, { useRef, useState } from 'react';
+import { uploadPackagePicture } from '@/lib/files';
+import { formatPKR } from '@/lib/site';
+import type { PosterReading } from '@/lib/poster-reader.server';
+import { refreshSite } from './refreshSite';
+import type { PortalTools } from './types';
+
+const MAX_FILES = 10;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+interface Line {
+  name: string;
+  state: 'working' | 'done' | 'skipped' | 'error';
+  text: string;
+}
+
+// A smaller copy for the reader, so each picture uploads quickly.
+async function pictureForReader(file: File): Promise<string> {
+  const image = await createImageBitmap(file).catch(() => {
+    throw new Error('That picture could not be opened.');
+  });
+  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const canvas = Object.assign(document.createElement('canvas'), {
+    width: Math.round(image.width * scale),
+    height: Math.round(image.height * scale),
+  });
+  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+  return dataUrl.slice(dataUrl.indexOf(',') + 1);
+}
+
+/**
+ * Staff choose poster pictures. Each one is read, and a package that looks right is saved as a HIDDEN draft
+ * for staff to check and then show. Nothing reaches customers without a person looking at it first.
+ */
+export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
+  const [lines, setLines] = useState<Line[]>([]);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // The local test database has no staff sign-in for this.
+  if (process.env.NEXT_PUBLIC_APP_MODE === 'local') return null;
+
+  const setLine = (i: number, line: Partial<Line>) => setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));
+
+  const readOne = async (file: File, i: number, known: Array<{ title: string; price: number }>) => {
+    if (!IMAGE_TYPES.includes(file.type)) return setLine(i, { state: 'skipped', text: 'Skipped: use a JPG, PNG or WebP picture.' });
+    const image = await pictureForReader(file);
+    const res = await fetch('/api/read-poster/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await tools.token()}` },
+      body: JSON.stringify({ image, type: 'image/jpeg' }),
+    });
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; reading?: PosterReading } | null;
+    if (data?.error === 'not_configured') {
+      throw new Error('The poster reader is not switched on yet. The site owner adds a free Google key (GEMINI_API_KEY) to the .env file.');
+    }
+    if (!res.ok || !data?.reading) return setLine(i, { state: 'error', text: data?.error || 'Could not read this picture.' });
+
+    const r = data.reading;
+    if (!r.isOffer) return setLine(i, { state: 'skipped', text: 'Skipped: this does not look like a package, tour or visa.' });
+    if (!r.title || r.price === null) {
+      return setLine(i, { state: 'skipped', text: `Skipped: no ${r.title ? 'price' : 'title'} found on the poster. Add it by hand with + Add package.` });
+    }
+    if (known.some((k) => k.title.toLowerCase() === r.title.toLowerCase() && k.price === r.price)) {
+      return setLine(i, { state: 'skipped', text: `Skipped: "${r.title}" at the same price is already in your list.` });
+    }
+
+    const image_url = await uploadPackagePicture(tools.token, file);
+    await tools.change('products', 'POST', {
+      type: r.type,
+      title: r.title,
+      location: r.location,
+      duration: r.duration,
+      price: r.price,
+      departures: r.departures,
+      highlights: r.highlights,
+      includes: r.includes,
+      image_url,
+      active: false,
+    });
+    known.push({ title: r.title, price: r.price });
+    await tools.log(`package drafted from poster: ${r.title}`);
+    setLine(i, {
+      state: 'done',
+      text: `Saved hidden: ${r.title}, ${formatPKR(r.price)}.${r.notes ? ` Check: ${r.notes}` : ''}`,
+    });
+  };
+
+  const start = (e: React.FormEvent) => {
+    e.preventDefault();
+    const files = Array.from(fileRef.current?.files ?? []).slice(0, MAX_FILES);
+    if (!files.length || busy) return;
+    setBusy(true);
+    setLines(files.map((f) => ({ name: f.name, state: 'working', text: 'Reading…' })));
+    void tools
+      .run(async () => {
+        const known = (await tools.db<Array<{ title: string; price: number }>>('products?select=title,price')).map((k) => ({
+          title: k.title,
+          price: Number(k.price),
+        }));
+        for (let i = 0; i < files.length; i++) {
+          try {
+            await readOne(files[i], i, known);
+          } catch (err) {
+            setLine(i, { state: 'error', text: err instanceof Error ? err.message : 'Could not read this picture.' });
+            if (err instanceof Error && err.message.startsWith('The poster reader is not switched on')) break;
+          }
+        }
+        await refreshSite(tools);
+        await tools.redraw();
+        tools.saved('Finished reading. Check the hidden packages below, then press Show on each one that is right.');
+      })
+      .finally(() => {
+        setBusy(false);
+        if (fileRef.current) fileRef.current.value = '';
+      });
+  };
+
+  return (
+    <details className="box coupon-panel">
+      <summary>Add packages from posters (automatic)</summary>
+      <form className="poster-add" onSubmit={start}>
+        <label>
+          Poster pictures (up to {MAX_FILES} at a time)
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple required />
+        </label>
+        <p className="note">
+          Each poster is read for you. A package that looks right is saved <b>hidden</b>. Check the details, then press <b>Show</b> to
+          put it on the website. Always check the price and dates.
+        </p>
+        <button type="submit" className="btn" disabled={busy}>
+          {busy ? 'Reading…' : 'Read posters and add packages'}
+        </button>
+      </form>
+      {lines.length ? (
+        <ul className="coupon-list">
+          {lines.map((l, i) => (
+            <li key={i}>
+              <span>
+                <b>{l.name}</b>
+                <br />
+                {l.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </details>
+  );
+}
