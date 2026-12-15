@@ -22,7 +22,9 @@ export function BackToTop() {
     };
   }, []);
 
-  const goTop = () => {
+  const goTop = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // The button hides once the page is back at the top, so it must not keep the keyboard focus.
+    e.currentTarget.blur();
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
   };

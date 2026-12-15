@@ -52,7 +52,7 @@ input,select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;
 .box p{margin:0 0 12px;flex:1;font-size:var(--fs-md)}
 .more{font-weight:700;font-size:var(--fs-sm)}
 .ticks{padding:0;list-style:none;display:grid;gap:10px;align-content:start}
-.ticks li{background:color-mix(in srgb,var(--y) 9%,var(--card));border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));border-radius:var(--r-sm);padding:12px 16px;font-weight:600}
+.ticks li{background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card));border:1px solid rgba(245,208,0,.5);border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));border-radius:var(--r-sm);padding:12px 16px;font-weight:600}
 .split-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .steps{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;counter-reset:s}
 .steps li{counter-increment:s;border-left:3px solid var(--y);padding-left:16px;color:#C9C9C9}
@@ -157,7 +157,7 @@ label{position:relative}
 .stepper>span:nth-child(2){display:flex;align-items:center;gap:12px}
 .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:var(--fs-lg);cursor:pointer}.stepper button:disabled{opacity:.45;cursor:not-allowed}
 .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}.actions .btn{min-width:150px}.actions.middle{justify-content:center}
-.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm);padding:14px 18px;margin-bottom:14px}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid rgba(245,208,0,.5);border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm);padding:14px 18px;margin-bottom:14px}
 .summary b{display:block}.summary span{font-size:var(--fs-sm);color:var(--muted)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .leg{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -1442,7 +1442,7 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 /* What we book: icon beside the title, and the link along the bottom of each card */
 .services .grid>.box{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:14px 12px;padding:20px;overflow:hidden}
 .services .grid>.box{transition:border-color .18s,background-color .18s,translate .18s,box-shadow .18s}
-.services .grid>.box:hover,.services .grid>.box:focus-within{border-color:var(--y);background:color-mix(in srgb,var(--y) 9%,var(--card))}
+.services .grid>.box:hover,.services .grid>.box:focus-within{border-color:var(--y);background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card))}
 .services .grid>.box .glyph{width:44px;height:44px;margin:0;border-radius:var(--r-md);background:#161616;color:var(--y)}
 .services .grid>.box:hover .glyph{background:var(--y);color:#161616}
 .services .grid>.box h3{align-self:center;margin:0;font-size:var(--fs-lg)}
@@ -1456,12 +1456,12 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .today-box{display:grid;gap:4px;justify-items:start;min-height:96px;padding:16px 18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r-md);font:inherit;text-align:start;cursor:pointer}
 .today-box b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .today-box span{font-size:var(--fs-sm);color:var(--muted)}
-.today-box.due{border-color:color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card))}
+.today-box.due{border-color:rgba(245,208,0,.5);border-color:color-mix(in srgb,var(--y) 50%,var(--line));background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card))}
 .today-box:hover{border-color:var(--y)}
 .today-box:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 
 /* Payment check: the facts beside the receipt */
-.pay-check{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;padding:16px;border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm)}
+.pay-check{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;padding:16px;border:1px solid rgba(245,208,0,.5);border:1px solid color-mix(in srgb,var(--y) 50%,var(--line));background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card));border-radius:var(--r-sm)}
 .pay-check-facts{flex:1 1 260px;display:grid;gap:4px;align-content:start}
 .pay-check-facts small{color:var(--muted)}
 .pay-check-facts b{font-size:26px}
