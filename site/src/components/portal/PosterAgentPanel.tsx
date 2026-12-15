@@ -134,6 +134,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
         includes: r.includes,
         image_url,
         active: false,
+        source: "poster_reader",
       },
     });
     if (!created?.id)

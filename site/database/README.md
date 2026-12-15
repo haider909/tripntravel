@@ -40,3 +40,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 30 | transport-packages.sql | Transport packages; hotels and transport are quoted first |
 | 31 | receipt-method.sql | A receipt can only be sent with a real way to pay |
 | 32 | paypro.sql | Card payments through PayPro |
+| 33 | product-source.sql | Marks packages saved by the poster reader |
