@@ -685,5 +685,62 @@
     "image_url": "/posters/p33.webp",
     "active": true,
     "created_at": "2026-12-08T10:22:06.626309+00:00"
+  },
+  {
+    "id": "aad33c6f-22a4-426d-8455-1786a655944a",
+    "type": "tour",
+    "title": "4-in-1 Group Tour: Sri Lanka, Malaysia, Singapore, Thailand",
+    "location": "Sri Lanka, Malaysia, Singapore, Thailand",
+    "duration": "12 days / 11 nights",
+    "price": 495000,
+    "departures": [
+      "2027-01-20"
+    ],
+    "highlights": [
+      "Group tour, price per person on twin sharing",
+      "Four countries in one trip: Sri Lanka, Malaysia, Singapore and Thailand",
+      "Hotels and sightseeing tours as per the itinerary"
+    ],
+    "includes": [
+      "Return air tickets",
+      "Hotel accommodation (as per itinerary)",
+      "Daily breakfast",
+      "All transfers (airport and intercity)",
+      "Sightseeing tours (as per itinerary)"
+    ],
+    "image_url": "/posters/p45.webp",
+    "active": true,
+    "created_at": "2026-12-15T12:00:00+00:00"
+  },
+  {
+    "id": "4ec530b9-8e3b-4993-b35d-dec524d6dc96",
+    "type": "tour",
+    "title": "Discover Turkey Group Tour",
+    "location": "Istanbul, Antalya, Pamukkale",
+    "duration": "7 days / 6 nights",
+    "price": 385000,
+    "departures": [
+      "2027-01-20"
+    ],
+    "highlights": [
+      "Group tour, price per person starting from, twin sharing",
+      "Istanbul Old City highlights",
+      "Bosphorus cruise dinner",
+      "Full-day Princess Island tour",
+      "Full-day Antalya city and waterfalls tour",
+      "Full-day Pamukkale and Hierapolis tour",
+      "3-star hotels or similar"
+    ],
+    "includes": [
+      "International flight",
+      "Turkey visa",
+      "Private airport transfer",
+      "4 lunches and 1 dinner",
+      "Professional tour guide",
+      "Hotels (3-star or similar)"
+    ],
+    "image_url": "/posters/p46.webp",
+    "active": true,
+    "created_at": "2026-12-15T12:00:00+00:00"
   }
 ]

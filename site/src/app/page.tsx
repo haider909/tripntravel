@@ -10,10 +10,12 @@ import { PackageSection } from '@/components/PackageSection';
 import { QuoteBox } from '@/components/QuoteBox';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { TrustStrip } from '@/components/TrustStrip';
+import { VideoAds } from '@/components/VideoAds';
 import { HOME_FAQS, PAGE_META, SERVICE_CARDS } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { todayIso } from '@/lib/site';
+import { fetchVideoAds } from '@/lib/video-ads.server';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
@@ -21,7 +23,7 @@ export const metadata: Metadata = buildPageMetadata(PAGE_META.home);
 
 export default async function HomePage() {
   const today = todayIso();
-  const packages = await fetchActivePackages();
+  const [packages, videoAds] = await Promise.all([fetchActivePackages(), fetchVideoAds()]);
 
   return (
     <>
@@ -55,6 +57,8 @@ export default async function HomePage() {
         packages={packages}
         initialToday={today}
       />
+
+      <VideoAds ads={videoAds} />
 
       <Destinations packages={packages} today={today} />
 

@@ -32,6 +32,7 @@ import { useVoiceRoom } from './useVoiceRoom';
 import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
+import { VideoAdsPanel } from './VideoAdsPanel';
 import { PosPanel } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
@@ -1334,6 +1335,7 @@ export function StaffPortal() {
                 {tab === 'packages' && (
                   <>
                     <CouponPanel tools={tools} />
+                    <VideoAdsPanel tools={tools} />
                     <PortalPackages rows={packageRows} tools={tools} />
                   </>
                 )}

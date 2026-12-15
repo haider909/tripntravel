@@ -1,0 +1,97 @@
+/** A video ad shown on the home page. Staff paste an embed code or a link; only the safe parts are kept. */
+export interface VideoAd {
+  /** The clean embed address, made by {@link parseVideoEmbed}. */
+  url: string;
+  title: string;
+}
+
+export interface VideoEmbed {
+  /** Address for the iframe. Always on facebook.com or youtube-nocookie.com. */
+  src: string;
+  /** Tall videos (reels, shorts) are shown narrow; the rest are wide. */
+  shape: 'tall' | 'wide';
+  source: 'facebook' | 'youtube';
+  width: number;
+  height: number;
+}
+
+const FACEBOOK_HOSTS = new Set(['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'fb.watch']);
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
+const YOUTUBE_ID = /^[\w-]{11}$/;
+
+export const MAX_VIDEO_ADS = 12;
+
+function toUrl(text: string): URL | null {
+  try {
+    const url = new URL(text);
+    return url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function facebookEmbed(href: URL): VideoEmbed {
+  const tall = /\/reels?\//.test(href.pathname);
+  const [width, height] = tall ? [267, 476] : [476, 268];
+  const cleanHref = `${href.origin}${href.pathname}${href.search}`;
+  return {
+    src: `https://www.facebook.com/plugins/video.php?height=${height}&href=${encodeURIComponent(cleanHref)}&show_text=false&width=${width}&t=0`,
+    shape: tall ? 'tall' : 'wide',
+    source: 'facebook',
+    width,
+    height,
+  };
+}
+
+function youtubeEmbed(id: string, tall: boolean): VideoEmbed | null {
+  if (!YOUTUBE_ID.test(id)) return null;
+  const [width, height] = tall ? [267, 476] : [476, 268];
+  return { src: `https://www.youtube-nocookie.com/embed/${id}`, shape: tall ? 'tall' : 'wide', source: 'youtube', width, height };
+}
+
+/**
+ * Reads what staff paste: an iframe embed code, or a plain Facebook or YouTube link.
+ * Returns null for anything else. The result is built from scratch, so pasted code can never run on the site.
+ */
+export function parseVideoEmbed(input: string): VideoEmbed | null {
+  let text = input.trim();
+  if (!text) return null;
+  if (/<iframe/i.test(text)) {
+    const src = text.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!src) return null;
+    text = src.replace(/&amp;/gi, '&');
+  }
+  const url = toUrl(text);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase();
+
+  if (FACEBOOK_HOSTS.has(host)) {
+    if (url.pathname.startsWith('/plugins/video.php')) {
+      const inner = toUrl(url.searchParams.get('href') || '');
+      return inner && FACEBOOK_HOSTS.has(inner.hostname.toLowerCase()) ? facebookEmbed(inner) : null;
+    }
+    return url.pathname.length > 1 ? facebookEmbed(url) : null;
+  }
+
+  if (host === 'youtu.be') return youtubeEmbed(url.pathname.slice(1), false);
+  if (YOUTUBE_HOSTS.has(host)) {
+    const [, kind, id] = url.pathname.split('/');
+    if (kind === 'embed') return youtubeEmbed(id || '', false);
+    if (kind === 'shorts') return youtubeEmbed(id || '', true);
+    if (kind === 'watch') return youtubeEmbed(url.searchParams.get('v') || '', false);
+  }
+  return null;
+}
+
+/** Makes the saved list safe to show: drops anything unreadable and limits how many appear. */
+export function cleanVideoAds(value: unknown): VideoAd[] {
+  if (!Array.isArray(value)) return [];
+  const ads: VideoAd[] = [];
+  for (const item of value) {
+    const row = item as { url?: unknown; title?: unknown } | null;
+    const embed = typeof row?.url === 'string' ? parseVideoEmbed(row.url) : null;
+    if (!embed) continue;
+    ads.push({ url: embed.src, title: typeof row?.title === 'string' ? row.title.trim().slice(0, 80) : '' });
+  }
+  return ads.slice(0, MAX_VIDEO_ADS);
+}
