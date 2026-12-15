@@ -306,12 +306,15 @@ export function PortalPackages({
   tools: PortalTools;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
+  const [newestFirst, setNewestFirst] = useState(true);
   const [confirm, confirmDialog] = useConfirm();
   const today = todayIso();
 
   const currentPkg =
     editing === 'new' ? {} : rows.find((p) => p.id === editing) || null;
   const activeCount = rows.filter((p) => p.active).length;
+  // The list arrives newest first, so oldest first is the same list turned round.
+  const shownRows = newestFirst ? rows : [...rows].reverse();
 
   return (
     <>
@@ -322,6 +325,13 @@ export function PortalPackages({
         <span>
           {rows.length} package{rows.length === 1 ? '' : 's'} · {activeCount} showing to customers
         </span>
+        <label className="sort-by">
+          Sort
+          <select value={newestFirst ? 'new' : 'old'} onChange={(e) => setNewestFirst(e.target.value === 'new')}>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+        </label>
         <button type="button" className="btn" onClick={() => setEditing('new')}>
           + Add package
         </button>
@@ -338,7 +348,7 @@ export function PortalPackages({
 
       {rows.length ? (
         <div className="cards">
-          {rows
+          {shownRows
             .filter((p) => p.id !== editing)
             .map((p) => {
               const allPassed =
