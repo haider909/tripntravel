@@ -1493,3 +1493,9 @@ details.box.coupon-panel[open]>summary,details.box.newsletter-panel[open]>summar
 details.box.coupon-panel>:not(summary),details.box.newsletter-panel>:not(summary){margin-left:20px;margin-right:20px}
 details.box.coupon-panel>:last-child,details.box.newsletter-panel>:last-child{margin-bottom:20px}
 details.box.coupon-panel>summary+*,details.box.newsletter-panel>summary+*{margin-top:16px}
+
+.poster-link{display:grid;gap:6px;margin-top:10px}
+.poster-link>div{display:flex;gap:8px;flex-wrap:wrap}
+.poster-link input{flex:1 1 220px;min-width:0}
+.poster-link small{color:var(--muted,#667)}
+.poster-link-error{margin:0;color:#b42318;font-size:.9rem}

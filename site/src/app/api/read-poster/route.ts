@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { PosterReaderError, readPoster } from '@/lib/poster-reader.server';
-import { SITE, todayIso } from '@/lib/site';
+import { todayIso } from '@/lib/site';
+import { isStaffRequest } from '@/lib/staff.server';
 
 export const maxDuration = 60;
 
@@ -11,19 +12,7 @@ const MAX_BASE64 = 7_000_000;
 // Reads a package poster for the staff area. Only a signed-in staff member can use it, because each
 // reading uses the shared Google key.
 export async function POST(req: NextRequest) {
-  const staff = await fetch(`${SITE.supabaseUrl}/rest/v1/rpc/is_admin`, {
-    method: 'POST',
-    headers: {
-      apikey: SITE.supabaseKey,
-      Authorization: req.headers.get('authorization') || '',
-      'Content-Type': 'application/json',
-    },
-    body: '{}',
-    cache: 'no-store',
-  })
-    .then(async (res) => res.ok && (await res.json()) === true)
-    .catch(() => false);
-  if (!staff) return NextResponse.json({ ok: false, error: 'Staff only.' }, { status: 403 });
+  if (!(await isStaffRequest(req))) return NextResponse.json({ ok: false, error: 'Staff only.' }, { status: 403 });
 
   const limit = rateLimit(`poster:${clientIp(req)}`, 20, 60_000);
   if (!limit.ok) {

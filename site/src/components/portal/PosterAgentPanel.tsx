@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { uploadPackagePicture } from "@/lib/files";
 import { formatPKR } from "@/lib/site";
 import type { PosterReading } from "@/lib/poster-reader.server";
@@ -9,6 +9,11 @@ import type { PortalTools } from "./types";
 
 const MAX_FILES = 10;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+interface Picked {
+  file: File;
+  url: string;
+}
 
 interface Line {
   name: string;
@@ -40,18 +45,79 @@ async function pictureForReader(file: File): Promise<string> {
 export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
-  const [picked, setPicked] = useState<File[]>([]);
+  // Each chosen picture keeps a small preview address, so staff can see what they picked and take one out.
+  const [picked, setPicked] = useState<Picked[]>([]);
+  const [link, setLink] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [linkError, setLinkError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Small previews of the chosen pictures, so staff can see what they picked and take one out.
-  const previews = useMemo(
-    () => picked.slice(0, MAX_FILES).map((f) => URL.createObjectURL(f)),
-    [picked],
-  );
-  useEffect(
-    () => () => previews.forEach((u) => URL.revokeObjectURL(u)),
-    [previews],
-  );
+  const addFiles = (files: File[]) =>
+    setPicked((all) => [
+      ...all,
+      ...files.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    ]);
+  const dropAll = () => {
+    picked.forEach((p) => URL.revokeObjectURL(p.url));
+    setPicked([]);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+  const dropOne = (i: number) => {
+    URL.revokeObjectURL(picked[i].url);
+    setPicked((all) => all.filter((_, n) => n !== i));
+  };
+
+  // Downloads a picture from a link (on the server, which checks the link) and adds it like a chosen file.
+  const addLink = async () => {
+    const address = link.trim();
+    if (!address || fetching || busy) return;
+    if (picked.length >= MAX_FILES) {
+      setLinkError(`Up to ${MAX_FILES} pictures at a time.`);
+      return;
+    }
+    setFetching(true);
+    setLinkError("");
+    try {
+      const res = await fetch("/api/poster-link/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await tools.token()}`,
+        },
+        body: JSON.stringify({ url: address }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(data?.error || "The picture could not be downloaded.");
+      }
+      const blob = await res.blob();
+      let name = "";
+      try {
+        name = decodeURIComponent(
+          new URL(address).pathname.split("/").filter(Boolean).pop() ?? "",
+        );
+      } catch {
+        name = "";
+      }
+      const ext = blob.type.split("/")[1] ?? "jpg";
+      addFiles([
+        new File([blob], name || `poster-from-link.${ext}`, {
+          type: blob.type,
+        }),
+      ]);
+      setLink("");
+    } catch (err) {
+      setLinkError(
+        err instanceof Error
+          ? err.message
+          : "The picture could not be downloaded.",
+      );
+    } finally {
+      setFetching(false);
+    }
+  };
 
   // The local test database has no staff sign-in for this.
   if (process.env.NEXT_PUBLIC_APP_MODE === "local") return null;
@@ -167,7 +233,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
 
   const start = (e: React.FormEvent) => {
     e.preventDefault();
-    const files = picked.slice(0, MAX_FILES);
+    const files = picked.slice(0, MAX_FILES).map((p) => p.file);
     if (!files.length || busy) return;
     setBusy(true);
     setLines(
@@ -214,8 +280,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       })
       .finally(() => {
         setBusy(false);
-        setPicked([]);
-        if (fileRef.current) fileRef.current.value = "";
+        dropAll();
       });
   };
 
@@ -235,22 +300,65 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
             accept="image/jpeg,image/png,image/webp"
             multiple
             disabled={busy}
-            onChange={(e) => setPicked(Array.from(e.target.files ?? []))}
+            onChange={(e) => {
+              addFiles(Array.from(e.target.files ?? []));
+              e.target.value = "";
+            }}
           />
         </label>
+        <div className="poster-link">
+          <label htmlFor="poster-link-input">
+            Or paste a link to a picture
+          </label>
+          <div>
+            <input
+              id="poster-link-input"
+              type="url"
+              inputMode="url"
+              placeholder="https://…/poster.jpg"
+              value={link}
+              disabled={busy || fetching}
+              onChange={(e) => {
+                setLink(e.target.value);
+                setLinkError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void addLink();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={busy || fetching || !link.trim()}
+              onClick={() => void addLink()}
+            >
+              {fetching ? "Getting…" : "Add link"}
+            </button>
+          </div>
+          {linkError ? (
+            <p className="poster-link-error" role="alert">
+              {linkError}
+            </p>
+          ) : (
+            <small>
+              The link must go straight to a JPG, PNG or WebP picture.
+            </small>
+          )}
+        </div>
         {picked.length ? (
           <div className="poster-picked">
             <ul className="poster-thumbs">
-              {picked.slice(0, MAX_FILES).map((f, i) => (
-                <li key={`${f.name}-${i}`}>
-                  <img src={previews[i]} alt={f.name} />
+              {picked.slice(0, MAX_FILES).map((p, i) => (
+                <li key={p.url}>
+                  <img src={p.url} alt={p.file.name} />
                   <button
                     type="button"
-                    aria-label={`Remove ${f.name}`}
+                    aria-label={`Remove ${p.file.name}`}
                     disabled={busy}
-                    onClick={() =>
-                      setPicked((all) => all.filter((_, n) => n !== i))
-                    }
+                    onClick={() => dropOne(i)}
                   >
                     ✕
                   </button>
@@ -267,7 +375,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
                 type="button"
                 className="linklike"
                 disabled={busy}
-                onClick={() => setPicked([])}
+                onClick={dropAll}
               >
                 Clear all
               </button>
