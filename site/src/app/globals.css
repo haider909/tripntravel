@@ -1478,18 +1478,3 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .progress[hidden]{display:none}
 .panel-card .leg-row{margin-top:12px}
 .panel-card>.actions{margin-top:16px}
-.video-add{display:grid;gap:12px;margin-top:12px}
-.video-add label{margin:0}
-.video-add textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
-.video-row{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px;margin-top:14px;scroll-snap-type:x proximity}
-.video-card{flex:0 0 auto;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:#161616;border:1px solid var(--line)}
-.video-card.tall{width:267px;height:476px}
-.video-card.wide{width:476px;max-width:86vw;aspect-ratio:476/268}
-.video-card iframe{display:block;width:100%;height:100%;border:0}
-.videos{padding-bottom:28px}
-.video-row{justify-content:safe center}
-.video-card.feed{width:340px;max-width:86vw;height:476px}
-.video-card{box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.video-item{margin:0;flex:0 0 auto;scroll-snap-align:start}
-.video-item .video-card{scroll-snap-align:none}
-.video-item figcaption{margin-top:8px;font-weight:600;text-align:center;max-width:267px}
