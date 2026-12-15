@@ -310,21 +310,24 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       </form>
       {lines.some((l) => l.saved) ? (
         <div className="poster-bulk">
+          <span>
+            <b>{lines.filter((l) => l.saved).length}</b> saved this round:
+          </span>
           <button
             type="button"
             className="btn"
-            disabled={busy}
+            disabled={busy || !lines.some((l) => l.saved && !l.saved.shown)}
             onClick={() => setAll(true)}
           >
-            Show all saved
+            Show all on website
           </button>
           <button
             type="button"
             className="btn ghost"
-            disabled={busy}
+            disabled={busy || !lines.some((l) => l.saved?.shown)}
             onClick={() => setAll(false)}
           >
-            Hide all saved
+            Hide all
           </button>
         </div>
       ) : null}
@@ -347,23 +350,36 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
                 {l.text}
               </span>
               {l.saved ? (
-                <button
-                  type="button"
-                  className={
-                    l.saved.shown
-                      ? "btn ghost poster-toggle"
-                      : "btn poster-toggle"
-                  }
-                  onClick={() => toggle(i)}
-                >
-                  {l.saved.shown
-                    ? "Showing: press to hide"
-                    : "Hidden: press to show"}
-                </button>
+                <span className="poster-actions">
+                  <span className={l.saved.shown ? "badge" : "badge off"}>
+                    {l.saved.shown ? "Showing" : "Hidden"}
+                  </span>
+                  <button
+                    type="button"
+                    className={
+                      l.saved.shown
+                        ? "btn ghost poster-toggle"
+                        : "btn poster-toggle"
+                    }
+                    disabled={busy}
+                    onClick={() => toggle(i)}
+                  >
+                    {l.saved.shown ? "Hide from website" : "Show on website"}
+                  </button>
+                </span>
               ) : null}
             </li>
           ))}
         </ul>
+      ) : null}
+      {lines.length && !busy ? (
+        <button
+          type="button"
+          className="linklike poster-clear"
+          onClick={() => setLines([])}
+        >
+          Clear these results
+        </button>
       ) : null}
     </details>
   );
