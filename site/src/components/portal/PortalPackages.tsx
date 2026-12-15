@@ -315,6 +315,9 @@ export function PortalPackages({
     editing === 'new' ? {} : rows.find((p) => p.id === editing) || null;
   const activeCount = rows.filter((p) => p.active).length;
   // The list arrives newest first, so oldest first is the same list turned round.
+  // Recent: added in the last 7 days.
+  const [recentSince] = useState(() => Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const isRecent = (p: PackageRecord) => Boolean(p.created_at) && new Date(p.created_at as string).getTime() >= recentSince;
   // Expired: the package has dates and every one of them has passed.
   const isExpired = (p: PackageRecord) => Boolean(p.departures?.length) && (p.departures || []).every((d) => d < today);
   const counts = {
@@ -388,7 +391,10 @@ export function PortalPackages({
                     />
                   ) : null}
                   <div className="card-head">
-                    <h3>{p.title}</h3>
+                    <h3>
+                      {p.title}
+                      {isRecent(p) ? <span className="recent-tag">Recent</span> : null}
+                    </h3>
                     <button
                       type="button"
                       className={p.active ? 'badge toggle' : 'badge off toggle'}
