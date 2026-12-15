@@ -170,6 +170,9 @@ To grant staff access in Supabase:
 - `/flights/<route>/`, `/visa-services/<country>/`, `/guides/` — Route, visa and guide pages
 - `/privacy/`, `/terms/`, `/refund-policy/` — Policies
 - Every page: a back-to-top button (bottom left, `site/src/components/BackToTop.tsx`) and smooth scrolling that respects the visitor's reduce-motion setting
+- `/packages/<name>--<id>/` — One package page. The address is the package name plus its id (made by `packageHref()` in `site/src/lib/packages.ts`); old id-only links and links with an old name forward to the current address
+- Drag a picture or file near the top or bottom edge of the window and the page scrolls (`site/src/components/DragAutoScroll.tsx`)
+- Text font: Atkinson Hyperlegible Next for body text and Bricolage Grotesque for headings; Urdu uses Noto Nastaliq Urdu
 - `/visa-services/` — Visa services catalog
 - `/tours/` — Tour packages catalog
 - `/packages/` — All active packages with type filter chips, search, sort, poster preview & details modal
