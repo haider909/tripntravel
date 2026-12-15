@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { uploadPackagePicture } from "@/lib/files";
 import { formatPKR } from "@/lib/site";
 import type { PosterReading } from "@/lib/poster-reader.server";
@@ -42,6 +42,16 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<File[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Small previews of the chosen pictures, so staff can see what they picked and take one out.
+  const previews = useMemo(
+    () => picked.slice(0, MAX_FILES).map((f) => URL.createObjectURL(f)),
+    [picked],
+  );
+  useEffect(
+    () => () => previews.forEach((u) => URL.revokeObjectURL(u)),
+    [previews],
+  );
 
   // The local test database has no staff sign-in for this.
   if (process.env.NEXT_PUBLIC_APP_MODE === "local") return null;
@@ -139,6 +149,32 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     });
   };
 
+  // Show or hide every package saved in this round at once.
+  const setAll = (shown: boolean) => {
+    if (busy) return;
+    const todo = lines
+      .map((l, i) => ({ l, i }))
+      .filter(({ l }) => l.saved && l.saved.shown !== shown);
+    if (!todo.length) return;
+    void tools.run(async () => {
+      for (const { l, i } of todo) {
+        const item = l.saved!;
+        await tools.change(`products?id=eq.${item.id}`, "PATCH", {
+          active: shown,
+        });
+        await tools.log(`package ${shown ? "shown" : "hidden"}: ${item.title}`);
+        setLine(i, { saved: { ...item, shown } });
+      }
+      await refreshSite(tools);
+      await tools.redraw();
+      tools.saved(
+        shown
+          ? "Those packages are now showing to customers."
+          : "Those packages are now hidden.",
+      );
+    });
+  };
+
   const toggle = (i: number) => {
     const item = lines[i]?.saved;
     if (!item || busy) return;
@@ -223,17 +259,40 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           />
         </label>
         {picked.length ? (
-          <p className="poster-picked">
-            {Math.min(picked.length, MAX_FILES)} picture
-            {Math.min(picked.length, MAX_FILES) === 1 ? "" : "s"} ready:{" "}
-            {picked
-              .slice(0, MAX_FILES)
-              .map((f) => f.name)
-              .join(", ")}
-            {picked.length > MAX_FILES
-              ? ` (the other ${picked.length - MAX_FILES} are left out; add them in a second round)`
-              : ""}
-          </p>
+          <div className="poster-picked">
+            <ul className="poster-thumbs">
+              {picked.slice(0, MAX_FILES).map((f, i) => (
+                <li key={`${f.name}-${i}`}>
+                  <img src={previews[i]} alt={f.name} />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${f.name}`}
+                    disabled={busy}
+                    onClick={() =>
+                      setPicked((all) => all.filter((_, n) => n !== i))
+                    }
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p>
+              {Math.min(picked.length, MAX_FILES)} picture
+              {Math.min(picked.length, MAX_FILES) === 1 ? "" : "s"} ready.
+              {picked.length > MAX_FILES
+                ? ` The other ${picked.length - MAX_FILES} are left out; add them in a second round.`
+                : ""}{" "}
+              <button
+                type="button"
+                className="linklike"
+                disabled={busy}
+                onClick={() => setPicked([])}
+              >
+                Clear all
+              </button>
+            </p>
+          </div>
         ) : null}
         <p className="note">
           Each poster is read for you. A package that looks right is saved{" "}
@@ -248,6 +307,26 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           {busy ? "Reading…" : "Read posters and add packages"}
         </button>
       </form>
+      {lines.some((l) => l.saved) ? (
+        <div className="poster-bulk">
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => setAll(true)}
+          >
+            Show all saved
+          </button>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => setAll(false)}
+          >
+            Hide all saved
+          </button>
+        </div>
+      ) : null}
       {lines.length ? (
         <ul className="coupon-list poster-results" aria-live="polite">
           {lines.map((l, i) => (
