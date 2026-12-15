@@ -1503,3 +1503,14 @@ details.box.coupon-panel>summary+*,details.box.newsletter-panel>summary+*{margin
 .poster-link small{opacity:.75}
 .poster-link-error{margin:0;color:#e5493a;font-size:.9rem;font-weight:600}
 @media (max-width:520px){.poster-link>div{flex-direction:column}}
+
+/* Scrolling: smooth jumps to anchors (unless the visitor asks for less motion), a slim scrollbar, and a back-to-top button. */
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.6) transparent}
+.to-top{position:fixed;left:18px;bottom:18px;z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:#F5D000;color:#111;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{filter:brightness(.94)}
+.to-top:focus-visible{outline:3px solid #111;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+@media print{.to-top{display:none}}
+@media (max-width:760px){.to-top{left:12px;bottom:12px}}

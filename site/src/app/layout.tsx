@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, IBM_Plex_Sans } from 'next/font/google';
 import './globals.css';
 import './marquee.css';
+import { BackToTop } from '@/components/BackToTop';
 import { SiteChrome } from '@/components/SiteChrome';
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from '@/lib/site';
 
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   rememberPhone(phone);
 
   return (
-    <html lang="en" className={`${headFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${headFont.variable} ${bodyFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           suppressHydrationWarning
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <SiteChrome>{children}</SiteChrome>
+        <BackToTop />
       </body>
     </html>
   );
