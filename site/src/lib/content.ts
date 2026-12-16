@@ -228,6 +228,13 @@ export const PAGE_META = {
     description:
       'Request a one-way or round-trip flight from Karachi in three steps. TripnTravel replies with the fare on WhatsApp before anything is booked.',
   },
+  buildPackage: {
+    path: '/build-your-package/',
+    crumb: 'Build your own package',
+    title: 'Build Your Own Travel Package from Karachi | TripnTravel',
+    description:
+      'Put your own Umrah or holiday together: flight, hotel, transport, visa and extras. TripnTravel checks each part and sends you one price before anything is booked.',
+  },
   request: {
     title: 'Book or send a request | TripnTravel',
     description: 'Book a package or send a travel request to TripnTravel.',

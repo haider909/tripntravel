@@ -1349,6 +1349,18 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .addons legend{font-weight:700;padding:0 6px}
 .addons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px}
 .addons .note{margin-bottom:0}
+/* Build your own package: one card per choice, a list of parts with their prices. */
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0 16px}
+.pick{display:flex;gap:10px;align-items:flex-start;min-height:var(--tap);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);cursor:pointer}
+.pick input{margin-top:4px;accent-color:#161616}
+.pick b{display:block}.pick small{display:block;color:var(--muted);font-size:var(--fs-sm);margin-top:2px}
+.pick.on{border-color:#161616;box-shadow:inset 0 0 0 1px #161616;background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pick.on{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}}:root[data-theme=dark] .pick.on{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
+.pick:focus-within{outline:2px solid var(--y);outline-offset:2px}
+.package-parts{list-style:none;padding:0;margin:0 0 12px;border-top:1px solid var(--line)}
+.package-parts li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.package-parts b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.package-total{font-size:var(--fs-lg);margin:12px 0 6px}
 .fare-filters button:disabled{opacity:.45;cursor:default}
 .travellers ul{list-style:none;padding:0;margin:0 0 12px}
 .travellers li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
