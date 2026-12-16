@@ -1717,3 +1717,8 @@ body:has(.buy-bar) .cookie-note{display:none}
   .foot-in>:nth-child(4)>b{grid-column:1/-1}
   .foot-in b{margin-bottom:4px}
 }
+
+/* The cookie question waits its turn: not over the open menu, not with the news popup, never on a printed ticket */
+body:has(.head.open) .cookie-note{display:none}
+body:has(.cookie-note) .news-pop{display:none}
+@media print{.cookie-note{display:none!important}}
