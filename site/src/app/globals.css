@@ -897,7 +897,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .newsletter-cards .card h2{font-size:var(--fs-xl);margin:6px 0 8px}
 
 /* Page loading state */
-.page-loading{min-height:50vh;text-align:center}
+.page-loading{min-height:100vh;text-align:center}
 .page-loading .wrap{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted)}
 .spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
