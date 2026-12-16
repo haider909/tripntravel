@@ -317,6 +317,12 @@ export function BookFlightClient() {
       flagField(form.elements.namedItem('phone') as Element, 'At least 10 digits, like 0300 1234567.');
       return;
     }
+    const emailField = form.elements.namedItem('email') as HTMLInputElement;
+    if (!emailField.validity.valid) {
+      say('Check the email address, or leave it empty.');
+      flagField(emailField, 'Like name@example.com');
+      return;
+    }
     go(4);
   };
 
@@ -741,7 +747,7 @@ export function BookFlightClient() {
                   </button>
                 </div>
               ) : null}
-              <form className="panel-card" onSubmit={handleStep2Submit}>
+              <form className="panel-card" noValidate onSubmit={handleStep2Submit}>
                 <h2>Who is travelling?</h2>
                 <p className="note">Names exactly as on the passport or CNIC.</p>
                 {signedInEmail && saved.length ? (
