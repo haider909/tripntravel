@@ -249,6 +249,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     if (busy) return;
     void tools.run(async () => {
       if (!lines.length) throw new Error('Add something to the receipt first.');
+      if (lines.some((l) => !l.price)) throw new Error('Enter a price for every item, or remove the item.');
       if (received === '') throw new Error('Enter the amount received, or choose “Pay later”.');
       if (paid > total) throw new Error('The amount received is more than the total.');
       if (paid < total && !name.trim() && !phone.trim()) {
@@ -375,7 +376,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                     </button>
                   </div>
                   <MoneyInput
-                    value={withCommas(l.price)}
+                    value={l.price ? withCommas(l.price) : ''}
+                    placeholder="Price"
                     onChange={(v) => editLine(l.key, { price: amountOf(v) })}
                     ariaLabel={`Price each of ${l.title}`}
                   />
@@ -386,6 +388,11 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                 </li>
               ))}
             </ul>
+          ) : null}
+          {lines.some((l) => !l.price) ? (
+            <p className="error" role="status">
+              Enter a price for every item, or remove the item.
+            </p>
           ) : null}
           {receipted.map((s) => (
             <p className="error" role="alert" key={s.id}>
@@ -400,7 +407,22 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             </p>
           ) : (
             <>
-          {lines.length ? <p className="pos-sub">Add another item</p> : null}
+          {lines.length ? (
+            <div className="pos-sub">
+              <span>Add another item</span>
+              <button
+                type="button"
+                className="textlink"
+                onClick={() => {
+                  setAdding(false);
+                  setCustomTitle('');
+                  setCustomPrice('');
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : null}
           <div className="pos-chips">
             {SERVICES.map((s) => (
               <button type="button" key={s} aria-pressed={customTitle === s} onClick={() => pickService(s)}>
@@ -544,7 +566,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             <button type="button" className="btn ghost" onClick={clear}>
               Clear
             </button>
-            <button type="button" className="btn" onClick={sell} disabled={busy || !lines.length}>
+            <button type="button" className="btn" onClick={sell} disabled={busy || !lines.length || lines.some((l) => !l.price)}>
               {busy ? 'Saving…' : 'Make receipt'}
             </button>
           </div>

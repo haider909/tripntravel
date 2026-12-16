@@ -8,9 +8,10 @@ interface MoneyInputProps {
   onChange: (formatted: string) => void;
   required?: boolean;
   ariaLabel?: string;
+  placeholder?: string;
 }
 
-export function MoneyInput({ value, onChange, required, ariaLabel }: MoneyInputProps) {
+export function MoneyInput({ value, onChange, required, ariaLabel, placeholder }: MoneyInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -22,6 +23,7 @@ export function MoneyInput({ value, onChange, required, ariaLabel }: MoneyInputP
       maxLength={11}
       required={required}
       aria-label={ariaLabel}
+      placeholder={placeholder}
       value={value}
       onBeforeInput={(e) => {
         const native = e.nativeEvent as InputEvent;
