@@ -227,6 +227,14 @@ const MORE_LINKS = [
   { href: '/contact/', label: 'Contact' },
 ] as const;
 
+// Extra links for the tablet header row, where there is room for them.
+const TABLET_LINKS = [
+  { href: '/hotels/', label: 'Hotels' },
+  { href: '/transport/', label: 'Transport' },
+  { href: '/insurance/', label: 'Insurance' },
+  { href: '/contact/', label: 'Contact' },
+] as const;
+
 const FOOTER_EXPLORE = [
   ['/book/', 'Flights'],
   ['/air-tickets/', 'Air tickets'],
@@ -427,6 +435,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   );
                   return item.icon === 'visas' ? <VisaMenu key={item.href}>{link}</VisaMenu> : link;
                 })}
+                {TABLET_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`main-link tablet-only${item.href === '/contact/' ? ' wide-tablet' : ''}`}
+                    aria-current={normalizedPath === item.href ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
                 <details
                   ref={moreRef}
                   className="more-menu"

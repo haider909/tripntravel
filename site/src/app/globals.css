@@ -1741,3 +1741,12 @@ body:has(.cookie-note) .news-pop{display:none}
   .has-menu:not(.open) .head-in .nav .main-link.narrow-only,.has-menu:not(.open) .head-in .nav .more-menu{display:none}
   section[id]{scroll-margin-top:140px}
 }
+.head .nav .main-link.tablet-only{display:none}
+@media (min-width:761px) and (max-width:1199px){
+  .head.has-menu:not(.open) .head-in .nav .main-link.tablet-only{display:inline-flex}
+  .head.has-menu:not(.open) .head-in .nav .main-link{padding:8px 7px;gap:5px}
+}
+@media (min-width:761px) and (max-width:1023px){
+  .head.has-menu:not(.open) .head-in .nav .main-link svg{display:none}
+  .head.has-menu:not(.open) .head-in .nav .main-link.tablet-only.wide-tablet{display:none}
+}
