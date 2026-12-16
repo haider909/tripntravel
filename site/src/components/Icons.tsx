@@ -1,11 +1,12 @@
 import React from 'react';
 
-export function NavIcon({ name }: { name: 'home' | 'flights' | 'umrah' | 'visas' | 'tours' | 'packages' | 'chevron' | 'account' | 'menu' }) {
+export function NavIcon({ name }: { name: 'home' | 'flights' | 'hotels' | 'umrah' | 'visas' | 'tours' | 'packages' | 'chevron' | 'account' | 'menu' }) {
   const paths: Record<typeof name, React.ReactNode> = {
     home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
     flights: (
       <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
     ),
+    hotels: <path d="M2 20V5M2 16h20M22 20v-8a3 3 0 0 0-3-3h-8v7M6.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
     umrah: (
       <path d="M2 21h20M4 21V9M20 21V9M4 6v.01M20 6v.01M7 21v-6c0-3 3-4 5-6 2 2 5 3 5 6v6M12 9V5M10.5 21v-3a1.5 1.5 0 0 1 3 0v3" />
     ),

@@ -420,6 +420,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   );
                   return item.icon === 'visas' ? <VisaMenu key={item.href}>{link}</VisaMenu> : link;
                 })}
+                {/* In the bar where there is room for it; on smaller screens it stays under More. */}
+                <Link
+                  href="/hotels/"
+                  className="main-link wide-link"
+                  aria-current={normalizedPath === '/hotels/' ? 'page' : undefined}
+                >
+                  <NavIcon name="hotels" />
+                  Hotels
+                </Link>
                 <details
                   ref={moreRef}
                   className="more-menu"
@@ -434,6 +443,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                       <Link
                         key={item.href}
                         href={item.href}
+                        className={item.href === '/hotels/' ? 'in-bar' : undefined}
                         aria-current={normalizedPath === item.href ? 'page' : undefined}
                       >
                         {item.label}
