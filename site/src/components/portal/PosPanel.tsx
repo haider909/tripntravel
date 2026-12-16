@@ -12,7 +12,7 @@ import type { PortalTools, StaffBookingRow } from './types';
 // Things sold at the counter that are not packages. Tapping one fills in the name; staff type the price.
 const SERVICES = ['Air ticket', 'Visa fee', 'Umrah visa', 'Hotel booking', 'Travel insurance', 'Transport'];
 const FILTERS = ['All', 'Today', 'Owes money', 'Cancelled'] as const;
-const DRAFT_KEY = 'tt-pos-draft';
+export const DRAFT_KEY = 'tt-pos-draft';
 /** A booking sent here from the Bookings tab by its "Make receipt" button. */
 export const POS_PICK_KEY = 'tt-pos-pick';
 
@@ -145,7 +145,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         setLines((prev) =>
           prev.map((l) => {
             const booking = l.price ? undefined : rows.find((b) => `booking-${b.id}` === l.key);
-            const price = booking ? amountOf(chosenFlight(booking.details?.lines || [])?.price || '') : 0;
+            const price = booking ? Number(booking.amount) || amountOf(chosenFlight(booking.details?.lines || [])?.price || '') : 0;
             return price ? { ...l, price } : l;
           }),
         );
@@ -175,10 +175,11 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     (s) => !s.voided && s.items.some((i) => bookingEnds.some((end) => end && i.title.endsWith(end))),
   );
 
-  // The online price of the flight the customer chose, shown beside the price staff are charging.
+  // The price the customer booked at: the one staff set on the booking, or else the online price of the chosen flight.
   const bookedAt = (key: string) => {
     const booking = bookings.find((b) => `booking-${b.id}` === key);
-    return booking ? chosenFlight(booking.details?.lines || [])?.price : undefined;
+    if (!booking) return undefined;
+    return Number(booking.amount) > 0 ? formatPKR(booking.amount) : chosenFlight(booking.details?.lines || [])?.price;
   };
 
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
@@ -266,6 +267,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     void tools.run(async () => {
       if (!lines.length) throw new Error('Add something to the receipt first.');
       if (lines.some((l) => !l.price)) throw new Error('Enter a price for every item, or remove the item.');
+      if (total <= 0) throw new Error('The discount is as much as the whole price. Check the discount.');
       if (received === '') throw new Error('Enter the amount received, or choose “Pay later”.');
       if (paid > total) throw new Error('The amount received is more than the total.');
       if (paid < total && !name.trim() && !phone.trim()) {
@@ -577,6 +579,11 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             Discount (PKR), if any
             <MoneyInput value={discount} onChange={(v) => set({ discount: v })} ariaLabel="Discount" />
           </label>
+          {subtotal > 0 && total <= 0 ? (
+            <p className="error" role="status">
+              The discount is as much as the whole price. Check the discount.
+            </p>
+          ) : null}
           <details className="pos-more">
             <summary>Add a note</summary>
             <label>
@@ -594,7 +601,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             <button type="button" className="btn ghost" onClick={clear}>
               Clear
             </button>
-            <button type="button" className="btn" onClick={sell} disabled={busy || !lines.length || lines.some((l) => !l.price)}>
+            <button type="button" className="btn" onClick={sell} disabled={busy || total <= 0 || lines.some((l) => !l.price)}>
               {busy ? 'Saving…' : 'Make receipt'}
             </button>
           </div>

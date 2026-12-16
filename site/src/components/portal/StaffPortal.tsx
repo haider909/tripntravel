@@ -33,7 +33,7 @@ import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
 import { PosterAgentPanel } from './PosterAgentPanel';
-import { PosPanel, POS_PICK_KEY } from './PosPanel';
+import { PosPanel, DRAFT_KEY, POS_PICK_KEY } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
@@ -965,6 +965,13 @@ export function StaffPortal() {
 
   const handleSignOut = async () => {
     if (callRef.current) hangUp();
+    // An unfinished receipt holds a customer's name and phone; the next person to sign in must not see it.
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+      sessionStorage.removeItem(POS_PICK_KEY);
+    } catch {
+      // Storage can be blocked, and then there is nothing to remove.
+    }
     const s = sessionRef.current;
     if (s) {
       await request('/auth/v1/logout?scope=local', { method: 'POST', token: s.token }).catch(
