@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { saveFares, savedFares, searchesInLast } from '@/lib/fare-cache.server';
 import type { Fare, FareReply } from '@/lib/flights';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -91,15 +91,15 @@ export async function GET(req: NextRequest) {
   const id = search.toString();
   const saved = cache.get(id);
   if (saved && Date.now() - saved.at < CACHE_MS) return reply({ enabled: true, fares: saved.fares });
-  // Another server copy may already have asked.
-  const shared = await savedFares(id, CACHE_MS);
+  // Another server copy may already have asked. The day's count is read at the same time, so a new search does not wait twice.
+  const [shared, usedToday] = await Promise.all([savedFares(id, CACHE_MS), searchesInLast(DAY_MS)]);
   if (shared) return reply({ enabled: true, fares: shared });
 
   // The free plan has a monthly allowance, so one visitor (or a bot) must not use it all up.
   if (
     !rateLimit(`flights:${clientIp(req)}`, 15, 10 * 60 * 1000).ok ||
     !rateLimit('flights:all', DAILY_LIMIT, DAY_MS).ok ||
-    (await searchesInLast(DAY_MS)) >= DAILY_LIMIT
+    usedToday >= DAILY_LIMIT
   ) {
     return reply({ enabled: true }, 429);
   }
@@ -124,7 +124,8 @@ export async function GET(req: NextRequest) {
       .slice(0, 30);
     if (cache.size > 200) cache.clear();
     cache.set(id, { at: Date.now(), fares });
-    await saveFares(id, fares);
+    // Saved once the customer already has their prices.
+    after(() => saveFares(id, fares));
     return reply({ enabled: true, fares });
   } catch {
     return reply({ enabled: true }, 502);
