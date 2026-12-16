@@ -46,6 +46,26 @@ function savedDraft(): Draft {
   }
 }
 
+// The parts of a package the customer built, while staff have not set one price for all of it.
+function partsOf(b: StaffBookingRow): Array<{ title: string; price: number }> {
+  const parts: unknown = b.details?.parts;
+  if (Number(b.amount) > 0 || !Array.isArray(parts)) return [];
+  return parts
+    .filter((p): p is { title: string; price?: unknown } => typeof p?.title === 'string' && !!p.title)
+    .slice(0, 20)
+    .map((p) => ({ title: p.title, price: Math.max(0, Math.round(Number(p.price) || 0)) }));
+}
+
+// The price a booking's line on the receipt starts at: the one staff set, a package part's price, or the chosen flight's.
+function bookedPrice(rows: StaffBookingRow[], key: string): number {
+  for (const b of rows) {
+    const start = `booking-${b.id}`;
+    if (key.startsWith(`${start}-part-`)) return partsOf(b)[Number(key.slice(start.length + 6))]?.price || 0;
+    if (key === start) return Number(b.amount) || amountOf(chosenFlight(b.details?.lines || [])?.price || '');
+  }
+  return 0;
+}
+
 const pakistanDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 
 const statusWords = (status: string) => (status.charAt(0).toUpperCase() + status.slice(1)).replace(/_/g, ' ');
@@ -144,8 +164,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         // A booking's line kept from earlier with its price left empty gets the booked price back.
         setLines((prev) =>
           prev.map((l) => {
-            const booking = l.price ? undefined : rows.find((b) => `booking-${b.id}` === l.key);
-            const price = booking ? Number(booking.amount) || amountOf(chosenFlight(booking.details?.lines || [])?.price || '') : 0;
+            const price = l.price ? 0 : bookedPrice(rows, l.key);
             return price ? { ...l, price } : l;
           }),
         );
@@ -175,11 +194,10 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     (s) => !s.voided && s.items.some((i) => bookingEnds.some((end) => end && i.title.endsWith(end))),
   );
 
-  // The price the customer booked at: the one staff set on the booking, or else the online price of the chosen flight.
+  // The price the customer booked at, shown under that line of the receipt.
   const bookedAt = (key: string) => {
-    const booking = bookings.find((b) => `booking-${b.id}` === key);
-    if (!booking) return undefined;
-    return Number(booking.amount) > 0 ? formatPKR(booking.amount) : chosenFlight(booking.details?.lines || [])?.price;
+    const price = bookedPrice(bookings, key);
+    return price > 0 ? formatPKR(price) : undefined;
   };
 
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
@@ -230,7 +248,21 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     }
     set({ name: b.lead_name || '', phone: b.phone || '' });
     setCustomPrice('');
-    if (price > 0) {
+    const parts = partsOf(b);
+    if (parts.length) {
+      // A package the customer built: one line per part. A part with no price yet waits for staff to type it.
+      setLines((prev) => [
+        ...prev,
+        ...parts
+          .map((p, i) => ({
+            key: `booking-${b.id}-part-${i}`,
+            title: p.title.slice(0, 150 - end.length) + end,
+            qty: 1,
+            price: p.price,
+          }))
+          .filter((line) => !prev.some((l) => l.key === line.key)),
+      ]);
+    } else if (price > 0) {
       setLines((prev) =>
         prev.some((l) => l.key === `booking-${b.id}`) ? prev : [...prev, { key: `booking-${b.id}`, title, qty: 1, price }],
       );
@@ -495,7 +527,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                       {b.ref} · {statusWords(b.status)}
                     </small>
                   </span>
-                  <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : chosenFlight(b.details?.lines || [])?.price || 'No price yet'}</b>
+                  <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : (!partsOf(b).length && chosenFlight(b.details?.lines || [])?.price) || 'No price yet'}</b>
                 </button>
               ))}
               {!foundBookings.length ? <p className="note">{bookings.length ? 'No booking matches.' : 'No bookings yet.'}</p> : null}

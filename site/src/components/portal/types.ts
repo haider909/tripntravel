@@ -29,7 +29,7 @@ export interface StaffBookingRow {
   status: string;
   receipt_path: string | null;
   payment_method?: string | null;
-  details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
+  details: { lines?: string[]; parts?: Array<{ title: string; price: number }>; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
 }
 
