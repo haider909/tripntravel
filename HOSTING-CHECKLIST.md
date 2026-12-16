@@ -43,7 +43,7 @@ Copy the values from `site/.env` on your computer. Type them into the host's set
 | `NEXT_PUBLIC_SITE_URL` | your real address, e.g. `https://tripntravel.pk` |
 | `SITE_URL` | the same address |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret, from `site/.env` |
-| `SERPAPI_KEY` | secret, from `site/.env` (live flight prices) |
+| `SERPAPI_KEY` | secret, from `site/.env` (live flight prices, at most 25 new searches a day) |
 | `GEMINI_API_KEY` | secret, from `site/.env` (poster reader in the staff portal) |
 
 The site takes no card payments. Customers pay by bank transfer, Raast, JazzCash or Easypaisa, upload the receipt, and staff check it.

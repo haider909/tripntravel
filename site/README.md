@@ -145,3 +145,6 @@ SERPAPI_KEY=your-key
 ```
 
 Without it, customers continue without prices and you send them the fare.
+
+The site makes at most 25 new searches in 24 hours, so a bot cannot use up the month's allowance in a day. Prices already
+looked up in the last 30 minutes do not count. Change `DAILY_LIMIT` in `src/app/api/flights/route.ts` if you move to a paid plan.
