@@ -19,6 +19,15 @@ Tick each box as you finish it. Do the sections in order.
 
 On other hosts, run these inside `site/`: `npm ci`, `npm run build`, `npm run start`.
 
+### Using tripntravel.pk
+
+Do this only when the client has said yes. It replaces their current website.
+
+- [ ] Take a backup of the current website in cPanel.
+- [ ] **Protect their email first.** Their MX points to `tripntravel.pk` itself, so moving the domain would stop their mail. In cPanel > Zone Editor, add an A record `mail` for their current server, change the MX to `mail.tripntravel.pk`, and check that an email to them still arrives.
+- [ ] Railway > Settings > Networking > **Custom Domain**: add `tripntravel.pk` and add the DNS records it shows. HTTPS turns on by itself.
+- [ ] Set `NEXT_PUBLIC_SITE_URL` and `SITE_URL` to `https://tripntravel.pk` and redeploy.
+
 ## 3. Environment variables
 
 Copy the values from `site/.env` on your computer. Type them into the host's settings. Never put them in GitHub.
