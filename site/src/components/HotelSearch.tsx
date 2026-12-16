@@ -80,7 +80,7 @@ export function HotelSearch({ today }: { today: string }) {
         <ListSelect label="Rooms" name="rooms" options={COUNTS} value={rooms} onChange={setRooms} />
         <ListSelect label="Guests" name="guests" options={COUNTS} value={guests} onChange={setGuests} />
         <button className="btn" type="submit">
-          Request hotel price
+          Get price
         </button>
       </div>
       <p className="note">

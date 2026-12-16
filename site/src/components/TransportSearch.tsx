@@ -44,7 +44,7 @@ export function TransportSearch({ today }: { today: string }) {
   return (
     <form className="panel" onSubmit={submit}>
       <h2 className="panel-title">Transport</h2>
-      <div className="fields">
+      <div className="fields transport">
         <label>
           Pick up
           <input
