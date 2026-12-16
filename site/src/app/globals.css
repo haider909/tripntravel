@@ -1350,22 +1350,26 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .addons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px}
 .addons .note{margin-bottom:0}
 /* Build your own package: the home page banner, one card per choice, a list of parts with their prices. */
-.build-banner{padding:28px 0 4px}
-.build-banner-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;padding:28px 36px;border-radius:var(--r-lg);background:var(--y);color:#161616;box-shadow:var(--shadow-1)}
-.build-banner-card::after{content:"";position:absolute;inset-inline-end:-70px;top:-110px;width:300px;height:300px;border-radius:50%;border:44px solid rgba(22,22,22,.06);pointer-events:none}
-.build-banner-card>*{position:relative;z-index:1}
-.build-banner h2{margin:0 0 6px;font-size:clamp(24px,3.2vw,34px)}
-.build-banner p{margin:0;font-size:var(--fs-base);color:#2B2B2B}
-.build-banner ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0;padding:0}
-.build-banner li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:var(--r-pill);background:#fff;font-size:var(--fs-sm);font-weight:700}
-[dir=rtl] .build-banner li{padding:6px 10px 6px 14px}
-.build-banner li .glyph{display:flex;width:22px;height:22px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#161616;box-shadow:none}
-.build-banner li .glyph svg{width:22px;height:22px}
-.build-banner .btn{gap:8px;min-height:52px;padding:0 28px;background:#161616;color:#fff}
-.build-banner .btn:hover{background:#333}
-.build-banner .btn:focus-visible{outline:2px solid #161616;outline-offset:3px}
+.build-banner{padding:24px 0 0}
+.build-banner-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px 40px;flex-wrap:wrap;padding:24px 28px;border-radius:var(--r-lg);background:var(--y);color:#161616;transition:box-shadow .2s ease}
+.build-banner-card:hover{box-shadow:var(--shadow-1)}
+.build-banner-card:has(.btn:focus-visible){outline:2px solid var(--text);outline-offset:3px}
+.build-banner h2{margin:0 0 4px;font-size:clamp(23px,2.6vw,28px)}
+.build-banner p{margin:0;font-size:var(--fs-md);color:#2B2B2B}
+.build-banner ul{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:14px 0 0;padding:0}
+.build-banner li{display:flex;align-items:center;gap:7px;font-size:var(--fs-sm);font-weight:700}
+.build-banner li .glyph{display:flex;width:20px;height:20px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;box-shadow:none}
+.build-banner li svg{width:20px;height:20px}
+.build-banner .btn{position:static;transform:none;gap:8px;min-height:48px;padding:0 24px;background:#161616;color:#fff}
+/* The whole card opens the page; the button's link is stretched over it. */
+.build-banner .btn::after{content:"";position:absolute;inset:0;border-radius:var(--r-lg)}
+.build-banner-card:hover .btn{background:#333}
+.build-banner .btn:focus-visible{outline:0}
+.build-banner .btn span{transition:transform .2s ease}
+.build-banner-card:hover .btn span{transform:translateX(3px)}
 [dir=rtl] .build-banner .btn span{transform:scaleX(-1)}
-@media (max-width:560px){.build-banner{padding-top:20px}.build-banner-card{padding:22px 20px}.build-banner .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.build-banner-card,.build-banner .btn span{transition:none}}
+@media (max-width:560px){.build-banner{padding-top:18px}.build-banner-card{padding:20px}.build-banner ul{display:grid;grid-template-columns:1fr 1fr}.build-banner .btn{width:100%}}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0 16px}
 .pick{display:flex;gap:10px;align-items:flex-start;min-height:var(--tap);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);cursor:pointer}
 .pick input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0;box-shadow:none;accent-color:var(--y)}

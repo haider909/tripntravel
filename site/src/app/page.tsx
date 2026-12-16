@@ -4,7 +4,7 @@ import { AirlineStrip } from "@/components/AirlineStrip";
 import { BookingSteps } from "@/components/BookingSteps";
 import { FaqSection } from "@/components/FaqSection";
 import { Destinations } from "@/components/Destinations";
-import { Glyph } from "@/components/Icons";
+import { Glyph, NavIcon } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { PackageSection } from "@/components/PackageSection";
 import { QuoteBox } from "@/components/QuoteBox";
@@ -57,7 +57,7 @@ export default async function HomePage() {
               <h2 id="build-banner-title">Build your own package</h2>
               <p>Pick what you want. We check it all and send you one price.</p>
               <ul>
-                <li><Glyph name="plane" />Flight</li>
+                <li><NavIcon name="flights" />Flight</li>
                 <li><Glyph name="hotel" />Hotel</li>
                 <li><Glyph name="bus" />Transport</li>
                 <li><Glyph name="passport" />Visa</li>
