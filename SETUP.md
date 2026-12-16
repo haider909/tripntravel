@@ -160,10 +160,10 @@ To grant staff access in Supabase:
 ## 5. Application Routes
 
 ### Public & SEO Routes
-- `/` — Home page (search box for flights and hotel requests; featured packages; airline logos; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
+- `/` — Home page (search box for flights and hotel requests; featured packages; airline logos that drift non-stop; phones load the smaller hero picture `site/public/img/banner-wing-sm.webp`, so replace both sizes if the picture changes; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
 - `/news/` — Travel headlines from publishers' RSS feeds (hidden from search engines; also `/api/news/`)
 - `/air-tickets/` — Air tickets service page
-- `/umrah-packages/` — Umrah packages, live prayer times and currency converter
+- `/umrah-packages/` — Umrah & Hajj packages, live prayer times and currency converter
 - `/umrah-calendar/` — Umrah group departure dates
 - `/hotels/`, `/transport/`, `/insurance/` — Items staff add under Packages
 - `/flights/<route>/`, `/visa-services/<country>/`, `/guides/` — Route, visa and guide pages
@@ -174,8 +174,8 @@ To grant staff access in Supabase:
 - Text font: Atkinson Hyperlegible Next for body text and Bricolage Grotesque for headings; Urdu uses Noto Nastaliq Urdu
 - `/visa-services/` — Visa services catalog
 - `/tours/` — Tour packages catalog
-- `/packages/` — All active packages with type filter chips, search, sort, poster preview & details modal
-- `/corporate-travel/` — Corporate & MICE travel page
+- `/packages/` — All active packages with type tabs, search, sort, price / month / length filter chips, poster preview & details modal
+- `/corporate-travel/` — Corporate & MICE travel page (benefits, how it works, sectors, proposal request)
 - `/about/` — About TripnTravel
 - `/contact/` — Karachi office details, hours & embedded map
 - `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts` (the sitemap gives every page a last-modified date)

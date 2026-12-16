@@ -4,7 +4,7 @@
 
 1. Will the website be at https://tripntravel.pk? Who hosts it, and who can access the domain settings?
 2. Is there a website on that domain now? If yes, please share its page addresses.
-3. The design mentions Hajj. Are you authorised to sell Hajj? If not, we will remove it.
+3. The website advertises Hajj (top menu, home page headline and the Umrah & Hajj page). Are you authorised to sell Hajj? If not, we will remove it.
 4. Do you have privacy, terms and refund policies? If not:
    - What fee do you charge for a cancellation or refund, on top of the airline's or hotel's fee?
    - How long does a refund take?
