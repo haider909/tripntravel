@@ -1433,7 +1433,6 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pos-new .pos-cart li{margin-bottom:8px;padding:12px;border:1px solid var(--y);border-radius:var(--r-sm)}
 .pos-new .pos-cart .pos-item{font-weight:600}
 .pos-new .pos-cart .pos-booked{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--muted);font-size:var(--fs-sm)}
-.pos-booked .btn{min-height:44px;padding:0 14px;font-size:var(--fs-sm);color:var(--text)}
 .pos-booked .error{flex-basis:100%;margin:0}
 .pos-sub{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-weight:600;color:var(--muted)}
 .pos-sub .textlink{min-height:44px;color:var(--text)}

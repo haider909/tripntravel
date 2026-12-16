@@ -139,7 +139,17 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
       .catch(() => setProducts([]));
     tools
       .db<StaffBookingRow[]>('bookings?select=*&status=neq.cancelled&order=created_at.desc&limit=200')
-      .then(setBookings)
+      .then((rows) => {
+        setBookings(rows);
+        // A booking's line kept from earlier with its price left empty gets the booked price back.
+        setLines((prev) =>
+          prev.map((l) => {
+            const booking = l.price ? undefined : rows.find((b) => `booking-${b.id}` === l.key);
+            const price = booking ? amountOf(chosenFlight(booking.details?.lines || [])?.price || '') : 0;
+            return price ? { ...l, price } : l;
+          }),
+        );
+      })
       .catch(() => setBookings([]));
     void loadSales();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once when the tab opens
@@ -370,7 +380,14 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
           {lines.length ? (
             <ul className="pos-cart">
               {lines.map((l) => (
-                <li key={l.key}>
+                <li
+                  key={l.key}
+                  onBlur={() => {
+                    // A price box left empty goes back to the price the customer booked at.
+                    const booked = bookedAt(l.key);
+                    if (!l.price && booked) editLine(l.key, { price: amountOf(booked) });
+                  }}
+                >
                   <span className="pos-item">{l.title}</span>
                   <div className="pos-qty">
                     <button type="button" aria-label={`One less ${l.title}`} disabled={l.qty <= 1} onClick={() => editLine(l.key, { qty: l.qty - 1 })}>
@@ -394,11 +411,6 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                   {bookedAt(l.key) || !l.price ? (
                     <div className="pos-booked">
                       {bookedAt(l.key) ? <span>Customer booked at {bookedAt(l.key)}</span> : null}
-                      {bookedAt(l.key) && amountOf(bookedAt(l.key)!) !== l.price ? (
-                        <button type="button" className="btn ghost" onClick={() => editLine(l.key, { price: amountOf(bookedAt(l.key)!) })}>
-                          Use this price
-                        </button>
-                      ) : null}
                       {!l.price ? (
                         <p className="error" role="status">
                           Enter a price, or remove this item.
