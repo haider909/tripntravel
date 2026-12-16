@@ -41,18 +41,24 @@ export function LatestNews() {
     };
   }, []);
 
-  // It leaves by itself after a few seconds, the same as if it had been closed.
+  // It leaves by itself after 7 seconds on screen. Time behind the cookie banner, in another tab,
+  // or with the pointer or keyboard on it does not count.
   useEffect(() => {
     if (!item || !scrolled) return;
-    const timer = window.setTimeout(() => {
+    let seen = 0;
+    const timer = window.setInterval(() => {
+      const el = document.querySelector('.news-pop');
+      if (!el || document.hidden || !el.getClientRects().length || el.matches(':hover, :focus-within')) return;
+      seen += 500;
+      if (seen < 7000) return;
       try {
         localStorage.setItem(KEY, item.url);
       } catch {
         // private browsing
       }
       setItem(null);
-    }, 7000);
-    return () => window.clearTimeout(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
   }, [item, scrolled]);
 
   if (!item || !scrolled) return null;
