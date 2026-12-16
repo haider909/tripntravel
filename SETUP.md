@@ -160,7 +160,7 @@ To grant staff access in Supabase:
 ## 5. Application Routes
 
 ### Public & SEO Routes
-- `/` — Home page (search box for flights and hotel requests; featured packages; airline logos that drift non-stop; phones load the smaller hero picture `site/public/img/banner-wing-sm.webp`, so replace both sizes if the picture changes; to keep the PageSpeed score, leave the Urdu button font as a normal stylesheet in `site/src/app/layout.tsx`, the desktop menu on one line, and the loading screen (`.page-loading`) a full screen tall, or the page jumps while loading; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
+- `/` — Home page (search box for flights and hotel requests; featured packages; airline logos that drift non-stop; phones load the smaller hero picture `site/public/img/banner-wing-sm.webp`, so replace both sizes if the picture changes; to keep the PageSpeed score, leave the Urdu button font as a normal stylesheet in `site/src/app/layout.tsx`, the desktop menu on one line, and the loading screen (`.page-loading`) a full screen tall, or the page jumps while loading; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx` (on both sides of the centered heading; phones show only the plane and suitcase))
 - `/news/` — Travel headlines from publishers' RSS feeds (hidden from search engines; also `/api/news/`)
 - `/air-tickets/` — Air tickets service page
 - `/umrah-packages/` — Umrah & Hajj packages, live prayer times and currency converter
