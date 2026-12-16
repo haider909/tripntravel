@@ -382,7 +382,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     // Already on the home page: a normal link would do nothing, so load it fresh.
                     if (pathname !== '/' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    window.location.assign('/');
+                    window.scrollTo(0, 0);
+                    window.location.reload();
                   }
             }
           >
