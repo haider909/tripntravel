@@ -165,6 +165,12 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     (s) => !s.voided && s.items.some((i) => bookingEnds.some((end) => end && i.title.endsWith(end))),
   );
 
+  // The online price of the flight the customer chose, shown beside the price staff are charging.
+  const bookedAt = (key: string) => {
+    const booking = bookings.find((b) => `booking-${b.id}` === key);
+    return booking ? chosenFlight(booking.details?.lines || [])?.price : undefined;
+  };
+
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const off = Math.min(amountOf(discount), subtotal);
   const total = subtotal - off;
@@ -385,6 +391,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                   <button type="button" className="textlink" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
                     Remove
                   </button>
+                  {bookedAt(l.key) ? <small className="pos-booked">Customer booked at {bookedAt(l.key)}</small> : null}
                 </li>
               ))}
             </ul>
