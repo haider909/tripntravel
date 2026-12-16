@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Doodles } from "@/components/Doodles";
 import Link from "next/link";
 import { AirlineStrip } from "@/components/AirlineStrip";
 import { BookingSteps } from "@/components/BookingSteps";
@@ -85,8 +86,11 @@ export default async function HomePage() {
 
       <section className="sec feature services">
         <div className="wrap">
-          <h2>What we book</h2>
-          <p>For individuals, families, groups and companies.</p>
+          <div className="doodle-head">
+            <Doodles />
+            <h2>What we book</h2>
+            <p>For individuals, families, groups and companies.</p>
+          </div>
           <div className="grid">
             {SERVICE_CARDS.map((card) => (
               <div key={card.title} className="box">
