@@ -510,8 +510,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 />
                 {!isAbout && (
                   <p>
-                    A travel agency in PECHS, Karachi, open since 2024. Flights, hotels, Umrah,
-                    visas and tours, booked in English or Urdu.
+                    A travel agency in PECHS, Karachi, open since 2024. Umrah, Hajj and international
+                    travel: flights, hotels, visas and tours, booked in English or Urdu.
                   </p>
                 )}
                 <p className="social">
