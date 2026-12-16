@@ -1,3 +1,34 @@
+/** A line of doodles for the empty part of the "Build your own package" banner. */
+export function BannerDoodles() {
+  return (
+    <svg
+      className="banner-doodles"
+      viewBox="0 0 420 110"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Dotted route with a loop, ending at the plane */}
+      <path d="M8 88c40 10 74-6 78-30 3-19-25-23-28-3-3 24 48 34 92 2" strokeDasharray="2 8" />
+      <path d="M160 40l52-24-18 53-13-19-21-10zM181 50l31-34M181 50l-2 19 10-10" />
+      <path d="M220 72c22 22 50 22 70 4" strokeDasharray="2 8" />
+      {/* Suitcase */}
+      <path d="M300 44c17-2 35-2 52 0 2 16 2 31 0 46-18 2-35 2-52 0-2-15-2-30 0-46z" />
+      <path d="M315 43c-1-19 23-19 22 0M312 92v7M340 92v7M313 51v32M339 51v32" />
+      <circle cx="326" cy="67" r="6" />
+      {/* Map pin */}
+      <path d="M391 62c-13-15-19-24-19-33 0-11 8-18 19-18s19 7 19 18c0 9-6 18-19 33z" />
+      <circle cx="391" cy="29" r="7" />
+      <path d="M373 76c11 6 25 6 36 0" strokeDasharray="2 8" />
+      {/* Sparkles */}
+      <path d="M128 8l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM262 18l2 8 8 2-8 2-2 8-2-8-8-2 8-2zM32 24v12M26 30h12" />
+    </svg>
+  );
+}
+
 // Small hand-drawn travel doodles around a section heading. Decoration only, so screen readers skip them.
 export function Doodles() {
   const line = {

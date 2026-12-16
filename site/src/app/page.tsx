@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Doodles } from "@/components/Doodles";
+import { BannerDoodles, Doodles } from "@/components/Doodles";
 import Link from "next/link";
 import { AirlineStrip } from "@/components/AirlineStrip";
 import { BookingSteps } from "@/components/BookingSteps";
@@ -64,6 +64,7 @@ export default async function HomePage() {
                 <li><Glyph name="passport" />Visa</li>
               </ul>
             </div>
+            <BannerDoodles />
             <Link className="btn" href="/build-your-package/">
               Start building <span aria-hidden="true">→</span>
             </Link>
