@@ -226,7 +226,7 @@ export function RequestBookingClient() {
       order.room ? `Room: ${order.room}` : '',
       payMethod ? `Payment method: ${payMethod}` : '',
       item ? addOnLine(addOns) : '',
-      order.email ? `Email: ${order.email}` : '',
+      order.email || getCustomerSession()?.email ? `Email: ${order.email || getCustomerSession()?.email}` : '',
       order.notes ? `Notes: ${order.notes}` : '',
     ].filter(Boolean);
 

@@ -39,6 +39,7 @@ import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
 import { StaffBookingCard } from './StaffBookingCard';
+import { emailLink } from './email-link';
 import { useConfirm } from '../useConfirm';
 import type {
   DbFn,
@@ -140,11 +141,6 @@ function RequestCard({
   const [status, setStatus] = useState(row.status);
   const [busy, setBusy] = useState(false);
 
-  const digits = String(row.phone || '')
-    .replace(/\D/g, '')
-    .replace(/^00/, '')
-    .replace(/^0/, '92');
-
   return (
     <article className="box req-card">
       <div className="card-head">
@@ -166,16 +162,18 @@ function RequestCard({
         Received {timeAgo(row.created_at)} · {new Date(row.created_at).toLocaleDateString('en-GB')}
       </p>
       <div className="row">
-        {digits ? (
+        {row.email ? (
           <a
             className="btn ghost"
-            href={`https://wa.me/${digits}?text=${encodeURIComponent(
-              `Salam${row.name ? ` ${row.name}` : ''}. TripnTravel here, about your request${row.ref ? ` ${row.ref}` : ''}. `,
-            )}`}
+            href={emailLink(
+              row.email,
+              `TripnTravel request${row.ref ? ` ${row.ref}` : ''}`,
+              `Salam${row.name ? ` ${row.name}` : ''}. TripnTravel here, about your request${row.ref ? ` ${row.ref}` : ''}.\n\n`,
+            )}
             target="_blank"
             rel="noopener"
           >
-            WhatsApp {row.phone}
+            Email customer
           </a>
         ) : null}
         <select

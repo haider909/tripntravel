@@ -401,6 +401,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
       `${travellerText(trip)} · ${trip.cabin}`,
       ...parts.map((p) => p.line).filter(Boolean),
       addOnLine(d.addOns),
+      getCustomerSession()?.email ? `Email: ${getCustomerSession()?.email}` : '',
       d.notes.trim() ? `Notes: ${d.notes.trim()}` : '',
     ].filter(Boolean);
     const ref = newRef();

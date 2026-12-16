@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { formatPKR, SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { MoneyInput } from './MoneyInput';
+import { emailLink } from './email-link';
 
 export const METHODS = ['Cash', 'Card', 'Bank transfer', 'JazzCash', 'Easypaisa'] as const;
 
@@ -28,12 +29,8 @@ export interface Sale {
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'short' });
 
-/** A wa.me link with the receipt written out. Local numbers (03xx…) get the Pakistan code. */
-function whatsAppLink(sale: Sale): string {
-  let digits = (sale.customer_phone || '').replace(/\D/g, '');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  else if (digits.startsWith('0')) digits = `92${digits.slice(1)}`;
-  else if (digits.length === 10 && digits.startsWith('3')) digits = `92${digits}`;
+/** An email with the receipt written out. A sale has no email address, so staff type it in Gmail. */
+function receiptLink(sale: Sale): string {
   const balance = sale.total - sale.paid;
   const text = [
     `${SITE.name} receipt ${sale.receipt_no}`,
@@ -48,7 +45,7 @@ function whatsAppLink(sale: Sale): string {
     '',
     'Thank you.',
   ].join('\n');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  return emailLink('', `${SITE.name} receipt ${sale.receipt_no}`, text);
 }
 
 interface PosReceiptProps {
@@ -140,8 +137,8 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
           Print receipt
         </button>
         {!sale.voided ? (
-          <a className="btn ghost" href={whatsAppLink(sale)} target="_blank" rel="noopener noreferrer">
-            Send on WhatsApp
+          <a className="btn ghost" href={receiptLink(sale)} target="_blank" rel="noopener noreferrer">
+            Send by email
           </a>
         ) : null}
         <button type="button" className="btn ghost" onClick={onClose}>

@@ -12,6 +12,7 @@ import { BookingReceipt } from '../BookingReceipt';
 import { AirlineLogo } from '../AirlineLogo';
 import { PayLogo } from './PayLogo';
 import { PaymentCheck } from './PaymentCheck';
+import { bookingEmail, emailLink } from './email-link';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
 const STATUSES = [
@@ -70,10 +71,6 @@ function BookingHistory({ bookingRef, tools }: { bookingRef: string; tools: Port
     </details>
   );
 }
-
-/** A Pakistani mobile as WhatsApp wants it: "0300 1234567" or "300 1234567" → "923001234567". */
-const waNumber = (phone: string) =>
-  phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92').replace(/^(3\d{9})$/, '92$1');
 
 export function StaffBookingCard({
   booking,
@@ -195,7 +192,7 @@ export function StaffBookingCard({
     `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.`,
     `Amount to pay: ${pkr(booking.amount)}`,
     instructions.trim(),
-    'After paying, upload your receipt under My account on our website, or send it here.',
+    'After paying, upload your receipt under My account on our website, or reply to this email.',
   ].join('\n\n');
 
   // A ready-written update for the other stages (waiting for payment has its own button above).
@@ -203,11 +200,14 @@ export function StaffBookingCard({
     quote_requested: 'We have your request and are checking prices. We will send them shortly.',
     payment_review: 'We have received your payment receipt and are checking it.',
     confirmed: 'Your booking is confirmed. Your documents are under My account on our website.',
-    cancelled: 'Your booking has been cancelled. Message us if you have any questions.',
+    cancelled: 'Your booking has been cancelled. Reply to this email if you have any questions.',
   };
   const update = updateText[booking.status]
     ? `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\n${updateText[booking.status]}`
     : '';
+
+  const customerEmail = bookingEmail(booking.details?.lines);
+  const mailSubject = `TripnTravel booking ${booking.ref}`;
 
   const total = amountOf(priceStr);
   const people = Math.max(1, booking.travellers);
@@ -260,15 +260,15 @@ export function StaffBookingCard({
           <p>
             <a
               className="btn ghost"
-              href={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(payMessage)}`}
+              href={emailLink(customerEmail, mailSubject, payMessage)}
               target="_blank"
               rel="noopener"
             >
-              Send payment details on WhatsApp
+              Email payment details
             </a>
           </p>
         ) : (
-          <p className="note">Add your payment details at the top of this tab to send them on WhatsApp.</p>
+          <p className="note">Add your payment details at the top of this tab to email them.</p>
         )
       ) : null}
 
@@ -276,11 +276,11 @@ export function StaffBookingCard({
         <p>
           <a
             className="btn ghost"
-            href={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(update)}`}
+            href={emailLink(customerEmail, mailSubject, update)}
             target="_blank"
             rel="noopener"
           >
-            Send update on WhatsApp
+            Email an update
           </a>
         </p>
       ) : null}
@@ -298,9 +298,11 @@ export function StaffBookingCard({
           booking={booking}
           tools={tools}
           busy={busyAction !== null}
-          askAgainLink={`https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(
+          askAgainLink={emailLink(
+            customerEmail,
+            mailSubject,
             `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\nWe have not received the payment of ${pkr(booking.amount)} yet. Please check it${booking.receipt_path ? ' and send the receipt again' : ''}.`,
-          )}`}
+          )}
           onConfirm={() => runBtn('confirm-payment', () => setPaymentStatus('confirmed'))}
           onAskAgain={() => runBtn('ask-again', () => setPaymentStatus('pending_payment'))}
         />

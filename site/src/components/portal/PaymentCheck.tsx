@@ -16,7 +16,7 @@ export function PaymentCheck({
   booking: StaffBookingRow;
   tools: PortalTools;
   busy: boolean;
-  /** WhatsApp message asking the customer to send the payment proof again. */
+  /** Email asking the customer to send the payment proof again. */
   askAgainLink: string;
   onConfirm: () => void;
   onAskAgain: () => void;
