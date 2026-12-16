@@ -344,6 +344,34 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             Received today: <b>{formatPKR(takenToday)}</b>
           </p>
           <h3>1. What is it for?</h3>
+          {lines.length ? (
+            <ul className="pos-cart">
+              {lines.map((l) => (
+                <li key={l.key}>
+                  <span className="pos-item">{l.title}</span>
+                  <div className="pos-qty">
+                    <button type="button" aria-label={`One less ${l.title}`} disabled={l.qty <= 1} onClick={() => editLine(l.key, { qty: l.qty - 1 })}>
+                      −
+                    </button>
+                    <span aria-live="polite">{l.qty}</span>
+                    <button type="button" aria-label={`One more ${l.title}`} disabled={l.qty >= 100} onClick={() => editLine(l.key, { qty: l.qty + 1 })}>
+                      +
+                    </button>
+                  </div>
+                  <MoneyInput
+                    value={withCommas(l.price)}
+                    onChange={(v) => editLine(l.key, { price: amountOf(v) })}
+                    ariaLabel={`Price each of ${l.title}`}
+                  />
+                  <b>{formatPKR(l.qty * l.price)}</b>
+                  <button type="button" className="textlink" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {lines.length ? <p className="pos-sub">Add another item</p> : null}
           <div className="pos-chips">
             {SERVICES.map((s) => (
               <button type="button" key={s} aria-pressed={customTitle === s} onClick={() => pickService(s)}>
@@ -386,7 +414,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                       {b.ref} · {statusWords(b.status)}
                     </small>
                   </span>
-                  <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : 'No price yet'}</b>
+                  <b>{Number(b.amount) > 0 ? formatPKR(b.amount) : chosenFlight(b.details?.lines || [])?.price || 'No price yet'}</b>
                 </button>
               ))}
               {!foundBookings.length ? <p className="note">{bookings.length ? 'No booking matches.' : 'No bookings yet.'}</p> : null}
@@ -408,36 +436,6 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               {!matches.length ? <p className="note">No package matches.</p> : null}
             </div>
           </details>
-
-          {lines.length ? (
-            <ul className="pos-cart">
-              {lines.map((l) => (
-                <li key={l.key}>
-                  <span className="pos-item">{l.title}</span>
-                  <div className="pos-qty">
-                    <button type="button" aria-label={`One less ${l.title}`} disabled={l.qty <= 1} onClick={() => editLine(l.key, { qty: l.qty - 1 })}>
-                      −
-                    </button>
-                    <span aria-live="polite">{l.qty}</span>
-                    <button type="button" aria-label={`One more ${l.title}`} disabled={l.qty >= 100} onClick={() => editLine(l.key, { qty: l.qty + 1 })}>
-                      +
-                    </button>
-                  </div>
-                  <MoneyInput
-                    value={withCommas(l.price)}
-                    onChange={(v) => editLine(l.key, { price: amountOf(v) })}
-                    ariaLabel={`Price each of ${l.title}`}
-                  />
-                  <b>{formatPKR(l.qty * l.price)}</b>
-                  <button type="button" className="textlink" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
-                    Remove
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="note">Nothing added yet.</p>
-          )}
 
           <h3>2. Customer</h3>
           <div className="two">

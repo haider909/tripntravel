@@ -1424,7 +1424,15 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .pos-views{margin:0}
 .pos-new{width:100%;max-width:720px;margin:0 auto}
 .pos-new h3{margin:18px 0 10px}.pos-new h3:first-child{margin-top:0}
-.pos-more{margin:12px 0}.pos-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.pos-more{margin:12px 0}.pos-more summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);cursor:pointer;font-weight:600;list-style:none;transition:border-color .15s}
+.pos-more summary::-webkit-details-marker{display:none}
+.pos-more summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px}
+.pos-more[open] summary::after{rotate:225deg;translate:0 2px}
+.pos-more summary:hover{border-color:var(--y)}
+.pos-more[open] summary{margin-bottom:12px}
+.pos-new .pos-cart li{margin-bottom:8px;padding:12px;border:1px solid var(--y);border-radius:var(--r-sm)}
+.pos-new .pos-cart .pos-item{font-weight:600}
+.pos-sub{margin:20px 0 10px;font-weight:600;color:var(--muted)}
 .quote .leg-row{margin-top:10px}
 .quote .panel>.actions{margin-top:14px}
 
