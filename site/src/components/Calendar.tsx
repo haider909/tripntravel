@@ -127,6 +127,7 @@ export function DateField({
   till,
   days,
   onRange,
+  mustReturn,
   placeholder = 'Choose date',
   'data-label': dataLabel,
 }: {
@@ -147,6 +148,8 @@ export function DateField({
   days?: number;
   /** Both ends are chosen in this one calendar: first tap departs, second tap returns. */
   onRange?: (start: string, end: string) => void;
+  /** With onRange: the trip always has a return, so "one way" is not offered. */
+  mustReturn?: boolean;
   placeholder?: string;
   'data-label'?: string;
 }) {
@@ -271,7 +274,7 @@ export function DateField({
                     </button>
                   ) : null}
                   <button type="button" className="textlink" onClick={() => setMonth('')}>
-                    {!onRange ? 'Close' : returning ? 'Done, one way' : 'Done'}
+                    {!onRange || (returning && mustReturn) ? 'Close' : returning ? 'Done, one way' : 'Done'}
                   </button>
                 </div>
               </div>

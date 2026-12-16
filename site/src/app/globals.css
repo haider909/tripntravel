@@ -1351,12 +1351,20 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .addons .note{margin-bottom:0}
 /* Build your own package: the home page banner, one card per choice, a list of parts with their prices. */
 .build-banner .wrap>*{margin:0}
-.build-banner .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
-.build-banner h2{margin-bottom:6px}.build-banner p{margin:0;color:var(--muted)}
+.build-banner.sec{padding:16px 0 48px}
+.build-banner .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;width:calc(100% - 48px);max-width:1152px;padding:28px 32px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--y);border-radius:var(--r-lg)}
+@media (max-width:560px){.build-banner .wrap{padding:20px}.build-banner .btn{width:100%}}
+.build-banner h2{margin-bottom:6px;font-size:clamp(22px,3vw,28px)}.build-banner p{margin:0;color:var(--muted)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0 16px}
 .pick{display:flex;gap:10px;align-items:flex-start;min-height:var(--tap);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);cursor:pointer}
-.pick input{margin-top:4px;accent-color:#161616}
-.pick b{display:block}.pick small{display:block;color:var(--muted);font-size:var(--fs-sm);margin-top:2px}
+.pick input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0;box-shadow:none;accent-color:var(--y)}
+.pick span{min-width:0;font-size:var(--fs-md);line-height:1.4;color:var(--text)}
+.pick b{display:block;font-weight:700}.pick small{display:block;color:var(--muted);font-size:var(--fs-sm);font-weight:400;margin-top:3px}
+.trip-fields{gap:14px 12px;margin-top:16px}
+.build-package .panel-card>.two+label,.build-package .picks+label,.build-package .picks+.two{display:block;margin-top:14px}
+.build-package .picks+.two{display:grid}
+.build-package .panel-card h2{font-size:var(--fs-2xl)}
+.build-package .panel-card>.package-total~h2{margin-top:24px}
 .pick.on{border-color:#161616;box-shadow:inset 0 0 0 1px #161616;background:rgba(245,208,0,.09);background:color-mix(in srgb,var(--y) 9%,var(--card))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pick.on{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}}:root[data-theme=dark] .pick.on{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
 .pick:focus-within{outline:2px solid var(--y);outline-offset:2px}

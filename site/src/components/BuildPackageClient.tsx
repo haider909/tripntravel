@@ -206,6 +206,21 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
     }
   }, [d, sentRef]);
 
+  // The phone's or browser's Back button goes to the previous step instead of leaving the page.
+  const tripRef = useRef<ValidatedTrip | null>(null);
+  useEffect(() => {
+    tripRef.current = trip;
+  });
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      setError('');
+      const target = Number(e.state?.packageStep);
+      setStep(tripRef.current && target >= 1 && target <= 6 ? target : 1);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const say = (text: string) => {
     setError(text);
     requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'nearest' }));
@@ -213,6 +228,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
 
   const go = (next: number) => {
     setError('');
+    window.history.pushState({ packageStep: next }, '');
     setStep(next);
     requestAnimationFrame(() =>
       progressRef.current?.scrollIntoView({
@@ -546,7 +562,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                   ))}
                 </fieldset>
 
-                <div className="route">
+                <div className="two trip-fields">
                   <PlacesInput
                     kind="air"
                     label="From"
@@ -566,14 +582,12 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                     onValueChange={(v) => set('to', v)}
                     exclude={d.from}
                   />
-                </div>
-
-                <div className="when">
                   <label>
                     Going
                     <DateField
                       name="depart"
                       required
+                      mustReturn
                       min={today || undefined}
                       value={d.depart}
                       till={d.back}
@@ -594,9 +608,6 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                       onChange={(v) => set('back', v)}
                     />
                   </label>
-                </div>
-
-                <div className="two">
                   {counter('Adults (12+)', 'adults', 1, 9)}
                   {counter('Children (2 to 11)', 'children', 0, 8)}
                   {counter('Infants (under 2)', 'infants', 0, d.adults)}
