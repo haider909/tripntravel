@@ -16,7 +16,13 @@ const TABS = [
   ['hotels', 'Hotels'],
 ] as const;
 
-/** The search box on the home page: flights and a hotel request. */
+// These two have their own pages, so their tabs open the page.
+const PAGE_TABS = [
+  ['/transport/', 'Transport'],
+  ['/insurance/', 'Insurance'],
+] as const;
+
+/** The search box on the home page: flights and a hotel request, plus shortcuts to transport and insurance. */
 export function QuoteBox() {
   const router = useRouter();
   const [today, setToday] = useState('');
@@ -62,6 +68,11 @@ export function QuoteBox() {
         <div className="tabs" role="group" aria-label="What do you need?">
           {TABS.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+          {PAGE_TABS.map(([href, label]) => (
+            <button key={href} type="button" onClick={() => router.push(href)}>
               {label}
             </button>
           ))}

@@ -1690,10 +1690,3 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
   .head .has-menu .head-in .nav .main-link,.has-menu .head-in .nav .main-link,.has-menu .head-in .more-menu summary{padding-inline:7px}
 }
 @media (min-width:1441px){.head .wrap.head-in:has(.nav){max-width:1360px}}
-
-/* Hotels moves from More into the top bar once the screen is wide enough */
-.head .nav .main-link.wide-link{display:none}
-@media (min-width:1280px){
-  .head .nav .main-link.wide-link{display:inline-flex}
-  .head .nav .more-menu>div a.in-bar{display:none}
-}
