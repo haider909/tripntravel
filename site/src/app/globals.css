@@ -1573,6 +1573,9 @@ html[dir=rtl] .to-top{left:auto;right:18px}
 @media (max-width:640px){body:has(.mobile-bar):not(:has(.buy-bar)) .to-top,body:has(.mobile-bar):not(:has(.buy-bar)) .saved-toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 @media (max-width:760px){body:has(.buy-bar) .saved-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
+/* No back-to-top button on phones: the bottom bars already take that space. */
+@media (max-width:760px){.to-top{display:none}}
+
 /* Polish layer: evens out buttons, cards, footer tap sizes and staff panels using the tokens at the top. */
 ::selection{background:var(--y);color:#161616}
 .btn{border-radius:var(--r-sm);transition:background-color .15s,border-color .15s,color .15s,transform .1s}
