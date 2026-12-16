@@ -594,7 +594,6 @@ main .hero+.sec:has(.package-tools){padding-top:18px}
 
 /* Hover preview: dim the page behind it so it reads as a preview, not an overlap */
 .poster-peek{box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 100vmax rgba(0,0,0,.55)}
-.poster-peek span{display:block;padding:7px 0 2px;text-align:center;font-size:var(--fs-xs);font-weight:700;color:#55524B}
 @media (min-width:761px){
   /* Search and sort stay at the top while scrolling through packages */
   .hero+.sec:has(.package-tools) .package-tools:not([hidden]){position:sticky;top:69px;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-block:4px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}

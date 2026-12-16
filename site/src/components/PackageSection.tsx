@@ -250,7 +250,7 @@ export function PackageSection({
       const room = (onLeft ? box.left : window.innerWidth - box.right) - 32;
       const w = Math.min(340, room, (window.innerHeight - 130) * ratio);
       if (w < 240) return;
-      const h = w / ratio + 30;
+      const h = w / ratio + 12;
       setPeek({
         src: imageUrl,
         width: w,
@@ -586,7 +586,6 @@ export function PackageSection({
           style={{ width: peek.width, left: peek.left, top: peek.top }}
         >
           <img src={peek.src} alt="" />
-          <span>Click to enlarge</span>
         </div>
       ) : null}
 
