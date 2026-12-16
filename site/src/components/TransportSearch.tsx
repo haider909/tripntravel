@@ -74,7 +74,7 @@ export function TransportSearch({ today }: { today: string }) {
         <ListSelect label="Vehicle" name="vehicle" options={VEHICLES} value={vehicle} onChange={setVehicle} />
         <ListSelect label="Passengers" name="passengers" options={COUNTS} value={passengers} onChange={setPassengers} />
         <button className="btn" type="submit">
-          Request transport price
+          Get price
         </button>
       </div>
       <p className="note">
