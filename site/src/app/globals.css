@@ -1569,6 +1569,9 @@ html{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.6) transparent}
 html[dir=rtl] .to-top{left:auto;right:18px}
 /* On phones it matches the WhatsApp button (48px, same height off the bottom) and clears the sticky booking bar with it. */
 @media (max-width:760px){.to-top{left:12px;bottom:12px;width:48px;height:48px;padding:0}html[dir=rtl] .to-top{left:auto;right:12px}body:has(.buy-bar) .to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* Below 640px most pages show the Call / WhatsApp / Get a quote bar, so the button sits above it. */
+@media (max-width:640px){body:has(.mobile-bar):not(:has(.buy-bar)) .to-top,body:has(.mobile-bar):not(:has(.buy-bar)) .saved-toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (max-width:760px){body:has(.buy-bar) .saved-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
 /* Polish layer: evens out buttons, cards, footer tap sizes and staff panels using the tokens at the top. */
 ::selection{background:var(--y);color:#161616}
