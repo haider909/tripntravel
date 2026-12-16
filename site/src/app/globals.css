@@ -1683,11 +1683,14 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
 /* Desktop menu stays on one line. If it can wrap, the header changes height when the fonts arrive and the page jumps. */
 @media (min-width:1200px){
   .has-menu .head-in .nav{flex-wrap:nowrap}
-  .has-menu .head-in:has(.staff-link) .nav .main-link svg{display:none}
+  .has-menu .head-in:has(.staff-link) .nav .main-link,.has-menu .head-in:has(.staff-link) .more-menu summary{padding-inline:6px;gap:5px}
+  .has-menu .head-in:has(.staff-link) .nav .main-link svg{width:17px;height:17px}
 }
+/* Smaller icons and tighter links, so everything still fits on one line on a laptop */
 @media (min-width:1200px) and (max-width:1440px){
-  .has-menu .head-in .nav .main-link svg{display:none}
-  .head .has-menu .head-in .nav .main-link,.has-menu .head-in .nav .main-link,.has-menu .head-in .more-menu summary{padding-inline:7px}
+  .head-in{column-gap:10px}
+  .head .nav .main-link,.head .more-menu summary,.has-menu .head-in .nav .main-link,.has-menu .head-in .more-menu summary{padding-inline:6px;gap:5px}
+  .has-menu .head-in .nav .main-link svg{width:17px;height:17px}
 }
 @media (min-width:1441px){.head .wrap.head-in:has(.nav){max-width:1360px}}
 
