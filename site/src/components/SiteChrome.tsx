@@ -220,6 +220,7 @@ function VisaMenu({ children }: { children: React.ReactNode }) {
 }
 
 const MORE_LINKS = [
+  { href: '/build-your-package/', label: 'Build your package' },
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
   { href: '/insurance/', label: 'Travel insurance' },
@@ -236,6 +237,7 @@ const FOOTER_EXPLORE = [
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],
+  ['/build-your-package/', 'Build your package'],
 ] as const;
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {

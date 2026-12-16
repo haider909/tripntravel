@@ -132,6 +132,12 @@ export async function asCustomer<T = unknown>(
 export async function signOutCustomer(): Promise<void> {
   const session = getCustomerSession();
   keepCustomerSession(null);
+  try {
+    // A half-built package holds a name and phone number; it must not wait for the next person on this device.
+    sessionStorage.removeItem('tt-package-draft');
+  } catch {
+    // storage blocked: there is no draft to remove
+  }
   if (session) {
     await request('/auth/v1/logout?scope=local', { method: 'POST', token: session.token }).catch(() => {});
   }

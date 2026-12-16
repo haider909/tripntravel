@@ -59,6 +59,9 @@ export default async function UmrahPackagesPage() {
         <p>
           <Link className="btn ghost" href="/umrah-calendar/">
             See all group departure dates
+          </Link>{' '}
+          <Link className="btn ghost" href="/build-your-package/">
+            Build your own Umrah package
           </Link>
         </p>
       </div>

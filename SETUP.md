@@ -182,6 +182,7 @@ To grant staff access in Supabase:
 - `/robots.txt` & `/sitemap.xml` — Generated via `src/app/robots.ts` and `src/app/sitemap.ts` (the sitemap gives every page a last-modified date)
 
 ### Customer Interactive Routes
+- `/build-your-package/` — signed-in customers put a trip together in 6 steps (Trip, Flight, Hotel, Transport, Extras, Review) and send it as a `custom` booking for staff to price; active hotel, transport and visa packages for the destination appear as choices, and **Make receipt** lists each part on its own line
 - `/book/` — 4-step flight request wizard (Trip → Flights → Travellers → Review); one way or round trip with live prices, or multi-city (up to four flights) sent to staff for a price
 - `/request/` — Package checkout (`?package=<uuid>`) or custom travel request (`?about=...&hint=...`); what is typed is kept for the browser tab
 - `/track/` — Guest request status lookup by reference (`TT-XXXXXX`) + mobile number

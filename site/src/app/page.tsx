@@ -59,6 +59,21 @@ export default async function HomePage() {
 
       <Destinations packages={packages} today={today} />
 
+      <section className="sec build-banner">
+        <div className="wrap">
+          <div>
+            <h2>Build your own package</h2>
+            <p>
+              Choose your flight, hotel, transport and visa yourself. We check
+              it all and send you one price.
+            </p>
+          </div>
+          <Link className="btn" href="/build-your-package/">
+            Start building
+          </Link>
+        </div>
+      </section>
+
       <AirlineStrip />
 
       <ReviewsSection />

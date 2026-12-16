@@ -16,6 +16,7 @@ const INDEXED_PATHS = [
   '/tours/',
   '/featured/',
   '/packages/',
+  '/build-your-package/',
   '/corporate-travel/',
   '/about/',
   '/contact/',

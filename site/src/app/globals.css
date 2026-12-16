@@ -1349,7 +1349,10 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .addons legend{font-weight:700;padding:0 6px}
 .addons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px}
 .addons .note{margin-bottom:0}
-/* Build your own package: one card per choice, a list of parts with their prices. */
+/* Build your own package: the home page banner, one card per choice, a list of parts with their prices. */
+.build-banner .wrap>*{margin:0}
+.build-banner .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
+.build-banner h2{margin-bottom:6px}.build-banner p{margin:0;color:var(--muted)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0 16px}
 .pick{display:flex;gap:10px;align-items:flex-start;min-height:var(--tap);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);cursor:pointer}
 .pick input{margin-top:4px;accent-color:#161616}
