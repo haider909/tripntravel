@@ -172,7 +172,7 @@ To grant staff access in Supabase:
 - `/packages/<name>--<id>/` — One package page. The address is the package name plus its id (made by `packageHref()` in `site/src/lib/packages.ts`); old id-only links and links with an old name forward to the current address
 - Drag a picture or file near the top or bottom edge of the window and the page scrolls (`site/src/components/DragAutoScroll.tsx`)
 - Text font: Atkinson Hyperlegible Next for body text and Bricolage Grotesque for headings; Urdu uses Noto Nastaliq Urdu
-- `/visa-services/` — Visa services catalog
+- `/visa-services/` — Visa services catalog (the clickable country list is COUNTRIES in site/src/app/visa-services/page.tsx; the eight in the header menu are VISA_MENU in site/src/lib/destinations.ts)
 - `/tours/` — Tour packages catalog
 - `/packages/` — All active packages with type tabs, search, sort, price / month / length filter chips, poster preview & details modal
 - `/corporate-travel/` — Corporate & MICE travel page (benefits, how it works, sectors, proposal request)
