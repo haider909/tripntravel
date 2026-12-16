@@ -1679,3 +1679,14 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
   .steps.corp-steps li::before{grid-row:span 2;width:44px;height:44px;margin:0;font-size:var(--fs-xl)}
   .steps.corp-steps b{margin-bottom:2px}
 }
+
+/* Desktop menu stays on one line. If it can wrap, the header changes height when the fonts arrive and the page jumps. */
+@media (min-width:1200px){
+  .has-menu .head-in .nav{flex-wrap:nowrap}
+  .has-menu .head-in:has(.staff-link) .nav .main-link svg{display:none}
+}
+@media (min-width:1200px) and (max-width:1440px){
+  .has-menu .head-in .nav .main-link svg{display:none}
+  .head .has-menu .head-in .nav .main-link,.has-menu .head-in .nav .main-link,.has-menu .head-in .more-menu summary{padding-inline:7px}
+}
+@media (min-width:1441px){.head .wrap.head-in:has(.nav){max-width:1360px}}
