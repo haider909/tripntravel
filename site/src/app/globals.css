@@ -1445,6 +1445,8 @@ html[dir=rtl] .news-pop{right:auto;left:18px}
 html[dir=rtl] .news-pop button{right:auto;left:4px}
 
 /* Countries under "Visas" */
+.country-links{line-height:2}
+.country-links a{color:inherit;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:4px}
 .visa-menu{position:relative;display:flex}.visa-menu>.main-link{flex:1}
 .visa-list{display:none}
 @media (min-width:1200px){

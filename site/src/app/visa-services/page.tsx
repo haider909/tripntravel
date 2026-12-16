@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroSection, RelatedServices } from '@/components/HeroSection';
@@ -9,6 +10,14 @@ import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink, todayIso } from '@/lib/site';
+
+// A country with its own page opens that page; the rest open a visa request for that country.
+const COUNTRIES: ReadonlyArray<readonly [string, string?]> = [
+  ['UAE', 'dubai'], ['Saudi Arabia', 'saudi-arabia'], ['Turkey', 'turkey'], ['Azerbaijan'], ['Uzbekistan'],
+  ['Malaysia'], ['Thailand'], ['Singapore'], ['Indonesia'], ['Sri Lanka'], ['Cambodia'], ['Philippines'],
+  ['South Korea'], ['Hong Kong'], ['China'], ['UK', 'uk'], ['USA'], ['Canada'], ['Australia'], ['Spain'],
+  ['Morocco'], ['Egypt'],
+];
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
@@ -70,10 +79,20 @@ export default async function VisaServicesPage() {
       <section className="sec">
         <div className="wrap">
           <h2>Countries we help with</h2>
-          <p>
-            Ask us about visas for the UAE, Saudi Arabia, Turkey, Azerbaijan, Uzbekistan, Malaysia,
-            Thailand, Singapore, Indonesia, Sri Lanka, Cambodia, the Philippines, South Korea, Hong
-            Kong, China, the UK, the USA, Canada, Australia, Spain, Morocco and Egypt.
+          <p className="country-links">
+            Ask us about visas for{' '}
+            {COUNTRIES.map(([name, slug], i) => (
+              <Fragment key={name}>
+                {i === 0 ? '' : i === COUNTRIES.length - 1 ? ' and ' : ', '}
+                {/^(UAE|UK|USA|Philippines)$/.test(name) ? 'the ' : ''}
+                <Link
+                  href={slug ? `/visa-services/${slug}/` : requestLink(`${name} visa. Visa type and travel date`)}
+                >
+                  {name}
+                </Link>
+              </Fragment>
+            ))}
+            .
           </p>
           <p className="row">
             {VISA_COUNTRIES.map((v) => (
