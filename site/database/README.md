@@ -42,3 +42,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 32 | paypro.sql | Card payments through PayPro (no longer used: card payment was removed from the site) |
 | 33 | product-source.sql | Marks packages saved by the poster reader |
 | 34 | hide-expired-packages.sql | Hides a package every day once all its dates have passed |
+| 35 | eticket-attachment.sql | Attaches the e-ticket file to the customer's email (Resend). Change the Supabase project address inside it if you use another project |
