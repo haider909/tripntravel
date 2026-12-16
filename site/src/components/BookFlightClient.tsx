@@ -10,7 +10,7 @@ import { AirlineLogo } from './AirlineLogo';
 import { AddOns } from './AddOns';
 import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
