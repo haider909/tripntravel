@@ -248,7 +248,7 @@ export function PackageSection({
       const ratio = width && height ? width / height : 1;
       const onLeft = box.left > window.innerWidth - box.right;
       const room = (onLeft ? box.left : window.innerWidth - box.right) - 32;
-      const w = Math.min(460, room, (window.innerHeight - 130) * ratio);
+      const w = Math.min(340, room, (window.innerHeight - 130) * ratio);
       if (w < 240) return;
       const h = w / ratio + 30;
       setPeek({
