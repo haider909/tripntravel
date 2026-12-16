@@ -1,20 +1,22 @@
 # TripnTravel: how to put the site online
 
+**The site is live at https://tripntravel.vercel.app** (since 16 December 2026). Staff portal: https://tripntravel.vercel.app/admin/. Every push to `main` on GitHub updates it.
+
 Tick each box as you finish it. Do the sections in order.
 
 ## 1. What you need
 
-- [ ] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.
+- [x] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.
   - Easiest: **Vercel**. Its free plan is for non-commercial use, so a business needs the paid plan.
   - Other choices: Railway, Render, or your own VPS.
 - [ ] A domain name. Check who holds `tripntravel.pk` and whether email already runs on it before changing DNS.
-- [ ] The Supabase project (already set up).
+- [x] The Supabase project (already set up).
 
 ## 2. Put it online (Vercel)
 
-- [ ] Sign in to vercel.com with GitHub and import `haider909/tripntravel`.
-- [ ] Set **Root Directory** to `site`.
-- [ ] Add the environment variables below, then press Deploy. You get a free `https://` address.
+- [x] Sign in to vercel.com with GitHub and import `haider909/tripntravel`.
+- [x] Set **Root Directory** to `site`.
+- [x] Add the environment variables below, then press Deploy. You get a free `https://` address.
 
 On other hosts, run these inside `site/`: `npm ci`, `npm run build`, `npm run start`.
 
@@ -26,6 +28,7 @@ Do this only when the client has said yes. It replaces their current website.
 - [ ] **Protect their email first.** Their MX points to `tripntravel.pk` itself, so moving the domain would stop their mail. In cPanel > Zone Editor, add an A record `mail` for their current server, change the MX to `mail.tripntravel.pk`, and check that an email to them still arrives.
 - [ ] Vercel > Settings > **Domains**: add `tripntravel.pk` and add the DNS records it shows. HTTPS turns on by itself.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` and `SITE_URL` to `https://tripntravel.pk` and redeploy.
+- [ ] Change the Supabase **Site URL** (section 4) to `https://tripntravel.pk`.
 
 ## 3. Environment variables
 
@@ -39,6 +42,8 @@ Copy the values from `site/.env` on your computer. Type them into the host's set
 | `NEXT_PUBLIC_SITE_URL` | your real address, e.g. `https://tripntravel.pk` |
 | `SITE_URL` | the same address |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret, from `site/.env` |
+| `SERPAPI_KEY` | secret, from `site/.env` (live flight prices) |
+| `GEMINI_API_KEY` | secret, from `site/.env` (poster reader in the staff portal) |
 
 The site takes no card payments. Customers pay by bank transfer, Raast, JazzCash or Easypaisa, upload the receipt, and staff check it.
 
@@ -46,7 +51,7 @@ Without a domain yet, use the address the host gives you for both site address s
 
 ## 4. After it is online
 
-- [ ] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
+- [x] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
 - [ ] Resend: verify your domain, or customers will not receive the booking emails and e-tickets. Add the DNS records Resend shows in cPanel > Zone Editor (tripntravel.pk is on TheRightServers). Only add records: the company email runs on the same server.
 - [ ] Supabase > Integrations > Cron: the job `review-after-trip` is on. It asks customers for a review two days after their trip.
 - [ ] The logo in all emails loads from GitHub, so keep the repository public or update the email templates.
