@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatShortDate, SITE } from '@/lib/site';
+import { flagField } from '@/lib/form';
+import { samePlace } from '@/lib/trip';
 import { DateField } from './Calendar';
 import { ListSelect } from './ListSelect';
 
@@ -30,6 +32,12 @@ export function TransportSearch({ today }: { today: string }) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const fields = (e.currentTarget as HTMLFormElement).elements;
+    if (!from.trim()) return flagField(fields.namedItem('pickup') as Element, 'Enter the pick up place.');
+    if (!to.trim()) return flagField(fields.namedItem('dropoff') as Element, 'Enter the drop off place.');
+    if (samePlace(from, to)) {
+      return flagField(fields.namedItem('dropoff') as Element, 'Pick up and drop off are the same place. Pick a different one.');
+    }
     router.push(`/request/?${new URLSearchParams({ about: 'Transport request', details: details() })}`);
   };
 
@@ -41,6 +49,7 @@ export function TransportSearch({ today }: { today: string }) {
           Pick up
           <input
             required
+            name="pickup"
             maxLength={80}
             placeholder="Karachi airport…"
             value={from}
@@ -51,6 +60,7 @@ export function TransportSearch({ today }: { today: string }) {
           Drop off
           <input
             required
+            name="dropoff"
             maxLength={80}
             placeholder="Hotel, area or city"
             value={to}

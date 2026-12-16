@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatShortDate, SITE } from '@/lib/site';
+import { flagField } from '@/lib/form';
 import { DateField } from './Calendar';
 import { ListSelect } from './ListSelect';
 
@@ -30,6 +31,9 @@ export function HotelSearch({ today }: { today: string }) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!where.trim()) {
+      return flagField((e.currentTarget as HTMLFormElement).elements.namedItem('where') as Element, 'Enter a city or area.');
+    }
     router.push(`/request/?${new URLSearchParams({ about: 'Hotel request', details: details() })}`);
   };
 
@@ -41,6 +45,7 @@ export function HotelSearch({ today }: { today: string }) {
           City or area
           <input
             required
+            name="where"
             maxLength={80}
             placeholder="Makkah, Dubai, Istanbul…"
             value={where}
