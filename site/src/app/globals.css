@@ -1505,17 +1505,17 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .services .grid>.box:has(.more:focus-visible){outline:3px solid var(--y);outline-offset:2px}
 
 /* Yellow doodles around the "What we book" heading */
-.doodle-head{position:relative}
+.doodle-head{position:relative;text-align:center}.doodle-head p{margin-inline:auto;text-align:center}
 .doodles{position:absolute;inset:0;pointer-events:none;color:var(--y)}
 :root[data-theme=light] .doodles{color:#D9B800}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .doodles{color:#D9B800}}
 .doodle{position:absolute;height:auto}
-.d-plane{width:128px;left:42%;top:-26px;rotate:-6deg}
+.d-plane{width:128px;left:6%;top:-26px;rotate:-6deg}
 .d-case{width:84px;right:9%;top:-30px;rotate:9deg}
-.d-pin{width:66px;left:54%;top:52px;rotate:-10deg}
+.d-pin{width:66px;left:17%;top:56px;rotate:-10deg}
 .d-moon{width:78px;right:19%;top:58px;rotate:6deg}
-@media (max-width:900px){.d-plane{left:auto;right:92px;width:96px}.d-case{right:2%;width:68px}.d-pin,.d-moon{display:none}}
-@media (max-width:640px){.d-plane{width:64px;right:54px;top:-44px}.d-case{width:44px;right:2px;top:-44px}}
+@media (max-width:900px){.d-plane{left:0;width:96px}.d-case{right:2%;width:68px}.d-pin{left:2%;width:48px}.d-moon{right:2%;width:56px}}
+@media (max-width:640px){.d-plane{width:60px;left:-6px;top:-40px}.d-case{width:44px;right:2px;top:-40px}.d-pin,.d-moon{display:none}}
 @media (prefers-reduced-motion:no-preference){.doodle{animation:doodle-bob 6s ease-in-out infinite alternate}.d-case,.d-pin{animation-delay:-3s}}
 @keyframes doodle-bob{to{translate:0 -6px}}
 
