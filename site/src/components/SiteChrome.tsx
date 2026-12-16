@@ -224,8 +224,6 @@ const MORE_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
   { href: '/insurance/', label: 'Travel insurance' },
-  { href: '/news/', label: 'Travel news' },
-  { href: '/featured/', label: 'Featured' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
 
@@ -237,6 +235,8 @@ const FOOTER_EXPLORE = [
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],
   ['/build-your-package/', 'Build your package'],
+  ['/featured/', 'Featured'],
+  ['/news/', 'Travel news'],
 ] as const;
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -439,12 +439,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                         {item.label}
                       </Link>
                     ))}
-                    <Link href="/track/" rel="nofollow">
-                      Track request
-                    </Link>
-                    <Link href="/refund/" rel="nofollow">
-                      Request a refund
-                    </Link>
                     {staffUser ? (
                       <Link href="/admin/" rel="nofollow" className="narrow-only">
                         Staff portal
@@ -553,6 +547,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               <div>
                 <b>Support</b>
                 <Link href="/track/">Track request</Link>
+                <Link href="/refund/" rel="nofollow">Request a refund</Link>
                 <Link href="/account/">My account</Link>
                 <Link href="/#faq">Help</Link>
                 <Link href="/guides/">Travel guides</Link>
