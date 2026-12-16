@@ -39,6 +39,7 @@ Without a domain yet, use the address the host gives you for both site address s
 
 - [ ] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
 - [ ] Resend: verify your domain, or customers will not receive the booking emails and e-tickets. Add the DNS records Resend shows in cPanel > Zone Editor (tripntravel.pk is on TheRightServers). Only add records: the company email runs on the same server.
+- [ ] Supabase > Integrations > Cron: the job `review-after-trip` is on. It asks customers for a review two days after their trip.
 - [ ] The logo in all emails loads from GitHub, so keep the repository public or update the email templates.
 
 ## 5. Check the business details
