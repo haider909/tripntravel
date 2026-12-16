@@ -10,19 +10,15 @@ import { ListSelect } from './ListSelect';
 import { DateField } from './Calendar';
 import { HotelSearch } from './HotelSearch';
 import { MultiCity } from './MultiCity';
+import { TransportSearch } from './TransportSearch';
 
 const TABS = [
   ['flights', 'Flights'],
   ['hotels', 'Hotels'],
+  ['transport', 'Transport'],
 ] as const;
 
-// These two have their own pages, so their tabs open the page.
-const PAGE_TABS = [
-  ['/transport/', 'Transport'],
-  ['/insurance/', 'Insurance'],
-] as const;
-
-/** The search box on the home page: flights and a hotel request, plus shortcuts to transport and insurance. */
+/** The search box on the home page: flights, a hotel request and a transport request. */
 export function QuoteBox() {
   const router = useRouter();
   const [today, setToday] = useState('');
@@ -71,14 +67,12 @@ export function QuoteBox() {
               {label}
             </button>
           ))}
-          {PAGE_TABS.map(([href, label]) => (
-            <button key={href} type="button" onClick={() => router.push(href)}>
-              {label}
-            </button>
-          ))}
         </div>
         <div hidden={tab !== 'hotels'}>
           <HotelSearch today={today} />
+        </div>
+        <div hidden={tab !== 'transport'}>
+          <TransportSearch today={today} />
         </div>
         {multi ? (
           <div hidden={tab !== 'flights'}>

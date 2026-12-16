@@ -380,7 +380,7 @@ html[dir=rtl] .package ul{padding-left:0;padding-right:18px}
 .grid.packages:has(details[open]){align-items:start}
 @media (max-width:760px){
   .hero{padding:28px 0}.sec{padding-top:32px}.quote{margin-top:22px;padding:12px}
-  .quote .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.quote .tabs button{padding:8px 4px;min-height:44px;font-size:var(--fs-xs)}
+  .quote .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.quote .tabs button{padding:8px 4px;min-height:44px;font-size:var(--fs-xs)}
   .details{grid-template-columns:minmax(0,1fr);gap:2px;padding:18px}.details dd{margin-bottom:12px}.details dd:last-child{margin-bottom:0}
   .foot-in div>a{padding-block:5px;margin-bottom:0}
   .wa-float{width:48px;height:48px;right:12px;bottom:12px}.wa-float svg{width:26px;height:26px}
