@@ -203,7 +203,7 @@ function VisaMenu({ children }: { children: React.ReactNode }) {
     <div className="visa-menu">
       {children}
       <div className="visa-list">
-        <b>Visas we handle</b>
+        <b>Popular visas</b>
         <ul>
           {VISA_MENU.map(([country, href]) => (
             <li key={country}>

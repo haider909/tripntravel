@@ -174,24 +174,17 @@ export const VISA_COUNTRIES: readonly VisaCountry[] = [
 
 const visaRequest = (country: string) => requestLink(`${country} visa. Visa type and travel date`);
 
-/** Countries in the "Visas" menu: those with their own page, and those with a visa package on sale. */
+/** The most asked-for countries in the "Visas" menu, kept short. The rest are on the visa page. */
 export const VISA_MENU: ReadonlyArray<readonly [string, string]> = [
-  ['Azerbaijan', visaRequest('Azerbaijan')],
-  ['Cambodia', visaRequest('Cambodia')],
-  ['Indonesia (Bali)', visaRequest('Indonesia')],
-  ['Malaysia', visaRequest('Malaysia')],
-  ['Philippines', visaRequest('Philippines')],
   ['Saudi Arabia', '/visa-services/saudi-arabia/'],
-  ['Schengen (Europe)', '/visa-services/schengen/'],
-  ['Singapore', visaRequest('Singapore')],
-  ['South Korea', visaRequest('South Korea')],
-  ['Sri Lanka', visaRequest('Sri Lanka')],
-  ['Thailand', visaRequest('Thailand')],
-  ['Turkey', '/visa-services/turkey/'],
   ['UAE (Dubai)', '/visa-services/dubai/'],
+  ['Turkey', '/visa-services/turkey/'],
+  ['Schengen (Europe)', '/visa-services/schengen/'],
   ['United Kingdom', '/visa-services/uk/'],
-  ['Uzbekistan', visaRequest('Uzbekistan')],
-  ['All visas and fees', '/visa-services/'],
+  ['Malaysia', visaRequest('Malaysia')],
+  ['Thailand', visaRequest('Thailand')],
+  ['Azerbaijan', visaRequest('Azerbaijan')],
+  ['All visas and fees →', '/visa-services/'],
 ];
 
 export const routePath = (r: FlightRoute) => `/flights/${r.slug}/`;

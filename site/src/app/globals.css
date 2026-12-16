@@ -1449,10 +1449,12 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 .visa-list{display:none}
 @media (min-width:1200px){
   .visa-menu:hover .visa-list,.visa-menu:has(:focus-visible) .visa-list{display:block}
-  .visa-list{position:absolute;top:100%;left:0;z-index:50;width:420px;padding:14px 16px;border:1px solid #E3E3DD;border-radius:var(--r-md);background:#fff;color:#161616;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+  .visa-list{position:absolute;top:100%;left:0;z-index:50;width:360px;padding:14px 16px;border:1px solid #E3E3DD;border-radius:var(--r-md);background:#fff;color:#161616;box-shadow:0 16px 40px rgba(0,0,0,.18)}
   .visa-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:8px 0 0;padding:0;list-style:none}
   .head .nav .visa-list a{display:block;padding:7px 8px;border-radius:var(--r-sm);font-size:var(--fs-sm)}
   .head .nav .visa-list a:hover{background:#FFF3B0}
+  .visa-list li:last-child{grid-column:1/-1;margin-top:6px;padding-top:6px;border-top:1px solid #E3E3DD}
+  .head .nav .visa-list li:last-child a{font-weight:700}
 }
 
 /* Receipts: one column, one step after another */
