@@ -1750,3 +1750,12 @@ body:has(.cookie-note) .news-pop{display:none}
   .head.has-menu:not(.open) .head-in .nav .main-link svg{display:none}
   .head.has-menu:not(.open) .head-in .nav .main-link.tablet-only.wide-tablet{display:none}
 }
+/* The tablet header has two rows, so things that stop below it need more room. */
+@media (min-width:761px) and (max-width:1199px){
+  /* Opening ☰ takes the link row out of the header; hold its space so the page doesn't jump. */
+  .head.has-menu.open{margin-bottom:57px}
+  [id],.opened-work,.booking .progress{scroll-margin-top:140px}
+  .hero+.sec:has(.package-tools) .package-tools:not([hidden]){top:124px}
+  .checkout-summary,.package-page .package-poster{top:140px}
+  .package-page .package-poster img{max-height:calc(100vh - 160px)}
+}
