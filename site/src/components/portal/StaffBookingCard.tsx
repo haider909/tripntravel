@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
-import { SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ETicketBuilder } from './ETicketBuilder';
 import { MoneyInput } from './MoneyInput';
@@ -139,6 +139,10 @@ export function StaffBookingCard({
     await uploadFile(await tools.token(), path, file);
     await saveOffer({ ticket_path: path });
     const link = await signedFileUrl(await tools.token(), path);
+    // Without the link the customer's email would go out with no ticket, so stop before confirming.
+    if (!link && !IS_LOCAL_MODE) {
+      throw new Error('The ticket was saved but could not be sent. The booking is not confirmed yet. Please try again.');
+    }
     // A picture of the ticket for the landing page (only when staff made the ticket here).
     let imageLink = '';
     if (image && link) {
@@ -283,6 +287,10 @@ export function StaffBookingCard({
             Email an update
           </a>
         </p>
+      ) : null}
+
+      {!customerEmail && (update || booking.status === 'pending_payment') ? (
+        <p className="note">No email is saved on this booking. Type the customer&apos;s address when Gmail opens.</p>
       ) : null}
 
       {booking.status !== 'cancelled' ? (

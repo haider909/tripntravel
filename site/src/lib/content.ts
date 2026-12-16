@@ -226,7 +226,7 @@ export const PAGE_META = {
     crumb: 'Book flights',
     title: 'Book Flights from Karachi Online | TripnTravel',
     description:
-      'Request a one-way or round-trip flight from Karachi in three steps. TripnTravel replies with the fare on WhatsApp before anything is booked.',
+      'Request a one-way or round-trip flight from Karachi in three steps. TripnTravel replies with the fare by email before anything is booked.',
   },
   buildPackage: {
     path: '/build-your-package/',

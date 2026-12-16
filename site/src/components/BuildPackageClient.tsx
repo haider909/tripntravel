@@ -830,7 +830,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                   ) : null}
                   <p className="note">
                     These are listed prices. Fares and hotel rates change, so we check each one and send you the final
-                    price on WhatsApp and under My account. Nothing is booked or charged until you agree.
+                    price by email and under My account. Nothing is booked or charged until you agree.
                   </p>
 
                   <h2>How do we reach you?</h2>
