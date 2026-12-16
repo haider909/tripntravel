@@ -55,6 +55,7 @@ Without a domain yet, use the address the host gives you for both site address s
 - [ ] Register a customer: the email arrives and its link opens your site.
 - [ ] "Forgot password" works.
 - [ ] Make a booking, upload a payment receipt in My account, and confirm it in the staff portal (`/admin/`).
+- [ ] Send a package from `/build-your-package/`: it appears in **Bookings**, and **Make receipt** lists each part on its own line.
 - [ ] Staff receive the email alert.
 
 ## 7. Google (free)
