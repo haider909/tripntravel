@@ -387,19 +387,28 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                     onChange={(v) => editLine(l.key, { price: amountOf(v) })}
                     ariaLabel={`Price each of ${l.title}`}
                   />
-                  <b>{formatPKR(l.qty * l.price)}</b>
+                  <b>{l.price ? formatPKR(l.qty * l.price) : '—'}</b>
                   <button type="button" className="textlink" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
                     Remove
                   </button>
-                  {bookedAt(l.key) ? <small className="pos-booked">Customer booked at {bookedAt(l.key)}</small> : null}
+                  {bookedAt(l.key) || !l.price ? (
+                    <div className="pos-booked">
+                      {bookedAt(l.key) ? <span>Customer booked at {bookedAt(l.key)}</span> : null}
+                      {bookedAt(l.key) && amountOf(bookedAt(l.key)!) !== l.price ? (
+                        <button type="button" className="btn ghost" onClick={() => editLine(l.key, { price: amountOf(bookedAt(l.key)!) })}>
+                          Use this price
+                        </button>
+                      ) : null}
+                      {!l.price ? (
+                        <p className="error" role="status">
+                          Enter a price, or remove this item.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>
-          ) : null}
-          {lines.some((l) => !l.price) ? (
-            <p className="error" role="status">
-              Enter a price for every item, or remove the item.
-            </p>
           ) : null}
           {receipted.map((s) => (
             <p className="error" role="alert" key={s.id}>
