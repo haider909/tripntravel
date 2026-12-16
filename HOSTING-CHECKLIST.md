@@ -5,16 +5,17 @@ Tick each box as you finish it. Do the sections in order.
 ## 1. What you need
 
 - [ ] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.
-  - Easiest: **Vercel**. Its free plan is for non-commercial use, so a business needs the paid plan.
-  - Other choices: Railway, Render, or your own VPS.
+  - Easiest: **Railway** (about $5 a month).
+  - Other choices: Render, or your own VPS.
 - [ ] A domain name. Check who holds `tripntravel.pk` and whether email already runs on it before changing DNS.
 - [ ] The Supabase project (already set up).
 
-## 2. Put it online (Vercel)
+## 2. Put it online (Railway)
 
-- [ ] Sign in to vercel.com with GitHub and import `haider909/tripntravel`.
+- [ ] Sign in to railway.com with GitHub and choose **New Project > Deploy from GitHub repo > `haider909/tripntravel`**.
 - [ ] Set **Root Directory** to `site`.
-- [ ] Add the environment variables below, then press Deploy.
+- [ ] Add the environment variables below under **Variables**, then press Deploy.
+- [ ] **Settings > Networking > Generate Domain** gives you a free `https://` address.
 
 On other hosts, run these inside `site/`: `npm ci`, `npm run build`, `npm run start`.
 
