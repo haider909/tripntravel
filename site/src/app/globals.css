@@ -132,7 +132,7 @@ label{position:relative}
 .places li[aria-selected=true] small,.places li:hover small{color:#161616}
 .quick{margin-top:12px}.quick button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:var(--r-pill);min-height:44px;padding:6px 14px;font:600 var(--fs-xs) var(--font-body),sans-serif;cursor:pointer}.quick button:hover{background:var(--y);color:#161616}
 
-.btn.ghost{color:inherit}.hero .btn.ghost.light{color:#fff;margin-left:6px}.btn.ghost.light:hover{color:#161616}
+.btn.ghost{color:inherit}.hero .btn.ghost.light{color:#fff;margin-left:6px}.btn.ghost.light:hover{color:#161616;background:var(--y)}
 .booking .wrap{max-width:900px}
 .booking h1{font-size:clamp(32px,5vw,44px)}
 .progress{display:flex;gap:8px;list-style:none;padding:0;margin:20px 0;counter-reset:p}
@@ -264,7 +264,7 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 .call-remote{display:block;width:100%;max-height:55vh;background:#000;border-radius:var(--r-sm)}
 .call-local{position:absolute;right:28px;bottom:88px;width:130px;border-radius:var(--r-sm);border:2px solid #fff;background:#000}
 .call-box.voice{width:min(420px,100%)}.call-box.voice video{position:absolute;width:1px;height:1px;opacity:0;border:0}
-.call-actions{justify-content:center;margin-top:14px}.btn.ghost.light,.call-box .btn.ghost{color:#fff}.call-box .btn.ghost:hover{color:#161616}
+.call-actions{justify-content:center;margin-top:14px}.btn.ghost.light,.call-box .btn.ghost{color:#fff}.call-box .btn.ghost:hover{color:#161616;background:var(--y)}
 .btn.danger{background:#C62828;color:#fff}.btn.danger:hover{background:#E53935}
 @media (max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.task-add{grid-template-columns:repeat(2,minmax(0,1fr))}.task-add label:first-child{grid-column:1/-1}.task-add .btn{grid-column:1/-1}}
 @media (max-width:700px){.chat-app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:78vh}.chat-people{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto}.chat-person{white-space:nowrap}.chat-people .note{white-space:nowrap}.chat-send{flex-wrap:wrap}.chat-send textarea{flex:1 1 100%;order:-1}.msg{max-width:90%}}
