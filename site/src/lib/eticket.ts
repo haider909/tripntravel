@@ -149,19 +149,19 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   ctx.stroke();
   text(ctx, 'CONFIRMED', 138, y + 57, 30, '#146B31', 'bold', 'left', '2px');
 
-  const refBox = (label: string, value: string, x: number, w: number) => {
+  const refBox = (label: string, value: string, x: number, w: number, dark = false) => {
     rr(ctx, x, y, w, 92, 16);
-    ctx.fillStyle = SAND;
+    ctx.fillStyle = dark ? INK : SAND;
     ctx.fill();
     rr(ctx, x, y, 8, 92, 4);
     ctx.fillStyle = YELLOW;
     ctx.fill();
-    text(ctx, label, x + 28, y + 32, 19, MUTED, 'bold', 'left', '2px');
+    text(ctx, label, x + 28, y + 32, 19, dark ? '#B5B5B5' : MUTED, 'bold', 'left', '2px');
     ctx.font = `bold 40px ${FONT}`;
-    text(ctx, fit(ctx, value || '-', w - 56), x + 28, y + 75, 40, INK, 'bold', 'left', '3px');
+    text(ctx, fit(ctx, value || '-', w - 56), x + 28, y + 75, 40, dark ? YELLOW : INK, 'bold', 'left', '3px');
   };
   refBox('BOOKING REFERENCE', data.ref, 376, 400);
-  refBox('AIRLINE CODE (PNR)', data.pnr, 796, 384);
+  refBox('AIRLINE CODE (PNR)', data.pnr, 796, 384, true);
 
   // Passengers
   y = 404;
@@ -222,37 +222,49 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
     text(ctx, seg.label.toUpperCase(), x0 + 34, y + 49, 26, YELLOW, 'bold', 'left', '4px');
     text(ctx, seg.date, x0 + cw - 34, y + 49, 28, '#FFFFFF', 'bold', 'right');
 
-    const fc = codeOf(seg.from) || cityOf(seg.from).slice(0, 3).toUpperCase();
-    const tc = codeOf(seg.to) || cityOf(seg.to).slice(0, 3).toUpperCase();
-    const topPad = segs.length > 1 ? 0 : 30;
-    const codeY = y + 190 + topPad;
-    text(ctx, fc, x0 + 40, codeY, 120, INK, 'bold');
-    text(ctx, tc, x0 + cw - 40, codeY, 120, INK, 'bold', 'right');
-    ctx.font = `26px ${FONT}`;
-    text(ctx, fit(ctx, cityOf(seg.from), 360), x0 + 44, codeY + 40, 26, MUTED);
-    text(ctx, fit(ctx, cityOf(seg.to), 360), x0 + cw - 44, codeY + 40, 26, MUTED, 'normal', 'right');
+    const fc = codeOf(seg.from);
+    const tc = codeOf(seg.to);
+    const pad = segs.length > 1 ? 0 : 30;
 
-    const lineY = codeY - 44;
-    const lx1 = x0 + 400;
-    const lx2 = x0 + cw - 400;
+    // Times lead: they are what a traveller looks for first at the airport.
+    const end = (label: string, time: string, code: string, place: string, x: number, align: 'left' | 'right') => {
+      text(ctx, label, x, y + 122 + pad, 19, MUTED, 'bold', align, '3px');
+      let size = 88;
+      ctx.font = `bold ${size}px ${FONT}`;
+      while (size > 40 && ctx.measureText(time || '-').width > 350) ctx.font = `bold ${(size -= 4)}px ${FONT}`;
+      text(ctx, fit(ctx, time || '-', 350), x, y + 196 + pad, size, INK, 'bold', align);
+      ctx.font = `bold 28px ${FONT}`;
+      text(ctx, fit(ctx, [code, cityOf(place)].filter(Boolean).join('  '), 350), x, y + 234 + pad, 28, INK, 'bold', align);
+    };
+    end('DEPARTS', seg.departs, fc, seg.from, x0 + 44, 'left');
+    end('ARRIVES', seg.arrives, tc, seg.to, x0 + cw - 44, 'right');
+
+    // Flight path with a plane in the middle
+    const lineY = y + 172 + pad;
+    const mid = x0 + cw / 2;
     ctx.strokeStyle = '#B9B4A3';
     ctx.lineWidth = 4;
-    ctx.setLineDash([4, 14]);
     ctx.lineCap = 'round';
+    ctx.setLineDash([4, 14]);
     ctx.beginPath();
-    ctx.moveTo(lx1 + 18, lineY);
-    ctx.lineTo(lx2 - 18, lineY);
+    ctx.moveTo(x0 + 420, lineY);
+    ctx.lineTo(mid - 56, lineY);
+    ctx.moveTo(mid + 56, lineY);
+    ctx.lineTo(x0 + cw - 420, lineY);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = YELLOW;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 4;
-    [lx1, lx2].forEach((dx) => {
-      ctx.beginPath();
-      ctx.arc(dx, lineY, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
+    ctx.beginPath();
+    ctx.arc(mid, lineY, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(mid, lineY);
+    ctx.rotate(Math.PI / 2);
+    ctx.scale(2.5, 2.5);
+    ctx.translate(-11.5, -12);
+    ctx.fillStyle = INK;
+    ctx.fill(new Path2D('M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'));
+    ctx.restore();
 
     // perforation + notches
     const perfY = y + cardH - 110;
@@ -274,18 +286,17 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
       ctx.stroke();
     });
 
-    // details
-    const cells: Array<[string, string]> = [
-      ['DEPARTS', seg.departs || '-'],
-      ['ARRIVES', seg.arrives || '-'],
-      ['AIRLINE', seg.airline || '-'],
-      ['FLIGHT', seg.flightNo || '-'],
+    // The stub: what the check-in counter asks for
+    const cells: Array<[string, string, number, number]> = [
+      ['AIRLINE', seg.airline || '-', 44, 330],
+      ['FLIGHT', seg.flightNo || '-', 400, 220],
+      ['CLASS', data.cabin || 'Economy', 646, 210],
+      ['PNR', data.pnr || '-', 882, 200],
     ];
-    cells.forEach(([k, v], i) => {
-      const cx = x0 + 44 + i * 270;
-      text(ctx, k, cx, perfY + 38, 19, MUTED, 'bold', 'left', '3px');
-      ctx.font = `bold 34px ${FONT}`;
-      text(ctx, fit(ctx, v, 236), cx, perfY + 84, 34, INK, 'bold');
+    cells.forEach(([k, v, dx, w]) => {
+      text(ctx, k, x0 + dx, perfY + 38, 19, MUTED, 'bold', 'left', '3px');
+      ctx.font = `bold 32px ${FONT}`;
+      text(ctx, fit(ctx, v, w), x0 + dx, perfY + 82, 32, INK, 'bold');
     });
     y += cardH + gap;
   });
