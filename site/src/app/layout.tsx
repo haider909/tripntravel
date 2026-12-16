@@ -6,6 +6,7 @@ import {
 import "./globals.css";
 import "./marquee.css";
 import { BackToTop } from "@/components/BackToTop";
+import { CookieNotice } from "@/components/CookieNotice";
 import { DragAutoScroll } from "@/components/DragAutoScroll";
 import { SiteChrome } from "@/components/SiteChrome";
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
@@ -101,6 +102,7 @@ export default async function RootLayout({
         <SiteChrome>{children}</SiteChrome>
         <BackToTop />
         <DragAutoScroll />
+        <CookieNotice />
       </body>
     </html>
   );
