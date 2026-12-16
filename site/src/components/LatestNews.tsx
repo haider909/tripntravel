@@ -41,6 +41,20 @@ export function LatestNews() {
     };
   }, []);
 
+  // It leaves by itself after a few seconds, the same as if it had been closed.
+  useEffect(() => {
+    if (!item || !scrolled) return;
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, item.url);
+      } catch {
+        // private browsing
+      }
+      setItem(null);
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [item, scrolled]);
+
   if (!item || !scrolled) return null;
 
   const close = () => {
