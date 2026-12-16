@@ -160,7 +160,7 @@ To grant staff access in Supabase:
 ## 5. Application Routes
 
 ### Public & SEO Routes
-- `/` — Home page (search box for flights, hotel requests and flight status; featured packages; airline logos; FAQs)
+- `/` — Home page (search box for flights, hotel requests and flight status; featured packages; airline logos; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
 - `/news/` — Travel headlines from publishers' RSS feeds (hidden from search engines; also `/api/news/`)
 - `/air-tickets/` — Air tickets service page
 - `/umrah-packages/` — Umrah packages, live prayer times and currency converter
