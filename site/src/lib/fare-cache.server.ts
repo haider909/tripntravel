@@ -33,11 +33,11 @@ export async function savedFares(search: string, maxAgeMs: number): Promise<Fare
   }
 }
 
-/** How many new searches every server together has made in the last hour. 0 when unknown. */
-export async function searchesThisHour(): Promise<number> {
+/** How many new searches every server together has made in the last `ms` (up to a day). 0 when unknown. */
+export async function searchesInLast(ms: number): Promise<number> {
   if (!key()) return 0;
   try {
-    const res = await call(`fare_cache?select=search&fetched_at=gte.${since(3600_000)}`, {
+    const res = await call(`fare_cache?select=search&fetched_at=gte.${since(ms)}`, {
       method: 'HEAD',
       headers: { Prefer: 'count=exact' },
     });

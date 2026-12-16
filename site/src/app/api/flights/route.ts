@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { saveFares, savedFares, searchesThisHour } from '@/lib/fare-cache.server';
+import { saveFares, savedFares, searchesInLast } from '@/lib/fare-cache.server';
 import type { Fare, FareReply } from '@/lib/flights';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { CABINS } from '@/lib/trip';
@@ -8,6 +8,10 @@ import { CABINS } from '@/lib/trip';
 // Without a key this answers "not enabled" and the booking page shows no prices.
 
 const CACHE_MS = 30 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+// New paid searches allowed in 24 hours, so a bot cannot use up the month's allowance in one day.
+const DAILY_LIMIT = 25;
 const cache = new Map<string, { at: number; fares: Fare[] }>();
 
 interface Segment {
@@ -94,8 +98,8 @@ export async function GET(req: NextRequest) {
   // The free plan has a monthly allowance, so one visitor (or a bot) must not use it all up.
   if (
     !rateLimit(`flights:${clientIp(req)}`, 15, 10 * 60 * 1000).ok ||
-    !rateLimit('flights:all', 40, 60 * 60 * 1000).ok ||
-    (await searchesThisHour()) >= 40
+    !rateLimit('flights:all', DAILY_LIMIT, DAY_MS).ok ||
+    (await searchesInLast(DAY_MS)) >= DAILY_LIMIT
   ) {
     return reply({ enabled: true }, 429);
   }

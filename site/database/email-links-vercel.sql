@@ -14,13 +14,15 @@ begin
   for r in
     select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
-      and p.proname in ('email_customer', 'notify_staff', 'send_auto_newsletter', 'subscribe_newsletter', 'trg_tasks_digest')
+      and p.proname in ('deliver_mail', 'email_customer', 'notify_staff', 'send_auto_newsletter', 'subscribe_newsletter', 'trg_tasks_digest')
   loop
     v_old := pg_get_functiondef(r.oid);
     v_new := v_old;
     foreach v_path in array array['/notice/', '/account/', '/admin/', '/newsletter/'] loop
       v_new := replace(v_new, v_from || v_path, v_to || v_path);
     end loop;
+    -- The logo at the top of every email links to the home page.
+    v_new := replace(v_new, 'href="' || v_from || '/"', 'href="' || v_to || '/"');
     if v_new <> v_old then
       execute v_new;
     end if;
