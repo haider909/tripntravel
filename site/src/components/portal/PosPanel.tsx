@@ -99,6 +99,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [shown, setShown] = useState(20);
   const [view, setView] = useState<'new' | 'sales'>('new');
+  // Once something is on the receipt, the fields for another item stay tucked away until asked for.
+  const [adding, setAdding] = useState(false);
   const priceRef = useRef<HTMLLabelElement>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
 
@@ -180,6 +182,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     e.preventDefault();
     if (!customTitle.trim() || !customPrice) return;
     add(customTitle.trim(), amountOf(customPrice));
+    setAdding(false);
     setCustomTitle('');
     setCustomPrice('');
   };
@@ -235,6 +238,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
   }, []);
 
   const clear = () => {
+    setAdding(false);
     setDraft(EMPTY);
     setCashGiven('');
     setCustomTitle('');
@@ -388,6 +392,14 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               This booking already has receipt {s.receipt_no} ({formatPKR(s.total)}). Check Past receipts before you make another.
             </p>
           ))}
+          {lines.length && !adding && !customTitle ? (
+            <p>
+              <button type="button" className="btn ghost" onClick={() => setAdding(true)}>
+                + Add another item
+              </button>
+            </p>
+          ) : (
+            <>
           {lines.length ? <p className="pos-sub">Add another item</p> : null}
           <div className="pos-chips">
             {SERVICES.map((s) => (
@@ -445,7 +457,10 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             </label>
             <div className="pos-products">
               {matches.map((p) => (
-                <button type="button" key={p.id} onClick={() => add(p.title, Number(p.price))}>
+                <button type="button" key={p.id} onClick={() => {
+                    add(p.title, Number(p.price));
+                    setAdding(false);
+                  }}>
                   <span>{p.title}</span>
                   <b>{formatPKR(p.price)}</b>
                 </button>
@@ -453,6 +468,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               {!matches.length ? <p className="note">No package matches.</p> : null}
             </div>
           </details>
+            </>
+          )}
 
           <h3>2. Customer</h3>
           <div className="two">
