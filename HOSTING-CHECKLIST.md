@@ -29,6 +29,7 @@ Do this only when the client has said yes. It replaces their current website.
 - [ ] Vercel > Settings > **Domains**: add `tripntravel.pk` and add the DNS records it shows. HTTPS turns on by itself.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` and `SITE_URL` to `https://tripntravel.pk` and redeploy.
 - [ ] Change the Supabase **Site URL** (section 4) to `https://tripntravel.pk`.
+- [ ] Point the email links back: swap the two addresses at the top of `site/database/email-links-vercel.sql` and run it.
 
 ## 3. Environment variables
 
