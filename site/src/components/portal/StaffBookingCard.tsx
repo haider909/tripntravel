@@ -328,11 +328,13 @@ export function StaffBookingCard({
         </p>
       ) : null}
 
-      <p>
-        <button type="button" className="btn ghost" onClick={() => onMakeReceipt(booking)}>
-          Make receipt
-        </button>
-      </p>
+      {booking.status !== 'cancelled' ? (
+        <p>
+          <button type="button" className="btn ghost" onClick={() => onMakeReceipt(booking)}>
+            Make receipt
+          </button>
+        </p>
+      ) : null}
 
       {booking.status === 'payment_review' ? (
         <PaymentCheck

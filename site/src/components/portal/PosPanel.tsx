@@ -157,6 +157,12 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
     .filter((b) => !bookingQuery || `${b.ref} ${b.lead_name || ''} ${b.phone || ''} ${b.product_title}`.toLowerCase().includes(bookingQuery))
     .slice(0, 8);
 
+  // Receipts already made for a booking that is on this one. A booking's line ends with its reference.
+  const bookingEnds = lines.filter((l) => l.key.startsWith('booking-')).map((l) => l.title.match(/ \([^()]+\)$/)?.[0]);
+  const receipted = (sales || []).filter(
+    (s) => !s.voided && s.items.some((i) => bookingEnds.some((end) => end && i.title.endsWith(end))),
+  );
+
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const off = Math.min(amountOf(discount), subtotal);
   const total = subtotal - off;
@@ -194,8 +200,14 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         .slice(0, 150 - end.length) + end;
     // A flight request has no agreed price yet, so it starts at the online price the customer chose. Staff can change it.
     const price = Number(b.amount) || (flight ? amountOf(flight.price) : 0);
-    // Lines picked for another customer must not end up on this one's receipt.
-    if ((b.phone || '') !== phone) setLines((prev) => prev.filter((l) => !l.key.startsWith('booking-')));
+    // An unfinished receipt for someone else is dropped whole: its items, discount, note and part payment
+    // must not end up on this customer's receipt.
+    const sameCustomer = (b.phone || '') === phone && (!!phone || (b.lead_name || '') === name);
+    if (!sameCustomer && (name || phone)) {
+      setDraft(EMPTY);
+      setCashGiven('');
+      setCustomTitle('');
+    }
     set({ name: b.lead_name || '', phone: b.phone || '' });
     setCustomPrice('');
     if (price > 0) {
@@ -371,6 +383,11 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               ))}
             </ul>
           ) : null}
+          {receipted.map((s) => (
+            <p className="error" role="alert" key={s.id}>
+              This booking already has receipt {s.receipt_no} ({formatPKR(s.total)}). Check Past receipts before you make another.
+            </p>
+          ))}
           {lines.length ? <p className="pos-sub">Add another item</p> : null}
           <div className="pos-chips">
             {SERVICES.map((s) => (
