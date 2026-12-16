@@ -8,7 +8,7 @@ export interface FaqItem {
 
 export const FAQ_PAY: FaqItem = {
   q: 'Do I pay before I see the price?',
-  a: 'No. You send a request, we confirm the price in My account or by phone, and you pay only after you say yes.',
+  a: 'No. You send a request, we confirm the price in My account or by email, and you pay only after you say yes.',
 };
 
 export const FAQ_HOW: FaqItem = {
@@ -30,7 +30,7 @@ export const HOME_FAQS: FaqItem[] = [
   FAQ_HOW,
   {
     q: 'How do I know my booking is confirmed?',
-    a: 'Once your payment is checked, your e-ticket, visa or hotel voucher is sent to you.',
+    a: 'Once your payment is checked, your booking shows as confirmed in My account and we send your e-ticket, visa, hotel voucher or transport details.',
   },
   FAQ_CHANGE,
   {
@@ -47,11 +47,11 @@ export const HOME_FAQS: FaqItem[] = [
 export const BOOKING_STEPS = [
   {
     title: 'Send a request',
-    text: 'Send your route or destination, dates and number of travellers.',
+    text: 'Tell us what you need: flights, Umrah or Hajj, a visa, tour, hotel or transport, with your dates.',
   },
   {
     title: 'Get a confirmed price',
-    text: 'We check availability and send you the price. Nothing is booked yet.',
+    text: 'We check availability and send the price to My account. Nothing is booked yet.',
   },
   {
     title: 'Pay and send the receipt',
@@ -59,7 +59,7 @@ export const BOOKING_STEPS = [
   },
   {
     title: 'Get your documents',
-    text: 'We confirm and send your e-ticket, visa or hotel voucher.',
+    text: 'We confirm and send your e-ticket, visa, hotel voucher or transport details.',
   },
 ] as const;
 
@@ -100,7 +100,7 @@ export const SERVICE_CARDS = [
     title: 'Umrah & Hajj',
     text: 'Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups.',
     href: '/umrah-packages/',
-    link: 'Umrah packages from Karachi',
+    link: 'Umrah & Hajj packages',
   },
   {
     glyph: 'passport',
