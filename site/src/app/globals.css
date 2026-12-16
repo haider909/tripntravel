@@ -1662,3 +1662,24 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
 .filter-active .chip:hover{background:var(--y)}
 .filter-active .chip.clear{background:transparent;border-color:transparent;text-decoration:underline}
 .filter-active .chip.clear:hover{background:transparent;color:inherit}
+
+/* Phones */
+.filter-done{display:none}
+/* The airline logos load when you scroll near them, not with the first screen */
+.sec.white:has(.marquee){content-visibility:auto;contain-intrinsic-size:auto 190px}
+@media (max-width:760px){
+  .filter-panel{max-height:none;overflow:visible}
+  .filter-done{display:flex;justify-content:center;min-height:48px}
+  .corp-cards{gap:10px}
+  .corp-cards .box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-content:center;padding:14px}
+  .corp-cards .box .glyph{grid-row:span 2;align-self:center;width:44px;height:44px;margin:0}
+  .corp-cards .box h3{margin:0;font-size:var(--fs-md)}
+  .steps.corp-steps{gap:16px;margin-top:14px}
+  .steps.corp-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;padding:0;text-align:start}
+  .steps.corp-steps li::before{grid-row:span 2;width:44px;height:44px;margin:0;font-size:var(--fs-xl)}
+  .steps.corp-steps b{margin-bottom:2px}
+}
+/* iPhones zoom the page when a field with text under 16px is tapped */
+@media (max-width:760px) and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}
+}

@@ -372,6 +372,9 @@ export function PackageSection({
                     </div>
                   </fieldset>
                 ))}
+                <button type="button" className="btn filter-done" onClick={() => setShowFilters(false)}>
+                  {filtered.length ? `Show ${filtered.length} result${filtered.length === 1 ? '' : 's'}` : 'No results, close'}
+                </button>
               </div>
             ) : null}
             {filtering ? (
