@@ -1510,12 +1510,12 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 :root[data-theme=light] .doodles{color:#D9B800}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .doodles{color:#D9B800}}
 .doodle{position:absolute;height:auto}
-.d-plane{width:128px;left:6%;top:-26px;rotate:-6deg}
+.d-plane{width:128px;left:42%;top:-26px;rotate:-6deg}
 .d-case{width:84px;right:9%;top:-30px;rotate:9deg}
-.d-pin{width:66px;left:17%;top:64px;rotate:-10deg}
+.d-pin{width:66px;left:54%;top:52px;rotate:-10deg}
 .d-moon{width:78px;right:19%;top:58px;rotate:6deg}
-@media (max-width:900px){.d-plane{left:0;width:104px}.d-case{right:2%;width:68px}.d-pin{left:3%;width:52px}.d-moon{right:3%;width:60px}}
-@media (max-width:640px){.d-plane{width:70px;left:-6px;top:-38px}.d-case{width:48px;right:2px;top:-38px}.d-pin{width:36px;left:-2px;top:66px}.d-moon{width:42px;right:-2px;top:66px}}
+@media (max-width:900px){.d-plane{left:auto;right:92px;width:96px}.d-case{right:2%;width:68px}.d-pin,.d-moon{display:none}}
+@media (max-width:640px){.d-plane{width:64px;right:54px;top:-44px}.d-case{width:44px;right:2px;top:-44px}}
 @media (prefers-reduced-motion:no-preference){.doodle{animation:doodle-bob 6s ease-in-out infinite alternate}.d-case,.d-pin{animation-delay:-3s}}
 @keyframes doodle-bob{to{translate:0 -6px}}
 
