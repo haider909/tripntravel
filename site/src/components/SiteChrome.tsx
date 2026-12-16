@@ -375,7 +375,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link
             className="logo"
             href={isStaff ? '/admin/' : '/'}
-            onClick={isStaff ? handleStaffLogoClick : undefined}
+            onClick={
+              isStaff
+                ? handleStaffLogoClick
+                : (e) => {
+                    // Already on the home page: a normal link would do nothing, so load it fresh.
+                    if (pathname !== '/' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    window.location.assign('/');
+                  }
+            }
           >
             <img
               src="/img/logo.webp"
