@@ -1708,3 +1708,12 @@ body:has(.buy-bar) .cookie-note{display:none}
   .foot-in div>a{min-height:32px}
   .foot-in{padding-top:36px;padding-bottom:16px}
 }
+
+/* Phones: footer links in two columns, so the footer is about half as long */
+@media (max-width:760px){
+  .foot-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;padding-top:32px;padding-bottom:16px}
+  .foot-in>:first-child,.foot-in>:last-child,.foot-in>:nth-child(4){grid-column:1/-1}
+  .foot-in>:nth-child(4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
+  .foot-in>:nth-child(4)>b{grid-column:1/-1}
+  .foot-in b{margin-bottom:4px}
+}
