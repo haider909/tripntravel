@@ -50,6 +50,26 @@ export default async function HomePage() {
 
       <TrustStrip />
 
+      <section className="build-banner" aria-labelledby="build-banner-title">
+        <div className="wrap">
+          <div className="build-banner-card">
+            <div>
+              <h2 id="build-banner-title">Build your own package</h2>
+              <p>Pick what you want. We check it all and send you one price.</p>
+              <ul>
+                <li><Glyph name="plane" />Flight</li>
+                <li><Glyph name="hotel" />Hotel</li>
+                <li><Glyph name="bus" />Transport</li>
+                <li><Glyph name="passport" />Visa</li>
+              </ul>
+            </div>
+            <Link className="btn" href="/build-your-package/">
+              Start building <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <PackageSection
         mode="featured"
         heading="Featured packages"
@@ -58,21 +78,6 @@ export default async function HomePage() {
       />
 
       <Destinations packages={packages} today={today} />
-
-      <section className="sec build-banner">
-        <div className="wrap">
-          <div>
-            <h2>Build your own package</h2>
-            <p>
-              Choose your flight, hotel, transport and visa yourself. We check
-              it all and send you one price.
-            </p>
-          </div>
-          <Link className="btn" href="/build-your-package/">
-            Start building
-          </Link>
-        </div>
-      </section>
 
       <AirlineStrip />
 
