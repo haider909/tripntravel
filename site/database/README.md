@@ -23,7 +23,7 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 13 | reviews.sql | Reviews |
 | 14 | pos.sql | Point of sale |
 | 15 | buy-now.sql | Buying a package at a fixed price |
-| 16 | safepay.sql | Card payments |
+| 16 | safepay.sql | Card payments (no longer used: card payment was removed from the site) |
 | 17 | resend-mail.sql | Sending email through Resend |
 | 18 | payment-and-mail-fixes.sql | Payment, order and email fixes |
 | 19 | payment-settings.sql | Bank and wallet details |
@@ -39,6 +39,6 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 29 | umrah-details.sql | Seats left and hotel distance for Umrah |
 | 30 | transport-packages.sql | Transport packages; hotels and transport are quoted first |
 | 31 | receipt-method.sql | A receipt can only be sent with a real way to pay |
-| 32 | paypro.sql | Card payments through PayPro |
+| 32 | paypro.sql | Card payments through PayPro (no longer used: card payment was removed from the site) |
 | 33 | product-source.sql | Marks packages saved by the poster reader |
 | 34 | hide-expired-packages.sql | Hides a package every day once all its dates have passed |

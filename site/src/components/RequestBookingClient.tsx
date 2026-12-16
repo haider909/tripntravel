@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { payByCard, useCardPayment } from '@/lib/card-pay';
 import { canBuy, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
@@ -15,8 +14,6 @@ import { DateField } from './Calendar';
 import { CouponBox, type Coupon } from './CouponBox';
 import { AddOns } from './AddOns';
 import { addOnLine, PACKAGE_ADDONS } from '@/lib/addons';
-
-const CARD = 'Debit or credit card';
 
 const METHODS = [
   {
@@ -36,12 +33,6 @@ const METHODS = [
     text: 'Send to our Easypaisa number after we confirm the total, then upload a screenshot in My account.',
     ready: true,
     logos: ['easypaisa'],
-  },
-  {
-    name: CARD,
-    text: 'Not available yet.',
-    ready: false,
-    logos: ['visa', 'mastercard'],
   },
 ] as const;
 
@@ -95,7 +86,6 @@ export function RequestBookingClient() {
   const hint = (searchParams.get('hint') || '').slice(0, 120);
   const wantsToBuy = searchParams.get('buy') === '1';
   const askedDate = searchParams.get('date') || '';
-  const card = useCardPayment();
 
   const [today, setToday] = useState('');
   const [loading, setLoading] = useState(true);
@@ -212,10 +202,8 @@ export function RequestBookingClient() {
   // The database works this out again when the order is saved.
   const couponOff = buying && coupon ? Math.round((fullTotal * coupon.percent) / 100) : 0;
   const orderTotal = fullTotal - couponOff;
-  // Cards come first when they can be used; until the customer picks, the first one that works is chosen.
-  const cardReady = buying && card.enabled;
-  const method = picked || (cardReady ? CARD : METHODS[0].name);
-  const byCard = method === CARD;
+  // Until the customer picks, the first method is chosen. Staff check every payment by hand.
+  const method = picked || METHODS[0].name;
   const setTravellers = (n: number) => setDraft((p) => ({ ...p, travellers: Math.min(50, Math.max(1, n || 1)) }));
   const headingText = notFoundPkg
     ? 'Package not available'
@@ -283,18 +271,6 @@ export function RequestBookingClient() {
             details: lines.join('\n'),
           },
         });
-      }
-      if (buying && payMethod === CARD) {
-        try {
-          const rows = await asCustomer<Array<{ id: string }>>(`/rest/v1/bookings?select=id&ref=eq.${ref}`);
-          try {
-            sessionStorage.removeItem(DRAFT_KEY); // the order is saved
-          } catch {}
-          await payByCard(rows[0].id);
-          return; // the browser is leaving for the payment page
-        } catch {
-          // The order is saved; they can pay from My account.
-        }
       }
       setDoneData({ ref, signedIn: isAuthed });
       setStep('done');
@@ -597,14 +573,10 @@ export function RequestBookingClient() {
 
                   <h2>{buying ? 'How would you like to pay?' : 'How will you pay later?'}</h2>
                   <div className="pay-list" role="radiogroup" aria-label="Payment method">
-                    {[...METHODS].sort((a, b) => Number(b.name === CARD) - Number(a.name === CARD)).map((m) => {
-                      // Cards work when buying at a fixed price, once a payment company is switched on.
-                      const isCard = m.name === CARD;
-                      const ready = isCard ? cardReady : m.ready;
+                    {METHODS.map((m) => {
+                      const ready = m.ready;
                       const chosen = method === m.name;
-                      const text = isCard && ready
-                        ? `You will type your card details on ${card.name}’s secure page.${card.test ? ' Test mode: no real money is taken.' : ''}`
-                        : buying ? m.text.replace(' after we confirm the total', '') : m.text;
+                      const text = buying ? m.text.replace(' after we confirm the total', '') : m.text;
                       return (
                         <label key={m.name} className={`pay-row${chosen ? ' on' : ''}${ready ? '' : ' off'}`}>
                           <input
@@ -636,9 +608,7 @@ export function RequestBookingClient() {
                       ? 'Sending…'
                       : !buying
                         ? 'Place booking'
-                        : byCard
-                          ? `Pay ${formatPKR(orderTotal)}`
-                          : `Place order · ${formatPKR(orderTotal)}`}
+                        : `Place order · ${formatPKR(orderTotal)}`}
                   </button>
                   <p className="secure">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -647,9 +617,7 @@ export function RequestBookingClient() {
                     </svg>
                     {!buying
                       ? 'Nothing is charged now.'
-                      : byCard
-                        ? 'Secure, encrypted payment. We never see your card number.'
-                        : 'Next: pay from your phone and upload the receipt in My account.'}
+                      : 'Next: pay from your phone and upload the receipt in My account.'}
                   </p>
                 </form>
 

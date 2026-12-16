@@ -41,7 +41,6 @@ export const PRIVACY: Policy = {
       h: 'Services we use',
       list: [
         'Supabase stores our database and your uploaded files',
-        'A payment company (PayPro or Safepay) takes card payments. Your card number goes to them and never to us',
         'Google Flights prices are searched with your route, dates and number of travellers, without your name',
         'An email service sends your updates, and WhatsApp is used when you message us',
       ],

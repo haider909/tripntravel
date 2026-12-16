@@ -36,7 +36,7 @@ export const NOTICES: Record<string, NoticeInfo> = {
     text: 'Thank you. Open My account to see how to pay.',
     steps: [
       'Open My account and read the payment details.',
-      'Pay, then upload your receipt (card payments are recorded for you).',
+      'Pay, then upload your receipt.',
       'We check the payment and confirm your booking.',
     ],
     cta: 'account',

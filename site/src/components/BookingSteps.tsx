@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useCardPayment } from '@/lib/card-pay';
 import { BOOKING_STEPS } from '@/lib/content';
 import { SITE } from '@/lib/site';
 
 export function BookingSteps() {
-  const cards = useCardPayment().enabled;
   return (
     <section className="sec ink">
       <div className="wrap">
@@ -15,7 +13,7 @@ export function BookingSteps() {
           {BOOKING_STEPS.map((step) => (
             <li key={step.title}>
               <b>{step.title}</b>
-              {cards && 'cardText' in step ? step.cardText : step.text}
+              {step.text}
             </li>
           ))}
         </ol>
