@@ -234,9 +234,6 @@ const FOOTER_EXPLORE = [
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],
-  ['/build-your-package/', 'Build your package'],
-  ['/featured/', 'Featured'],
-  ['/news/', 'Travel news'],
 ] as const;
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -550,7 +547,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <Link href="/refund/" rel="nofollow">Request a refund</Link>
                 <Link href="/account/">My account</Link>
                 <Link href="/#faq">Help</Link>
-                <Link href="/guides/">Travel guides</Link>
                 <Link href="/contact/">Contact</Link>
               </div>
 
@@ -558,6 +554,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <b>Company</b>
                 <Link href="/about/">About</Link>
                 <Link href="/corporate-travel/">Company travel</Link>
+                <Link href="/build-your-package/">Build your package</Link>
+                <Link href="/featured/">Featured</Link>
+                <Link href="/guides/">Travel guides</Link>
+                <Link href="/news/">Travel news</Link>
               </div>
 
               <div>

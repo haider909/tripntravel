@@ -1702,3 +1702,9 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
 .cookie-note .btn{min-height:44px;padding:0 14px;font-size:var(--fs-sm)}
 @media (max-width:760px){.cookie-note{left:10px;right:10px;translate:none;width:auto;flex-direction:column;align-items:stretch;gap:10px;padding:12px;bottom:calc(72px + env(safe-area-inset-bottom))}.cookie-note>div>.btn{flex:1;justify-content:center}}
 body:has(.buy-bar) .cookie-note{display:none}
+
+/* With a mouse the footer links can sit closer together; touch screens keep the full tap height */
+@media (min-width:981px) and (pointer:fine){
+  .foot-in div>a{min-height:32px}
+  .foot-in{padding-top:36px;padding-bottom:16px}
+}
