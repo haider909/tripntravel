@@ -27,16 +27,18 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd json={buildPageJsonLd({ ...PAGE_META.home, packages, today })} />
+      <link rel="preload" as="image" href="/img/banner-wing-sm.webp" media="(max-width: 760px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/img/banner-wing.webp" media="(min-width: 761px)" fetchPriority="high" />
 
       <section className="hero banner">
         <div className="wrap banner-in">
           <div>
             <h1>
-              Umrah, air tickets, visas and tours.{" "}
+              Umrah, Hajj and international travel.{" "}
               <span>Booked from Karachi.</span>
             </h1>
             <p className="lead">
-              Tell us where you want to go and when. Book here, we confirm the
+              Air tickets, visas and tours worldwide. Tell us where you want to go and when. Book here, we confirm the
               price, and you pay once you say yes. Our office is in PECHS,
               Karachi, since 2024. English or{" "}
               <span className="ur" lang="ur" dir="rtl">

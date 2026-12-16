@@ -149,6 +149,29 @@ export function PackageSection({
   const months = useMemo(() => departureMonths(baseList, today), [baseList, today]);
   const filterCount = [filters.price, filters.month, filters.length].filter(Boolean).length;
   const filtering = filterCount > 0;
+  const filterGroups: Array<{ key: 'price' | 'month' | 'length'; label: string; options: Array<[string, string]> }> = [
+    {
+      key: 'price',
+      label: 'Price',
+      options: [
+        ['low', 'Under PKR 100,000'],
+        ['mid', 'PKR 100,000 to 300,000'],
+        ['high', 'Over PKR 300,000'],
+      ],
+    },
+    ...(months.length
+      ? [{ key: 'month' as const, label: 'Leaving in', options: months.map((m): [string, string] => [m, monthLabel(m)]) }]
+      : []),
+    {
+      key: 'length',
+      label: 'Length',
+      options: [
+        ['short', 'Up to 5 days'],
+        ['medium', '6 to 10 days'],
+        ['long', 'More than 10 days'],
+      ],
+    },
+  ];
 
   const hasDepartures = useMemo(
     () => baseList.some((p) => Boolean(p.departures?.length)),
@@ -328,44 +351,49 @@ export function PackageSection({
               Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
             {showFilters ? (
-              <>
-            <label>
-              Price
-              <select value={filters.price} onChange={(e) => setFilters({ ...filters, price: e.target.value })}>
-                <option value="">Any price</option>
-                <option value="low">Under PKR 100,000</option>
-                <option value="mid">PKR 100,000 to 300,000</option>
-                <option value="high">Over PKR 300,000</option>
-              </select>
-            </label>
-            {months.length ? (
-              <label>
-                Leaving in
-                <select value={filters.month} onChange={(e) => setFilters({ ...filters, month: e.target.value })}>
-                  <option value="">Any month</option>
-                  {months.map((m) => (
-                    <option key={m} value={m}>
-                      {monthLabel(m)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-            <label>
-              Length
-              <select value={filters.length} onChange={(e) => setFilters({ ...filters, length: e.target.value })}>
-                <option value="">Any length</option>
-                <option value="short">Up to 5 days</option>
-                <option value="medium">6 to 10 days</option>
-                <option value="long">More than 10 days</option>
-              </select>
-            </label>
-              </>
+              <div className="filter-panel">
+                {filterGroups.map((group) => (
+                  <fieldset key={group.key}>
+                    <legend>{group.label}</legend>
+                    <div className="chips">
+                      {group.options.map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className="chip"
+                          aria-pressed={filters[group.key] === value}
+                          onClick={() =>
+                            setFilters({ ...filters, [group.key]: filters[group.key] === value ? '' : value })
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
             ) : null}
             {filtering ? (
-              <button type="button" className="chip" onClick={() => setFilters(NO_FILTERS)}>
-                Clear filters
-              </button>
+              <div className="filter-active">
+                {filterGroups.map((group) =>
+                  filters[group.key] ? (
+                    <button
+                      key={group.key}
+                      type="button"
+                      className="chip"
+                      onClick={() => setFilters({ ...filters, [group.key]: '' })}
+                    >
+                      {group.options.find(([value]) => value === filters[group.key])?.[1] ?? filters[group.key]}
+                      <span aria-hidden="true"> ×</span>
+                      <span className="sr-only"> (remove filter)</span>
+                    </button>
+                  ) : null,
+                )}
+                <button type="button" className="chip clear" onClick={() => setFilters(NO_FILTERS)}>
+                  Clear all
+                </button>
+              </div>
             ) : null}
             <p className="note" role="status">
               {statusText}

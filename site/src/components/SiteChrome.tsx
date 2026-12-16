@@ -191,7 +191,7 @@ const MAIN_LINKS: Array<{
   icon: 'flights' | 'umrah' | 'visas' | 'tours' | 'packages';
 }> = [
   { href: '/book/', label: 'Flights', icon: 'flights' },
-  { href: '/umrah-packages/', label: 'Umrah', icon: 'umrah' },
+  { href: '/umrah-packages/', label: 'Umrah & Hajj', icon: 'umrah' },
   { href: '/visa-services/', label: 'Visas', icon: 'visas' },
   { href: '/tours/', label: 'Tours', icon: 'tours' },
   { href: '/packages/', label: 'Packages', icon: 'packages' },
@@ -224,7 +224,6 @@ const MORE_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
   { href: '/insurance/', label: 'Travel insurance' },
-  { href: '/flight-status/', label: 'Flight status' },
   { href: '/news/', label: 'Travel news' },
   { href: '/featured/', label: 'Featured' },
   { href: '/contact/', label: 'Contact' },
@@ -233,7 +232,7 @@ const MORE_LINKS = [
 const FOOTER_EXPLORE = [
   ['/book/', 'Flights'],
   ['/air-tickets/', 'Air tickets'],
-  ['/umrah-packages/', 'Umrah'],
+  ['/umrah-packages/', 'Umrah & Hajj'],
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],

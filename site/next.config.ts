@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Poster sizes are read from disk while the site runs, so hosts like Vercel must ship these files with the server.
   outputFileTracingIncludes: { '/**': ['./public/posters/*.webp'] },
+  async redirects() {
+    // The flight status page was removed; old links go to the home page.
+    return [{ source: '/flight-status', destination: '/', permanent: false }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

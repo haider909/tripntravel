@@ -149,9 +149,9 @@ export const SERVICE_CARDS = [
 export const PAGE_META = {
   home: {
     path: '/',
-    title: 'Karachi Travel Agency: Umrah, Tickets, Visas | TripnTravel',
+    title: 'Karachi Travel Agency: Umrah, Hajj, Tickets, Visas | TripnTravel',
     description:
-      'TripnTravel is a travel agency in PECHS, Karachi. Umrah, air tickets, visas, hotels and tours. Book online, in English or Urdu.',
+      'TripnTravel is a travel agency in PECHS, Karachi. Umrah, Hajj and international travel: air tickets, visas, hotels and tours. English or Urdu.',
   },
   tickets: {
     path: '/air-tickets/',
@@ -163,9 +163,9 @@ export const PAGE_META = {
   },
   umrah: {
     path: '/umrah-packages/',
-    crumb: 'Umrah packages',
+    crumb: 'Umrah & Hajj packages',
     image: 'makkah.webp',
-    title: 'Umrah Packages from Karachi | TripnTravel',
+    title: 'Umrah & Hajj Packages from Karachi | TripnTravel',
     description:
       'Umrah from Karachi with visa, flights, hotels near the Haram, transport and ziyarat. For individuals, families and groups. Ask for a quote.',
   },

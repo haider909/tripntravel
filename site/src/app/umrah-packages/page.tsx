@@ -27,8 +27,8 @@ export default async function UmrahPackagesPage() {
 
       <HeroSection
         crumb={PAGE_META.umrah.crumb}
-        title="Umrah packages from Karachi"
-        intro="Visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups."
+        title="Umrah and Hajj packages from Karachi"
+        intro="Umrah and Hajj travel: visa, flights, hotels near the Haram, transport and ziyarat, for individuals, families and groups."
         actions={
           <Link
             className="btn"

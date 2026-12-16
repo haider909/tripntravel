@@ -160,13 +160,12 @@ To grant staff access in Supabase:
 ## 5. Application Routes
 
 ### Public & SEO Routes
-- `/` — Home page (search box for flights, hotel requests and flight status; featured packages; airline logos; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
+- `/` — Home page (search box for flights and hotel requests; featured packages; airline logos; FAQs; yellow doodles around "What we book" in `site/src/components/Doodles.tsx`)
 - `/news/` — Travel headlines from publishers' RSS feeds (hidden from search engines; also `/api/news/`)
 - `/air-tickets/` — Air tickets service page
 - `/umrah-packages/` — Umrah packages, live prayer times and currency converter
 - `/umrah-calendar/` — Umrah group departure dates
 - `/hotels/`, `/transport/`, `/insurance/` — Items staff add under Packages
-- `/flight-status/` — Opens a flight's live times on FlightAware
 - `/flights/<route>/`, `/visa-services/<country>/`, `/guides/` — Route, visa and guide pages
 - `/privacy/`, `/terms/`, `/refund-policy/` — Policies
 - Every page: a back-to-top button on larger screens, hidden on phones (bottom left, `site/src/components/BackToTop.tsx`) and smooth scrolling that respects the visitor's reduce-motion setting

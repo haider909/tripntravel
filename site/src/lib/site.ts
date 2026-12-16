@@ -43,7 +43,7 @@ export function localApiUrl(base: string, relPath: string): string {
 export const NAV: ReadonlyArray<readonly [string, string]> = [
   ['/book/', 'Book flights'],
   ['/air-tickets/', 'Air tickets'],
-  ['/umrah-packages/', 'Umrah'],
+  ['/umrah-packages/', 'Umrah & Hajj'],
   ['/visa-services/', 'Visas'],
   ['/tours/', 'Tours'],
   ['/packages/', 'All packages'],

@@ -8,17 +8,15 @@ import { SAME_PLACE, samePlace } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
 import { ListSelect } from './ListSelect';
 import { DateField } from './Calendar';
-import { FlightStatus } from './FlightStatus';
 import { HotelSearch } from './HotelSearch';
 import { MultiCity } from './MultiCity';
 
 const TABS = [
   ['flights', 'Flights'],
   ['hotels', 'Hotels'],
-  ['status', 'Flight status'],
 ] as const;
 
-/** The search box on the home page: flights, a hotel request and flight status. */
+/** The search box on the home page: flights and a hotel request. */
 export function QuoteBox() {
   const router = useRouter();
   const [today, setToday] = useState('');
@@ -71,7 +69,6 @@ export function QuoteBox() {
         <div hidden={tab !== 'hotels'}>
           <HotelSearch today={today} />
         </div>
-        {tab === 'status' ? <FlightStatus /> : null}
         {multi ? (
           <div hidden={tab !== 'flights'}>
             <MultiCity

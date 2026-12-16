@@ -427,8 +427,8 @@ html[dir=rtl] .package ul{padding-left:0;padding-right:18px}
 .marquee-track{display:flex;width:max-content}
 .marquee .airlines{flex:none;flex-wrap:nowrap;justify-content:flex-start;gap:0}.marquee .airlines li{flex:none;margin-right:10px}
 @keyframes tt-marquee{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media (prefers-reduced-motion:no-preference){.marquee-track{animation:tt-marquee 70s linear infinite}}
-@media (prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.marquee .airlines[aria-hidden]{display:none}}
+/* Keeps drifting on every device, on hover and with "reduce motion" on: the owner asked for that. */
+.marquee-track{animation:tt-marquee 70s linear infinite!important;animation-duration:70s!important;animation-iteration-count:infinite!important}
 
 /* Clean look: no box around each logo, just one soft white ribbon (so logos read in dark mode too) */
 .marquee{background:#fff;border-radius:var(--r-md);padding:6px 0}
@@ -1061,7 +1061,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--star:#E8A400}}
 :root[data-theme=dark]{--star:#E8A400}
 /* The airline strip stops while someone is looking at it. */
-.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+.marquee .airlines a .lg{transition:scale .18s}.marquee .airlines a:hover .lg{scale:1.08}
 /* A message under a password field must not stretch the show-password button. */
 .pw:has(.field-error) .eye{bottom:auto;height:54px}
 /* Fingers need bigger targets than a mouse. */
@@ -1425,9 +1425,9 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
   body:has(.buy-bar) .mobile-bar{display:none}}
 
 /* Home banner: a wing over the clouds in warm gold, fading to black behind the words and into the page */
-.hero.banner,.hero.banner:has(.quote){padding:60px 0 36px;background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(90deg,#121212 8%,rgba(18,18,18,.86) 32%,rgba(18,18,18,.35) 58%,rgba(18,18,18,0) 80%),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),url(/img/banner-wing.webp) center 62%/cover no-repeat #121212;background-blend-mode:normal,normal,multiply,normal}
+.hero.banner,.hero.banner:has(.quote){padding:60px 0 36px;background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(90deg,#121212 8%,rgba(18,18,18,.86) 32%,rgba(18,18,18,.35) 58%,rgba(18,18,18,0) 80%),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),var(--hero-img,url(/img/banner-wing.webp)) center 62%/cover no-repeat #121212;background-blend-mode:normal,normal,multiply,normal}
 /* In Urdu the text sits on the right, so the dark shade behind it moves to the right as well. */
-html[dir=rtl] .hero.banner,html[dir=rtl] .hero.banner:has(.quote){background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(270deg,#121212 8%,rgba(18,18,18,.86) 32%,rgba(18,18,18,.35) 58%,rgba(18,18,18,0) 80%),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),url(/img/banner-wing.webp) center 62%/cover no-repeat #121212;}
+html[dir=rtl] .hero.banner,html[dir=rtl] .hero.banner:has(.quote){background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(270deg,#121212 8%,rgba(18,18,18,.86) 32%,rgba(18,18,18,.35) 58%,rgba(18,18,18,0) 80%),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),var(--hero-img,url(/img/banner-wing.webp)) center 62%/cover no-repeat #121212;}
 .banner-in>div{max-width:660px}
 .banner h1{font-size:clamp(34px,4.2vw,52px);line-height:1.08}
 .banner .quote{margin-top:40px;border:2px solid rgba(245,208,0,.6);box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -1629,3 +1629,36 @@ a{text-underline-offset:3px;text-decoration-thickness:1px}
 .package-frame{border-radius:var(--r-md)}
 .package .card-actions .btn{min-height:var(--tap)}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+
+/* Phones get a smaller copy of the home picture */
+@media (max-width:760px){.hero.banner{--hero-img:url(/img/banner-wing-sm.webp)}}
+
+.foot .news-form{margin-bottom:18px}
+
+/* Company travel page */
+.corp-cards{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.corp-cards .box h3{margin:0 0 6px;font-size:var(--fs-lg)}
+.corp-cards .box p{margin:0;font-size:var(--fs-sm);line-height:1.6;color:var(--muted)}
+.corp-cards .box .glyph{background:#161616;color:var(--y)}
+@media (min-width:1040px){.steps.corp-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.corp-mice{display:flex;gap:20px;align-items:center;padding:26px;border:1px solid var(--y);border-radius:var(--r-lg);background:color-mix(in srgb,var(--y) 9%,var(--card))}
+.corp-mice .glyph{flex:none;width:60px;height:60px;margin:0;background:var(--y);color:#161616}
+.corp-mice h2{margin:0 0 6px}.corp-mice p{margin:0}
+.corp-sectors{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.corp-sectors li{padding:10px 18px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);font-weight:600;font-size:var(--fs-sm)}
+.corp-cta{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding:28px;border-radius:var(--r-lg);background:var(--y);color:#161616}
+.corp-cta h2{margin:0 0 6px;color:#161616}.corp-cta p{margin:0}
+.corp-cta .btn{background:#161616;border-color:#161616;color:#fff}
+.corp-cta .btn:hover{background:#000;border-color:#000;color:#fff}
+@media (max-width:560px){.corp-mice{flex-direction:column;align-items:flex-start;padding:20px}.corp-cta{padding:22px}.corp-cta .btn{width:100%;justify-content:center;text-align:center}}
+
+/* Package filters: chips in a panel */
+.filter-panel,.filter-active{flex-basis:100%;grid-column:1/-1;display:flex}
+.filter-panel{flex-direction:column;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);max-height:55vh;overflow-y:auto}
+.filter-panel fieldset{margin:0;padding:0;border:0;min-width:0}
+.filter-panel legend{margin-bottom:8px;padding:0;font-size:var(--fs-xs);font-weight:700;color:var(--muted)}
+.filter-active{flex-wrap:wrap;gap:6px;align-items:center}
+.filter-active .chip{background:color-mix(in srgb,var(--y) 16%,transparent);border-color:var(--y)}
+.filter-active .chip:hover{background:var(--y)}
+.filter-active .chip.clear{background:transparent;border-color:transparent;text-decoration:underline}
+.filter-active .chip.clear:hover{background:transparent;color:inherit}

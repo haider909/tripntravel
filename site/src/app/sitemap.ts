@@ -21,7 +21,6 @@ const INDEXED_PATHS = [
   '/about/',
   '/contact/',
   '/book/',
-  '/flight-status/',
   '/hotels/',
   '/transport/',
   '/insurance/',
