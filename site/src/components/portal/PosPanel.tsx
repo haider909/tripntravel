@@ -192,7 +192,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
         .filter(Boolean)
         .join(', ')
         .slice(0, 150 - end.length) + end;
-    const price = Number(b.amount) || 0;
+    // A flight request has no agreed price yet, so it starts at the online price the customer chose. Staff can change it.
+    const price = Number(b.amount) || (flight ? amountOf(flight.price) : 0);
     // Lines picked for another customer must not end up on this one's receipt.
     if ((b.phone || '') !== phone) setLines((prev) => prev.filter((l) => !l.key.startsWith('booking-')));
     set({ name: b.lead_name || '', phone: b.phone || '' });
