@@ -51,7 +51,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
       const found = rows[0];
       if (!found) {
         setError(
-          'No request found with that reference and mobile number. Check the reference (TT- and 6 characters) and use the same mobile number you gave us.',
+          'No booking or request found with that reference and mobile number. Check the reference (TT- and 6 characters) and use the same mobile number you gave us.',
         );
         setNotFound(true);
         return;
@@ -75,7 +75,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
             <h2 className="panel-title">Track booking</h2>
           ) : (
             <p className="note">
-              Enter the reference you got when you sent your request. Signed in? Your bookings are
+              Enter the reference you got when you booked or sent your request. Signed in? Your bookings are
               under <Link href="/account/">My account</Link>.
             </p>
           )}
@@ -90,7 +90,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
               spellCheck={false}
               required
               value={refInput}
-              onChange={(e) => setRefInput(e.target.value.toUpperCase())}
+              onChange={(e) => setRefInput(e.target.value)}
             />
           </label>
           <label>
@@ -141,7 +141,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
             <>
               {' '}
               Still stuck?{' '}
-              <a href={SITE.wa(`Hi, I cannot find my request ${refInput.trim()}`)} target="_blank" rel="noopener">
+              <a href={SITE.wa(`Hi, I cannot find my booking or request ${refInput.trim()}`)} target="_blank" rel="noopener">
                 Message us on WhatsApp
               </a>
               .
@@ -155,7 +155,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
   return (
     <section className="sec">
       <div className="wrap">
-        <h1>Track your request</h1>
+        <h1>Track your booking or request</h1>
         {content}
       </div>
     </section>

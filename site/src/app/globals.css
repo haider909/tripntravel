@@ -1796,3 +1796,4 @@ body:has(.cookie-note) .news-pop{display:none}
   .quote .fields.track>.btn{min-height:48px}
   .quote #track .track-help{text-align:center}
 }
+#track input[name=ref]{text-transform:uppercase}
