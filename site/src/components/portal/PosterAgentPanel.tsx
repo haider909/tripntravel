@@ -123,10 +123,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       );
     }
     if (!res.ok || !data?.reading)
-      return setLine(i, {
-        state: "error",
-        text: data?.error || "Could not read this picture.",
-      });
+      throw new Error(data?.error || "Could not read this picture.");
 
     const r = data.reading;
     if (!r.isOffer)
@@ -201,6 +198,8 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const start = (e: React.FormEvent) => {
     e.preventDefault();
     const files = picked.slice(0, MAX_FILES).map((p) => p.file);
+    // Only pictures that were dealt with leave the list. A failed one, or one past the limit, stays for another go.
+    const finished = new Set<File>();
     if (!files.length || busy) return;
     setBusy(true);
     setLines(
@@ -225,6 +224,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           try {
             setLine(i, { text: "Reading…" });
             await readOne(files[i], i, known);
+            finished.add(files[i]);
           } catch (err) {
             setLine(i, {
               state: "error",
@@ -248,7 +248,8 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       })
       .finally(() => {
         setBusy(false);
-        dropAll();
+        picked.forEach((p) => finished.has(p.file) && URL.revokeObjectURL(p.url));
+        setPicked((all) => all.filter((p) => !finished.has(p.file)));
       });
   };
 
