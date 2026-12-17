@@ -259,6 +259,18 @@ export function LiveFares({
                         <b>{f.airline}</b>
                         <small>
                           <span translate="no">{f.flightNumbers}</span> · {fareStops(f.stops)}
+                          {f.via?.length ? (
+                            <>
+                              {' '}in{' '}
+                              {f.via.map((v, i) => (
+                                <span key={i} className={v.minutes >= 8 * 60 ? 'long-wait' : undefined} title={v.name}>
+                                  {i ? ', ' : ''}
+                                  <span translate="no">{v.code}</span>
+                                  {v.minutes ? ` (${fareLength(v.minutes)} wait)` : ''}
+                                </span>
+                              ))}
+                            </>
+                          ) : null}
                         </small>
                       </span>
                     </span>

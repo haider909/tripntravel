@@ -25,6 +25,7 @@ interface Itinerary {
   flights?: Segment[];
   total_duration?: number;
   price?: number;
+  layovers?: Array<{ id?: string; name?: string; duration?: number }>;
 }
 
 function toFare(item: Itinerary): Fare | null {
@@ -40,6 +41,9 @@ function toFare(item: Itinerary): Fare | null {
     minutes: item.total_duration ?? 0,
     stops: legs.length - 1,
     price: item.price,
+    via: (item.layovers ?? [])
+      .filter((l) => typeof l.id === 'string' && /^[A-Z]{3}$/.test(l.id))
+      .map((l) => ({ code: l.id!, name: String(l.name ?? '').slice(0, 80), minutes: Math.max(0, Number(l.duration) || 0) })),
     logo: legs[0]?.airline_logo,
   };
 }

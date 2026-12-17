@@ -11,6 +11,8 @@ export interface Fare {
   stops: number;
   /** In rupees, as Google Flights shows it. */
   price: number;
+  /** Where the plane stops and how long the wait is, in minutes. */
+  via?: Array<{ code: string; name: string; minutes: number }>;
   /** The airline's logo. */
   logo?: string;
 }
