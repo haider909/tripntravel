@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { SITE } from '@/lib/site';
 import type { PortalTools } from './types';
 
-// Accepts 0333 2990779, +92 333 2990779 and the like, and writes it one way.
+// Accepts 0325 9900339, +92 325 9900339 and the like, and writes it one way.
 function tidyPhone(typed: string): string | null {
   const local = typed.replace(/\D/g, '').replace(/^(0092|92|0)/, '');
   return /^\d{10}$/.test(local) ? `+92 ${local.slice(0, 3)} ${local.slice(3)}` : null;
@@ -17,7 +17,7 @@ export function BusinessPhonePanel({ tools }: { tools: PortalTools }) {
     e.preventDefault();
     void tools.run(async () => {
       const next = tidyPhone(phone);
-      if (!next) throw new Error('Enter a Pakistani mobile number, like 0333 2990779.');
+      if (!next) throw new Error('Enter a Pakistani mobile number, like 0325 9900339.');
       await tools.db('business_settings?on_conflict=id', {
         method: 'POST',
         prefer: 'resolution=merge-duplicates,return=minimal',

@@ -1,6 +1,6 @@
 // The number used until the owner saves a different one in the staff portal.
 // The page layout puts the saved one in globalThis.ttPhone, on the server and in the browser.
-export const DEFAULT_PHONE = '+92 333 2990779';
+export const DEFAULT_PHONE = '+92 325 9900339';
 const currentPhone = () => (globalThis as { ttPhone?: string }).ttPhone || DEFAULT_PHONE;
 
 // A live site that forgets this setting must not fall back to the local test database,

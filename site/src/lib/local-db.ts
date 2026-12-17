@@ -206,12 +206,12 @@ function seedIfNeeded(db: DatabaseSync) {
       staffId,
       'staff@tripntravel.pk',
       hashPassword('staff12345'),
-      JSON.stringify({ full_name: 'TripnTravel Staff', phone: '+92 333 2990779' }),
+      JSON.stringify({ full_name: 'TripnTravel Staff', phone: '+92 325 9900339' }),
     );
     insertProfile.run(
       staffId,
       'TripnTravel Staff',
-      '+92 333 2990779',
+      '+92 325 9900339',
       'Manager',
       1,
       JSON.stringify({ city: 'Karachi' }),
