@@ -1924,3 +1924,16 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* A filter choice that would find nothing right now. */
 .filter-panel .chip:disabled{opacity:.45;cursor:not-allowed}
 .filter-panel .chip:disabled:hover{background:transparent;border-color:var(--line);color:inherit}
+/* Tours page, laid out like the corporate (MICE) page. */
+.corp-cards.tour-places .box{display:block}
+.corp-cards.tour-places .box h3{margin:0 0 6px}
+.tour-ideas li b{font-weight:700}
+.tour-ideas li span{font-weight:400;color:var(--muted)}
+.country-chips-title+.corp-sectors{margin-top:10px}
+.corp-sectors+.country-chips-title{margin-top:22px}
+.tour-brief{align-items:stretch}
+.tour-brief .corp-mice{align-items:flex-start}
+.tour-brief .corp-mice .ticks{grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 18px}
+.tour-brief .corp-mice .ticks li{background:var(--card)}
+.tour-brief>.photo{width:100%;height:100%;min-height:260px;object-fit:cover;border-radius:var(--r-lg)}
+@media (max-width:760px){.tour-brief>.photo{display:none}}

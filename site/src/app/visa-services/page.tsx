@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroSection, RelatedServices } from '@/components/HeroSection';
+import { Glyph, type GlyphName } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
 import { VISA_COUNTRIES, visaPath } from '@/lib/destinations';
@@ -20,6 +21,13 @@ const COUNTRIES: ReadonlyArray<readonly [string, string?]> = [
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata(PAGE_META.visas);
+
+const HELP: Array<{ glyph: GlyphName; title: string; text: string }> = [
+  { glyph: 'passport', title: 'Requirements', text: 'We tell you what the visa you need asks for.' },
+  { glyph: 'shield', title: 'Document checklist', text: 'We send you a list so your file is complete.' },
+  { glyph: 'pin', title: 'Appointments', text: 'We help arrange your appointment where one is needed.' },
+  { glyph: 'plane', title: 'Submission', text: 'We handle the file and its submission.' },
+];
 
 export default async function VisaServicesPage() {
   const today = todayIso();
@@ -53,23 +61,14 @@ export default async function VisaServicesPage() {
       <section className="sec">
         <div className="wrap">
           <h2>How we help</h2>
-          <div className="grid">
-            <div className="box">
-              <h3>Requirements</h3>
-              <p>We tell you what the visa you need asks for.</p>
-            </div>
-            <div className="box">
-              <h3>Document checklist</h3>
-              <p>We send you a list so your file is complete.</p>
-            </div>
-            <div className="box">
-              <h3>Appointments</h3>
-              <p>We help arrange your appointment where one is needed.</p>
-            </div>
-            <div className="box">
-              <h3>Submission</h3>
-              <p>We handle the file and its submission.</p>
-            </div>
+          <div className="grid corp-cards">
+            {HELP.map((h) => (
+              <div key={h.title} className="box">
+                <Glyph name={h.glyph} />
+                <h3>{h.title}</h3>
+                <p>{h.text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
