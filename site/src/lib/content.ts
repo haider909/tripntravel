@@ -240,8 +240,8 @@ export const PAGE_META = {
     description: 'Book a package or send a travel request to TripnTravel.',
   },
   track: {
-    title: 'Track your request | TripnTravel',
-    description: 'Check the status of your TripnTravel request.',
+    title: 'Track your booking or request | TripnTravel',
+    description: 'Check the status of your TripnTravel booking or request.',
   },
   newsletter: {
     title: 'Newsletter | TripnTravel',

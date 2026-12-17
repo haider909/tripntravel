@@ -29,7 +29,7 @@ async function findPackage(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await findPackage((await params).id);
   if (!p) return { title: 'Package not found | TripnTravel', robots: { index: false } };
-  const description = [p.title, p.location, p.duration, `from ${formatPKR(p.price)}`]
+  const description = [p.title, p.location, p.duration, hasFixedPrice(p) ? `from ${formatPKR(p.price)}` : '']
     .filter(Boolean)
     .join(' · ') + '. Book with TripnTravel in Karachi. Pay after we confirm.';
   const meta = buildPageMetadata({
