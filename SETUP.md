@@ -8,6 +8,10 @@ Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), c
 
 The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md, which also covers the cron jobs, backups and the info@ email forwarder.
 
+## Replacing a picture
+
+Browsers keep everything in `site/public/img/` and `site/public/posters/` for 30 days (set in `site/next.config.ts`). To replace a picture, give the new file a new name and update where it is used, or returning visitors will keep seeing the old one.
+
 ## Phone numbers
 
 - **WhatsApp** (all WhatsApp buttons, emails and receipts): changed by the owner in the Staff portal. The fallback is `DEFAULT_PHONE` in `site/src/lib/site.ts`.
