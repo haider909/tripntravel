@@ -1863,3 +1863,11 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .package-tools .filter-panel fieldset{gap:8px}
   .package-tools .filter-panel legend{width:auto}
 }
+/* One filter only: no Filters button on wider screens, the choices are just there.
+   Phones keep the button and the panel opens when tapped. */
+@media (min-width:761px){
+  .filter-toggle.single{display:none}
+  /* The chosen choice already shows as pressed beside the button, so the row of removable chips is not repeated. */
+  .package-tools:has(.filter-panel.single,.filter-panel.open) .filter-active{display:none}
+}
+@media (max-width:760px){.filter-panel.single:not(.open){display:none}}

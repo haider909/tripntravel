@@ -305,6 +305,9 @@ export function PackageSection({
         ? 'Country, city or hotel'
         : 'Country or city';
 
+  // With only one filter (visas: price), its choices show straight away on wider screens.
+  const singleFilter = filterGroups.length === 1;
+
   const statusText = query.trim() || filtering
     ? `${filtered.length} of ${shownByType.length} found`
     : `${shownByType.length} ${SERVICE_TEXT[mode]?.noun ?? 'packages'}`;
@@ -375,15 +378,15 @@ export function PackageSection({
             {filterGroups.length ? (
             <button
               type="button"
-              className="chip filter-toggle"
+              className={`chip filter-toggle${singleFilter ? ' single' : ''}`}
               aria-expanded={showFilters}
               onClick={() => setShowFilters(!showFilters)}
             >
               Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
             ) : null}
-            {showFilters && filterGroups.length ? (
-              <div className="filter-panel">
+            {(showFilters || singleFilter) && filterGroups.length ? (
+              <div className={`filter-panel${singleFilter ? ' single' : ''}${showFilters ? ' open' : ''}`}>
                 {filterGroups.map((group) => (
                   <fieldset key={group.key}>
                     <legend>{group.label}</legend>
