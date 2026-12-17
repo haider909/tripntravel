@@ -1849,3 +1849,11 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* Package search bar on laptops: fields keep their size, Filters sits right after Sort. */
 @media (min-width:761px){.hero+.sec:has(.package-tools) .package-tools label{flex:none;max-width:none}}
 .filter-panel .chip small{margin-left:4px;opacity:.7;font-weight:700}
+/* Filter box on iPad and laptops: one compact line per filter, label on the left. */
+@media (min-width:761px){
+  .filter-panel{gap:8px;padding:10px 14px}
+  .filter-panel fieldset{display:flex;align-items:center;gap:10px}
+  .filter-panel legend{float:left;flex:none;width:84px;margin:0}
+  .filter-panel .chips{gap:6px}
+  .filter-panel .chip{min-height:36px;padding:4px 12px}
+}
