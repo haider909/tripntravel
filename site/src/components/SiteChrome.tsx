@@ -632,6 +632,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <Link href="/privacy/">Privacy</Link>
                 <Link href="/terms/">Terms</Link>
                 <Link href="/refund-policy/">Refund policy</Link>
+                <Link href="/admin/" rel="nofollow">Staff login</Link>
                 <a href="#main">Back to top ↑</a>
               </nav>
             </div>
