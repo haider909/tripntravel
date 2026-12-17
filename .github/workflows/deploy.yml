@@ -1,0 +1,48 @@
+# Builds the site on every push to main and publishes it as the "beehost-live" release.
+# The server at tripntravel.pk checks that release every 5 minutes (see site/deploy/beehost-update.sh).
+# No server password or API key is needed here: the server downloads, GitHub never logs in to it.
+name: Deploy to tripntravel.pk
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-tripntravel
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    env:
+      NEXT_PUBLIC_SITE_URL: https://tripntravel.pk
+      SITE_URL: https://tripntravel.pk
+      NEXT_PUBLIC_APP_MODE: supabase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Pack
+        run: |
+          tar --exclude=.next/cache --exclude=.next/dev -czf "$RUNNER_TEMP/site.tar.gz" .next public package.json package-lock.json next.config.ts
+          echo "$GITHUB_SHA $(sha256sum "$RUNNER_TEMP/site.tar.gz" | cut -d' ' -f1)" > "$RUNNER_TEMP/version.txt"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view beehost-live >/dev/null 2>&1 || gh release create beehost-live --target "$GITHUB_SHA" --latest=false --title "Live build for tripntravel.pk" --notes "Updated automatically on every push to main. The server downloads it from here."
+          gh release upload beehost-live "$RUNNER_TEMP/site.tar.gz" --clobber
+          gh release upload beehost-live "$RUNNER_TEMP/version.txt" --clobber

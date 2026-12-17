@@ -4,6 +4,28 @@
 
 Tick each box as you finish it. Do the sections in order.
 
+## Where the site runs now (since 17 December 2026)
+
+The live site is **https://tripntravel.pk** on TheBeeHost (cPanel). The Vercel instructions further down are the old setup.
+
+**To publish a change:** commit it and push to `main`. That's all.
+
+1. GitHub builds the site (repo > Actions > "Deploy to tripntravel.pk", about 3 minutes) and puts the build in the `beehost-live` release.
+2. A cron job on the server runs `/home/tripntra/beehost-update.sh` every 5 minutes. When there is a new build it installs it and restarts the site.
+3. If the site does not answer afterwards, the script puts the previous version back by itself.
+
+So a change is live about 5 to 10 minutes after the push.
+
+**If a change doesn't appear:** look at repo > Actions for a red run, then at `/home/tripntra/tnt-deploy/deploy.log` in cPanel File Manager. A build that was rolled back is not tried again; push a new commit after fixing it.
+
+**Where things are**
+
+- App folder: `/home/tripntra/tripntravel-app` (cPanel > Setup Node.js App, Node 24, startup file `app.cjs`)
+- Keys: `.env` in that folder. They are not in GitHub. After changing one, press Restart in Setup Node.js App.
+- The update script is kept in the repo at `site/deploy/beehost-update.sh`. The server runs its own copy, so after editing it, upload it to `/home/tripntra` again.
+- Old WordPress: files are still in `public_html`, switched off by the `TNT` rules in `public_html/.htaccess`.
+- DNS (including the three Resend records for email): cPanel > Zone Editor.
+
 ## 1. What you need
 
 - [x] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.

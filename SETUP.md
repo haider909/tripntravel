@@ -4,6 +4,10 @@ Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), c
 
 ---
 
+## Hosting
+
+The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md.
+
 ## 1. Prerequisites & Node Version
 
 This project uses **Next.js 16.5.1** (App Router, React 19, TypeScript) and Node's built-in `node:sqlite` (`DatabaseSync`) module, which requires the system Node version (**Node `v26.7.0`**).
