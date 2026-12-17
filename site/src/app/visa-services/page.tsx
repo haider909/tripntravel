@@ -94,7 +94,7 @@ export default async function VisaServicesPage() {
             ))}
             .
           </p>
-          <p className="row">
+          <p className="row link-grid">
             {VISA_COUNTRIES.map((v) => (
               <Link key={v.slug} className="btn ghost" href={visaPath(v)}>
                 {v.title}

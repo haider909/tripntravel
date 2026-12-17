@@ -1797,3 +1797,17 @@ body:has(.cookie-note) .news-pop{display:none}
   .quote #track .track-help{text-align:center}
 }
 #track input[name=ref]{text-transform:uppercase}
+/* Lists of route and visa links: even tiles on phones and tablets instead of ragged rows. */
+.row.link-grid .btn{text-align:center}
+@media (max-width:1199px){
+  .row.link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  .row.link-grid .btn{min-height:48px;padding:8px 12px;line-height:1.3;white-space:normal}
+}
+@media (max-width:760px){
+  .row.link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row.link-grid .btn{padding:8px 10px;font-size:var(--fs-sm)}
+}
+/* Hero buttons that wrap onto a second line on phones line up on the left. */
+@media (max-width:760px){.hero .row .btn.ghost.light{margin-left:0}}
+/* Guide pages: the two buttons share the width on phones. */
+@media (max-width:560px){.sec .wrap>.row:last-child>.btn{flex:1 1 0;padding-inline:12px}}

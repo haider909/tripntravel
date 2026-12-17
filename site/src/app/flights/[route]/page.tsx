@@ -73,7 +73,7 @@ export default async function FlightRoutePage({ params }: Props) {
             ))}
           </ul>
           {visa ? (
-            <p className="row">
+            <p className="row link-grid">
               <Link className="btn ghost" href={visaPath(visa)}>
                 {visa.title}
               </Link>
@@ -102,7 +102,7 @@ export default async function FlightRoutePage({ params }: Props) {
       <section className="sec">
         <div className="wrap">
           <h2>Other routes</h2>
-          <p className="row">
+          <p className="row link-grid">
             {FLIGHT_ROUTES.filter((o) => o.slug !== r.slug).map((o) => (
               <Link key={o.slug} className="btn ghost" href={routePath(o)}>
                 Karachi to {o.city}

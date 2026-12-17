@@ -70,7 +70,7 @@ export default async function VisaCountryPage({ params }: Props) {
             ))}
           </ul>
           {routesFor(v).length ? (
-            <p className="row">
+            <p className="row link-grid">
               {routesFor(v).map((r) => (
                 <Link key={r.slug} className="btn ghost" href={routePath(r)}>
                   Flights from Karachi to {r.city}
@@ -96,7 +96,7 @@ export default async function VisaCountryPage({ params }: Props) {
       <section className="sec">
         <div className="wrap">
           <h2>Other visas</h2>
-          <p className="row">
+          <p className="row link-grid">
             {VISA_COUNTRIES.filter((o) => o.slug !== v.slug).map((o) => (
               <Link key={o.slug} className="btn ghost" href={visaPath(o)}>
                 {o.country}

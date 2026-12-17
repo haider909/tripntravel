@@ -62,7 +62,7 @@ export default function AirTicketsPage() {
       <section className="sec">
         <div className="wrap">
           <h2>Popular flights from Karachi</h2>
-          <p className="row">
+          <p className="row link-grid">
             {FLIGHT_ROUTES.map((r) => (
               <Link key={r.slug} className="btn ghost" href={routePath(r)}>
                 Karachi to {r.city}
