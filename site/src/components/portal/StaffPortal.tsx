@@ -792,7 +792,11 @@ export function StaffPortal() {
         setVerifiedStaff(false);
         throw new Error('This account does not have staff access.');
       }
-      setSession(s);
+      // Set the ref before rendering the tabs: their effects run before this component's and already call db.
+      // The stored session is the newest one, as the check above may have renewed the token.
+      const live = getStaffSession() || s;
+      sessionRef.current = live;
+      setSession(live);
       setVerifiedStaff(true);
     },
     [db],
