@@ -8,8 +8,7 @@ import { AirlineLogo } from './AirlineLogo';
 import { AirlineSearch } from './AirlineSearch';
 import { FareAlert } from './FareAlert';
 
-/** The landing time; "+1" says on hover, and to screen readers, that the flight lands a day or more later.
- * Phones and iPads cannot hover, so there the words show under the time. */
+/** The landing time; when the flight lands a day or more later, "+1" comes with "next day" written out. */
 export function ArrivalTime({ time, startDay }: { time: string; startDay: string }) {
   const [clock, later] = fareTime(time, startDay).split(' +');
   if (!later) return <>{clock}</>;
@@ -18,7 +17,7 @@ export function ArrivalTime({ time, startDay }: { time: string; startDay: string
   return (
     <>
       {clock}{' '}
-      <span className="fare-later" title={words}>
+      <span>
         <span aria-hidden="true">+{later}</span>
         <span className="sr-only">, {words.toLowerCase()}</span>
       </span>

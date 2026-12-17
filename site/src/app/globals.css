@@ -1973,12 +1973,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .foot-boxes .foot-pay{flex-direction:column;align-items:flex-start;justify-content:space-between}
 }
 
-/* "+1" on a landing time: a hover hint says it lands the next day. */
-.fare-later{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
-/* Phones and iPads cannot hover, so "next day" is written out: under the landing time in the flight list, after it elsewhere. */
-.fare-later-note{display:none}
-@media (hover:none){
-  .fare-later{text-decoration:none}
-  .fare-later-note{display:inline;margin-left:.35em;font-size:.8em;font-weight:600;color:var(--muted)}
-  .fare-way .fare-later-note{display:block;margin:2px 0 0}
-}
+
+/* "next day" after a +1 landing time: under the time in the flight list, beside it elsewhere. */
+.fare-later-note{margin-left:.35em;font-size:.8em;font-weight:600;color:var(--muted)}
+.fare-way .fare-later-note{display:block;margin:2px 0 0}
