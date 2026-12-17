@@ -1871,3 +1871,11 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .package-tools:has(.filter-panel.single,.filter-panel.open) .filter-active{display:none}
 }
 @media (max-width:760px){.filter-panel.single:not(.open){display:none}}
+/* With several filters open beside the button the bar gets tall, so it stops following the scroll
+   until it is closed, instead of covering the packages. */
+@media (min-width:761px){.hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.open){position:static}}
+/* Upright iPad: narrower search and sort so Filters fits on the same line. */
+@media (min-width:761px) and (max-width:1023px){
+  .hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{width:180px}
+  .hero+.sec:has(.package-tools) .package-tools{gap:8px 14px}
+}
