@@ -11,14 +11,16 @@ import { DateField } from './Calendar';
 import { HotelSearch } from './HotelSearch';
 import { MultiCity } from './MultiCity';
 import { TransportSearch } from './TransportSearch';
+import { TrackRequestClient } from './TrackRequestClient';
 
 const TABS = [
   ['flights', 'Flights'],
   ['hotels', 'Hotels'],
   ['transport', 'Transport'],
+  ['track', 'Track booking'],
 ] as const;
 
-/** The search box on the home page: flights, a hotel request and a transport request. */
+/** The search box on the home page: flights, a hotel request, a transport request and booking status. */
 export function QuoteBox() {
   const router = useRouter();
   const [today, setToday] = useState('');
@@ -73,6 +75,9 @@ export function QuoteBox() {
         </div>
         <div hidden={tab !== 'transport'}>
           <TransportSearch today={today} />
+        </div>
+        <div hidden={tab !== 'track'}>
+          <TrackRequestClient embedded />
         </div>
         {multi ? (
           <div hidden={tab !== 'flights'}>

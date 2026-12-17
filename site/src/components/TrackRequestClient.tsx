@@ -20,7 +20,8 @@ interface TrackResult {
   created_at: string;
 }
 
-export function TrackRequestClient() {
+/** The status check. `embedded` is the compact version shown as a tab in the home search box. */
+export function TrackRequestClient({ embedded = false }: { embedded?: boolean }) {
   const [refInput, setRefInput] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,15 +60,22 @@ export function TrackRequestClient() {
     }
   };
 
-  return (
-    <section className="sec">
-      <div className="wrap">
-        <h1>Track your request</h1>
-        <form id="track" className="box narrow" onSubmit={(e) => void handleSubmit(e)}>
-          <p className="note">
-            Enter the reference you got when you sent your request. Signed in? Your bookings are
-            under <Link href="/account/">My account</Link>.
-          </p>
+  const content = (
+    <>
+        <form
+          id="track"
+          className={embedded ? 'panel' : 'box narrow'}
+          onSubmit={(e) => void handleSubmit(e)}
+        >
+          {embedded ? (
+            <h2 className="panel-title">Track booking</h2>
+          ) : (
+            <p className="note">
+              Enter the reference you got when you sent your request. Signed in? Your bookings are
+              under <Link href="/account/">My account</Link>.
+            </p>
+          )}
+          <div className={embedded ? 'fields track' : 'track-fields'}>
           <label>
             Reference
             <input
@@ -96,6 +104,7 @@ export function TrackRequestClient() {
           <button className="btn" type="submit" disabled={loading}>
             {loading ? 'Please wait…' : 'Check status'}
           </button>
+          </div>
         </form>
 
         <div id="result" ref={resultRef} className="stack" aria-live="polite">
@@ -128,6 +137,15 @@ export function TrackRequestClient() {
             </>
           ) : null}
         </p>
+    </>
+  );
+
+  if (embedded) return content;
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <h1>Track your request</h1>
+        {content}
       </div>
     </section>
   );
