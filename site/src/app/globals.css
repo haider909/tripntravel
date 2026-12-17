@@ -1825,3 +1825,12 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .visa-prep-card .note{margin:auto 0 0}.visa-prep-card .note a{color:inherit;font-weight:700}
 @media (max-width:900px){.visa-prep{grid-template-columns:1fr}}
 @media (max-width:560px){.visa-prep-card{padding:18px}.visa-prep-card>.btn{align-self:stretch}}
+/* Visa countries: even tiles for the ones with a page, small chips for the rest. */
+.visa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.chips-title{margin:26px 0 10px;font-size:var(--fs-md)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-pill);color:inherit;font-weight:600;font-size:var(--fs-sm);text-decoration:none}
+.chips a:hover,.chips a:focus-visible{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}
+.chips+.note{margin-top:14px}.chips+.note a{color:inherit;font-weight:700}
+.visa-prep-card h2{font-size:var(--fs-2xl)}
+@media (max-width:560px){.chips a{min-height:40px;padding:0 12px}}

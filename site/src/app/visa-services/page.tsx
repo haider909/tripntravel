@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Fragment } from 'react';
 import Link from 'next/link';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroSection, RelatedServices } from '@/components/HeroSection';
@@ -11,12 +10,11 @@ import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink, todayIso } from '@/lib/site';
 
-// A country with its own page opens that page; the rest open a visa request for that country.
+// Countries without a page of their own (those are VISA_COUNTRIES). Each opens a visa request,
+// or the page that covers it (Spain is a Schengen country).
 const COUNTRIES: ReadonlyArray<readonly [string, string?]> = [
-  ['UAE', 'dubai'], ['Saudi Arabia', 'saudi-arabia'], ['Turkey', 'turkey'], ['Azerbaijan', 'azerbaijan'], ['Uzbekistan'],
-  ['Malaysia', 'malaysia'], ['Thailand', 'thailand'], ['Singapore'], ['Indonesia'], ['Sri Lanka'], ['Cambodia'], ['Philippines'],
-  ['South Korea'], ['Hong Kong'], ['China'], ['UK', 'uk'], ['USA'], ['Canada'], ['Australia'], ['Spain'],
-  ['Morocco'], ['Egypt'],
+  ['Uzbekistan'], ['Singapore'], ['Indonesia'], ['Sri Lanka'], ['Cambodia'], ['Philippines'], ['South Korea'],
+  ['Hong Kong'], ['China'], ['USA'], ['Canada'], ['Australia'], ['Spain', 'schengen'], ['Morocco'], ['Egypt'],
 ];
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
@@ -79,27 +77,27 @@ export default async function VisaServicesPage() {
       <section className="sec">
         <div className="wrap">
           <h2>Countries we help with</h2>
-          <p className="country-links">
-            Ask us about visas for{' '}
-            {COUNTRIES.map(([name, slug], i) => (
-              <Fragment key={name}>
-                {i === 0 ? '' : i === COUNTRIES.length - 1 ? ' and ' : ', '}
-                {/^(UAE|UK|USA|Philippines)$/.test(name) ? 'the ' : ''}
-                <Link
-                  href={slug ? `/visa-services/${slug}/` : requestLink(`${name} visa. Visa type and travel date`)}
-                >
-                  {name}
-                </Link>
-              </Fragment>
-            ))}
-            .
-          </p>
-          <p className="row link-grid">
+          <p className="note">Pick a country to see the documents it usually asks for.</p>
+          <p className="row link-grid visa-grid">
             {VISA_COUNTRIES.map((v) => (
               <Link key={v.slug} className="btn ghost" href={visaPath(v)}>
-                {v.title}
+                {v.title.replace(/ from Karachi$/, '')}
               </Link>
             ))}
+          </p>
+          <h3 className="chips-title">Other countries</h3>
+          <ul className="chips">
+            {COUNTRIES.map(([name, slug]) => (
+              <li key={name}>
+                <Link href={slug ? `/visa-services/${slug}/` : requestLink(`${name} visa. Visa type and travel date`)}>
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="note">
+            Not listed?{' '}
+            <Link href={requestLink('Visa. Country, visa type and travel date')}>Ask us about any country</Link>.
           </p>
         </div>
       </section>
