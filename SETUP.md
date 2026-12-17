@@ -6,7 +6,7 @@ Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), c
 
 ## Hosting
 
-The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md.
+The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md, which also covers the cron jobs, backups and the info@ email forwarder.
 
 ## 1. Prerequisites & Node Version
 

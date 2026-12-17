@@ -26,6 +26,14 @@ So a change is live about 5 to 10 minutes after the push.
 - Old WordPress: files are still in `public_html`, switched off by the `TNT` rules in `public_html/.htaccess`.
 - DNS (including the three Resend records for email): cPanel > Zone Editor.
 
+**Set up in cPanel**
+
+- Cron Jobs has two jobs: the update script every 5 minutes, and `curl -s -o /dev/null --max-time 30 https://tripntravel.pk/packages/` every 10 minutes, which keeps the site from going to sleep. Don't delete either. The old WordPress `wp-cron.php` jobs were removed.
+- `info@tripntravel.pk` has no mailbox. It is a forwarder (cPanel > Forwarders) to the agency's Gmail; change the destination there.
+- The sender of the site's emails is `mail_from` in the Supabase `mail_settings` table (`TripnTravel <info@tripntravel.pk>`). Without it, emails don't reach customers.
+- Already on and needing nothing: AutoSSL, SPF/DKIM/DMARC, JetBackup daily and weekly backups, the Imunify360 malware scanner.
+- `stepforward.pk` shares this cPanel account (folder `public_html/stepforward.pk`). It is a separate site: leave it alone.
+
 ## 1. What you need
 
 - [x] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.
@@ -75,14 +83,14 @@ Without a domain yet, use the address the host gives you for both site address s
 ## 4. After it is online
 
 - [x] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
-- [ ] Resend: verify your domain, or customers will not receive the booking emails and e-tickets. Add the DNS records Resend shows in cPanel > Zone Editor (tripntravel.pk is on TheRightServers). Only add records: the company email runs on the same server. Checked 17 December 2026: not verified yet, and Resend refused a customer email. The 3 records: TXT resend._domainkey (the long p=... value Resend shows), CNAME rsend to rsend-apne1.forge.rmta.net, CNAME send to send.forge.rmta.net. Then press Verify in Resend.
+- [x] Resend: tripntravel.pk is verified (17 December 2026) and the 3 DNS records are in cPanel > Zone Editor. Emails send from info@tripntravel.pk.
 - [ ] Supabase > Integrations > Cron: the job `review-after-trip` is on. It asks customers for a review two days after their trip.
 - [ ] The logo in all emails loads from GitHub, so keep the repository public or update the email templates.
 
 ## 5. Check the business details
 
 - [ ] Phone, WhatsApp, office address and hours are correct.
-- [ ] The email `info@tripntravel.pk` exists and someone reads it.
+- [ ] `info@tripntravel.pk` forwards to the agency Gmail (set up 17 December 2026). Send it one email from another address to confirm someone receives it.
 - [ ] Bank, JazzCash, Easypaisa and Raast details are correct. Remove the Raast logo if you do not accept Raast.
 - [ ] Package prices and dates are current.
 - [ ] Delete leftover test requests and accounts.
