@@ -85,6 +85,9 @@ export function offerToSavePassword(email: string, password: string): void {
   }
 }
 
+// Requests that expire together share one renewal, as a refresh token is single use.
+let customerRenewal: Promise<AuthTokenResponse> | null = null;
+
 /** Sends an authenticated request as the signed-in customer, renewing an expired token once. */
 export async function asCustomer<T = unknown>(
   path: string,
@@ -101,11 +104,25 @@ export async function asCustomer<T = unknown>(
   } catch (e) {
     const err = e as SupabaseError;
     if (err.status !== 401 && err.code !== 'bad_jwt') throw e;
+    // Another request may have renewed the token while this one was out.
+    const current = getCustomerSession();
+    if (current && current.token !== session.token) {
+      return request<T>(path, { ...options, token: current.token });
+    }
     try {
-      const renewed = await request<AuthTokenResponse>('/auth/v1/token?grant_type=refresh_token', {
+      customerRenewal ??= request<AuthTokenResponse>('/auth/v1/token?grant_type=refresh_token', {
         method: 'POST',
         body: { refresh_token: session.refresh },
+      }).finally(() => {
+        customerRenewal = null;
       });
+      const renewed = await customerRenewal;
+      // Signed out while the renewal was out: do not bring the session back.
+      if (!getCustomerSession()) {
+        const gone = new Error('Please sign in again.') as SupabaseError;
+        gone.status = 401;
+        throw gone;
+      }
       keepCustomerSession(renewed);
     } catch (renewError) {
       const rErr = renewError as SupabaseError;

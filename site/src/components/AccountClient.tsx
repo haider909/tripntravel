@@ -175,6 +175,8 @@ export function AccountClient() {
   // What an email link (password reset, email confirmation) asked for. It is read only once:
   // cleaning the address bar re-runs the effect below, which must not lose the result.
   const emailLink = useRef<Promise<{ view?: ViewMode }> | null>(null);
+  // A reset link's token only allows choosing the new password. It is never stored as a sign-in.
+  const recoveryToken = useRef('');
 
   useEffect(() => {
     let active = true;
@@ -188,18 +190,16 @@ export function AccountClient() {
       if (hash.get('error_description')) return { view: 'link_failed' };
       if (!accessToken) return {};
       try {
-        const user = await request<AuthTokenResponse['user']>('/auth/v1/user', {
-          token: accessToken,
-        });
-        keepCustomerSession({
-          access_token: accessToken,
-          refresh_token: hash.get('refresh_token') || '',
-          user,
-        });
+        await request('/auth/v1/user', { token: accessToken });
       } catch {
         return { view: 'link_failed' };
       }
-      if (hash.get('type') === 'recovery') return { view: 'new_password' };
+      if (hash.get('type') === 'recovery') {
+        recoveryToken.current = accessToken;
+        return { view: 'new_password' };
+      }
+      // Any other link only confirms something: the person still presses Sign in themselves.
+      void request('/auth/v1/logout?scope=local', { method: 'POST', token: accessToken }).catch(() => {});
       return hash.get('type') === 'signup' ? { view: 'email_confirmed' } : {};
     };
 
@@ -373,9 +373,9 @@ export function AccountClient() {
         <button
           type="button"
           className="btn"
-          onClick={() => (safeNext ? window.location.assign(safeNext) : void loadHome())}
+          onClick={() => switchView('signin')}
         >
-          Open My account
+          Sign in
         </button>
         <Link className="btn ghost" href="/packages/">
           See packages
@@ -579,12 +579,17 @@ export function AccountClient() {
               className="panel-card narrow"
               onSubmit={(e) =>
                 void runFormAction(e, async (v) => {
-                  await asCustomer('/auth/v1/user', {
+                  const token = recoveryToken.current;
+                  await request('/auth/v1/user', {
                     method: 'PUT',
+                    token,
                     body: { password: v.get('password') },
                   });
-                  await loadHome();
-                  setSuccess('Password saved.');
+                  recoveryToken.current = '';
+                  void request('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
+                  keepCustomerSession(null);
+                  switchView('signin');
+                  setSuccess('Password saved. Sign in with your new password.');
                 })
               }
             >
