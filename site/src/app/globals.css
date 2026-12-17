@@ -1879,3 +1879,13 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{width:180px}
   .hero+.sec:has(.package-tools) .package-tools{gap:8px 14px}
 }
+/* One filter only (visas): search, sort and the price choices share one line on laptops. */
+@media (min-width:1024px){
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single){flex-wrap:nowrap}
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) input,
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) select{width:200px}
+  .package-tools .filter-panel.single{flex-wrap:nowrap}
+  .package-tools .filter-panel.single .chips{flex-wrap:nowrap}
+  .package-tools .filter-panel.single .chip{white-space:nowrap}
+  .package-tools:has(.filter-panel.single) .note{white-space:nowrap}
+}

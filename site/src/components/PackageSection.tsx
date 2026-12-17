@@ -177,11 +177,11 @@ export function PackageSection({
     const groups: Array<{ key: 'price' | 'month' | 'length'; label: string; options: Array<[string, string]> }> = [
       {
         key: 'price',
-        label: 'Price',
+        label: 'Price (PKR)',
         options: [
-          ['low', `Under PKR ${pkr(lo)}`],
-          ['mid', `PKR ${pkr(lo)} to ${pkr(hi)}`],
-          ['high', `Over PKR ${pkr(hi)}`],
+          ['low', `Under ${pkr(lo)}`],
+          ['mid', `${pkr(lo)} to ${pkr(hi)}`],
+          ['high', `Over ${pkr(hi)}`],
         ],
       },
       ...(months.length
