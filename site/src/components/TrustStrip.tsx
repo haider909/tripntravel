@@ -1,8 +1,8 @@
 const FACTS = [
-  ['Since 2024', 'A travel agency based in Karachi'],
-  ['Office in PECHS', 'Visit us or talk on WhatsApp'],
-  ['Pay after we confirm', 'Nothing is charged until you say yes'],
-  ['English or Urdu', 'Book in the language you prefer'],
+  ['Office in PECHS, Karachi', 'Visit us or talk on WhatsApp'],
+  ['Pay after we confirm', 'Bank, Raast, JazzCash or Easypaisa'],
+  ['Track your booking', 'With your reference and phone number'],
+  ['Updates by email', 'Price, status and flight e-tickets'],
 ] as const;
 
 export function TrustStrip() {
