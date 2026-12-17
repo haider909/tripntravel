@@ -391,6 +391,14 @@ export function PackageSection({
                   <fieldset key={group.key}>
                     <legend>{group.label}</legend>
                     <div className="chips">
+                      <button
+                        type="button"
+                        className="chip"
+                        aria-pressed={!filters[group.key]}
+                        onClick={() => setFilters({ ...filters, [group.key]: '' })}
+                      >
+                        All <small>{shownByType.length}</small>
+                      </button>
                       {group.options.map(([value, label, count]) => (
                         <button
                           key={value}

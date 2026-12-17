@@ -1881,11 +1881,16 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 }
 /* One filter only (visas): search, sort and the price choices share one line on laptops. */
 @media (min-width:1200px){
-  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single){flex-wrap:nowrap}
+  /* the count can drop to the next line if the row is full */
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) input,
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) select{width:200px}
   .package-tools .filter-panel.single{flex-wrap:nowrap}
   .package-tools .filter-panel.single .chips{flex-wrap:nowrap}
   .package-tools .filter-panel.single .chip{white-space:nowrap}
   .package-tools:has(.filter-panel.single) .note{white-space:nowrap}
+}
+@media (min-width:1200px){
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single){gap:10px 14px}
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) input,
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) select{width:180px}
 }
