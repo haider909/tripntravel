@@ -151,7 +151,7 @@ export const PAGE_META = {
     path: '/',
     title: 'TripnTravel | Umrah, Hajj, Flights & Visas in Karachi',
     description:
-      'TripnTravel is a travel agency in PECHS, Karachi. Umrah, Hajj and international travel: air tickets, visas, hotels and tours. English or Urdu.',
+      'Travel agency in PECHS, Karachi: Umrah, Hajj, air tickets, visas, hotels and tours. Pay after we confirm.',
   },
   tickets: {
     path: '/air-tickets/',
