@@ -110,7 +110,7 @@ export async function GET(req: NextRequest) {
     search.set('api_key', key);
     const res = await fetch(`https://serpapi.com/search.json?${search}`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(30000), // Deep search is slower; 5 to 15 seconds is normal.
     });
     const data = (await res.json()) as { best_flights?: Itinerary[]; other_flights?: Itinerary[]; error?: string };
     const items = [...(data.best_flights ?? []), ...(data.other_flights ?? [])];
