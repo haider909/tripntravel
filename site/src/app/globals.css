@@ -1894,3 +1894,14 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) input,
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.single) select{width:180px}
 }
+/* Every page: on iPad and laptops the filter choices are always shown (no Filters button),
+   starting on All. With several filters they sit on their own line under search and sort,
+   and the bar stops following the scroll so it doesn't cover the packages.
+   Phones keep the Filters button. */
+@media (min-width:761px){
+  .filter-toggle{display:none}
+  .package-tools .filter-active{display:none}
+  .package-tools .filter-panel.multi{flex-basis:100%;column-gap:28px}
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi){position:static}
+}
+@media (max-width:760px){.filter-panel:not(.open){display:none}}

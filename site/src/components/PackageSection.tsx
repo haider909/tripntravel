@@ -305,7 +305,7 @@ export function PackageSection({
         ? 'Country, city or hotel'
         : 'Country or city';
 
-  // With only one filter (visas: price), its choices show straight away on wider screens.
+  // On iPad and laptops the filter choices are always shown; phones open them with the Filters button.
   const singleFilter = filterGroups.length === 1;
 
   const statusText = query.trim() || filtering
@@ -385,8 +385,8 @@ export function PackageSection({
               Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
             ) : null}
-            {(showFilters || singleFilter) && filterGroups.length ? (
-              <div className={`filter-panel${singleFilter ? ' single' : ''}${showFilters ? ' open' : ''}`}>
+            {filterGroups.length ? (
+              <div className={`filter-panel${singleFilter ? ' single' : ' multi'}${showFilters ? ' open' : ''}`}>
                 {filterGroups.map((group) => (
                   <fieldset key={group.key}>
                     <legend>{group.label}</legend>
