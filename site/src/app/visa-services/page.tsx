@@ -105,37 +105,34 @@ export default async function VisaServicesPage() {
       </section>
 
       <section className="sec">
-        <div className="wrap">
-          <h2>What to send us first</h2>
-          <ul className="ticks">
-            <li>The country you want to visit</li>
-            <li>Type of visa: tourist, business or visit</li>
-            <li>Your travel dates</li>
-            <li>Number of travellers</li>
-            <li>A passport copy</li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap">
-          <h2>First international trip? Check these five things</h2>
-          <ul className="ticks">
-            <li>Passport validity</li>
-            <li>Visa requirements</li>
-            <li>Travel insurance</li>
-            <li>Baggage rules</li>
-            <li>Local currency</li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap">
-          <h2>Travel insurance</h2>
-          <p>
-            We also arrange medical and Schengen-compliant cover where the trip or visa needs it.
-          </p>
+        <div className="wrap visa-prep">
+          <div className="visa-prep-card">
+            <h2>What to send us first</h2>
+            <ol className="ticks numbered">
+              <li>The country you want to visit</li>
+              <li>Type of visa: tourist, business or visit</li>
+              <li>Your travel dates</li>
+              <li>Number of travellers</li>
+              <li>A passport copy</li>
+            </ol>
+            <Link className="btn" href={requestLink('Visa. Country, visa type, travel dates, travellers')}>
+              Send your details
+            </Link>
+          </div>
+          <div className="visa-prep-card">
+            <h2>First trip abroad? Check these five things</h2>
+            <ul className="ticks">
+              <li>Passport validity</li>
+              <li>Visa requirements</li>
+              <li>Travel insurance</li>
+              <li>Baggage rules</li>
+              <li>Local currency</li>
+            </ul>
+            <p className="note">
+              We also arrange medical and Schengen-compliant travel insurance when the trip or visa
+              needs it. <Link href="/insurance/">See travel insurance</Link>
+            </p>
+          </div>
         </div>
       </section>
 

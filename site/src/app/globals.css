@@ -1811,3 +1811,17 @@ body:has(.cookie-note) .news-pop{display:none}
 @media (max-width:760px){.hero .row .btn.ghost.light{margin-left:0}}
 /* Guide pages: the two buttons share the width on phones. */
 @media (max-width:560px){.sec .wrap>.row:last-child>.btn{flex:1 1 0;padding-inline:12px}}
+/* Checklists: a tick in front of each line, two columns when there is room. */
+.ticks{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.ticks li{display:flex;align-items:flex-start;gap:12px;line-height:1.45}
+.ticks li::before{content:"";flex:none;width:7px;height:12px;margin:2px 3px 0 4px;border:solid color-mix(in srgb,var(--y) 70%,var(--text));border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+ol.ticks.numbered{counter-reset:step}
+ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:26px;height:26px;margin:-2px 0 0;border:0;border-radius:50%;transform:none;display:grid;place-items:center;background:var(--y);color:#161616;font-size:var(--fs-xs);font-weight:800}
+/* Visa page: the two checklists side by side, each in its own card. */
+.visa-prep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.visa-prep-card{display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.visa-prep-card h2{margin:0}.visa-prep-card .ticks{margin:0;grid-template-columns:1fr}
+.visa-prep-card>.btn{align-self:flex-start;margin-top:auto}
+.visa-prep-card .note{margin:auto 0 0}.visa-prep-card .note a{color:inherit;font-weight:700}
+@media (max-width:900px){.visa-prep{grid-template-columns:1fr}}
+@media (max-width:560px){.visa-prep-card{padding:18px}.visa-prep-card>.btn{align-self:stretch}}
