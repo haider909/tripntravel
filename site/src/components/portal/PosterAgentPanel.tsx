@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { uploadPackagePicture } from "@/lib/files";
 import { sameOffer, type OfferKey } from "@/lib/duplicate-offer";
 import { formatPKR } from "@/lib/site";
@@ -48,10 +48,8 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   const [busy, setBusy] = useState(false);
   // Each chosen picture keeps a small preview address, so staff can see what they picked and take one out.
   const [picked, setPicked] = useState<Picked[]>([]);
-  const [link, setLink] = useState("");
-  const [fetching, setFetching] = useState(false);
-  const [linkError, setLinkError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDetailsElement>(null);
 
   // A picture that is already in the list (same name and size) is not added a second time.
   const addFiles = (files: File[]) =>
@@ -78,57 +76,20 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     setPicked((all) => all.filter((_, n) => n !== i));
   };
 
-  // Downloads a picture from a link (on the server, which checks the link) and adds it like a chosen file.
-  const addLink = async () => {
-    const address = link.trim();
-    if (!address || fetching || busy) return;
-    if (picked.length >= MAX_FILES) {
-      setLinkError(`Up to ${MAX_FILES} pictures at a time.`);
-      return;
-    }
-    setFetching(true);
-    setLinkError("");
-    try {
-      const res = await fetch("/api/poster-link/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${await tools.token()}`,
-        },
-        body: JSON.stringify({ url: address }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(data?.error || "The picture could not be downloaded.");
-      }
-      const blob = await res.blob();
-      let name = "";
-      try {
-        name = decodeURIComponent(
-          new URL(address).pathname.split("/").filter(Boolean).pop() ?? "",
-        );
-      } catch {
-        name = "";
-      }
-      const ext = blob.type.split("/")[1] ?? "jpg";
-      addFiles([
-        new File([blob], name || `poster-from-link.${ext}`, {
-          type: blob.type,
-        }),
-      ]);
-      setLink("");
-    } catch (err) {
-      setLinkError(
-        err instanceof Error
-          ? err.message
-          : "The picture could not be downloaded.",
-      );
-    } finally {
-      setFetching(false);
-    }
-  };
+  // Ctrl+V adds a copied picture while this section is open. Pasting into a text box is left alone.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (busy || !panelRef.current?.open || !e.clipboardData) return;
+      if ((e.target as Element | null)?.closest?.("input, textarea, [contenteditable]")) return;
+      const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      e.preventDefault();
+      // Copied pictures all arrive as "image.png", so each gets its own name.
+      addFiles(files.map((f, n) => new File([f], `pasted-${Date.now()}-${n + 1}.${f.type.split("/")[1]}`, { type: f.type })));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [busy]);
 
   // The local test database has no staff sign-in for this.
   if (process.env.NEXT_PUBLIC_APP_MODE === "local") return null;
@@ -292,15 +253,15 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
   };
 
   return (
-    <details className="box coupon-panel">
+    <details ref={panelRef} className="box coupon-panel">
       <summary>Add packages from posters (automatic)</summary>
       <form className="poster-add" onSubmit={start}>
         <label className="poster-drop">
           <span className="poster-drop-icon" aria-hidden="true">
             ⬆
           </span>
-          <b>Choose poster pictures, or drop them here</b>
-          <small>JPG, PNG or WebP. Up to {MAX_FILES} at a time.</small>
+          <b>Choose poster pictures, drop them here, or press Ctrl + V</b>
+          <small>Copied a picture from Facebook? Just press Ctrl + V. JPG, PNG or WebP, up to {MAX_FILES} at a time.</small>
           <input
             ref={fileRef}
             type="file"
@@ -313,49 +274,6 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
             }}
           />
         </label>
-        <div className="poster-link">
-          <label htmlFor="poster-link-input">
-            Or paste a link to a picture or a public post
-          </label>
-          <div>
-            <input
-              id="poster-link-input"
-              type="url"
-              inputMode="url"
-              placeholder="https://www.instagram.com/p/… or a picture link"
-              value={link}
-              disabled={busy || fetching}
-              onChange={(e) => {
-                setLink(e.target.value);
-                setLinkError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void addLink();
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={busy || fetching || !link.trim()}
-              onClick={() => void addLink()}
-            >
-              {fetching ? "Getting…" : "Add link"}
-            </button>
-          </div>
-          {linkError ? (
-            <p className="poster-link-error" role="alert">
-              {linkError}
-            </p>
-          ) : (
-            <small>
-              Works with a picture link or a public Instagram or Facebook post.
-              Private posts will not work.
-            </small>
-          )}
-        </div>
         {picked.length ? (
           <div className="poster-picked">
             <ul className="poster-thumbs">
