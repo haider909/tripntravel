@@ -9,6 +9,7 @@ import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
+import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
 import { discountPercent, guessPackageType } from '@/lib/packages';
 import { ReviewsPanel } from './ReviewsPanel';
@@ -239,7 +240,7 @@ function PackageForm({
       </label>
 
       <label>
-        Extra details, one per line (room prices, hotels, notes)
+        Extra details, one per line (room prices, hotels, notes). For a price per city, add lines like: From Lahore: PKR 525,000
         <textarea
           name="highlights"
           rows={4}
@@ -438,6 +439,7 @@ export function PortalPackages({
                   <p>
                     <b>PKR {Number(p.price).toLocaleString('en-PK')}</b> {PRICE_UNIT[p.type] ?? 'per person'} <WasPrice p={p} />
                   </p>
+                  <CityPrices p={p} />
                   <p className="note">
                     {[capital(p.type), p.location, p.duration].filter(Boolean).join(' · ')}
                   </p>

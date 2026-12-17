@@ -1,5 +1,6 @@
 'use client';
 
+import { CityPrices } from './CityPrices';
 import { WasPrice } from './WasPrice';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -536,6 +537,7 @@ export function PackageSection({
                   ) : null}
                   <WasPrice p={p} />
                 </p>
+                <CityPrices p={p} />
                 {meta ? <p className="meta">{meta}</p> : null}
                 {dates.length > 0 ? (
                   <p className="departs">Departs {dates.map(formatShortDate).join(', ')}</p>
@@ -676,6 +678,7 @@ export function PackageSection({
                 {startsFrom(infoPkg, today) ? <small>From</small> : null} {formatPKR(infoPkg.price)}
                 <WasPrice p={infoPkg} />
               </p>
+              <CityPrices p={infoPkg} />
               {infoPkg.location || infoPkg.duration ? (
                 <p className="meta">
                   {[infoPkg.location, infoPkg.duration].filter(Boolean).join(' · ')}

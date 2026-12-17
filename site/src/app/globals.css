@@ -1976,3 +1976,5 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:701px) and (max-width:1023px){
   .fare{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"top top top" "air price pick" "way way way"}
 }
+
+.city-prices{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:var(--fs-sm)}.city-prices li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);margin:0}.city-prices span{color:var(--muted)}

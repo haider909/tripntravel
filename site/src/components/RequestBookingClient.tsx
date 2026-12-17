@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { canBuy, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
+import { canBuy, cityPrices, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -512,6 +512,12 @@ export function RequestBookingClient() {
                   <p className="note">
                     This price is for a sharing room. For another room,{' '}
                     <Link href={`/request/?package=${item.id}`}>ask for a price</Link>.
+                  </p>
+                ) : null}
+                {buying && item && cityPrices(item).length > 1 ? (
+                  <p className="note">
+                    This price is for {cityPrices(item).find((c) => c.price === Number(item.price))?.city || 'the main city'}. Flying from another city?{' '}
+                    <Link href={`/request/?package=${item.id}`}>Ask for that price</Link>.
                   </p>
                 ) : null}
                 <p className="note">{buying ? 'You pay after placing the order.' : 'Nothing is charged now.'}</p>

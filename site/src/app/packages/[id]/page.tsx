@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ReviewsSection } from '@/components/ReviewsSection';
+import { CityPrices } from '@/components/CityPrices';
 import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
@@ -136,6 +137,7 @@ export default async function PackagePage({ params }: Props) {
                 {startsFrom(p, today) ? <small>From</small> : null} {formatPKR(p.price)}
                 <WasPrice p={p} />
               </p>
+              <CityPrices p={p} />
               {dates.length ? (
                 <PriceCalendar dates={dates} price={p.price} href={order.href} label={order.label} days={tripDays(p.duration)} />
               ) : p.departures?.length ? (

@@ -65,6 +65,15 @@ export function discountPercent(p: Pick<PackageRecord, 'price' | 'old_price'>): 
   return old > p.price ? Math.round((1 - p.price / old) * 100) : 0;
 }
 
+/** Prices that depend on the departure city, typed as lines in the extra details: "From Lahore: PKR 525,000". */
+export function cityPrices(p: Pick<PackageRecord, 'highlights'>): Array<{ city: string; price: number }> {
+  return (p.highlights || []).flatMap((line) => {
+    const m = /^from ([^:]{2,40}):\s*(?:PKR|Rs\.?)\s*([\d,]+)/i.exec(line.trim());
+    const price = m ? Number(m[2].replace(/,/g, '')) : 0;
+    return m && price > 0 ? [{ city: m[1].trim(), price }] : [];
+  });
+}
+
 export function seatsText(p: Pick<PackageRecord, 'seats_left'>): string {
   if (p.seats_left === null || p.seats_left === undefined) return '';
   return p.seats_left === 0 ? 'Fully booked' : `${p.seats_left} ${p.seats_left === 1 ? 'seat' : 'seats'} left`;

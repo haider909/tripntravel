@@ -59,6 +59,7 @@ Rules:
 - location: the places it covers, separated by commas.
 - duration: for example "7 days / 6 nights". Empty if not shown.
 - price: the per-person price in Pakistani rupees as a whole number, with no commas. null if no price is shown.
+- If the poster shows different prices for different departure cities (for example "From Karachi" and "From Lahore"), set price to the Karachi price (or the lowest) and add one line per city to highlights, exactly like "From Lahore: PKR 525,000".
 - departures: each departure date as YYYY-MM-DD. Today is ${today}. If a date shows a day and month without a year, use the next one that has not passed. Empty if no date is shown.
 - includes: the items listed as included in the package, each as a short phrase.
 - highlights: other facts shown on the poster, such as places visited, hotel star rating, sharing basis (for example "twin sharing"), or "starting from". Do not repeat what is in includes.
