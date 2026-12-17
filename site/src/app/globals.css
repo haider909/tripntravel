@@ -1911,3 +1911,13 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .package-tools .filter-panel.multi{order:1}
   .package-tools:has(.filter-panel.multi) .note{margin-left:auto}
 }
+/* Laptops, several filters: each filter group flows on the same rows as search and sort, so
+   Price fills the space after Sort and the next group shares its line with the count.
+   A group too long for one line (many months) takes a full line and wraps inside it. */
+@media (min-width:1200px){
+  .package-tools .filter-panel.multi{display:contents}
+  .package-tools .filter-panel.multi fieldset{flex:0 1 auto;max-width:100%}
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi){gap:10px 22px}
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi) input,
+  .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi) select{width:190px}
+}
