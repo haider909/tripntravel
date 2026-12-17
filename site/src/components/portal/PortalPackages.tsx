@@ -11,7 +11,7 @@ import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
 import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
-import { discountPercent, guessPackageType } from '@/lib/packages';
+import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType } from '@/lib/packages';
 import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
@@ -42,7 +42,13 @@ function PackageForm({
   const salePrice = Math.round((amountOf(priceStr) * (100 - off)) / 100);
   const [includes, setIncludes] = useState((pkg.includes || []).join(', '));
   const [departures, setDepartures] = useState((pkg.departures || []).join(', '));
-  const [highlights, setHighlights] = useState((pkg.highlights || []).join('\n'));
+  // Prices per departure city get their own boxes; they are saved as "From Lahore: PKR 525,000" lines.
+  const [cities, setCities] = useState(() =>
+    cityPrices({ highlights: pkg.highlights ?? [] }).map((c) => ({ city: c.city, price: withCommas(c.price) })),
+  );
+  const [highlights, setHighlights] = useState(
+    (pkg.highlights || []).filter((l) => !CITY_PRICE_LINE.test(l.trim())).join('\n'),
+  );
   const [active, setActive] = useState(Boolean(pkg.active));
   const [removePic, setRemovePic] = useState(false);
   const [seats, setSeats] = useState(pkg.seats_left === null || pkg.seats_left === undefined ? '' : String(pkg.seats_left));
@@ -83,11 +89,19 @@ function PackageForm({
             .map((s) => s.trim())
             .filter(Boolean)
             .sort(),
-          highlights: highlights
-            .split('\n')
-            .map((s) => s.trim())
-            .filter(Boolean),
+          highlights: [
+            ...cities
+              .filter((c) => c.city.trim() && amountOf(c.price) > 0)
+              .map((c) => `From ${c.city.trim().replace(/:/g, '')}: PKR ${amountOf(c.price).toLocaleString('en-PK')}`),
+            ...highlights
+              .split('\n')
+              .map((s) => s.trim())
+              .filter(Boolean),
+          ],
         };
+        if (cities.some((c) => (c.city.trim() && !(amountOf(c.price) > 0)) || (!c.city.trim() && amountOf(c.price) > 0))) {
+          throw new Error('Each city price needs both a city and a price.');
+        }
         if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
         if (!IS_LOCAL_MODE) {
           if (!Number.isInteger(off) || off < 0 || off > 90) {
@@ -239,8 +253,52 @@ function PackageForm({
         />
       </label>
 
+      <fieldset className="city-price-edit">
+        <legend>Price by departure city (optional, for posters with a Karachi and a Lahore price)</legend>
+        {cities.map((c, i) => (
+          <div className="row" key={i}>
+            <label>
+              From city
+              <input
+                maxLength={40}
+                placeholder="Lahore"
+                value={c.city}
+                onChange={(e) => setCities((all) => all.map((x, n) => (n === i ? { ...x, city: e.target.value } : x)))}
+              />
+            </label>
+            <label>
+              Price per person (PKR)
+              <MoneyInput
+                value={c.price}
+                onChange={(v) => setCities((all) => all.map((x, n) => (n === i ? { ...x, price: v } : x)))}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn ghost"
+              aria-label={`Remove ${c.city || 'this city'}`}
+              onClick={() => setCities((all) => all.filter((_, n) => n !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() =>
+            setCities((all) =>
+              all.length ? [...all, { city: '', price: '' }] : [{ city: 'Karachi', price: priceStr }, { city: '', price: '' }],
+            )
+          }
+        >
+          + Add a city price
+        </button>
+        {cities.length ? <small>Book & pay charges the main price above. Customers from other cities are asked to request a price.</small> : null}
+      </fieldset>
+
       <label>
-        Extra details, one per line (room prices, hotels, notes). For a price per city, add lines like: From Lahore: PKR 525,000
+        Extra details, one per line (room prices, hotels, notes)
         <textarea
           name="highlights"
           rows={4}
