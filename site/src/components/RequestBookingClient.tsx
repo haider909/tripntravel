@@ -513,7 +513,7 @@ export function RequestBookingClient() {
                 ) : null}
                 {buying && item && cityPrices(item).length > 1 ? (
                   <p className="note">
-                    This price is for {cityPrices(item).find((c) => c.price === Number(item.price))?.city || 'the main city'}. Flying from another city?{' '}
+                    This price is for {cityPrices(item).find((c) => c.price === Number(item.old_price || item.price))?.city || 'the main city'}. Flying from another city?{' '}
                     <Link href={`/request/?package=${item.id}`}>Ask for that price</Link>.
                   </p>
                 ) : null}
