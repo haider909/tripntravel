@@ -35,7 +35,7 @@ export function SignInGate({ title, children }: { title: string; children: React
         ) : (
           <div className="panel-card center">
             <h2>Sign in to continue</h2>
-            <p>You need an account to book or send a request. Our reply, your payment and your documents stay in My account.</p>
+            <p>You need an account for this. Our reply, your payment and your documents stay in My account.</p>
             <div className="actions middle">
               <Link className="btn" href={`/account/?next=${encodeURIComponent(next)}`}>
                 Sign in or register

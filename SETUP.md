@@ -205,7 +205,7 @@ To grant staff access in Supabase:
 ### Staff Portal
 How staff get in: the **Staff portal** link in the header (laptops), the menu (phones and iPads) and the footer.
 
-Booking a flight (`/book/`) and sending a request or buying a package (`/request/`) need a signed-in customer (site/src/components/SignInGate.tsx).
+Booking a flight (`/book/`) sending a request or buying a package (`/request/`), fare alerts (inside `/book/`) and refund requests (`/refund/`) need a signed-in customer (site/src/components/SignInGate.tsx).
 
 How sign-in works (staff and customers): nobody is signed in until they press **Sign in**. Staff and customer logins both last for that browser tab (`sessionStorage`): a refresh keeps it and a new tab or visit asks again. Staff are also signed out after 30 minutes without using the portal, except during a call (`IDLE_MS` in site/src/components/portal/StaffPortal.tsx). There is no "remember me". An email confirmation link does not sign the customer in, and a password reset link only lets them choose a new password; after either, they press Sign in. See `site/src/lib/auth.ts`.
 
