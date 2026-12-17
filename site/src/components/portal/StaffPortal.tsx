@@ -57,6 +57,9 @@ const TAB_NAMES: TabName[] = (
   ['today', 'requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'] as TabName[]
 ).filter((t) => !(IS_LOCAL_MODE && t === 'pos'));
 const TAB_KEY = 'tt-staff-tab';
+// Staff are signed out after this long without touching the portal. The time is stored, so a refresh does not reset it.
+const ACTIVE_KEY = 'tt-staff-active';
+const IDLE_MS = 30 * 60 * 1000;
 const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'] as const;
 const BOOKING_STATUS = [
   'quote_requested',
@@ -981,6 +984,7 @@ export function StaffPortal() {
     try {
       sessionStorage.removeItem(DRAFT_KEY);
       sessionStorage.removeItem(POS_PICK_KEY);
+      sessionStorage.removeItem(ACTIVE_KEY);
     } catch {
       // Storage can be blocked, and then there is nothing to remove.
     }
@@ -998,6 +1002,50 @@ export function StaffPortal() {
     setAlertToast(null);
     setAuthView('signin');
   };
+
+  const [timedOut, setTimedOut] = useState(false);
+  const signOutRef = useRef(handleSignOut);
+  useEffect(() => {
+    signOutRef.current = handleSignOut;
+  });
+  const inVoice = voice.joined;
+  useEffect(() => {
+    if (!verifiedStaff) return;
+    let last = Number(sessionStorage.getItem(ACTIVE_KEY)) || Date.now();
+    let written = 0;
+    const save = () => {
+      written = last;
+      sessionStorage.setItem(ACTIVE_KEY, String(last));
+    };
+    const check = () => {
+      // Someone on a call or in the voice room is still working, even without clicks.
+      if (callRef.current || inVoice) {
+        last = Date.now();
+        save();
+        return false;
+      }
+      if (Date.now() - last < IDLE_MS) return false;
+      setTimedOut(true);
+      void signOutRef.current();
+      return true;
+    };
+    if (check()) return;
+    setTimedOut(false);
+    save();
+    const touch = () => {
+      // A laptop waking up after hours must not count its first click as activity.
+      if (check()) return;
+      last = Date.now();
+      if (last - written > 5000) save();
+    };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
+    const id = setInterval(check, 15000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch));
+      clearInterval(id);
+    };
+  }, [verifiedStaff, inVoice]);
 
   const renderFilterBar = (
     currentFilter: string,
@@ -1076,13 +1124,16 @@ export function StaffPortal() {
                       },
                     );
                     offerToSavePassword(String(data.get('email') || ''), String(data.get('password') || ''));
+                    sessionStorage.removeItem(ACTIVE_KEY);
                     const nextSession = keepStaffSession(authData);
                     if (nextSession) await verifyAndBoot(nextSession);
                   }).finally(() => setBusy(false));
                 }}
               >
                 <h3>Staff sign in</h3>
-                <p className="note">For TripnTravel staff only.</p>
+                <p className="note" role="status">
+                  {timedOut ? 'You were signed out after 30 minutes without use.' : 'For TripnTravel staff only.'}
+                </p>
                 <label>
                   Staff email
                   <input name="email" type="email" required autoComplete="username" />
