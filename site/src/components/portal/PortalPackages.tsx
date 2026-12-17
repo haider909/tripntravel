@@ -326,6 +326,40 @@ export function PortalPackages({
   const [confirm, confirmDialog] = useConfirm();
   const today = todayIso();
 
+  // Resting the mouse on a package picture shows the whole poster beside it, as on the website.
+  const [peek, setPeek] = useState<{ src: string; width: number; left: number; top: number } | null>(null);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hidePeek = () => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    setPeek(null);
+  };
+  useEffect(() => {
+    window.addEventListener('scroll', hidePeek, { passive: true });
+    return () => {
+      hidePeek();
+      window.removeEventListener('scroll', hidePeek);
+    };
+  }, []);
+  const showPeek = (img: HTMLImageElement) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    hidePeek();
+    peekTimer.current = setTimeout(() => {
+      const box = img.getBoundingClientRect();
+      const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+      const onLeft = box.left > window.innerWidth - box.right;
+      const room = (onLeft ? box.left : window.innerWidth - box.right) - 32;
+      const width = Math.min(380, room, (window.innerHeight - 130) * ratio);
+      if (width < 240) return;
+      const height = width / ratio + 12;
+      setPeek({
+        src: img.currentSrc || img.src,
+        width,
+        left: onLeft ? box.left - width - 24 : box.right + 24,
+        top: Math.max(80, Math.min(box.top + box.height / 2 - height / 2, window.innerHeight - height - 16)),
+      });
+    }, 400);
+  };
+
   const currentPkg =
     editing === 'new' ? {} : rows.find((p) => p.id === editing) || null;
   const activeCount = rows.filter((p) => p.active).length;
@@ -353,6 +387,11 @@ export function PortalPackages({
   return (
     <>
       {confirmDialog}
+      {peek ? (
+        <div className="poster-peek" aria-hidden="true" style={{ width: peek.width, left: peek.left, top: peek.top }}>
+          <img src={peek.src} alt="" />
+        </div>
+      ) : null}
       {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
       <div className="toolbar">
         <span>
@@ -404,6 +443,8 @@ export function PortalPackages({
                       src={p.image_url}
                       alt={p.title}
                       loading="lazy"
+                      onMouseEnter={(e) => showPeek(e.currentTarget)}
+                      onMouseLeave={hidePeek}
                     />
                   ) : null}
                   <div className="card-head">
