@@ -4,7 +4,7 @@ import { requestLink } from '@/lib/site';
 import { JsonLd } from './JsonLd';
 
 const ACCOUNT_ANSWER =
-  'If you booked while signed in, open My account. As a guest, use Track request with your reference and mobile number. You can also WhatsApp or call us.';
+  'If you booked while signed in, open My account. As a guest, use Track booking with your reference and mobile number. You can also WhatsApp or call us.';
 
 function faqJson(items: FaqItem[]) {
   return JSON.stringify({
@@ -30,7 +30,7 @@ export function FaqSection({ items, id }: { items: FaqItem[]; id?: string }) {
             {item.hasAccountLinks ? (
               <p>
                 If you booked while signed in, open <Link href="/account/">My account</Link>. As a
-                guest, use <Link href="/track/">Track request</Link> with your reference and
+                guest, use <Link href="/track/">Track booking</Link> with your reference and
                 mobile number. You can also WhatsApp or call us.
               </p>
             ) : (

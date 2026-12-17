@@ -330,7 +330,7 @@ export function CustomerBookingCard({
         refundRef ? (
           <p className="note" role="status">
             Refund request sent. Reference <b>{refundRef}</b>. Our team will contact you. You can
-            also check it under Track request.
+            also check it under Track booking.
           </p>
         ) : refundOpen ? (
           <form className="refund" onSubmit={(e) => void sendRefund(e)}>

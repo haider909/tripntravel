@@ -957,7 +957,7 @@ export function BookFlightClient() {
               <p className="note">
                 {sentRef.signedIn
                   ? 'Our price and your next step will appear under My account.'
-                  : 'Keep it to check your request under Track request.'}
+                  : 'Keep it to check your request under Track booking.'}
               </p>
               <div className="actions middle">
                 <button
@@ -970,7 +970,7 @@ export function BookFlightClient() {
                   {copied ? 'Copied' : 'Copy reference'}
                 </button>
                 <Link className="btn ghost" href={sentRef.signedIn ? '/account/' : '/track/'}>
-                  {sentRef.signedIn ? 'My account' : 'Track request'}
+                  {sentRef.signedIn ? 'My account' : 'Track booking'}
                 </Link>
                 <button type="button" className="btn ghost" onClick={resetWizard}>
                   New request

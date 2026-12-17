@@ -94,7 +94,7 @@ export function RefundRequestClient() {
             </p>
             <div className="actions">
               <Link className="btn" href="/track/">
-                Track request
+                Track booking
               </Link>
               <Link className="btn ghost" href="/">
                 Home

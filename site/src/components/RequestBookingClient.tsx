@@ -693,11 +693,11 @@ export function RequestBookingClient() {
                     ? `Pay ${formatPKR(orderTotal)} in My account and upload your receipt. If our payment details are not shown there yet, we will send them shortly.`
                     : doneData.signedIn
                     ? 'We will check availability and add the confirmed price and our bank details under My account. Pay there and upload your receipt.'
-                    : 'Our team will contact you. Keep this reference to check your request under Track request.'}
+                    : 'Our team will contact you. Keep this reference to check your request under Track booking.'}
                 </p>
                 <div className="actions middle">
                   <Link className="btn" href={doneData.signedIn ? '/account/' : '/track/'}>
-                    {buying ? 'Pay now' : doneData.signedIn ? 'My account' : 'Track request'}
+                    {buying ? 'Pay now' : doneData.signedIn ? 'My account' : 'Track booking'}
                   </Link>
                   <Link className="btn ghost" href="/">
                     Home
