@@ -1772,3 +1772,8 @@ body:has(.cookie-note) .news-pop{display:none}
   html[dir=rtl] .news-pop{padding:9px 12px 9px 38px}
   html[dir=rtl] .news-pop button{right:auto;left:0}
 }
+/* Upright tablets: with the staff link added, "My account" drops to its icon so the top row stays on one line. */
+@media (min-width:761px) and (max-width:899px){
+  .head:has(.staff-link) .cta .account-link:not(.staff-link){width:40px;padding:0;margin-left:0;justify-content:center}
+  .head:has(.staff-link) .cta .account-link:not(.staff-link) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
