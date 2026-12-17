@@ -29,7 +29,7 @@ So a change is live about 5 to 10 minutes after the push.
 **Set up in cPanel**
 
 - Cron Jobs has two jobs: the update script every 5 minutes, and `curl -s -o /dev/null --max-time 30 https://tripntravel.pk/packages/` every 10 minutes, which keeps the site from going to sleep. Don't delete either. The old WordPress `wp-cron.php` jobs were removed.
-- `info@tripntravel.pk` has no mailbox. It is a forwarder (cPanel > Forwarders) to the agency's Gmail; change the destination there.
+- `info@tripntravel.pk` is a mailbox (read and reply at https://tripntravel.pk/webmail) and also forwards a copy to the agency's Gmail (cPanel > Forwarders). The password is reset in cPanel > Email Accounts.
 - The sender of the site's emails is `mail_from` in the Supabase `mail_settings` table (`TripnTravel <info@tripntravel.pk>`). Without it, emails don't reach customers.
 - Google Search Console: tripntravel.pk is verified under the agency Gmail (17 December 2026) and `https://tripntravel.pk/sitemap.xml` is submitted. Do not delete the `google-site-verification` TXT record in Zone Editor, or Google unverifies the site.
 - Already on and needing nothing: AutoSSL, SPF/DKIM/DMARC, JetBackup daily and weekly backups, the Imunify360 malware scanner.
