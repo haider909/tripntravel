@@ -1857,3 +1857,9 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .filter-panel .chips{gap:6px}
   .filter-panel .chip{min-height:36px;padding:4px 12px}
 }
+/* iPad and laptops: the filter choices open beside the Filters button, on the same line. */
+@media (min-width:761px){
+  .package-tools .filter-panel{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:0;border:0;background:none;max-height:none;overflow:visible}
+  .package-tools .filter-panel fieldset{gap:8px}
+  .package-tools .filter-panel legend{width:auto}
+}
