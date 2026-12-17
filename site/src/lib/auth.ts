@@ -27,28 +27,22 @@ const CUSTOMER_KEY = 'tt-customer';
 const STAFF_KEY = 'tt-staff';
 
 /**
- * "Trust this browser": a trusted sign-in is kept in localStorage and survives closing the browser.
- * An untrusted one lives in sessionStorage and ends with the tab. When `trust` is left out (token
- * renewals), the session stays wherever it already is.
+ * A sign-in lasts for this tab only (sessionStorage): a refresh keeps it, a new visit asks for Sign in again.
+ * Logins that older versions remembered in localStorage are removed when they are read.
  */
-function readStored<T>(key: string, order: Storage[]): T | null {
-  for (const store of order) {
-    try {
-      const raw = store.getItem(key);
-      if (raw) return JSON.parse(raw) as T;
-    } catch {
-      // storage blocked or corrupt value: try the next one
-    }
+function readStored<T>(key: string): T | null {
+  try {
+    localStorage.removeItem(key);
+    const raw = sessionStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null; // storage blocked or corrupt value
   }
-  return null;
 }
 
-function writeStored(key: string, value: unknown, trust: boolean | undefined, defaultTrust: boolean): void {
-  const keptTrusted = localStorage.getItem(key) !== null;
-  const keptTab = sessionStorage.getItem(key) !== null;
-  const useLocal = trust ?? (keptTrusted ? true : keptTab ? false : defaultTrust);
-  (useLocal ? localStorage : sessionStorage).setItem(key, JSON.stringify(value));
-  (useLocal ? sessionStorage : localStorage).removeItem(key);
+function writeStored(key: string, value: unknown): void {
+  sessionStorage.setItem(key, JSON.stringify(value));
+  localStorage.removeItem(key);
 }
 
 function clearStored(key: string): void {
@@ -58,18 +52,15 @@ function clearStored(key: string): void {
 
 export function getCustomerSession(): CustomerSession | null {
   if (typeof window === 'undefined') return null;
-  return readStored<CustomerSession>(CUSTOMER_KEY, [localStorage, sessionStorage]);
+  return readStored<CustomerSession>(CUSTOMER_KEY);
 }
 
-/** Customers are trusted by default (as before); pass trust=false to end the session with the tab. */
-export function keepCustomerSession(data: AuthTokenResponse | null, trust?: boolean): void {
+export function keepCustomerSession(data: AuthTokenResponse | null): void {
   if (typeof window === 'undefined') return;
   if (data) {
     writeStored(
       CUSTOMER_KEY,
       { token: data.access_token, refresh: data.refresh_token, email: data.user.email },
-      trust,
-      true,
     );
   } else {
     clearStored(CUSTOMER_KEY);
@@ -145,11 +136,10 @@ export async function signOutCustomer(): Promise<void> {
 
 export function getStaffSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
-  return readStored<StaffSession>(STAFF_KEY, [sessionStorage, localStorage]);
+  return readStored<StaffSession>(STAFF_KEY);
 }
 
-/** Staff sessions end with the tab unless the person trusts the browser. */
-export function keepStaffSession(data: AuthTokenResponse | null, trust?: boolean): StaffSession | null {
+export function keepStaffSession(data: AuthTokenResponse | null): StaffSession | null {
   if (typeof window === 'undefined') return null;
   const session: StaffSession | null = data
     ? {
@@ -159,7 +149,7 @@ export function keepStaffSession(data: AuthTokenResponse | null, trust?: boolean
         email: data.user.email.toLowerCase(),
       }
     : null;
-  if (session) writeStored(STAFF_KEY, session, trust, false);
+  if (session) writeStored(STAFF_KEY, session);
   else clearStored(STAFF_KEY);
   return session;
 }

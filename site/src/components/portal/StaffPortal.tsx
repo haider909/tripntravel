@@ -1076,7 +1076,7 @@ export function StaffPortal() {
                       },
                     );
                     offerToSavePassword(String(data.get('email') || ''), String(data.get('password') || ''));
-                    const nextSession = keepStaffSession(authData, data.get('trust') === 'on');
+                    const nextSession = keepStaffSession(authData);
                     if (nextSession) await verifyAndBoot(nextSession);
                   }).finally(() => setBusy(false));
                 }}
@@ -1093,13 +1093,6 @@ export function StaffPortal() {
                   required
                   autoComplete="current-password"
                 />
-                <label className="check">
-                  <input type="checkbox" name="trust" />
-                  <span>
-                    Trust this browser
-                    <small className="note">Stay signed in after closing the browser. Only on your own device.</small>
-                  </span>
-                </label>
                 <button className="btn" type="submit" disabled={busy}>
                   {busy ? 'Please wait…' : 'Sign in'}
                 </button>

@@ -263,8 +263,8 @@ export function AccountClient() {
     }
   };
 
-  const entered = async (data: AuthTokenResponse, trust?: boolean) => {
-    keepCustomerSession(data, trust);
+  const entered = async (data: AuthTokenResponse) => {
+    keepCustomerSession(data);
     if (safeNext) {
       window.location.assign(safeNext);
       return;
@@ -442,7 +442,7 @@ export function AccountClient() {
                     },
                   );
                   offerToSavePassword(String(v.get('email') || ''), String(v.get('password') || ''));
-                  await entered(data, v.get('trust') === 'on');
+                  await entered(data);
                 })
               }
             >
@@ -452,13 +452,6 @@ export function AccountClient() {
                 <input name="email" type="email" required autoComplete="username" />
               </label>
               <RevealablePassword label="Password" name="password" required autoComplete="current-password" />
-              <label className="check">
-                <input type="checkbox" name="trust" defaultChecked />
-                <span>
-                  Trust this browser
-                  <small className="note">Stay signed in on this device. Untick on a shared computer.</small>
-                </span>
-              </label>
               <button type="button" className="textlink" onClick={() => switchView('forgot')}>
                 Forgot password?
               </button>
