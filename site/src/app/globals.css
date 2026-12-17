@@ -1784,3 +1784,6 @@ body:has(.cookie-note) .news-pop{display:none}
 @media (min-width:761px){.quote .fields.track{grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end}}
 @media (max-width:760px){.quote .fields.track{grid-template-columns:1fr}.quote .fields.track>*{grid-column:1/-1}}
 @media (max-width:560px){.quote.has-tabs .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* In the search box the tracker uses the full width, without the /track/ page's centred column. */
+.quote #track,.quote #result{max-width:none;margin-inline:0}
+.quote #track label{margin-bottom:0}
