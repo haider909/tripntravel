@@ -1905,3 +1905,9 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi){position:static}
 }
 @media (max-width:760px){.filter-panel:not(.open){display:none}}
+/* Several filters: the count stays at the end of the search row and the filters take the row
+   under it, so the count doesn't sit alone on a third line. */
+@media (min-width:761px){
+  .package-tools .filter-panel.multi{order:1}
+  .package-tools:has(.filter-panel.multi) .note{margin-left:auto}
+}
