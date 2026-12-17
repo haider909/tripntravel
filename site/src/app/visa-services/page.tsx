@@ -85,8 +85,8 @@ export default async function VisaServicesPage() {
               </Link>
             ))}
           </p>
-          <h3 className="chips-title">Other countries</h3>
-          <ul className="chips">
+          <h3 className="country-chips-title">Other countries</h3>
+          <ul className="country-chips">
             {COUNTRIES.map(([name, slug]) => (
               <li key={name}>
                 <Link href={slug ? `/visa-services/${slug}/` : requestLink(`${name} visa. Visa type and travel date`)}>

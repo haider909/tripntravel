@@ -21,6 +21,7 @@ import { startsFrom,
   PACKAGE_TYPE_LABELS,
   packageSearchText,
   pickFeaturedPackages,
+  priceBands,
   soonestDeparture,
   orderLink,
   packageHref,
@@ -29,6 +30,10 @@ import { startsFrom,
 
 // Wording for the pages that are not trip packages.
 const SERVICE_TEXT: Record<string, { noun: string; prices: string }> = {
+  visa: {
+    noun: 'visas',
+    prices: 'Fees are per person. Ask us to confirm the fee and the documents before you pay.',
+  },
   hotel: {
     noun: 'hotels',
     prices: 'Hotel prices depend on your dates and rooms. We confirm the price before you pay.',
@@ -149,29 +154,6 @@ export function PackageSection({
   const months = useMemo(() => departureMonths(baseList, today), [baseList, today]);
   const filterCount = [filters.price, filters.month, filters.length].filter(Boolean).length;
   const filtering = filterCount > 0;
-  const filterGroups: Array<{ key: 'price' | 'month' | 'length'; label: string; options: Array<[string, string]> }> = [
-    {
-      key: 'price',
-      label: 'Price',
-      options: [
-        ['low', 'Under PKR 100,000'],
-        ['mid', 'PKR 100,000 to 300,000'],
-        ['high', 'Over PKR 300,000'],
-      ],
-    },
-    ...(months.length
-      ? [{ key: 'month' as const, label: 'Leaving in', options: months.map((m): [string, string] => [m, monthLabel(m)]) }]
-      : []),
-    {
-      key: 'length',
-      label: 'Length',
-      options: [
-        ['short', 'Up to 5 days'],
-        ['medium', '6 to 10 days'],
-        ['long', 'More than 10 days'],
-      ],
-    },
-  ];
 
   const hasDepartures = useMemo(
     () => baseList.some((p) => Boolean(p.departures?.length)),
@@ -185,11 +167,59 @@ export function PackageSection({
     return baseList.filter((p) => p.type === effectiveType);
   }, [baseList, effectiveType]);
 
+  const bands = useMemo(() => priceBands(effectiveType || mode), [effectiveType, mode]);
+  // Only choices that find something are offered, each with how many it finds. Length in days
+  // means nothing for visas, hotels, transport or insurance, so it is left out there.
+  const filterGroups = useMemo(() => {
+    const [lo, hi] = bands;
+    const pkr = (n: number) => n.toLocaleString('en-US');
+    const tripLike = !['visa', 'hotel', 'transport', 'insurance'].includes(effectiveType || mode);
+    const groups: Array<{ key: 'price' | 'month' | 'length'; label: string; options: Array<[string, string]> }> = [
+      {
+        key: 'price',
+        label: 'Price',
+        options: [
+          ['low', `Under PKR ${pkr(lo)}`],
+          ['mid', `PKR ${pkr(lo)} to ${pkr(hi)}`],
+          ['high', `Over PKR ${pkr(hi)}`],
+        ],
+      },
+      ...(months.length
+        ? [{ key: 'month' as const, label: 'Leaving in', options: months.map((m): [string, string] => [m, monthLabel(m)]) }]
+        : []),
+      ...(tripLike
+        ? [
+            {
+              key: 'length' as const,
+              label: 'Length',
+              options: [
+                ['short', 'Up to 5 days'],
+                ['medium', '6 to 10 days'],
+                ['long', 'More than 10 days'],
+              ] as Array<[string, string]>,
+            },
+          ]
+        : []),
+    ];
+    return groups
+      .map((g) => ({
+        ...g,
+        options: g.options
+          .map(([value, label]): [string, string, number] => [
+            value,
+            label,
+            shownByType.filter((p) => matchesFilters(p, { ...NO_FILTERS, [g.key]: value }, today, bands)).length,
+          ])
+          .filter(([value, , count]) => count > 0 || filters[g.key] === value),
+      }))
+      .filter((g) => g.options.length > 1 || filters[g.key]);
+  }, [bands, effectiveType, mode, months, shownByType, today, filters]);
+
   const filtered = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const matched = shownByType.filter((p) => {
       const haystack = words.length ? packageSearchText(p) : '';
-      return words.every((w) => haystack.includes(w)) && matchesFilters(p, filters, today);
+      return words.every((w) => haystack.includes(w)) && matchesFilters(p, filters, today, bands);
     });
 
     return [...matched].sort((a, b) => {
@@ -197,7 +227,7 @@ export function PackageSection({
       if (effectiveSort === 'high') return Number(b.price) - Number(a.price);
       return soonestDeparture(a, today).localeCompare(soonestDeparture(b, today));
     });
-  }, [shownByType, query, effectiveSort, today, filters]);
+  }, [shownByType, query, effectiveSort, today, filters, bands]);
 
   if (!baseList.length) {
     // The home page just leaves the section out; package pages say why the list is empty.
@@ -342,6 +372,7 @@ export function PackageSection({
                 <option value="high">Price: high to low</option>
               </select>
             </label>
+            {filterGroups.length ? (
             <button
               type="button"
               className="chip filter-toggle"
@@ -350,13 +381,14 @@ export function PackageSection({
             >
               Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
-            {showFilters ? (
+            ) : null}
+            {showFilters && filterGroups.length ? (
               <div className="filter-panel">
                 {filterGroups.map((group) => (
                   <fieldset key={group.key}>
                     <legend>{group.label}</legend>
                     <div className="chips">
-                      {group.options.map(([value, label]) => (
+                      {group.options.map(([value, label, count]) => (
                         <button
                           key={value}
                           type="button"
@@ -366,7 +398,7 @@ export function PackageSection({
                             setFilters({ ...filters, [group.key]: filters[group.key] === value ? '' : value })
                           }
                         >
-                          {label}
+                          {label} <small>{count}</small>
                         </button>
                       ))}
                     </div>

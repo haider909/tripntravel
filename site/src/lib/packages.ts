@@ -98,11 +98,21 @@ export function tripDays(duration: string | null): number | null {
   return nights ? Number(nights[1]) + 1 : null;
 }
 
-export function matchesFilters(p: PackageRecord, f: PackageFilters, today: string): boolean {
+/** Where the price filter splits low, middle and high. Visas cost far less than trips. */
+export function priceBands(type: string): readonly [number, number] {
+  return type === 'visa' ? [50000, 100000] : [100000, 300000];
+}
+
+export function matchesFilters(
+  p: PackageRecord,
+  f: PackageFilters,
+  today: string,
+  [lo, hi]: readonly [number, number] = priceBands(''),
+): boolean {
   const price = Number(p.price);
-  if (f.price === 'low' && price >= 100000) return false;
-  if (f.price === 'mid' && (price < 100000 || price > 300000)) return false;
-  if (f.price === 'high' && price <= 300000) return false;
+  if (f.price === 'low' && price >= lo) return false;
+  if (f.price === 'mid' && (price < lo || price > hi)) return false;
+  if (f.price === 'high' && price <= hi) return false;
   if (f.month && !(p.departures || []).some((d) => d >= today && d.startsWith(f.month))) return false;
   if (f.length) {
     const days = tripDays(p.duration);
