@@ -1956,3 +1956,5 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .corp-sectors{gap:8px}
   .corp-sectors li{padding:8px 14px}
 }
+/* What to tell us: the text column uses the whole box, so the list and button aren't squeezed. */
+.tour-brief .corp-mice>div{flex:1 1 auto;align-self:stretch;min-width:0}
