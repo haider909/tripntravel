@@ -67,10 +67,13 @@ export function discountPercent(p: Pick<PackageRecord, 'price' | 'old_price'>): 
 
 /** Prices that depend on the departure city, typed as lines in the extra details: "From Lahore: PKR 525,000". */
 export function cityPrices(p: Pick<PackageRecord, 'highlights'>): Array<{ city: string; price: number }> {
+  const seen = new Set<string>();
   return (p.highlights || []).flatMap((line) => {
     const m = /^from ([^:]{2,40}):\s*(?:PKR|Rs\.?)\s*([\d,]+)/i.exec(line.trim());
     const price = m ? Number(m[2].replace(/,/g, '')) : 0;
-    return m && price > 0 ? [{ city: m[1].trim(), price }] : [];
+    if (!m || !(price > 0) || seen.has(m[1].trim().toLowerCase())) return [];
+    seen.add(m[1].trim().toLowerCase());
+    return [{ city: m[1].trim(), price }];
   });
 }
 

@@ -388,7 +388,7 @@ export function BookFlightClient() {
       const err = e as SupabaseError;
       if (signedIn && err.status === 401) {
         setSignedInEmail(null);
-        say('Your sign-in expired. Press Send request again to send without signing in.');
+        say('Your sign-in expired. Sign in again from My account to send this.');
       } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
         say(`Your request was not sent. ${err.message}.`);
       } else {

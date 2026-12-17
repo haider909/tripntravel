@@ -79,7 +79,7 @@ export function AccountClient() {
   const [confirm, confirmDialog] = useConfirm();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '';
-  const safeNext = /^\/(?!\/)[\w\-/]*(\?[\w\-=&%.+]*)?$/.test(rawNext) ? rawNext : '';
+  const safeNext = /^\/(?!\/)[\w\-/]*(\?[\w\-=&%.+*]*)?$/.test(rawNext) ? rawNext : '';
 
   const [view, setView] = useState<ViewMode>('loading');
   const [message, setMessage] = useState('');
