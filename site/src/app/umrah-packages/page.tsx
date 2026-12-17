@@ -79,7 +79,7 @@ export default async function UmrahPackagesPage() {
           <div className="grid">
             <div className="box">
               <h3>Visa</h3>
-              <p>We handle your Umrah visa request. The decision rests with the authority.</p>
+              <p>We handle your Umrah or Hajj visa request. Each has its own rules, and the decision rests with the authority.</p>
             </div>
             <div className="box">
               <h3>Flights</h3>
@@ -92,6 +92,32 @@ export default async function UmrahPackagesPage() {
             <div className="box">
               <h3>Transport and ziyarat</h3>
               <p>Transfers between cities and visits to the holy sites.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <h2>Umrah or Hajj</h2>
+          <div className="grid">
+            <div className="box">
+              <h3>Umrah</h3>
+              <p>Can be performed through most of the year. Pick a group package above or ask for your own dates.</p>
+              <p>
+                <Link className="btn" href={requestLink('Umrah package request. Month, days, number of people')}>
+                  Request Umrah
+                </Link>
+              </p>
+            </div>
+            <div className="box">
+              <h3>Hajj</h3>
+              <p>Performed once a year in Dhul Hijjah, with its own visa, rules and limited places. Ask us early and we will tell you what is open this season.</p>
+              <p>
+                <Link className="btn" href={requestLink('Hajj request. Number of people, city you fly from')}>
+                  Ask about Hajj
+                </Link>
+              </p>
             </div>
           </div>
         </div>
