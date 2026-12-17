@@ -542,8 +542,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 />
                 {!isAbout && (
                   <p>
-                    A travel agency in PECHS, Karachi, open since 2024. Umrah, Hajj and international
-                    travel: flights, hotels, visas and tours, booked in English or Urdu.
+                    A travel agency in PECHS, Karachi, for Umrah, Hajj, flights, hotels, visas and
+                    tours. You pay after we confirm, track your booking online and get updates by email.
                   </p>
                 )}
                 <p className="social">
@@ -601,13 +601,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            {IS_LOCAL_MODE ? null : (
-              <div className="wrap">
-                <NewsletterForm />
-              </div>
-            )}
-
-            <div className="wrap">
+            {/* Newsletter and How you pay sit side by side on laptops, stacked on smaller screens. */}
+            <div className="wrap foot-boxes">
+              {IS_LOCAL_MODE ? null : <NewsletterForm />}
               <div className="foot-pay">
                 <div>
                   <b>How you pay</b>

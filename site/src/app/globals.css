@@ -1958,3 +1958,17 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 }
 /* What to tell us: the text column uses the whole box, so the list and button aren't squeezed. */
 .tour-brief .corp-mice>div{flex:1 1 auto;align-self:stretch;min-width:0}
+/* Footer boxes: newsletter and How you pay. The footer is always dark, so both boxes are too
+   (in light mode the newsletter box was white with a white title). Side by side on laptops. */
+.foot-boxes{display:grid;gap:16px;margin-bottom:22px}
+.foot .foot-boxes>*{margin:0}
+.foot .news-form,.foot .foot-pay{background:#222;border:1px solid #333;border-radius:var(--r-lg);color:#BDBDBD}
+.foot .news-form span,.foot .news-msg{color:#BDBDBD}
+@media (min-width:1024px){
+  .foot-boxes{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .foot-boxes>:only-child{grid-column:1/-1}
+  .foot-boxes .news-form{flex-direction:column;align-items:stretch;justify-content:space-between;padding:22px 26px}
+  .foot-boxes .news-row{flex:none;max-width:none}
+  .foot-boxes .news-msg:empty{display:none}
+  .foot-boxes .foot-pay{flex-direction:column;align-items:flex-start;justify-content:space-between}
+}
