@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // Pictures change rarely, so browsers keep them for 30 days instead of downloading them on every visit.
+      ...['/img/:path*', '/posters/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      })),
       // Private areas are never indexed, even if a crawler ignores robots.txt or the page meta.
       ...['/admin/:path*', '/account/:path*', '/api/:path*', '/request/:path*', '/track/:path*', '/refund/:path*', '/notice/:path*', '/ticket/:path*', '/newsletter/:path*'].map((source) => ({
         source,
