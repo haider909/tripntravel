@@ -469,8 +469,7 @@ export function BookFlightClient() {
             </>
           ) : (
             <>
-              <Link href="/account/?next=/book/">Sign in</Link> to keep your bookings in one place,
-              or continue as a guest.
+              <Link href="/account/?next=/book/">Sign in</Link> to send a flight request.
             </>
           )}
         </p>

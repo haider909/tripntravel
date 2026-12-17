@@ -364,9 +364,6 @@ export function RequestBookingClient() {
                 <Link className="btn" href={`/account/?next=${nextUrl}`}>
                   Sign in to buy
                 </Link>
-                <Link className="btn ghost" href={`/request/?package=${item.id}`}>
-                  Send a request as guest
-                </Link>
               </div>
             </div>
           ) : step === 'form' ? (
@@ -523,8 +520,8 @@ export function RequestBookingClient() {
                 <p className="note">{buying ? 'You pay after placing the order.' : 'Nothing is charged now.'}</p>
                 {!signedIn ? (
                   <p className="note">
-                    <Link href={`/account/?next=${nextUrl}`}>Sign in or register</Link> first to
-                    pay and get your documents online. You can also send this as a guest.
+                    <Link href={`/account/?next=${nextUrl}`}>Sign in or register</Link> to
+                    send this.
                   </p>
                 ) : null}
 

@@ -335,9 +335,14 @@ export function PortalPackages({
   };
   useEffect(() => {
     window.addEventListener('scroll', hidePeek, { passive: true });
+    // Edit, delete or a filter can remove the picture under the mouse, which then never reports "mouse left".
+    window.addEventListener('pointerdown', hidePeek);
+    window.addEventListener('keydown', hidePeek);
     return () => {
       hidePeek();
       window.removeEventListener('scroll', hidePeek);
+      window.removeEventListener('pointerdown', hidePeek);
+      window.removeEventListener('keydown', hidePeek);
     };
   }, []);
   const showPeek = (img: HTMLImageElement) => {
