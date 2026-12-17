@@ -1972,3 +1972,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .foot-boxes .news-msg:empty{display:none}
   .foot-boxes .foot-pay{flex-direction:column;align-items:flex-start;justify-content:space-between}
 }
+
+/* "+1" on a landing time: a hover hint says it lands the next day. */
+.fare-later{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}

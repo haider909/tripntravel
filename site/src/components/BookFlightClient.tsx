@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { fareStops, fareTime, type Fare } from '@/lib/flights';
-import { LiveFares } from './LiveFares';
+import { ArrivalTime, LiveFares } from './LiveFares';
 import { AirlineLogo } from './AirlineLogo';
 import { AddOns } from './AddOns';
 import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
@@ -726,7 +726,8 @@ export function BookFlightClient() {
                   <AirlineLogo flightNumbers={fare.flightNumbers} icon={fare.logo} />
                   <span>
                     <b>
-                      {fareTime(fare.departs, validatedTrip.depart)} → {fareTime(fare.arrives, validatedTrip.depart)}
+                      {fareTime(fare.departs, validatedTrip.depart)} →{' '}
+                      <ArrivalTime time={fare.arrives} startDay={validatedTrip.depart} />
                     </b>
                     <small>
                       {fare.airline} · {fareStops(fare.stops)}
@@ -883,7 +884,7 @@ export function BookFlightClient() {
                       <dt>Flight</dt>
                       <dd>
                         {fare.airline} {fare.flightNumbers}, {fareTime(fare.departs, validatedTrip.depart)} →{' '}
-                        {fareTime(fare.arrives, validatedTrip.depart)}
+                        <ArrivalTime time={fare.arrives} startDay={validatedTrip.depart} />
                       </dd>
                       <dt>Price seen online</dt>
                       <dd>

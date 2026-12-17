@@ -8,6 +8,22 @@ import { AirlineLogo } from './AirlineLogo';
 import { AirlineSearch } from './AirlineSearch';
 import { FareAlert } from './FareAlert';
 
+/** The landing time; "+1" says on hover, and to screen readers, that the flight lands a day or more later. */
+export function ArrivalTime({ time, startDay }: { time: string; startDay: string }) {
+  const [clock, later] = fareTime(time, startDay).split(' +');
+  if (!later) return <>{clock}</>;
+  const words = later === '1' ? 'Arrives the next day' : `Arrives ${later} days later`;
+  return (
+    <>
+      {clock}{' '}
+      <span className="fare-later" title={words}>
+        <span aria-hidden="true">+{later}</span>
+        <span className="sr-only">, {words.toLowerCase()}</span>
+      </span>
+    </>
+  );
+}
+
 /** "PIA", "airsial" and "pa 402" all find their flights: spaces and capitals do not matter. */
 function matches(fare: Fare, typed: string): boolean {
   const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -249,7 +265,9 @@ export function LiveFares({
                         <i>{fareLength(f.minutes)}</i>
                       </span>
                       <span>
-                        <b>{fareTime(f.arrives, trip.depart)}</b>
+                        <b>
+                          <ArrivalTime time={f.arrives} startDay={trip.depart} />
+                        </b>
                         <small>{to}</small>
                       </span>
                     </span>
