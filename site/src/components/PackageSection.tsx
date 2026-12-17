@@ -488,7 +488,7 @@ export function PackageSection({
                 data-type={p.type}
                 data-price={Number(p.price)}
               >
-                {p.posterSize && p.image_url ? (
+                {p.image_url && (p.posterSize || isSupabaseMediaUrl(p.image_url)) ? (
                   <a
                     className="package-frame"
                     href={p.image_url}
@@ -499,8 +499,8 @@ export function PackageSection({
                       handlePosterHover(
                         e,
                         p.image_url!,
-                        p.posterSize?.width,
-                        p.posterSize?.height,
+                        p.posterSize?.width || e.currentTarget.querySelector('img')?.naturalWidth,
+                        p.posterSize?.height || e.currentTarget.querySelector('img')?.naturalHeight,
                       )
                     }
                     onMouseLeave={hidePeek}
@@ -513,23 +513,14 @@ export function PackageSection({
                   >
                     <img
                       src={p.image_url}
-                      srcSet={`${p.image_url.replace('/posters/', '/posters/small/')} 450w, ${p.image_url} ${p.posterSize.width}w`}
+                      srcSet={p.posterSize ? `${p.image_url.replace('/posters/', '/posters/small/')} 450w, ${p.image_url} ${p.posterSize.width}w` : undefined}
                       sizes="(max-width: 760px) 45vw, 260px"
                       alt={posterAlt}
-                      width={p.posterSize.width}
-                      height={p.posterSize.height}
+                      width={p.posterSize?.width}
+                      height={p.posterSize?.height}
                       loading="lazy"
                     />
                   </a>
-                ) : isSupabaseMediaUrl(p.image_url) && p.image_url ? (
-                  <img
-                    className="package-pic"
-                    src={p.image_url}
-                    alt={p.title}
-                    width={800}
-                    height={500}
-                    loading="lazy"
-                  />
                 ) : null}
 
                 <h3>
