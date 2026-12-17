@@ -44,4 +44,4 @@ project, first copy that structure from the current one (`supabase db dump --sch
 | 34 | hide-expired-packages.sql | Hides a package every day once all its dates have passed |
 | 35 | eticket-attachment.sql | Attaches the e-ticket file to the customer's email (Resend). Change the Supabase project address inside it if you use another project |
 | 36 | review-after-trip.sql | Asks for a review 2 days after the trip ends, not when the booking is confirmed |
-| 37 | email-links-vercel.sql | Points the links in emails at tripntravel.vercel.app until the site moves to tripntravel.pk |
+| 37 | email-links-vercel.sql | Old, do not run: pointed email links at the former Vercel address. They now point at tripntravel.pk |

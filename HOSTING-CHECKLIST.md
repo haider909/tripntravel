@@ -1,12 +1,12 @@
 # TripnTravel: how to put the site online
 
-**The site is live at https://tripntravel.vercel.app** (since 16 December 2026). Staff portal: https://tripntravel.vercel.app/admin/. Every push to `main` on GitHub updates it.
+**The site is live at https://tripntravel.pk.** Staff portal: https://tripntravel.pk/admin/. Every push to `main` on GitHub updates it.
 
 Tick each box as you finish it. Do the sections in order.
 
 ## Where the site runs now (since 17 December 2026)
 
-The live site is **https://tripntravel.pk** on TheBeeHost (cPanel). The Vercel instructions further down are the old setup.
+The live site is **https://tripntravel.pk** on TheBeeHost (cPanel).
 
 **To publish a change:** commit it and push to `main`. That's all.
 
@@ -38,29 +38,13 @@ So a change is live about 5 to 10 minutes after the push.
 ## 1. What you need
 
 - [x] A host that runs **Node.js 24 or newer** (a Next.js site). Plain file hosting (basic cPanel) will **not** work.
-  - Easiest: **Vercel**. Its free plan is for non-commercial use, so a business needs the paid plan.
-  - Other choices: Railway, Render, or your own VPS.
-- [ ] A domain name. Check who holds `tripntravel.pk` and whether email already runs on it before changing DNS.
+  - We use **TheBeeHost** (cPanel with Setup Node.js App).
+- [x] A domain name: `tripntravel.pk`.
 - [x] The Supabase project (already set up).
 
-## 2. Put it online (Vercel)
+## 2. Put it online
 
-- [x] Sign in to vercel.com with GitHub and import `haider909/tripntravel`.
-- [x] Set **Root Directory** to `site`.
-- [x] Add the environment variables below, then press Deploy. You get a free `https://` address.
-
-On other hosts, run these inside `site/`: `npm ci`, `npm run build`, `npm run start`.
-
-### Using tripntravel.pk
-
-Do this only when the client has said yes. It replaces their current website.
-
-- [ ] Take a backup of the current website in cPanel.
-- [ ] **Protect their email first.** Their MX points to `tripntravel.pk` itself, so moving the domain would stop their mail. In cPanel > Zone Editor, add an A record `mail` for their current server, change the MX to `mail.tripntravel.pk`, and check that an email to them still arrives.
-- [ ] Vercel > Settings > **Domains**: add `tripntravel.pk` and add the DNS records it shows. HTTPS turns on by itself.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` and `SITE_URL` to `https://tripntravel.pk` and redeploy.
-- [ ] Change the Supabase **Site URL** (section 4) to `https://tripntravel.pk`.
-- [ ] Point the email links back: swap the two addresses at the top of `site/database/email-links-vercel.sql` and run it.
+Done: see "Where the site runs now" at the top. On another host, run these inside `site/`: `npm ci`, `npm run build`, `npm run start`.
 
 ## 3. Environment variables
 
