@@ -9,7 +9,7 @@ const INFO = {
   path: '/guides/',
   crumb: 'Travel guides',
   title: 'Travel Guides: Umrah, Visas and Flying | TripnTravel',
-  description: 'Simple guides from TripnTravel in Karachi: preparing for Umrah, visa files and first flights.',
+  description: 'Simple guides from TripnTravel in Karachi: preparing for Umrah, what to pack, ziyarat, visa files and first flights.',
 };
 
 export const metadata: Metadata = buildPageMetadata(INFO);

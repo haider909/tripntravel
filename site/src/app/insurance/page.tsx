@@ -9,7 +9,7 @@ const INFO = {
   path: '/insurance/',
   crumb: 'Travel insurance',
   title: 'Travel Insurance from Karachi | TripnTravel',
-  description: 'Medical and Schengen-compliant travel insurance, arranged by TripnTravel in Karachi.',
+  description: 'Medical and Schengen-compliant travel insurance for visas, holidays and Umrah, arranged by TripnTravel in PECHS, Karachi. Ask for a price.',
 };
 
 export const metadata: Metadata = buildPageMetadata(INFO);

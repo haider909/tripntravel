@@ -9,7 +9,7 @@ const INFO = {
   path: '/hotels/',
   crumb: 'Hotels',
   title: 'Hotel Booking from Karachi | TripnTravel',
-  description: 'Hotels for Umrah, holidays and business trips, booked through TripnTravel in Karachi.',
+  description: 'Hotels in Makkah, Madinah, Dubai and beyond for Umrah, holidays and business trips. Tell us your dates and TripnTravel in Karachi sends the price.',
 };
 
 export const metadata: Metadata = buildPageMetadata(INFO);

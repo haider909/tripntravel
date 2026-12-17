@@ -5,8 +5,8 @@ import { FaqSection } from '@/components/FaqSection';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY } from '@/lib/content';
-import { FLIGHT_ROUTES, routePath } from '@/lib/destinations';
-import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { FLIGHT_ROUTES, routePath, visaFor, visaPath } from '@/lib/destinations';
+import { brandTitle, buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -23,8 +23,8 @@ function pageInfo(r: (typeof FLIGHT_ROUTES)[number]) {
     path: routePath(r),
     crumb: `Karachi to ${r.city}`,
     parent: { name: 'Air tickets', path: '/air-tickets/' },
-    title: `Karachi to ${r.city} Flights: Prices & Booking | TripnTravel`,
-    description: `Karachi to ${r.city} flights: see today’s prices and times, then book with TripnTravel in PECHS, Karachi.`,
+    title: brandTitle(`Karachi to ${r.city} Flights & Tickets`),
+    description: `Karachi to ${r.city} flights and air tickets: see today’s prices and times, then book with TripnTravel in PECHS, Karachi. Pay after we confirm.`,
   };
 }
 
@@ -37,6 +37,7 @@ export default async function FlightRoutePage({ params }: Props) {
   const r = find((await params).route);
   if (!r) notFound();
   const info = pageInfo(r);
+  const visa = visaFor(r);
   const search = `/book/?${new URLSearchParams({ from: 'Karachi (KHI)', to: r.place })}`;
 
   return (
@@ -62,8 +63,8 @@ export default async function FlightRoutePage({ params }: Props) {
         <div className="wrap">
           <h2>Flight time</h2>
           <p>
-            A direct flight from Karachi to {r.city} takes {r.time}. Pick your date to see which airlines
-            fly that day and what they charge.
+            Karachi to {r.city}: {r.time}. Pick your date to see which airlines fly that day and what
+            they charge.
           </p>
           <h2>Before you book</h2>
           <ul className="ticks">
@@ -71,6 +72,18 @@ export default async function FlightRoutePage({ params }: Props) {
               <li key={tip}>{tip}</li>
             ))}
           </ul>
+          {visa ? (
+            <p className="row">
+              <Link className="btn ghost" href={visaPath(visa)}>
+                {visa.title}
+              </Link>
+              {visa.slug === 'saudi-arabia' ? (
+                <Link className="btn ghost" href="/umrah-packages/">
+                  Umrah packages
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
         </div>
       </section>
 

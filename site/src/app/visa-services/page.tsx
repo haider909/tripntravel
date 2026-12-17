@@ -13,8 +13,8 @@ import { requestLink, todayIso } from '@/lib/site';
 
 // A country with its own page opens that page; the rest open a visa request for that country.
 const COUNTRIES: ReadonlyArray<readonly [string, string?]> = [
-  ['UAE', 'dubai'], ['Saudi Arabia', 'saudi-arabia'], ['Turkey', 'turkey'], ['Azerbaijan'], ['Uzbekistan'],
-  ['Malaysia'], ['Thailand'], ['Singapore'], ['Indonesia'], ['Sri Lanka'], ['Cambodia'], ['Philippines'],
+  ['UAE', 'dubai'], ['Saudi Arabia', 'saudi-arabia'], ['Turkey', 'turkey'], ['Azerbaijan', 'azerbaijan'], ['Uzbekistan'],
+  ['Malaysia', 'malaysia'], ['Thailand', 'thailand'], ['Singapore'], ['Indonesia'], ['Sri Lanka'], ['Cambodia'], ['Philippines'],
   ['South Korea'], ['Hong Kong'], ['China'], ['UK', 'uk'], ['USA'], ['Canada'], ['Australia'], ['Spain'],
   ['Morocco'], ['Egypt'],
 ];

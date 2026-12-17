@@ -1,5 +1,3 @@
-import { requestLink } from './site';
-
 // Search landing pages: popular flight routes from Karachi, and visa help by country.
 // Flight times are approximate for a direct flight. No fares, fees or processing times are written
 // here because they change: the live search and the staff give the current ones.
@@ -11,11 +9,14 @@ export interface FlightRoute {
   time: string;
   intro: string;
   tips: readonly string[];
+  /** The visa page for this destination, when there is one. */
+  visa?: string;
 }
 
 export const FLIGHT_ROUTES: readonly FlightRoute[] = [
   {
     slug: 'karachi-to-jeddah',
+    visa: 'saudi-arabia',
     city: 'Jeddah',
     place: 'Jeddah (JED)',
     time: 'about 4 and a half hours',
@@ -29,6 +30,7 @@ export const FLIGHT_ROUTES: readonly FlightRoute[] = [
   },
   {
     slug: 'karachi-to-dubai',
+    visa: 'dubai',
     city: 'Dubai',
     place: 'Dubai (DXB)',
     time: 'about 2 hours',
@@ -68,6 +70,7 @@ export const FLIGHT_ROUTES: readonly FlightRoute[] = [
   },
   {
     slug: 'karachi-to-istanbul',
+    visa: 'turkey',
     city: 'Istanbul',
     place: 'Istanbul (IST)',
     time: 'about 6 hours direct, longer with a change',
@@ -90,6 +93,76 @@ export const FLIGHT_ROUTES: readonly FlightRoute[] = [
       'For onward flights, keep both on one ticket so your bags go through',
       'Check the layover time if you are connecting',
       'Your passport should be valid for at least six months',
+    ],
+  },
+  {
+    slug: 'karachi-to-madinah',
+    visa: 'saudi-arabia',
+    city: 'Madinah',
+    place: 'Madinah (MED)',
+    time: 'about 4 hours direct',
+    intro: 'Fly straight to Madinah to start your Umrah journey with the Prophet’s Mosque, then go on to Makkah by road or train.',
+    tips: [
+      'Flying to Madinah first means you put on ihram later, at the miqat on the way to Makkah',
+      'Many families fly into Madinah and back from Jeddah, so ask for an open-jaw ticket',
+      'You need the right visa before you fly',
+      'Umrah season and Ramadan seats sell early',
+    ],
+  },
+  {
+    slug: 'karachi-to-riyadh',
+    visa: 'saudi-arabia',
+    city: 'Riyadh',
+    place: 'Riyadh (RUH)',
+    time: 'about 3 hours direct',
+    intro: 'For work, family visits and business in the Saudi capital.',
+    tips: [
+      'Check your visa or iqama is valid for your travel dates',
+      'Workers should check the baggage allowance before buying a low-cost fare',
+      'Fares rise around Eid and the summer holidays',
+      'Your passport should be valid for at least six months',
+    ],
+  },
+  {
+    slug: 'karachi-to-sharjah',
+    visa: 'dubai',
+    city: 'Sharjah',
+    place: 'Sharjah (SHJ)',
+    time: 'about 2 hours',
+    intro: 'Often a cheaper way into the UAE, close to Dubai by road.',
+    tips: [
+      'Compare with Dubai fares on the same date',
+      'Check your UAE visa before you buy the ticket',
+      'Low-cost fares may not include checked bags',
+      'Ask us about a car from Sharjah airport to Dubai',
+    ],
+  },
+  {
+    slug: 'karachi-to-kuala-lumpur',
+    visa: 'malaysia',
+    city: 'Kuala Lumpur',
+    place: 'Kuala Lumpur (KUL)',
+    time: 'about 5 and a half hours without a change, longer with one',
+    intro: 'For holidays, studies and business in Malaysia, often combined with Thailand, Singapore or Bali.',
+    tips: [
+      'Get your Malaysia visa before you buy a ticket you cannot change',
+      'With a change of plane, check whether you need a transit visa',
+      'Fill in the Malaysia Digital Arrival Card online before you land',
+      'We can add hotels and tours to your ticket',
+    ],
+  },
+  {
+    slug: 'karachi-to-baku',
+    visa: 'azerbaijan',
+    city: 'Baku',
+    place: 'Baku (GYD)',
+    time: 'usually with one change on the way, so the total time depends on the connection',
+    intro: 'A short-break favourite, often combined with Dubai or Türkiye.',
+    tips: [
+      'Get your Azerbaijan e-visa before you fly and carry a printed copy',
+      'With a change of plane, check whether you need a transit visa',
+      'Winters in Baku are cold and windy, so pack for it',
+      'Ask about our Baku combination packages',
     ],
   },
 ];
@@ -170,9 +243,43 @@ export const VISA_COUNTRIES: readonly VisaCountry[] = [
       'We can arrange the insurance the application asks for',
     ],
   },
+  {
+    slug: 'malaysia',
+    country: 'Malaysia',
+    title: 'Malaysia visa from Karachi',
+    intro: 'Help with Malaysia tourist and visit visas, often applied for online as an eVisa.',
+    documents: [...BASIC_DOCUMENTS, 'Bank statement', 'Return ticket booking', 'Hotel booking'],
+    tips: [
+      'Fill in the Malaysia Digital Arrival Card online before you land',
+      'Apply before you buy a ticket you cannot change',
+      'We can combine Malaysia with Thailand, Singapore or Bali',
+    ],
+  },
+  {
+    slug: 'thailand',
+    country: 'Thailand',
+    title: 'Thailand visa from Karachi',
+    intro: 'Help with Thailand tourist visas, applied for online through Thailand’s e-Visa system.',
+    documents: [...BASIC_DOCUMENTS, 'Bank statement', 'Return ticket booking', 'Hotel booking'],
+    tips: [
+      'Fill in the Thailand Digital Arrival Card online before you land',
+      'The names and dates on every document should match',
+      'We can combine Thailand with Malaysia, Singapore or Bali',
+    ],
+  },
+  {
+    slug: 'azerbaijan',
+    country: 'Azerbaijan',
+    title: 'Azerbaijan visa from Karachi',
+    intro: 'Help with Azerbaijan tourist visas, usually issued online as an e-visa.',
+    documents: [...BASIC_DOCUMENTS, 'Travel dates', 'Hotel booking'],
+    tips: [
+      'Print your e-visa and carry it with your passport',
+      'Check the dates on the e-visa match your trip',
+      'We can combine Baku with Dubai or Türkiye',
+    ],
+  },
 ];
-
-const visaRequest = (country: string) => requestLink(`${country} visa. Visa type and travel date`);
 
 /** The most asked-for countries in the "Visas" menu, kept short. The rest are on the visa page. */
 export const VISA_MENU: ReadonlyArray<readonly [string, string]> = [
@@ -181,11 +288,13 @@ export const VISA_MENU: ReadonlyArray<readonly [string, string]> = [
   ['Turkey', '/visa-services/turkey/'],
   ['Schengen (Europe)', '/visa-services/schengen/'],
   ['United Kingdom', '/visa-services/uk/'],
-  ['Malaysia', visaRequest('Malaysia')],
-  ['Thailand', visaRequest('Thailand')],
-  ['Azerbaijan', visaRequest('Azerbaijan')],
+  ['Malaysia', '/visa-services/malaysia/'],
+  ['Thailand', '/visa-services/thailand/'],
+  ['Azerbaijan', '/visa-services/azerbaijan/'],
   ['All visas and fees →', '/visa-services/'],
 ];
 
 export const routePath = (r: FlightRoute) => `/flights/${r.slug}/`;
 export const visaPath = (v: VisaCountry) => `/visa-services/${v.slug}/`;
+export const visaFor = (r: FlightRoute) => VISA_COUNTRIES.find((v) => v.slug === r.visa);
+export const routesFor = (v: VisaCountry) => FLIGHT_ROUTES.filter((r) => r.visa === v.slug);

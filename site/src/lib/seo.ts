@@ -33,6 +33,12 @@ export const SERVICES: Record<
   },
 };
 
+/** Adds "| TripnTravel" when the title still fits in the ~60 characters Google shows. */
+export function brandTitle(title: string): string {
+  const full = `${title} | TripnTravel`;
+  return full.length <= 60 ? full : title;
+}
+
 export const AGENCY_SCHEMA = {
   '@type': 'TravelAgency',
   '@id': SITE.url + '/#agency',

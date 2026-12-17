@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroSection } from '@/components/HeroSection';
+import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
 import { PAGE_META } from '@/lib/content';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { todayIso } from '@/lib/site';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
@@ -17,6 +18,7 @@ export default async function FeaturedPage() {
 
   return (
     <>
+      <JsonLd json={buildPageJsonLd({ ...PAGE_META.featured, packages, today })} />
       <HeroSection
         crumb={PAGE_META.featured.crumb}
         title="Featured Umrah and tour packages from Karachi"

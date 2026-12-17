@@ -9,7 +9,7 @@ import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
 import { startsFrom, orderLink, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { AGENCY_SCHEMA, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
+import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: 'Package not found | TripnTravel', robots: { index: false } };
   const description = [p.title, p.location, p.duration, `from ${formatPKR(p.price)}`]
     .filter(Boolean)
-    .join(' · ');
+    .join(' · ') + '. Book with TripnTravel in Karachi. Pay after we confirm.';
   const meta = buildPageMetadata({
-    title: `${p.title} | TripnTravel`,
+    title: brandTitle(p.title),
     description,
     path: packageHref(p),
   });

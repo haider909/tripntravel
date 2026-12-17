@@ -173,7 +173,7 @@ export const PAGE_META = {
     path: '/visa-services/',
     crumb: 'Visa services',
     image: 'travellers.webp',
-    title: 'Visa Services in Karachi | Tourist & Business | TripnTravel',
+    title: 'Visa Services in Karachi: Tourist & Business | TripnTravel',
     description:
       'Help with tourist, business and visit visas in Karachi: requirements, document checklist, appointments and submission. The embassy decides.',
   },
@@ -233,7 +233,7 @@ export const PAGE_META = {
     crumb: 'Build your own package',
     title: 'Build Your Own Travel Package from Karachi | TripnTravel',
     description:
-      'Put your own Umrah or holiday together: flight, hotel, transport, visa and extras. TripnTravel checks each part and sends you one price before anything is booked.',
+      'Put your own Umrah or holiday together: flight, hotel, transport, visa and extras. TripnTravel checks each part and sends one price before booking.',
   },
   request: {
     title: 'Book or send a request | TripnTravel',

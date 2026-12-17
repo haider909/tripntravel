@@ -223,3 +223,13 @@ The **`ui-ux-pro-max`** skill (along with bundled sub-skills `banner-design`, `b
 ```bash
 python3 .agents/skills/ui-ux-pro-max/scripts/search.py "travel booking" --domain style
 ```
+
+## SEO
+
+- Page titles and descriptions: PAGE_META in site/src/lib/content.ts, or the page's own buildPageMetadata call. Keep titles under about 60 characters; brandTitle() in site/src/lib/seo.ts adds "| TripnTravel" only when it fits.
+- New city route page (/flights/karachi-to-…/): add an entry to FLIGHT_ROUTES in site/src/lib/destinations.ts. Set `visa` to a visa page slug to link the two.
+- New visa page (/visa-services/…/): add an entry to VISA_COUNTRIES in the same file, then link it from VISA_MENU and COUNTRIES (site/src/app/visa-services/page.tsx).
+- New guide (/guides/…/): add an entry to GUIDES in site/src/lib/guides.ts.
+- All of these appear in /sitemap.xml by themselves. Never write fares, visa fees or processing times on these pages: they change.
+- Moving to tripntravel.pk: add the domain in Vercel, set NEXT_PUBLIC_SITE_URL=https://tripntravel.pk, and redirect tripntravel.vercel.app to it permanently. Canonicals, sitemap and robots.txt follow SITE.url. Then add the new domain in Google Search Console.
+- Off-site: Google Business Profile for the PECHS office, Google Search Console (submit /sitemap.xml), and the website link in the Facebook and Instagram bios.

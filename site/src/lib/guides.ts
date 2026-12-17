@@ -115,6 +115,93 @@ export const GUIDES: readonly Guide[] = [
     ],
     more: { href: '/book/', label: 'Search flights' },
   },
+  {
+    slug: 'umrah-packing-list',
+    title: 'Umrah packing list from Karachi',
+    description: 'What to pack for Umrah from Karachi: ihram, clothes, papers, medicine and the small things people forget.',
+    intro: 'Pack light. You will walk a lot, and the hotels have shops nearby for anything you forget.',
+    sections: [
+      {
+        h: 'For ihram',
+        list: [
+          'Two sets of ihram for men, so one can be washed',
+          'An ihram belt with a pocket for money and papers',
+          'Unscented soap, shampoo and toiletries, because scent is not allowed in ihram',
+          'Comfortable sandals you have already worn',
+        ],
+      },
+      {
+        h: 'Clothes',
+        list: [
+          'Loose, light clothes for the day',
+          'A shawl or light jacket, since winter nights and the air-conditioned Haram can be cool',
+          'Modest clothes and abayas for women, in breathable cloth',
+          'Socks for the cool marble floors',
+        ],
+      },
+      {
+        h: 'Papers and money',
+        list: [
+          'Passport, visa, tickets and hotel booking, with printed copies kept apart',
+          'Your vaccination card when it is required',
+          'Some Saudi riyals in cash, and a card that works abroad',
+          'Your group leader’s and hotel’s phone numbers on paper',
+        ],
+      },
+      {
+        h: 'Health and small things',
+        list: [
+          'Your regular medicine, with the prescription, in your hand bag',
+          'Painkillers, plasters and something for blisters',
+          'A small bag to carry your shoes inside the Haram',
+          'A pocket prayer book, a power bank and a plug adapter',
+          'A refillable water bottle',
+        ],
+      },
+      {
+        h: 'Coming back with Zamzam',
+        text: 'Airlines have their own rules for Zamzam water, usually in sealed bottles bought at the airport rather than in your suitcase. Ask us what your airline allows before you fly.',
+      },
+    ],
+    more: { href: '/umrah-packages/', label: 'See Umrah packages' },
+  },
+  {
+    slug: 'ziyarat-makkah-madinah',
+    title: 'Ziyarat in Makkah and Madinah: places to visit',
+    description: 'The places pilgrims usually visit in Makkah and Madinah after Umrah, and how ziyarat tours work.',
+    intro: 'Ziyarat is not part of the rites of Umrah, but most pilgrims visit these places once their Umrah is done.',
+    sections: [
+      {
+        h: 'In Makkah',
+        list: [
+          'Jabal al-Nour and the Cave of Hira, where the first revelation came',
+          'Jabal Thawr, where the Prophet ﷺ sheltered on the journey to Madinah',
+          'Mina, Muzdalifah and Arafat, the places of Hajj, with Jabal al-Rahmah',
+          'Masjid Aisha at Taneem, where many put on ihram for another Umrah',
+          'Jannat al-Mualla, the old graveyard of Makkah',
+        ],
+      },
+      {
+        h: 'In Madinah',
+        list: [
+          'Masjid Quba, the first mosque built in Islam',
+          'Masjid al-Qiblatain, where the qibla was changed',
+          'Mount Uhud and the graves of the martyrs of Uhud',
+          'The Seven Mosques near the site of the Battle of the Trench',
+          'Jannat al-Baqi, next to the Prophet’s Mosque',
+        ],
+      },
+      {
+        h: 'How ziyarat tours work',
+        text: 'Most groups make one ziyarat trip in each city, by bus or car with a guide, taking a few hours. The places open to visitors and their times can change, so ask your group leader the day before.',
+      },
+      {
+        h: 'Riyad ul Jannah',
+        text: 'Praying in the Rawdah inside the Prophet’s Mosque currently needs a time slot booked in the Nusuk app. Book it as soon as your dates in Madinah are fixed.',
+      },
+    ],
+    more: { href: '/umrah-packages/', label: 'See Umrah packages with ziyarat' },
+  },
 ];
 
 export const guidePath = (g: Guide) => `/guides/${g.slug}/`;

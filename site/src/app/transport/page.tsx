@@ -9,7 +9,7 @@ const INFO = {
   path: '/transport/',
   crumb: 'Transport',
   title: 'Airport Transfers and Car Hire | TripnTravel',
-  description: 'Airport pickups, private cars, vans and coaches, booked through TripnTravel in Karachi.',
+  description: 'Airport pickups, private cars, vans and coaches in Pakistan, Saudi Arabia and abroad, including Umrah transport. Booked through TripnTravel in Karachi.',
 };
 
 export const metadata: Metadata = buildPageMetadata(INFO);

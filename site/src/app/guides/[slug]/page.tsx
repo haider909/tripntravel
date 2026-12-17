@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { GUIDES, guidePath } from '@/lib/guides';
-import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { brandTitle, buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -19,7 +19,7 @@ const pageInfo = (g: (typeof GUIDES)[number]) => ({
   path: guidePath(g),
   crumb: g.title,
   parent: { name: 'Travel guides', path: '/guides/' },
-  title: `${g.title} | TripnTravel`,
+  title: brandTitle(g.title),
   description: g.description,
 });
 

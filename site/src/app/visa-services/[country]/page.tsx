@@ -5,8 +5,8 @@ import { FaqSection } from '@/components/FaqSection';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { FAQ_HOW, FAQ_PAY } from '@/lib/content';
-import { VISA_COUNTRIES, visaPath } from '@/lib/destinations';
-import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
+import { routePath, routesFor, VISA_COUNTRIES, visaPath } from '@/lib/destinations';
+import { brandTitle, buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { requestLink } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -23,8 +23,8 @@ function pageInfo(v: (typeof VISA_COUNTRIES)[number]) {
     path: visaPath(v),
     crumb: `${v.country} visa`,
     parent: { name: 'Visa services', path: '/visa-services/' },
-    title: `${v.title}: Documents & Help | TripnTravel`,
-    description: `${v.title}: the documents you need and help applying, from TripnTravel in PECHS, Karachi.`,
+    title: brandTitle(`${v.title}: Requirements`),
+    description: `${v.title}: requirements, the documents you need and help applying, from TripnTravel in PECHS, Karachi. The embassy decides.`,
   };
 }
 
@@ -69,6 +69,15 @@ export default async function VisaCountryPage({ params }: Props) {
               <li key={tip}>{tip}</li>
             ))}
           </ul>
+          {routesFor(v).length ? (
+            <p className="row">
+              {routesFor(v).map((r) => (
+                <Link key={r.slug} className="btn ghost" href={routePath(r)}>
+                  Flights from Karachi to {r.city}
+                </Link>
+              ))}
+            </p>
+          ) : null}
         </div>
       </section>
 
