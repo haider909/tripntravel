@@ -85,6 +85,8 @@ export async function GET(req: NextRequest) {
     currency: 'PKR',
     gl: 'pk',
     hl: 'en',
+    // Without this Google Flights often answers "no results" for routes that do have flights (seen on Karachi to Dubai).
+    deep_search: 'true',
   });
   if (back) search.set('return_date', back);
 
