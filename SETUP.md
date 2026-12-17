@@ -173,7 +173,7 @@ To grant staff access in Supabase:
 - Drag a picture or file near the top or bottom edge of the window and the page scrolls (`site/src/components/DragAutoScroll.tsx`)
 - Text font: Atkinson Hyperlegible Next for body text and Bricolage Grotesque for headings; Urdu uses Noto Nastaliq Urdu
 - `/visa-services/` — Visa services catalog (the clickable country list is COUNTRIES in site/src/app/visa-services/page.tsx; the eight in the header menu are VISA_MENU in site/src/lib/destinations.ts)
-- Header menu links are in site/src/components/SiteChrome.tsx: MAIN_LINKS (main bar), MORE_LINKS (More and ☰ menu) and TABLET_LINKS (extra links in the second header row on iPad and tablets, 761–1199px; Contact appears from 1024px)
+- Header menu links are in site/src/components/SiteChrome.tsx: MAIN_LINKS (main bar), MORE_LINKS (More and ☰ menu) and TABLET_LINKS (extra links in the second header row on iPad and tablets, 761–1199px; Insurance and Contact appear from 1024px)
 - `/tours/` — Tour packages catalog
 - `/packages/` — All active packages with type tabs, search, sort, price / month / length filter chips, poster preview & details modal
 - `/corporate-travel/` — Corporate & MICE travel page (benefits, how it works, sectors, proposal request)

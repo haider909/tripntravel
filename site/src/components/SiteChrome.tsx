@@ -223,6 +223,7 @@ const MORE_LINKS = [
   { href: '/build-your-package/', label: 'Build your package' },
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
+  { href: '/track/', label: 'Track request' },
   { href: '/insurance/', label: 'Travel insurance' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
@@ -231,6 +232,7 @@ const MORE_LINKS = [
 const TABLET_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
+  { href: '/track/', label: 'Track request' },
   { href: '/insurance/', label: 'Insurance' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
@@ -421,6 +423,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   <NavIcon name="home" />
                   Home
                 </Link>
+                {staffUser ? (
+                  <Link href="/admin/" rel="nofollow" className="main-link narrow-only">
+                    <NavIcon name="account" />
+                    Staff portal
+                  </Link>
+                ) : null}
                 {MAIN_LINKS.map((item) => {
                   const link = (
                     <Link
@@ -439,7 +447,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`main-link tablet-only${item.href === '/contact/' ? ' wide-tablet' : ''}`}
+                    className={`main-link tablet-only${item.href === '/contact/' || item.href === '/insurance/' ? ' wide-tablet' : ''}`}
                     aria-current={normalizedPath === item.href ? 'page' : undefined}
                   >
                     {item.label}
@@ -464,11 +472,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                         {item.label}
                       </Link>
                     ))}
-                    {staffUser ? (
-                      <Link href="/admin/" rel="nofollow" className="narrow-only">
-                        Staff portal
-                      </Link>
-                    ) : null}
                     <Link href="/account/?register" rel="nofollow" className="narrow-only">
                       Register
                     </Link>

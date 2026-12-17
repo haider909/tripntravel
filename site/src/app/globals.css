@@ -1759,3 +1759,6 @@ body:has(.cookie-note) .news-pop{display:none}
   .checkout-summary,.package-page .package-poster{top:140px}
   .package-page .package-poster img{max-height:calc(100vh - 160px)}
 }
+/* Staff see their portal link in the tablet header too (phones have it at the top of ☰). */
+@media (min-width:761px) and (max-width:1199px){.head .cta .staff-link{display:inline-flex}}
+@media (min-width:1024px) and (max-width:1099px){.head.has-menu:not(.open) .head-in .nav .main-link svg{display:none}}
