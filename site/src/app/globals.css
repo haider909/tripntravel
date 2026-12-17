@@ -1976,4 +1976,12 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* "next day" after a +1 landing time: under the time in the flight list, beside it elsewhere. */
 .fare-later-note{margin-left:.35em;font-size:.8em;font-weight:600;color:var(--muted)}
-.fare-way .fare-later-note{display:block;margin:2px 0 0}
+/* In the flight list it hangs under the airport code, so both times stay on one line. */
+.fare-way:has(.fare-later-note){padding-bottom:18px}
+.fare-way>span:last-child{position:relative}
+.fare-way .fare-later-note{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+@media (max-width:700px){.fare-sort small span{display:block}.fare-sort small .fare-sort-dot{display:none}}
+/* iPad upright: the times get their own line, so the airline and flight numbers have room. */
+@media (min-width:701px) and (max-width:1023px){
+  .fare{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"top top top" "air price pick" "way way way"}
+}

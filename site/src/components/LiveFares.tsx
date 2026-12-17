@@ -197,7 +197,9 @@ export function LiveFares({
               <button key={id} type="button" aria-pressed={sort === id} onClick={() => setSort(id)}>
                 <b>{label}</b>
                 <small>
-                  {formatPKR(best.price)} · {fareTime(best.departs, trip.depart)}
+                  <span>{formatPKR(best.price)}</span>
+                  <span className="fare-sort-dot"> · </span>
+                  <span>{fareTime(best.departs, trip.depart)}</span>
                 </small>
               </button>
             ))}
