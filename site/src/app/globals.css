@@ -1982,3 +1982,13 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .foot .social{flex-wrap:wrap}
 
 .fare-airline .long-wait{color:var(--bad);font-weight:700}
+
+/* Phones and iPads */
+.fare-airline small>span[title]{white-space:nowrap}
+@media (pointer:coarse){.desk-only{display:none}}
+@media (max-width:640px){
+  .packages .city-prices{gap:4px;font-size:var(--fs-xs)}
+  .packages .city-prices li{flex-direction:column;gap:0;padding:4px 8px;line-height:1.35}
+  .foot .social{gap:14px}
+  .panel-card.center .actions.middle .btn{width:100%}
+}

@@ -267,8 +267,8 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
           <span className="poster-drop-icon" aria-hidden="true">
             ⬆
           </span>
-          <b>Choose poster pictures, drop them here, or press Ctrl + V</b>
-          <small>Copied a picture from Facebook? Just press Ctrl + V. JPG, PNG or WebP, up to {MAX_FILES} at a time.</small>
+          <b>Choose poster pictures<span className="desk-only">, drop them here, or press Ctrl + V</span></b>
+          <small><span className="desk-only">Copied a picture from Facebook? Just press Ctrl + V. </span>JPG, PNG or WebP, up to {MAX_FILES} at a time.</small>
           <input
             ref={fileRef}
             type="file"
