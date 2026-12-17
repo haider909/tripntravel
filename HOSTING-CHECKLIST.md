@@ -53,7 +53,7 @@ Without a domain yet, use the address the host gives you for both site address s
 ## 4. After it is online
 
 - [x] Supabase > Authentication > URL Configuration: set **Site URL** to your address and add `https://YOUR-ADDRESS/**` to Redirect URLs.
-- [ ] Resend: verify your domain, or customers will not receive the booking emails and e-tickets. Add the DNS records Resend shows in cPanel > Zone Editor (tripntravel.pk is on TheRightServers). Only add records: the company email runs on the same server.
+- [ ] Resend: verify your domain, or customers will not receive the booking emails and e-tickets. Add the DNS records Resend shows in cPanel > Zone Editor (tripntravel.pk is on TheRightServers). Only add records: the company email runs on the same server. Checked 17 December 2026: not verified yet, and Resend refused a customer email. The 3 records: TXT resend._domainkey (the long p=... value Resend shows), CNAME rsend to rsend-apne1.forge.rmta.net, CNAME send to send.forge.rmta.net. Then press Verify in Resend.
 - [ ] Supabase > Integrations > Cron: the job `review-after-trip` is on. It asks customers for a review two days after their trip.
 - [ ] The logo in all emails loads from GitHub, so keep the repository public or update the email templates.
 
