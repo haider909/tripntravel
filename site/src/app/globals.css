@@ -1762,3 +1762,13 @@ body:has(.cookie-note) .news-pop{display:none}
 /* Staff see their portal link in the tablet header too (phones have it at the top of ☰). */
 @media (min-width:761px) and (max-width:1199px){.head .cta .staff-link{display:inline-flex}}
 @media (min-width:1024px) and (max-width:1099px){.head.has-menu:not(.open) .head-in .nav .main-link svg{display:none}}
+/* Phones: a slim news card, two lines of headline and the link. */
+@media (max-width:640px){
+  .news-pop{width:min(240px,calc(100vw - 96px));gap:3px;padding:9px 38px 9px 12px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  .news-pop .news-tag,.news-pop small{display:none}
+  .news-pop b{padding:0;font-size:var(--fs-xs);line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .news-pop a{font-size:var(--fs-xs);padding-block:3px}
+  .news-pop button{top:0;right:0;width:38px;height:38px;font-size:var(--fs-xl)}
+  html[dir=rtl] .news-pop{padding:9px 12px 9px 38px}
+  html[dir=rtl] .news-pop button{right:auto;left:0}
+}
