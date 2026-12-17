@@ -223,7 +223,7 @@ const MORE_LINKS = [
   { href: '/build-your-package/', label: 'Build your package' },
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
-  { href: '/track/', label: 'Track request' },
+  { href: '/track/', label: 'Track booking' },
   { href: '/insurance/', label: 'Travel insurance' },
   { href: '/corporate-travel/', label: 'Corporate & MICE' },
   { href: '/contact/', label: 'Contact' },
@@ -233,7 +233,7 @@ const MORE_LINKS = [
 const TABLET_LINKS = [
   { href: '/hotels/', label: 'Hotels' },
   { href: '/transport/', label: 'Transport' },
-  { href: '/track/', label: 'Track request' },
+  { href: '/track/', label: 'Track booking' },
   { href: '/insurance/', label: 'Insurance' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
@@ -575,7 +575,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
               <div>
                 <b>Support</b>
-                <Link href="/track/">Track request</Link>
+                <Link href="/track/">Track booking</Link>
                 <Link href="/refund/" rel="nofollow">Request a refund</Link>
                 <Link href="/account/">My account</Link>
                 <Link href="/#faq">Help</Link>
