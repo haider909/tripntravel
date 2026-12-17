@@ -8,7 +8,7 @@ import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { startsFrom, orderLink, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
+import { startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
@@ -61,7 +61,7 @@ export default async function PackagePage({ params }: Props) {
   const order = orderLink(p, today);
   // Staff type "… not included" among the notes; those get their own list.
   const excluded = (p.highlights || []).filter((line) => /\bnot included\b/i.test(line));
-  const notes = (p.highlights || []).filter((line) => !excluded.includes(line));
+  const notes = otherDetails(p).filter((line) => !excluded.includes(line));
   const buyable = order.label === 'Book & pay';
 
   const jsonLd = JSON.stringify({

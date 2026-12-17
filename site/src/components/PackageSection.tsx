@@ -27,6 +27,7 @@ import { startsFrom,
   orderLink,
   packageHref,
   type PackageRecord,
+  otherDetails,
 } from '@/lib/packages';
 
 // Wording for the pages that are not trip packages.
@@ -564,11 +565,11 @@ export function PackageSection({
                         </ul>
                       </>
                     ) : null}
-                    {p.highlights?.length ? (
+                    {otherDetails(p).length ? (
                       <>
                         <h4>Good to know</h4>
                         <ul>
-                          {p.highlights.map((line, i) => (
+                          {otherDetails(p).map((line, i) => (
                             <li key={i}>{line}</li>
                           ))}
                         </ul>
@@ -716,11 +717,11 @@ export function PackageSection({
                   </ul>
                 </>
               ) : null}
-              {infoPkg.highlights?.length ? (
+              {otherDetails(infoPkg).length ? (
                 <>
                   <h3 className="info-sub">Good to know</h3>
                   <ul>
-                    {infoPkg.highlights.map((line, i) => (
+                    {otherDetails(infoPkg).map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}
                   </ul>

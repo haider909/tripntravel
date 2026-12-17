@@ -77,6 +77,12 @@ export function cityPrices(p: Pick<PackageRecord, 'highlights'>): Array<{ city: 
   });
 }
 
+/** The extra details without the city price lines, when those already show as their own list. */
+export function otherDetails(p: Pick<PackageRecord, 'highlights'>): string[] {
+  const lines = p.highlights || [];
+  return cityPrices(p).length > 1 ? lines.filter((l) => !/^from [^:]{2,40}:\s*(?:PKR|Rs\.?)\s*[\d,]+/i.test(l.trim())) : lines;
+}
+
 export function seatsText(p: Pick<PackageRecord, 'seats_left'>): string {
   if (p.seats_left === null || p.seats_left === undefined) return '';
   return p.seats_left === 0 ? 'Fully booked' : `${p.seats_left} ${p.seats_left === 1 ? 'seat' : 'seats'} left`;
