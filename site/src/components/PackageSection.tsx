@@ -168,7 +168,16 @@ export function PackageSection({
   }, [baseList, effectiveType]);
 
   const bands = useMemo(() => priceBands(effectiveType || mode), [effectiveType, mode]);
-  // Only choices that find something are offered, each with how many it finds. Length in days
+  const searched = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return shownByType;
+    return shownByType.filter((p) => {
+      const haystack = packageSearchText(p);
+      return words.every((w) => haystack.includes(w));
+    });
+  }, [shownByType, query]);
+  // Only choices that find something are offered. Each count is how many a click would show,
+  // with the search and the other filters as they are now. Length in days
   // means nothing for visas, hotels, transport or insurance, so it is left out there.
   const filterGroups = useMemo(() => {
     const [lo, hi] = bands;
@@ -205,29 +214,30 @@ export function PackageSection({
       .map((g) => ({
         ...g,
         options: g.options
+          .filter(
+            ([value]) =>
+              filters[g.key] === value ||
+              shownByType.some((p) => matchesFilters(p, { ...NO_FILTERS, [g.key]: value }, today, bands)),
+          )
           .map(([value, label]): [string, string, number] => [
             value,
             label,
-            shownByType.filter((p) => matchesFilters(p, { ...NO_FILTERS, [g.key]: value }, today, bands)).length,
-          ])
-          .filter(([value, , count]) => count > 0 || filters[g.key] === value),
+            searched.filter((p) => matchesFilters(p, { ...filters, [g.key]: value }, today, bands)).length,
+          ]),
+        all: searched.filter((p) => matchesFilters(p, { ...filters, [g.key]: '' }, today, bands)).length,
       }))
       .filter((g) => g.options.length > 1 || filters[g.key]);
-  }, [bands, effectiveType, mode, months, shownByType, today, filters]);
+  }, [bands, effectiveType, mode, months, shownByType, searched, today, filters]);
 
   const filtered = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const matched = shownByType.filter((p) => {
-      const haystack = words.length ? packageSearchText(p) : '';
-      return words.every((w) => haystack.includes(w)) && matchesFilters(p, filters, today, bands);
-    });
+    const matched = searched.filter((p) => matchesFilters(p, filters, today, bands));
 
     return [...matched].sort((a, b) => {
       if (effectiveSort === 'price') return Number(a.price) - Number(b.price);
       if (effectiveSort === 'high') return Number(b.price) - Number(a.price);
       return soonestDeparture(a, today).localeCompare(soonestDeparture(b, today));
     });
-  }, [shownByType, query, effectiveSort, today, filters, bands]);
+  }, [searched, effectiveSort, today, filters, bands]);
 
   if (!baseList.length) {
     // The home page just leaves the section out; package pages say why the list is empty.
@@ -258,6 +268,7 @@ export function PackageSection({
 
   const chooseType = (type: string) => {
     setSelectedType(type);
+    setFilters(NO_FILTERS);
     const url = new URL(window.location.href);
     if (type) url.searchParams.set('type', type);
     else url.searchParams.delete('type');
@@ -397,7 +408,7 @@ export function PackageSection({
                         aria-pressed={!filters[group.key]}
                         onClick={() => setFilters({ ...filters, [group.key]: '' })}
                       >
-                        All <small>{shownByType.length}</small>
+                        All <small>{group.all}</small>
                       </button>
                       {group.options.map(([value, label, count]) => (
                         <button
