@@ -1937,3 +1937,22 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .tour-brief .corp-mice .ticks li{background:var(--card)}
 .tour-brief>.photo{width:100%;height:100%;min-height:260px;object-fit:cover;border-radius:var(--r-lg)}
 @media (max-width:760px){.tour-brief>.photo{display:none}}
+/* Icon cards (Tours, Visas, Corporate) on upright iPad: two by two, so four cards don't leave one alone on a row. */
+@media (min-width:761px) and (max-width:1023px){
+  .corp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* What to tell us: the icon sits above the text so the list has room beside the photo. */
+  .tour-brief .corp-mice{flex-direction:column;gap:12px;padding:22px}
+  .tour-brief .corp-mice .glyph{width:48px;height:48px}
+}
+/* Wider phones: destinations two per row to shorten the page. */
+@media (min-width:520px) and (max-width:760px){
+  .corp-cards.tour-places{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .corp-cards.tour-places .box{padding:14px}
+  .corp-cards.tour-places .box p{font-size:var(--fs-xs)}
+  .tour-brief .corp-mice .ticks{gap:6px;margin:12px 0 14px}
+  .tour-brief .corp-mice .btn{width:100%;justify-content:center}
+  .corp-sectors{gap:8px}
+  .corp-sectors li{padding:8px 14px}
+}
