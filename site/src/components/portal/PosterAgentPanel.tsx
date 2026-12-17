@@ -84,8 +84,14 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
       if (!files.length) return;
       e.preventDefault();
-      // Copied pictures all arrive as "image.png", so each gets its own name.
-      addFiles(files.map((f, n) => new File([f], `pasted-${Date.now()}-${n + 1}.${f.type.split("/")[1]}`, { type: f.type })));
+      // Copied pictures all arrive as "image.png", so each is named after what is in it: pasting the same one twice adds it once.
+      void Promise.all(
+        files.map(async (f) => {
+          const hash = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+          const id = Array.from(new Uint8Array(hash).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
+          return new File([f], `pasted-${id}.${f.type.split("/")[1]}`, { type: f.type });
+        }),
+      ).then(addFiles);
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
