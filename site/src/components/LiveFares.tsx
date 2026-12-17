@@ -105,8 +105,8 @@ export function LiveFares({
   const byTime = [...fares].sort((a, b) => a.minutes - b.minutes || a.price - b.price);
   const cheapest = byPrice[0];
   const quickest = byTime[0];
-  // Recommended weighs price most, then time in the air, and marks down every change of plane.
-  const score = (f: Fare) => f.price / cheapest.price + (f.minutes / Math.max(1, quickest.minutes)) * 0.5 + f.stops * 0.25;
+  // Recommended weighs price most (time in the air counts a quarter as much), and marks down every change of plane.
+  const score = (f: Fare) => f.price / cheapest.price + (f.minutes / Math.max(1, quickest.minutes)) * 0.25 + f.stops * 0.25;
   const byDeparture = [...fares].sort((a, b) => a.departs.localeCompare(b.departs) || a.price - b.price);
   const earliest = byDeparture[0];
   const byScore = [...fares].sort((a, b) => score(a) - score(b));
