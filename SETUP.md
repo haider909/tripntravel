@@ -189,7 +189,7 @@ To grant staff access in Supabase:
 - Footer (site/src/components/SiteChrome.tsx): the text under the logo, link columns, then the newsletter and How you pay boxes (.foot-boxes: side by side from 1024px, stacked below; always dark, like the footer, in both themes), then the legal links.
 - Header menu links are in site/src/components/SiteChrome.tsx: MAIN_LINKS (main bar), MORE_LINKS (More and ☰ menu) and TABLET_LINKS (extra links in the second header row on iPad and tablets, 761–1199px; Insurance and Contact appear from 1024px)
 - `/tours/` — Tour packages catalog, then info sections styled like the corporate page (corp-cards, corp-sectors chips, corp-mice box, corp-cta bar). Regions, destinations, ideas and winter lists are REGIONS, POPULAR, IDEAS and WINTER at the top of site/src/app/tours/page.tsx; the visa page's "How we help" cards are HELP in site/src/app/visa-services/page.tsx
-- `/packages/` — All active packages with type tabs, search, sort, price / month / length filter chips, poster preview & details modal
+- `/packages/` — All active packages with type tabs, search, sort, price / month / length filter chips, poster shown in full with hover preview (built-in and staff-uploaded pictures alike) & details modal
 - `/corporate-travel/` — Corporate & MICE travel page (benefits, how it works, sectors, proposal request)
 - `/about/` — About TripnTravel
 - `/contact/` — Karachi office details, hours & embedded map
