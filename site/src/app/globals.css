@@ -1996,4 +1996,5 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .city-price-edit{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;gap:10px}.city-price-edit legend{padding:0 6px;font-size:var(--fs-sm);color:var(--muted)}.city-price-edit .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.city-price-edit .row label{flex:1 1 160px;margin:0}.city-price-edit>.btn{justify-self:start}.city-price-edit small{color:var(--muted)}
 
 /* A little more room between the menu items on laptop screens */
-@media (min-width:1200px) and (max-width:1440px){html body .head .head-in .nav .main-link,html body .head .head-in .more-menu summary{padding-inline:9px}html body .head .head-in .nav .main-link{gap:6px}}
+/* :not(#tt) outranks the several older laptop rules that set 6px */
+@media (min-width:1200px) and (max-width:1440px){.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:9px}.head .nav .main-link:not(#tt){gap:6px}}
