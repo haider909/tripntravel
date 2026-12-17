@@ -1921,3 +1921,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi) input,
   .hero+.sec:has(.package-tools) .package-tools:has(.filter-panel.multi) select{width:190px}
 }
+/* A filter choice that would find nothing right now. */
+.filter-panel .chip:disabled{opacity:.45;cursor:not-allowed}
+.filter-panel .chip:disabled:hover{background:transparent;border-color:var(--line);color:inherit}

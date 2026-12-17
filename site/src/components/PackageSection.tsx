@@ -408,7 +408,7 @@ export function PackageSection({
                         aria-pressed={!filters[group.key]}
                         onClick={() => setFilters({ ...filters, [group.key]: '' })}
                       >
-                        All <small>{group.all}</small>
+                        All <small><span className="sr-only">, </span>{group.all}<span className="sr-only"> found</span></small>
                       </button>
                       {group.options.map(([value, label, count]) => (
                         <button
@@ -416,11 +416,13 @@ export function PackageSection({
                           type="button"
                           className="chip"
                           aria-pressed={filters[group.key] === value}
+                          // A choice that would find nothing with the other filters can't be picked.
+                          disabled={count === 0 && filters[group.key] !== value}
                           onClick={() =>
                             setFilters({ ...filters, [group.key]: filters[group.key] === value ? '' : value })
                           }
                         >
-                          {label} <small>{count}</small>
+                          {label} <small><span className="sr-only">, </span>{count}<span className="sr-only"> found</span></small>
                         </button>
                       ))}
                     </div>
