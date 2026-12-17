@@ -92,6 +92,8 @@ Without a domain yet, use the address the host gives you for both site address s
 
 - [ ] Phone, WhatsApp, office address and hours are correct.
 - [ ] `info@tripntravel.pk` forwards to the agency Gmail (set up 17 December 2026). Send it one email from another address to confirm someone receives it.
+- [ ] Google Business Profile: the office is already on Google Maps as "Tripntravel.pk", but not under the agency Gmail. Ask the client who has the login and have them add the agency Gmail as a manager. Do not create a second profile.
+- [ ] Phone number: Google Maps shows 0336 0088811 and the website shows 0333 2990779 (17 December 2026). Ask the client which is right. The website number is changed in the Staff portal.
 - [ ] Bank, JazzCash, Easypaisa and Raast details are correct. Remove the Raast logo if you do not accept Raast.
 - [ ] Package prices and dates are current.
 - [ ] Delete leftover test requests and accounts.
