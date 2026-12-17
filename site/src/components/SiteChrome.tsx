@@ -225,6 +225,7 @@ const MORE_LINKS = [
   { href: '/transport/', label: 'Transport' },
   { href: '/track/', label: 'Track request' },
   { href: '/insurance/', label: 'Travel insurance' },
+  { href: '/corporate-travel/', label: 'Corporate & MICE' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
 
