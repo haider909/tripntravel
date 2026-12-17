@@ -151,13 +151,9 @@ export async function signOutCustomer(): Promise<void> {
   }
 }
 
-// The staff login is held in memory only: a refresh, a reopened tab or a new visit shows the Sign in form.
-let staffSession: StaffSession | null = null;
-
 export function getStaffSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
-  clearStored(STAFF_KEY); // logins stored by older versions
-  return staffSession;
+  return readStored<StaffSession>(STAFF_KEY);
 }
 
 export function keepStaffSession(data: AuthTokenResponse | null): StaffSession | null {
@@ -170,7 +166,7 @@ export function keepStaffSession(data: AuthTokenResponse | null): StaffSession |
         email: data.user.email.toLowerCase(),
       }
     : null;
-  staffSession = session;
-  clearStored(STAFF_KEY);
+  if (session) writeStored(STAFF_KEY, session);
+  else clearStored(STAFF_KEY);
   return session;
 }
