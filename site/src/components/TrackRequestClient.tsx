@@ -12,6 +12,10 @@ const STATUS_LABELS: Record<string, string> = {
   paid: 'Payment received.',
   completed: 'Completed.',
   cancelled: 'Cancelled. Message us if this is unexpected.',
+  quote_requested: 'Received. We will email you the price.',
+  pending_payment: 'Waiting for your payment.',
+  payment_review: 'We got your receipt and are checking it.',
+  confirmed: 'Confirmed.',
 };
 
 interface TrackResult {
