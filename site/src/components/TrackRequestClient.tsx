@@ -8,7 +8,7 @@ import { useRevealOnChange } from './useReveal';
 
 const STATUS_LABELS: Record<string, string> = {
   new: 'Received. We will contact you with the fare.',
-  quoted: 'Price sent. Check your WhatsApp or phone.',
+  quoted: 'Price sent. Check your email.',
   paid: 'Payment received.',
   completed: 'Completed.',
   cancelled: 'Cancelled. Message us if this is unexpected.',
@@ -86,7 +86,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
               spellCheck={false}
               required
               value={refInput}
-              onChange={(e) => setRefInput(e.target.value)}
+              onChange={(e) => setRefInput(e.target.value.toUpperCase())}
             />
           </label>
           <label>
@@ -94,6 +94,7 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
             <input
               name="phone"
               type="tel"
+              inputMode="tel"
               autoComplete="tel"
               placeholder="03xx xxxxxxx"
               required
@@ -105,6 +106,12 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
             {loading ? 'Please wait…' : 'Check status'}
           </button>
           </div>
+          {embedded ? (
+            <p className="note track-help">
+              You got your reference when you booked or sent your request. It starts with TT-. Have
+              an account? See all your bookings in <Link href="/account/">My account</Link>.
+            </p>
+          ) : null}
         </form>
 
         <div id="result" ref={resultRef} className="stack" aria-live="polite">
