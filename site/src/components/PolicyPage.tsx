@@ -27,7 +27,8 @@ export function PolicyPage({ policy }: { policy: Policy }) {
           ))}
           <h2>Questions</h2>
           <p>
-            Call or WhatsApp <a href={`tel:+${SITE.phoneDigits}`}>{SITE.phone}</a>, email{' '}
+            Call <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>, WhatsApp{' '}
+            <a href={SITE.wa('Salam TripnTravel.')} target="_blank" rel="noopener">{SITE.phone}</a>, email{' '}
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, or visit us at {SITE.address}.
           </p>
           <p className="note">Last updated {POLICY_UPDATED}.</p>

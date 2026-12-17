@@ -218,7 +218,7 @@ export const PAGE_META = {
     crumb: 'Contact',
     title: 'Contact TripnTravel | Kashmir Road, PECHS, Karachi',
     get description() {
-      return `Visit TripnTravel at Plot 68E, Block 2 PECHS, Kashmir Road, Karachi, or call or WhatsApp ${SITE.phone}. Open Monday to Saturday, 10am to 9pm.`;
+      return `Visit TripnTravel at Plot 68E, Block 2 PECHS, Kashmir Road, Karachi, call ${SITE.callPhone} or WhatsApp ${SITE.phone}. Open Monday to Saturday, 10am to 9pm.`;
     },
   },
   book: {

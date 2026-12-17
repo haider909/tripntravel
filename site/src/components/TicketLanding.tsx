@@ -101,7 +101,7 @@ export function TicketLanding() {
             <a href={SITE.wa(ref ? `Hi, I need help with my ticket ${ref}` : 'Hi, I need help with my ticket')} target="_blank" rel="noopener">
               WhatsApp
             </a>{' '}
-            or call <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>.
+            or call <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>.
           </p>
         </div>
       </div>

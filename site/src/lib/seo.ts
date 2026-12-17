@@ -47,7 +47,7 @@ export const AGENCY_SCHEMA = {
   logo: SITE.url + '/img/logo.webp',
   image: SITE.url + '/img/og-image.jpg?v=3',
   get telephone() {
-    return '+' + SITE.phoneDigits;
+    return '+' + SITE.callDigits;
   },
   description:
     'Travel agency in PECHS, Karachi for air tickets, Umrah and Hajj, visas, hotels, tours and company travel.',

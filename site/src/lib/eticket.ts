@@ -334,7 +334,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   ctx.fillStyle = YELLOW;
   ctx.fillRect(0, fy, W, 10);
   text(ctx, 'Need help? We are here.', 60, fy + 58, 30, YELLOW, 'bold');
-  text(ctx, `WhatsApp / call  ${SITE.phone}`, 60, fy + 96, 24, '#FFFFFF');
+  text(ctx, `WhatsApp ${SITE.phone}   Call ${SITE.callPhone}`, 60, fy + 96, 24, '#FFFFFF');
   text(ctx, 'tripntravel.pk   |   Kashmir Road, P.E.C.H.S, Karachi', 60, fy + 128, 20, '#B5B5B5');
   rr(ctx, 760, fy + 28, 420, 100, 14);
   ctx.fillStyle = '#FFFFFF';

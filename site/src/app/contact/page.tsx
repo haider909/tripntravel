@@ -39,7 +39,9 @@ export default function ContactPage() {
             <dd>Monday to Saturday, 10am to 9pm · Sunday closed</dd>
             <dt>Phone and WhatsApp</dt>
             <dd>
-              <a href={`tel:+${SITE.phoneDigits}`}>{SITE.phone}</a>
+              <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>
+              <br />
+              <a href={SITE.wa('Salam TripnTravel.')} target="_blank" rel="noopener">WhatsApp {SITE.phone}</a>
             </dd>
             <dt>Email</dt>
             <dd>

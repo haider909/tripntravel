@@ -581,7 +581,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
               <div>
                 <b>Talk to us</b>
-                <a href={`tel:+${SITE.phoneDigits}`}>{SITE.phone}</a>
+                <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>
                 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
                 <span>{SITE.address}</span>
                 <span>Mon–Sat 10am–9pm · Sun closed</span>
@@ -637,7 +637,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
           {/* On phones the three things most visitors want stay in reach at the bottom of the screen. */}
           <nav className="mobile-bar" aria-label="Quick contact">
-            <a href={`tel:+${SITE.phoneDigits}`}>Call</a>
+            <a href={`tel:+${SITE.callDigits}`}>Call</a>
             <a href={SITE.wa('Salam TripnTravel. I would like a price.')} target="_blank" rel="noopener">
               WhatsApp
             </a>

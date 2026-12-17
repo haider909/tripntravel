@@ -22,6 +22,9 @@ export const SITE = {
   get phoneDigits(): string {
     return currentPhone().replace(/\D/g, '');
   },
+  // For calls. `phone` above is the WhatsApp number.
+  callPhone: '+92 325 9900559',
+  callDigits: '923259900559',
   email: 'info@tripntravel.pk',
   // Public values for optional cloud Supabase mode. Never put secret or service_role keys here.
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://cjaezuvibjehyokogiwk.supabase.co',

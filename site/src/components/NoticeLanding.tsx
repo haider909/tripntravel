@@ -103,7 +103,7 @@ export function NoticeLanding() {
             >
               WhatsApp
             </a>{' '}
-            or call <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>.
+            or call <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>.
           </p>
         </div>
       </div>

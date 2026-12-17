@@ -63,7 +63,7 @@ export function EmailStatusCard({
             <a href={SITE.wa('Hi, I need help with my account')} target="_blank" rel="noopener">
               WhatsApp
             </a>{' '}
-            or call <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>.
+            or call <a href={`tel:+${SITE.callDigits}`}>{SITE.callPhone}</a>.
           </p>
         </div>
       </div>
