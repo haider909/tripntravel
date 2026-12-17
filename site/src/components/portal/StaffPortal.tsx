@@ -270,6 +270,7 @@ export function StaffPortal() {
   useEffect(() => {
     sessionRef.current = session;
   });
+  const renewingRef = useRef<Promise<AuthTokenResponse> | null>(null);
   const knownAlertsRef = useRef<Set<string> | null>(null);
   const seenCallMsgsRef = useRef<Set<string>>(new Set());
   const firstCallCheckRef = useRef(true);
@@ -291,11 +292,20 @@ export function StaffPortal() {
     } catch (e) {
       const err = e as SupabaseError;
       if (err.status !== 401) throw e;
+      // Another request may have renewed the token while this one was out.
+      const current = sessionRef.current;
+      if (current && current.token !== s.token) {
+        return request<T>('/rest/v1/' + path, { ...options, token: current.token });
+      }
       try {
-        const renewed = await request<AuthTokenResponse>('/auth/v1/token?grant_type=refresh_token', {
+        // A tab fires several requests at once; they share one renewal, as a refresh token is single use.
+        renewingRef.current ??= request<AuthTokenResponse>('/auth/v1/token?grant_type=refresh_token', {
           method: 'POST',
           body: { refresh_token: s.refresh },
+        }).finally(() => {
+          renewingRef.current = null;
         });
+        const renewed = await renewingRef.current;
         const nextSession = keepStaffSession(renewed);
         sessionRef.current = nextSession;
         setSession(nextSession);
