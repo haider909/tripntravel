@@ -13,6 +13,10 @@ import { trackEvent } from '@/lib/supabase';
 import {
   FacebookBadge,
   InstagramBadge,
+  LinkedInBadge,
+  TikTokBadge,
+  XBadge,
+  YouTubeBadge,
   MoonIcon,
   NavIcon,
   SunIcon,
@@ -539,6 +543,18 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   </a>
                   <a href={SITE.instagram} rel="noopener" aria-label="Instagram" title="Instagram">
                     <InstagramBadge />
+                  </a>
+                  <a href={SITE.tiktok} rel="noopener" aria-label="TikTok" title="TikTok">
+                    <TikTokBadge />
+                  </a>
+                  <a href={SITE.youtube} rel="noopener" aria-label="YouTube" title="YouTube">
+                    <YouTubeBadge />
+                  </a>
+                  <a href={SITE.x} rel="noopener" aria-label="X" title="X">
+                    <XBadge />
+                  </a>
+                  <a href={SITE.linkedin} rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+                    <LinkedInBadge />
                   </a>
                   <a
                     href={SITE.wa('Salam TripnTravel.')}

@@ -32,6 +32,10 @@ export const SITE = {
   address: 'Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi',
   facebook: 'https://www.facebook.com/tripntravel.pakistan/',
   instagram: 'https://www.instagram.com/tripntravel.pakistan/',
+  linkedin: 'https://www.linkedin.com/company/trip-n-travels/',
+  x: 'https://x.com/tripntravelpak',
+  youtube: 'https://www.youtube.com/@tripntravel.pakistan',
+  tiktok: 'https://www.tiktok.com/@tripntravel.pk',
   wa: (text: string) =>
     `https://wa.me/${currentPhone().replace(/\D/g, '')}?text=${encodeURIComponent(text)}`,
 };

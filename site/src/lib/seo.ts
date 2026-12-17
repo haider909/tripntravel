@@ -73,7 +73,7 @@ export const AGENCY_SCHEMA = {
   },
   priceRange: 'PKR',
   knowsLanguage: ['en', 'ur'],
-  sameAs: [SITE.facebook, SITE.instagram],
+  sameAs: [SITE.facebook, SITE.instagram, SITE.linkedin, SITE.x, SITE.youtube, SITE.tiktok],
 };
 
 function buildPackageItemList(
