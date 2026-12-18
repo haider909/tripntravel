@@ -260,5 +260,6 @@ python3 .agents/skills/ui-ux-pro-max/scripts/search.py "travel booking" --domain
 - Sitemap: `https://tripntravel.pk/sitemap.xml`, built by `site/src/app/sitemap.ts`. It lists the main pages, flight routes, visa countries, guides and every package that is showing and not past its dates, so new packages appear on their own within a minute. `/book/` and `/build-your-package/` are left out because they need sign-in. After a big change, resubmit it in Google Search Console > Sitemaps.
 - Keep the home description (PAGE_META.home) under about 110 characters: WhatsApp cuts longer ones off.
 - Google Search Console: choose the HTML tag check and add its code as verification.google in the root metadata (site/src/app/layout.tsx), then submit /sitemap.xml.
+- Search Console Shopping reports (Product snippets, Merchant listings) show warnings only, no errors. Package pages send a Product with a price and the brand as TripnTravel.pk. Reviews, ratings, shipping and return policy are left out on purpose: they do not suit tours, and fake reviews can get the site penalised.
 - Trust strip under the home banner: FACTS in site/src/components/TrustStrip.tsx (office, how you pay, tracking, email updates).
 - Off-site: Google Business Profile for the PECHS office, Google Search Console (submit /sitemap.xml), and the website link in the Facebook and Instagram bios.
