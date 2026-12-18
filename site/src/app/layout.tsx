@@ -35,7 +35,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   icons: {
-    icon: [{ url: "/img/tt-icon-192.png", sizes: "192x192", type: "image/png" }],
+    // Sharp at every size: browsers pick the one that fits the screen, Google prefers multiples of 48.
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      ...[32, 48, 96, 144, 192, 512].map((n) => ({ url: `/img/tt-icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" })),
+    ],
     apple: [{ url: "/img/tt-apple-touch-icon.png" }],
   },
 };
