@@ -271,3 +271,31 @@ export async function sendReceipt(to: string | null | undefined, b: ReceiptBooki
     console.error('receipt mail failed:', err instanceof Error ? err.message : err);
   }
 }
+
+/** "All to-dos are done" email to the staff when the last open task is finished (at most once in 30 minutes). */
+export async function sendTasksDigest(): Promise<void> {
+  try {
+    if (!mailReady()) return;
+    const db = getLocalDb();
+    if (db.prepare("SELECT 1 FROM staff_tasks WHERE status <> 'done' LIMIT 1").get()) return;
+    const last = (db.prepare("SELECT value FROM mail_settings WHERE key = 'staff_digest_last'").get() as { value: string } | undefined)?.value;
+    if (last && Date.parse(last) > Date.now() - 30 * 60 * 1000) return;
+    const done = (db.prepare("SELECT COUNT(*) AS n FROM staff_tasks WHERE status = 'done'").get() as { n: number }).n;
+    const tasks = db.prepare("SELECT title, assignee FROM staff_tasks WHERE status = 'done' ORDER BY created_at DESC LIMIT 25").all() as Array<{ title: string; assignee: string | null }>;
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const acts = db.prepare('SELECT created_at, actor, action, ref FROM staff_activity WHERE created_at > ? ORDER BY created_at DESC LIMIT 30').all(since) as Array<{ created_at: string; actor: string; action: string; ref: string | null }>;
+    const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Karachi' });
+    const body = `Every to-do is done. Nothing is waiting for the team right now.\n\nDone tasks (${done}, newest 25 shown):\n${tasks.map((t) => `- ${t.title}${t.assignee ? ` (${t.assignee})` : ''}`).join('\n') || '-'}\n\nStaff activity, last 24 hours:\n${acts.map((a) => `${fmt(a.created_at)}  ${a.actor}: ${a.action}${a.ref ? ` (${a.ref})` : ''}`).join('\n') || 'No activity logged.'}`;
+    db.prepare("INSERT INTO mail_settings (key, value) VALUES ('staff_digest_last', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(new Date().toISOString());
+    const staff = db.prepare('SELECT u.email FROM profiles p JOIN users u ON u.id = p.id WHERE p.is_admin = 1').all() as Array<{ email: string }>;
+    for (const r of staff) {
+      await sendMail({
+        to: r.email, subject: 'All to-dos are done', headline: 'All to-dos are done', message: body,
+        button: 'Open the staff portal', url: `${SITE_URL}/admin/`, ref: 'ALL DONE',
+        footer: 'Sent to TripnTravel staff when the last open to-do is completed.',
+      });
+    }
+  } catch (err) {
+    console.error('digest failed:', err instanceof Error ? err.message : err);
+  }
+}
