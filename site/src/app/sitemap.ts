@@ -11,10 +11,12 @@ export const revalidate = 60;
 // Set once when the server starts, so it is the date of the last update, not "today" on every visit.
 const BUILT = new Date();
 
-// /book/ and /build-your-package/ are left out: they ask visitors to sign in first, so Google would only see a sign-in box.
+// /build-your-package/ is left out: it asks visitors to sign in first, so Google would only see a sign-in box.
+// /book/ is in: anyone can search flights there; sign-in comes only at the booking step.
 const INDEXED_PATHS = [
   '/',
   '/air-tickets/',
+  '/book/',
   '/umrah-packages/',
   '/visa-services/',
   '/tours/',

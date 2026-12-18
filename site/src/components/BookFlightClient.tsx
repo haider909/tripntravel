@@ -10,7 +10,7 @@ import { AirlineLogo } from './AirlineLogo';
 import { AddOns } from './AddOns';
 import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
@@ -225,6 +225,15 @@ export function BookFlightClient() {
   const say = (text: string) => {
     setError(text);
     requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  // Anyone can search and see flights; booking (Travellers onwards) needs an account.
+  const mustSignIn = !signedInEmail && !IS_LOCAL_MODE;
+  // After signing in, come back to the same flight list.
+  const signInHref = () => {
+    const q = new URLSearchParams({ trip: tripType, from, to, depart, cabin, adults: String(adults), children: String(children), infants: String(infants), go: '1' });
+    if (tripType === 'return' && back) q.set('back', back);
+    return `/account/?next=${encodeURIComponent(`/book/?${q.toString()}`)}`;
   };
 
   const go = (nextStep: 1 | 2 | 3 | 4) => {
@@ -469,7 +478,7 @@ export function BookFlightClient() {
             </>
           ) : (
             <>
-              <Link href="/account/?next=/book/">Sign in</Link> to send a flight request.
+              See flights and prices freely. You sign in only when you book.
             </>
           )}
         </p>
@@ -717,7 +726,25 @@ export function BookFlightClient() {
             </>
           ) : null}
 
-          {step === 3 && validatedTrip ? (
+          {(step === 3 || step === 4) && validatedTrip && mustSignIn ? (
+            <>
+              {tripSummaryCard}
+              <div className="panel-card center">
+                <h2>Sign in to book this flight</h2>
+                <p>You need an account to book. Our price, your payment and your ticket stay in My account.</p>
+                <div className="actions middle">
+                  <button type="button" className="btn ghost" onClick={() => go(2)}>
+                    Back to flights
+                  </button>
+                  <Link className="btn" href={signInHref()}>
+                    Sign in or register
+                  </Link>
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          {step === 3 && validatedTrip && !mustSignIn ? (
             <>
               {tripSummaryCard}
               {fare ? (
@@ -853,7 +880,7 @@ export function BookFlightClient() {
             </>
           ) : null}
 
-          {step === 4 && validatedTrip ? (
+          {step === 4 && validatedTrip && !mustSignIn ? (
             <>
               {tripSummaryCard}
               <div className="panel-card">

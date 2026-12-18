@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { getCustomerSession } from '@/lib/auth';
 import { flagField } from '@/lib/form';
-import { formatPKR, formatWeekdayDate } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE } from '@/lib/site';
 import { newRef, request } from '@/lib/supabase';
 import type { ValidatedTrip } from '@/lib/trip';
 
@@ -11,11 +13,34 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  // Fare alerts need an account; the flight list itself is open to everyone.
+  const [signInHref, setSignInHref] = useState<string | null>(null);
+  useEffect(() => {
+    const check = () =>
+      setSignInHref(
+        IS_LOCAL_MODE || getCustomerSession()
+          ? null
+          : `/account/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+      );
+    check();
+    window.addEventListener('tt-auth', check);
+    return () => window.removeEventListener('tt-auth', check);
+  }, []);
 
   if (state === 'sent') {
     return (
       <p className="sent" role="status">
         Done. We will message you if this fare drops.
+      </p>
+    );
+  }
+
+  if (signInHref) {
+    return (
+      <p>
+        <Link className="textlink" href={signInHref}>
+          Too expensive? Sign in and we will tell you if it gets cheaper
+        </Link>
       </p>
     );
   }
