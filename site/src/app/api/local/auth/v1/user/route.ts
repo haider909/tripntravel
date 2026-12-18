@@ -7,6 +7,10 @@ export async function GET(req: NextRequest) {
   if (!auth) {
     return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
   }
+  // Opening the link from the confirmation email is what confirms the address.
+  getLocalDb()
+    .prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND confirmed_at IS NULL")
+    .run(auth.id);
   return NextResponse.json({
     id: auth.id,
     email: auth.email,

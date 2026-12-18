@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
-import { issueSessionTokens } from '@/lib/local-auth';
+import { safeRedirect } from '@/lib/auth-links.server';
+import { issueLinkToken, issueSessionTokens } from '@/lib/local-auth';
+import { sendMail } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
@@ -42,7 +44,10 @@ export async function POST(req: NextRequest) {
   const existing = db
     .prepare('SELECT id FROM users WHERE lower(email) = ?')
     .get(email) as { id: string } | undefined;
+  const mustConfirm = process.env.REQUIRE_EMAIL_CONFIRM === '1';
   if (existing) {
+    // With confirmation on, the answer is the same for new and old addresses.
+    if (mustConfirm) return NextResponse.json({});
     return NextResponse.json({ msg: 'User already registered.' }, { status: 400 });
   }
 
@@ -63,5 +68,21 @@ export async function POST(req: NextRequest) {
     phone,
   );
 
+  if (mustConfirm) {
+    // No sign-in yet: the address is confirmed when the person opens the link we email.
+    const token = issueLinkToken({ id, email }, 60 * 60 * 24);
+    void sendMail({
+      to: email,
+      subject: 'Confirm your TripnTravel account',
+      headline: 'Confirm your email',
+      message: 'Tap the button to confirm your email address. Then you can sign in and see your bookings.',
+      button: 'Confirm email',
+      url: `${safeRedirect(req)}#access_token=${token}&type=signup`,
+      ref: 'WELCOME',
+      footer: 'You got this email because someone created an account on tripntravel.pk with this address.',
+    });
+    return NextResponse.json({});
+  }
+  db.prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(id);
   return NextResponse.json(issueSessionTokens({ id, email, user_metadata: metaJson }));
 }

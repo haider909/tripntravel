@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import bcrypt from 'bcryptjs';
 
 interface SeedProduct {
   id: string;
@@ -39,7 +40,19 @@ export function hashPassword(password: string): string {
   return `${salt}:${hash}`;
 }
 
+/** Accounts copied from Supabase keep their bcrypt password. It is replaced by the local format at the next sign-in. */
+export function isOldPasswordHash(stored: string): boolean {
+  return /^\$2[aby]\$/.test(stored);
+}
+
 export function verifyPassword(password: string, stored: string): boolean {
+  if (isOldPasswordHash(stored)) {
+    try {
+      return bcrypt.compareSync(password, stored);
+    } catch {
+      return false;
+    }
+  }
   const [salt, expected] = stored.split(':');
   if (!salt || !expected) return false;
   const actual = crypto.scryptSync(password, salt, 64);
@@ -266,6 +279,7 @@ function initSchema(db: DatabaseSync) {
     const have = (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((c) => c.name === column);
     if (!have) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   };
+  addColumn('users', 'confirmed_at', 'TEXT');
   addColumn('products', 'old_price', 'INTEGER');
   addColumn('products', 'seats_left', 'INTEGER');
   addColumn('products', 'haram_distance', 'TEXT');

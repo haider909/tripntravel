@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLocalDb, verifyPassword } from '@/lib/local-db';
+import { getLocalDb, hashPassword, isOldPasswordHash, verifyPassword } from '@/lib/local-db';
 import { issueSessionTokens, verifyJwt } from '@/lib/local-auth';
 import { clientIp, rateLimit, resetRateLimit } from '@/lib/rate-limit';
 
@@ -59,9 +59,9 @@ export async function POST(req: NextRequest) {
   }
 
   const user = db
-    .prepare('SELECT id, email, password_hash, user_metadata FROM users WHERE lower(email) = ?')
+    .prepare('SELECT id, email, password_hash, user_metadata, confirmed_at FROM users WHERE lower(email) = ?')
     .get(email) as
-    | { id: string; email: string; password_hash: string; user_metadata: string }
+    | { id: string; email: string; password_hash: string; user_metadata: string; confirmed_at: string | null }
     | undefined;
 
   if (!user || !verifyPassword(password, user.password_hash)) {
@@ -69,6 +69,18 @@ export async function POST(req: NextRequest) {
       { error_code: 'invalid_credentials', msg: 'Invalid login credentials' },
       { status: 400 },
     );
+  }
+
+  // An address that has not been confirmed yet (only when email confirmation is on) cannot sign in.
+  if (process.env.REQUIRE_EMAIL_CONFIRM === '1' && !user.confirmed_at) {
+    return NextResponse.json(
+      { error_code: 'email_not_confirmed', msg: 'Email not confirmed' },
+      { status: 400 },
+    );
+  }
+  // Copied from Supabase: keep the account, switch its password to the local format.
+  if (isOldPasswordHash(user.password_hash)) {
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(password), user.id);
   }
 
   resetRateLimit(perAccountKey);

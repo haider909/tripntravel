@@ -19,6 +19,8 @@ export interface AuthContext {
   id: string;
   email: string;
   isAdmin: boolean;
+  /** The owner can also change the business phone and the payment details. */
+  isOwner: boolean;
   userMetadata: Record<string, unknown>;
 }
 
@@ -46,6 +48,26 @@ function unbase64Url(input: string): Buffer {
   return Buffer.from(input.replace(/-/g, '+').replace(/_/g, '/') + pad, 'base64');
 }
 
+function signToken(
+  kind: 'access' | 'refresh',
+  user: { id: string; email: string },
+  ttl: number,
+  sid: string,
+): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({ sub: user.id, email: user.email, kind, exp: now + ttl, iat: Date.now(), sid } satisfies TokenPayload),
+  );
+  const sig = base64Url(crypto.createHmac('sha256', secret()).update(`${header}.${payload}`).digest());
+  return `${header}.${payload}.${sig}`;
+}
+
+/** The token inside an email link (confirm the address, choose a new password). Valid for a short time. */
+export function issueLinkToken(user: { id: string; email: string }, ttlSeconds: number): string {
+  return signToken('access', user, ttlSeconds, crypto.randomUUID());
+}
+
 export function issueSessionTokens(
   user: {
     id: string;
@@ -54,24 +76,7 @@ export function issueSessionTokens(
   },
   sid: string = crypto.randomUUID(),
 ) {
-  const now = Math.floor(Date.now() / 1000);
-  const sign = (kind: 'access' | 'refresh', ttl: number) => {
-    const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-    const payload = base64Url(
-      JSON.stringify({
-        sub: user.id,
-        email: user.email,
-        kind,
-        exp: now + ttl,
-        iat: Date.now(),
-        sid,
-      } satisfies TokenPayload),
-    );
-    const sig = base64Url(
-      crypto.createHmac('sha256', secret()).update(`${header}.${payload}`).digest(),
-    );
-    return `${header}.${payload}.${sig}`;
-  };
+  const sign = (kind: 'access' | 'refresh', ttl: number) => signToken(kind, user, ttl, sid);
 
   let meta: Record<string, unknown> = {};
   try {
@@ -174,13 +179,13 @@ export function getAuthFromRequest(req: NextRequest): AuthContext | null {
   const db = getLocalDb();
   const row = db
     .prepare(
-      `SELECT u.id, u.email, u.user_metadata, COALESCE(p.is_admin, 0) AS is_admin
+      `SELECT u.id, u.email, u.user_metadata, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner
        FROM users u
        LEFT JOIN profiles p ON p.id = u.id
        WHERE u.id = ?`,
     )
     .get(payload.sub) as
-    | { id: string; email: string; user_metadata: string; is_admin: number }
+    | { id: string; email: string; user_metadata: string; is_admin: number; is_owner: number }
     | undefined;
 
   if (!row) return null;
@@ -194,6 +199,7 @@ export function getAuthFromRequest(req: NextRequest): AuthContext | null {
     id: row.id,
     email: row.email,
     isAdmin: row.is_admin === 1,
+    isOwner: row.is_admin === 1 && row.is_owner === 1,
     userMetadata: meta,
   };
 }
