@@ -8,6 +8,10 @@ import { SITE, todayIso } from '@/lib/site';
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
 
+// Set once when the server starts, so it is the date of the last update, not "today" on every visit.
+const BUILT = new Date();
+
+// /book/ and /build-your-package/ are left out: they ask visitors to sign in first, so Google would only see a sign-in box.
 const INDEXED_PATHS = [
   '/',
   '/air-tickets/',
@@ -16,11 +20,9 @@ const INDEXED_PATHS = [
   '/tours/',
   '/featured/',
   '/packages/',
-  '/build-your-package/',
   '/corporate-travel/',
   '/about/',
   '/contact/',
-  '/book/',
   '/hotels/',
   '/transport/',
   '/insurance/',
@@ -38,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Packages whose dates have all passed are left out.
   const packages = filterOpenPackages(await fetchActivePackages(), todayIso());
   return [
-    ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}`, lastModified: new Date(`${todayIso()}T00:00:00Z`) })),
+    ...INDEXED_PATHS.map((p) => ({ url: `${SITE.url}${p}`, lastModified: BUILT })),
     ...packages.map((p) => ({
       url: `${SITE.url}${packageHref(p)}`,
       ...(p.created_at ? { lastModified: new Date(p.created_at) } : {}),
