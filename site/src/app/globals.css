@@ -2000,7 +2000,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1200px) and (max-width:1440px){.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:9px}.head .nav .main-link:not(#tt){gap:6px}}
 
 /* Newsletter box: small envelope-and-plane picture beside the text; the form sits under it with no empty gap. */
-.news-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1 1 100%}
+.news-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;width:100%}
 .news-head>div{min-width:0}
 .news-art{flex:none;width:96px;height:auto}
 .foot .news-form{gap:18px}
