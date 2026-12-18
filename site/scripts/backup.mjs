@@ -11,13 +11,34 @@ const out = path.resolve('backups', stamp);
 fs.mkdirSync(out, { recursive: true });
 
 if (process.argv.includes('--local')) {
-  const data = path.resolve(process.env.DATA_DIR || 'data');
-  if (!fs.existsSync(data)) {
-    console.error(`No local data folder at ${data}`);
+  // Own-server mode. Safe to run while the site is live: VACUUM INTO makes a consistent copy of the database.
+  // Set DATABASE_URL and UPLOAD_DIR as the site does. Keeps the newest 14 backups (BACKUP_KEEP to change).
+  const { DatabaseSync } = await import('node:sqlite');
+  const { execFileSync } = await import('node:child_process');
+  const abs = (p) => (path.isAbsolute(p) ? p : path.resolve(p));
+  const dbRaw = process.env.DATABASE_URL || 'file:./data/tripntravel.db';
+  const dbFile = abs(dbRaw.startsWith('file:') ? dbRaw.slice(5) : dbRaw);
+  const uploads = abs(process.env.UPLOAD_DIR || './data/uploads');
+  if (!fs.existsSync(dbFile)) {
+    console.error(`No database at ${dbFile}`);
     process.exit(1);
   }
-  fs.cpSync(data, path.join(out, 'data'), { recursive: true });
-  console.log(`Local data copied to ${out}`);
+  const copy = path.join(out, 'tripntravel.db');
+  const src = new DatabaseSync(dbFile);
+  src.exec(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
+  src.close();
+  if (fs.existsSync(uploads)) {
+    try {
+      execFileSync('tar', ['-czf', path.join(out, 'uploads.tar.gz'), '-C', uploads, '.']);
+    } catch (e) {
+      console.error('Could not pack the uploads folder:', e.message);
+      process.exit(1);
+    }
+  }
+  const keep = Number(process.env.BACKUP_KEEP || 14);
+  const old = fs.readdirSync('backups').sort().slice(0, -keep);
+  for (const d of old) fs.rmSync(path.join('backups', d), { recursive: true, force: true });
+  console.log(`Backup written to ${out} (removed ${old.length} old)`);
   process.exit(0);
 }
 

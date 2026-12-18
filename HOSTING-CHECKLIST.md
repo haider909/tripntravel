@@ -104,3 +104,30 @@ Without a domain yet, use the address the host gives you for both site address s
 - [ ] Domain, hosting, Supabase, Resend and the code should be in the client's name.
 - [ ] Replace all secret keys and passwords after the transfer, and remove your own access.
 - [ ] Free Supabase projects can pause when unused; consider the paid plan.
+
+## 9. Own-server database (optional, replaces Supabase)
+
+The code for this is in the repo and does nothing while the site is built with `NEXT_PUBLIC_APP_MODE=supabase` (today's setting). Switch-over is one planned evening. Supabase stays untouched for 30 days as a fallback.
+
+**Before the evening**
+- In cPanel make a folder outside the site, e.g. `/home/tripntra/tnt-data` (the update script only replaces `.next` and `public`, so data there is safe).
+- Make sure the mailbox `info@tripntravel.pk` exists. You type its password into the Node.js App settings yourself.
+- In the Node.js App settings add: `NEXT_PUBLIC_APP_MODE=local`, `DATABASE_URL=file:/home/tripntra/tnt-data/tripntravel.db`, `UPLOAD_DIR=/home/tripntra/tnt-data/uploads`, `AUTH_SECRET` and `CRON_SECRET` (long random text), `REQUIRE_EMAIL_CONFIRM=1`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `STAFF_ALERT_TO`, `SITE_URL`. The site refuses to start without a real `AUTH_SECRET`. No demo accounts or sample packages are created on a live server.
+- On your PC: in Supabase SQL editor run `select id, email, encrypted_password, raw_user_meta_data, created_at, email_confirmed_at from auth.users;`, export as JSON to `site/backups/auth-users.json` (keeps every password working; it is git-ignored, never commit it).
+
+**On the evening**
+1. Put the Staff portal into its "updating" notice so no new bookings land in Supabase.
+2. In `site/`: `node scripts/import-from-supabase.mjs` (needs `SUPABASE_SERVICE_ROLE_KEY` in `site/.env`). It prints rows per table and files copied; compare with the live site (2 accounts, 51 packages, 4 media files at the last check).
+3. Upload the resulting `tripntravel.db` and `uploads/` folder into `tnt-data` with cPanel File Manager.
+4. In `.github/workflows/deploy.yml` change `NEXT_PUBLIC_APP_MODE` to `local`, push, wait for the update script.
+5. Sign in as staff, check Packages, Bookings, a customer account and a ticket link by hand. Do not make test bookings.
+
+**Cron jobs (cPanel > Cron Jobs)**, each sends the secret:
+- Daily 00:05 UTC: `curl -s -H "Authorization: Bearer CRON_SECRET" https://tripntravel.pk/api/cron/hide-expired-packages`
+- Daily 06:00 UTC: same address ending `review-after-trip`
+- Mondays 06:00 UTC: same address ending `weekly-newsletter`
+- Nightly backup: `cd /home/tripntra/<site folder> && DATABASE_URL=file:/home/tripntra/tnt-data/tripntravel.db UPLOAD_DIR=/home/tripntra/tnt-data/uploads node scripts/backup.mjs --local` (keeps 14 days in `backups/`). Download a copy now and then; JetBackup also covers the account.
+
+**Risks to know:** the site and its data now live on one server, so backups matter; keeping the server and `AUTH_SECRET` private is now our job.
+
+**Going back:** set `NEXT_PUBLIC_APP_MODE` back to `supabase` in `deploy.yml` and push.

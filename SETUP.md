@@ -8,6 +8,10 @@ Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), c
 
 The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md, which also covers the cron jobs, backups and the info@ email forwarder.
 
+## Own-server database (optional)
+
+The site can run on its own SQLite file and a BeeHost mailbox instead of Supabase: set `NEXT_PUBLIC_APP_MODE=local` and the variables in `site/.env.example`. `site/scripts/import-from-supabase.mjs` copies the live data across, `site/scripts/backup.mjs --local` makes nightly backups, and `/api/cron/<job>` runs the scheduled jobs (hide expired packages, review emails, weekly newsletter). The step-by-step switch-over is in section 9 of HOSTING-CHECKLIST.md. The live site stays on Supabase until that is done.
+
 ## Replacing a picture
 
 Browsers keep everything in `site/public/img/` and `site/public/posters/` for 30 days (set in `site/next.config.ts`). To replace a picture, give the new file a new name and update where it is used, or returning visitors will keep seeing the old one.
