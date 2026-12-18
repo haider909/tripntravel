@@ -104,7 +104,7 @@ function buildPackageItemList(
           ? { image: p.image_url.startsWith('/') ? SITE.url + p.image_url : p.image_url }
           : {}),
         url: `${SITE.url}${packageHref(p)}`,
-        brand: { '@id': AGENCY_SCHEMA['@id'] },
+        brand: { '@type': 'Brand', name: SITE.name },
         // Hotels, transport and insurance are priced per night, per trip or on request, so Google gets no price for them.
         ...(hasFixedPrice(p)
           ? {
