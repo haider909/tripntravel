@@ -34,14 +34,19 @@ export function NewsletterForm() {
           <b>Featured packages in your inbox</b>
           <span>Umrah, tours and travel offers from time to time. Unsubscribe any time.</span>
         </div>
-        <svg className="news-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
-          <path d="M6 70c18-4 26-22 44-24" fill="none" stroke="#F5D000" strokeWidth="2" strokeDasharray="3 5" strokeLinecap="round" />
-          <rect x="22" y="38" width="62" height="44" rx="7" fill="#2E2E2E" stroke="#F5D000" strokeWidth="2.5" />
-          <path d="M24 42l29 22 29-22" fill="none" stroke="#F5D000" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-          <path d="M104 8L62 30l14 6 6 16 8-12z" fill="#F5D000" />
-          <path d="M104 8L76 36l6 16" fill="none" stroke="#161616" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="100" cy="66" r="2.5" fill="#F5D000" />
-          <circle cx="110" cy="52" r="1.8" fill="#F5D000" opacity=".6" />
+        <svg className="news-art" viewBox="0 0 160 112" aria-hidden="true" focusable="false" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M30 50c16-2 47-1 66 1l-1 38c-17 2-48 1-65-1z" stroke="#EDEDED" strokeWidth="2.6" />
+          <path d="M31 51c14 12 31 20 33 19 7-3 21-12 31-19" stroke="#EDEDED" strokeWidth="2.6" />
+          <path d="M33 86l20-17M93 87L74 70" stroke="#EDEDED" strokeWidth="2" opacity=".55" />
+          <path d="M139 14L106 28l13 6 4 15 8-11z" stroke="#F5D000" strokeWidth="2.6" />
+          <path d="M139 14L119 34" stroke="#F5D000" strokeWidth="2.2" />
+          <path d="M97 72c12-8 16-21 8-26-8-4-12 9 0 11 12 2 16-12 20-18" stroke="#F5D000" strokeWidth="2.2" strokeDasharray="1 6" />
+          <path d="M52 32c-6-6-10-10-5-13 3-2 5 1 5 2 0-1 3-4 6-2 5 3 0 8-6 13z" stroke="#F5D000" strokeWidth="2.4" />
+          <path d="M16 24v10M11 29h10" stroke="#F5D000" strokeWidth="2.2" />
+          <path d="M146 76l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" stroke="#EDEDED" strokeWidth="2" />
+          <path d="M22 102q6-7 12 0t12 0 12 0 12 0" stroke="#F5D000" strokeWidth="2.4" />
+          <circle cx="76" cy="20" r="2" fill="#EDEDED" stroke="none" />
+          <circle cx="126" cy="96" r="2.2" fill="#F5D000" stroke="none" />
         </svg>
       </div>
       {sent ? (
