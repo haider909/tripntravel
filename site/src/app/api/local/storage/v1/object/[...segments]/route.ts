@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthFromRequest } from '@/lib/local-auth';
+import { checkFileToken, getAuthFromRequest, signFileToken } from '@/lib/local-auth';
 import { resolveUploadDir } from '@/lib/local-db';
 
 const ALLOWED_BUCKETS = new Set(['documents', 'media', 'staff-chat']);
@@ -64,7 +64,7 @@ export async function GET(
 
   // /object/public/media/... or /object/authenticated/<bucket>/...
   const mode = segments[0];
-  if (mode !== 'public' && mode !== 'authenticated') {
+  if (mode !== 'public' && mode !== 'authenticated' && mode !== 'sign') {
     return NextResponse.json({ message: 'Not found' }, { status: 404 });
   }
   const bucket = segments[1];
@@ -73,7 +73,13 @@ export async function GET(
     return NextResponse.json({ message: 'Not found' }, { status: 404 });
   }
 
-  if (mode === 'authenticated') {
+  if (mode === 'sign') {
+    // A signed link: the address itself proves it (only for the documents bucket).
+    const exp = Number(req.nextUrl.searchParams.get('exp'));
+    if (bucket !== 'documents' || !checkFileToken(`${bucket}/${objectParts.join('/')}`, exp, req.nextUrl.searchParams.get('token') || '')) {
+      return NextResponse.json({ message: 'This link is not valid or has expired' }, { status: 403 });
+    }
+  } else if (mode === 'authenticated') {
     const auth = getAuthFromRequest(req);
     if (!canAccessBucketPath(auth, bucket, objectParts)) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: auth ? 403 : 401 });
@@ -94,6 +100,7 @@ export async function GET(
       headers: {
         'Content-Type': known || 'application/octet-stream',
         'Cache-Control': mode === 'public' ? 'public, max-age=31536000' : 'private, no-store',
+        'Referrer-Policy': 'no-referrer',
         'X-Content-Type-Options': 'nosniff',
         // Anything that is not a plain image or PDF is only ever offered as a download.
         ...(known ? {} : { 'Content-Disposition': 'attachment' }),
@@ -113,6 +120,22 @@ export async function POST(
   if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
   const uploadRoot = resolveUploadDir();
+
+  // Make a signed link: POST /object/sign/<bucket>/<path...>
+  if (segments[0] === 'sign' && segments.length >= 3) {
+    const bucket = segments[1];
+    const objectParts = segments.slice(2);
+    if (bucket !== 'documents' || !canAccessBucketPath(auth, bucket, objectParts)) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
+    const body = (await req.json().catch(() => ({}))) as { expiresIn?: number };
+    const seconds = Math.min(Math.max(Number(body.expiresIn) || 3600, 60), 7 * 24 * 3600);
+    const exp = Math.floor(Date.now() / 1000) + seconds;
+    const key = `${bucket}/${objectParts.map((p) => decodeURIComponent(p)).join('/')}`;
+    return NextResponse.json({
+      signedURL: `/object/sign/${bucket}/${objectParts.join('/')}?exp=${exp}&token=${signFileToken(key, exp)}`,
+    });
+  }
 
   // List objects: POST /object/list/<bucket>
   if (segments[0] === 'list' && segments.length === 2) {

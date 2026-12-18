@@ -45,7 +45,15 @@ export const metadata: Metadata = {
 };
 
 async function savedPhone(): Promise<string> {
-  if (IS_LOCAL_MODE) return DEFAULT_PHONE;
+  if (IS_LOCAL_MODE) {
+    try {
+      const { getLocalDb } = await import("@/lib/local-db");
+      const row = getLocalDb().prepare("SELECT phone FROM business_settings WHERE id = 1").get() as { phone: string } | undefined;
+      return row?.phone || DEFAULT_PHONE;
+    } catch {
+      return DEFAULT_PHONE;
+    }
+  }
   try {
     const res = await fetch(
       `${SITE.supabaseUrl}/rest/v1/business_settings?select=phone`,

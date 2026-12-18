@@ -52,14 +52,12 @@ export async function uploadFile(
 }
 
 // A link that works without signing in, for 7 days, so the e-ticket can be emailed.
-// Cloud mode only: local mode sends no emails.
 export async function signedFileUrl(
   token: string,
   path: string,
   seconds = 7 * 24 * 3600,
   bucket = 'documents',
 ): Promise<string> {
-  if (IS_LOCAL_MODE) return '';
   const res = await fetch(storageUrl(`/sign/${bucket}/${safePath(path)}`), {
     method: 'POST',
     headers: {
@@ -71,7 +69,8 @@ export async function signedFileUrl(
   });
   if (!res.ok) return '';
   const { signedURL } = (await res.json()) as { signedURL?: string };
-  return signedURL ? `${SITE.supabaseUrl}/storage/v1${signedURL}` : '';
+  if (!signedURL) return '';
+  return IS_LOCAL_MODE ? `${window.location.origin}/api/local/storage/v1${signedURL}` : `${SITE.supabaseUrl}/storage/v1${signedURL}`;
 }
 
 async function storageJson<T = unknown>(

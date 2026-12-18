@@ -297,7 +297,8 @@ function initSchema(db: DatabaseSync) {
 
 function seedIfNeeded(db: DatabaseSync) {
   const productCount = (db.prepare('SELECT COUNT(*) AS n FROM products').get() as { n: number }).n;
-  if (productCount === 0) {
+  // The sample packages are for a developer's machine only: a live site starts empty (or with the copied data).
+  if (productCount === 0 && process.env.NODE_ENV !== 'production') {
     const seedPath = path.join(process.cwd(), 'src', 'lib', 'seed-products.json');
     const seedProducts = JSON.parse(fs.readFileSync(seedPath, 'utf8')) as SeedProduct[];
     const insertProduct = db.prepare(`

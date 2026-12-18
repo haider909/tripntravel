@@ -68,6 +68,18 @@ export function issueLinkToken(user: { id: string; email: string }, ttlSeconds: 
   return signToken('access', user, ttlSeconds, crypto.randomUUID());
 }
 
+/** A link to one private file that works without signing in until it expires (e-tickets in emails). */
+export function signFileToken(key: string, exp: number): string {
+  return base64Url(crypto.createHmac('sha256', secret()).update(`file:${key}:${exp}`).digest());
+}
+
+export function checkFileToken(key: string, exp: number, token: string): boolean {
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+  const a = Buffer.from(signFileToken(key, exp));
+  const b = Buffer.from(token);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 export function issueSessionTokens(
   user: {
     id: string;

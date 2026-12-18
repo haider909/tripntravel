@@ -38,7 +38,7 @@ export async function fetchActivePackages(): Promise<PackageRecord[]> {
       const db = getLocalDb();
       const rows = db
         .prepare(
-          'SELECT id, type, title, location, duration, price, departures, highlights, includes, image_url FROM products WHERE active = 1 ORDER BY price',
+          'SELECT id, type, title, location, duration, price, old_price, departures, highlights, includes, image_url, seats_left, haram_distance FROM products WHERE active = 1 ORDER BY price',
         )
         .all() as Array<{
         id: string;
@@ -47,10 +47,13 @@ export async function fetchActivePackages(): Promise<PackageRecord[]> {
         location: string;
         duration: string;
         price: number;
+        old_price: number | null;
         departures: string;
         highlights: string;
         includes: string;
         image_url: string | null;
+        seats_left: number | null;
+        haram_distance: string | null;
       }>;
 
       packages = rows.map((r) => ({
@@ -64,6 +67,9 @@ export async function fetchActivePackages(): Promise<PackageRecord[]> {
         highlights: parseList(r.highlights),
         includes: parseList(r.includes),
         image_url: r.image_url,
+        old_price: r.old_price,
+        seats_left: r.seats_left,
+        haram_distance: r.haram_distance,
       }));
     } else {
       const res = await fetch(

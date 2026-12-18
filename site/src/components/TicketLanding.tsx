@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 
 // Only our own private storage may be linked from here, so this page cannot be used to point
 // customers at someone else's file.
@@ -11,9 +11,9 @@ function ownSignedUrl(raw: string | null): string {
   if (!raw) return '';
   try {
     const u = new URL(raw);
-    const ok =
-      u.origin === new URL(SITE.supabaseUrl).origin &&
-      u.pathname.startsWith('/storage/v1/object/sign/documents/');
+    const ok = IS_LOCAL_MODE
+      ? u.origin === window.location.origin && u.pathname.startsWith('/api/local/storage/v1/object/sign/documents/')
+      : u.origin === new URL(SITE.supabaseUrl).origin && u.pathname.startsWith('/storage/v1/object/sign/documents/');
     return ok ? u.toString() : '';
   } catch {
     return '';

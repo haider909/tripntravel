@@ -14,7 +14,20 @@ interface Review {
 
 // Approved reviews only. Until there is one, the home page invites travellers to write it.
 async function fetchReviews(productTitle?: string): Promise<Review[]> {
-  if (IS_LOCAL_MODE) return [];
+  if (IS_LOCAL_MODE) {
+    try {
+      const { getLocalDb } = await import('@/lib/local-db');
+      const rows = getLocalDb()
+        .prepare(
+          `SELECT id, name, product_title, rating, body, public_photo AS photo, show_photo, created_at FROM reviews
+           WHERE approved = 1${productTitle ? ' AND product_title = ?' : ''} ORDER BY created_at DESC LIMIT 6`,
+        )
+        .all(...(productTitle ? [productTitle] : [])) as Array<Omit<Review, 'show_photo'> & { show_photo: number }>;
+      return rows.map((r) => ({ ...r, show_photo: r.show_photo === 1 }));
+    } catch {
+      return [];
+    }
+  }
   const filter = productTitle ? `&product_title=eq.${encodeURIComponent(productTitle)}` : '';
   try {
     const res = await fetch(
@@ -39,7 +52,7 @@ export function Stars({ rating }: { rating: number }) {
 export async function ReviewsSection({ productTitle }: { productTitle?: string }) {
   const reviews = await fetchReviews(productTitle);
   if (!reviews.length) {
-    if (productTitle || IS_LOCAL_MODE) return null;
+    if (productTitle) return null;
     return (
       <section className="sec reviews center">
         <div className="wrap">
