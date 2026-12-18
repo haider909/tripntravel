@@ -34,14 +34,6 @@ export function NewsletterForm() {
           <b>Featured packages in your inbox</b>
           <span>Umrah, tours and travel offers from time to time. Unsubscribe any time.</span>
         </div>
-        <svg className="news-art" viewBox="0 0 140 100" aria-hidden="true" focusable="false" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="12" y="46" width="62" height="42" rx="6" stroke="#EDEDED" strokeWidth="2.5" />
-          <path d="M14 50l29 21 29-21" stroke="#EDEDED" strokeWidth="2.5" />
-          <path d="M72 40c12-14 18 12 30-2s10-14 12-16" stroke="#F5D000" strokeWidth="2.2" strokeDasharray="1 6" />
-          <path d="M134 8l-30 12 12 5 4 13 7-9z" fill="#F5D000" />
-          <path d="M134 8l-18 17" stroke="#161616" strokeWidth="2" />
-          <path d="M108 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke="#F5D000" strokeWidth="1.8" />
-        </svg>
       </div>
       {sent ? (
         <p className="news-msg" role="status">

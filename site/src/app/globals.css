@@ -2002,9 +2002,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* Newsletter box: small envelope-and-plane picture beside the text; the form sits under it with no empty gap. */
 .news-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;width:100%}
 .news-head>div{min-width:0}
-.news-art{flex:none;width:120px;height:auto}
 .foot .news-form{gap:18px}
 .foot .news-row input{background:#161616;border:1px solid #444;color:#fff}
 .foot .news-row input:focus-visible{outline:2px solid #F5D000;outline-offset:2px}
 @media (min-width:1024px){.foot-boxes .news-row{margin-top:auto}}
-@media (max-width:560px){.news-art{width:88px}}
