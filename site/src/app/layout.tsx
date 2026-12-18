@@ -35,8 +35,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   icons: {
-    icon: [{ url: "/img/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/img/apple-touch-icon.png" }],
+    icon: [{ url: "/img/tt-icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/img/tt-apple-touch-icon.png" }],
   },
 };
 
