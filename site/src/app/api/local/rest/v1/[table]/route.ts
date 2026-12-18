@@ -284,23 +284,57 @@ export async function POST(
     if (buys) {
       const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
       const product = db
-        .prepare('SELECT price, type, departures FROM products WHERE id = ? AND active = 1')
-        .get(productId) as { price: number; type: string; departures: string | null } | undefined;
+        .prepare('SELECT title, price, type, departures, seats_left FROM products WHERE id = ? AND active = 1')
+        .get(productId) as
+        | { title: string; price: number; type: string; departures: string | null; seats_left: number | null }
+        | undefined;
       if (!product) {
         return NextResponse.json({ message: 'Package not available' }, { status: 400 });
       }
-      const departures = JSON.parse(product.departures || '[]') as string[];
-      const date = String(body.travel_date || '');
-      if (departures.length && (!departures.includes(date) || date < todayIso())) {
-        return NextResponse.json({ message: 'That departure date is not available' }, { status: 400 });
+      body.product_title = product.title;
+      body.product_type = product.type;
+      if (product.type === 'hotel' || product.type === 'transport') {
+        // Priced by staff: the customer only asks for a quote.
+        amount = 0;
+        status = 'quote_requested';
+      } else {
+        const departures = JSON.parse(product.departures || '[]') as string[];
+        const date = String(body.travel_date || '');
+        if (departures.length && (!departures.includes(date) || date < todayIso())) {
+          return NextResponse.json({ message: 'That departure date is not available' }, { status: 400 });
+        }
+        const people = Math.max(Number(body.travellers) || 1, 1);
+        if (product.seats_left !== null && people > product.seats_left) {
+          const message =
+            product.seats_left === 0
+              ? 'This group is fully booked'
+              : `Only ${product.seats_left} ${product.seats_left === 1 ? 'seat' : 'seats'} left in this group`;
+          return NextResponse.json({ message }, { status: 400 });
+        }
+        // The online price is for a sharing room only.
+        const details = (body.details || {}) as { lines?: unknown; coupon?: unknown };
+        if (product.type === 'umrah' && Array.isArray(details.lines)) {
+          details.lines = [...details.lines.filter((l) => !String(l).startsWith('Room:')), 'Room: Sharing'];
+        }
+        amount = product.price * people;
+        status = 'pending_payment';
+        // Coupon (as price_coupon): old "Coupon ..." lines are dropped, then the code is checked again here.
+        const lines = Array.isArray(details.lines) ? details.lines.filter((l) => !String(l).startsWith('Coupon ')) : [];
+        const code = String(details.coupon || '').trim().toUpperCase();
+        delete details.coupon;
+        if (code) {
+          const coupon = db
+            .prepare('SELECT percent FROM coupons WHERE code = ? AND active = 1 AND (expires_on IS NULL OR expires_on >= ?)')
+            .get(code, todayIso()) as { percent: number } | undefined;
+          if (!coupon) return NextResponse.json({ message: 'That coupon code is not valid' }, { status: 400 });
+          const off = Math.round((amount * coupon.percent) / 100);
+          amount -= off;
+          lines.push(`Coupon ${code}: PKR ${off.toLocaleString('en-US')} off (${coupon.percent}%)`);
+          details.coupon = code;
+        }
+        details.lines = lines;
+        body.details = details;
       }
-      // The online price is for a sharing room only.
-      const details = body.details as { lines?: unknown };
-      if (product.type === 'umrah' && Array.isArray(details.lines)) {
-        details.lines = [...details.lines.filter((l) => !String(l).startsWith('Room:')), 'Room: Sharing'];
-      }
-      amount = product.price * Math.max(Number(body.travellers) || 1, 1);
-      status = 'pending_payment';
     }
     const createdAt = new Date().toISOString();
 

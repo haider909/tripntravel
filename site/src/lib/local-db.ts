@@ -162,7 +162,117 @@ function initSchema(db: DatabaseSync) {
       ref TEXT,
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
+
+    CREATE TABLE IF NOT EXISTS coupons (
+      code TEXT PRIMARY KEY,
+      percent INTEGER NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      expires_on TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      booking_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      product_title TEXT,
+      rating INTEGER NOT NULL,
+      body TEXT NOT NULL,
+      approved INTEGER NOT NULL DEFAULT 0,
+      photo TEXT,
+      show_photo INTEGER NOT NULL DEFAULT 1,
+      public_photo TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS business_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      phone TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS payment_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      fields TEXT NOT NULL DEFAULT '{}',
+      details TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS card_payments (
+      tracker TEXT PRIMARY KEY,
+      booking_id TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      paid_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS pos_sales (
+      id TEXT PRIMARY KEY,
+      receipt_no TEXT NOT NULL,
+      customer_name TEXT,
+      customer_phone TEXT,
+      items TEXT NOT NULL,
+      subtotal INTEGER NOT NULL,
+      discount INTEGER NOT NULL DEFAULT 0,
+      total INTEGER NOT NULL,
+      paid INTEGER NOT NULL DEFAULT 0,
+      payments TEXT NOT NULL DEFAULT '[]',
+      note TEXT,
+      sold_by TEXT,
+      voided INTEGER NOT NULL DEFAULT 0,
+      void_reason TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS saved_travellers (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      passport_expiry TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS site_content (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      token TEXT NOT NULL,
+      confirmed INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      last_confirm_sent TEXT,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      confirmed_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS review_mails (
+      booking_id TEXT PRIMARY KEY,
+      sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS fare_cache (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
   `);
+  // Columns the live site added after the first version: added to databases made earlier.
+  const addColumn = (table: string, column: string, type: string) => {
+    const have = (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((c) => c.name === column);
+    if (!have) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  };
+  addColumn('products', 'old_price', 'INTEGER');
+  addColumn('products', 'seats_left', 'INTEGER');
+  addColumn('products', 'haram_distance', 'TEXT');
+  addColumn('products', 'source', 'TEXT');
+  addColumn('profiles', 'is_owner', 'INTEGER NOT NULL DEFAULT 0');
+  addColumn('staff_tasks', 'notes', "TEXT DEFAULT ''");
+  addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
 }
 
 function seedIfNeeded(db: DatabaseSync) {
@@ -193,7 +303,8 @@ function seedIfNeeded(db: DatabaseSync) {
   }
 
   const userCount = (db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n;
-  if (userCount === 0) {
+  // The demo accounts below have public passwords, so they are only made on a developer's machine.
+  if (userCount === 0 && process.env.NODE_ENV !== 'production') {
     const insertUser = db.prepare(
       'INSERT INTO users (id, email, password_hash, user_metadata) VALUES (?, ?, ?, ?)',
     );
