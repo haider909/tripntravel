@@ -284,6 +284,7 @@ function initSchema(db: DatabaseSync) {
     const have = (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((c) => c.name === column);
     if (!have) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   };
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS reviews_one_per_booking ON reviews(booking_id)');
   addColumn('users', 'confirmed_at', 'TEXT');
   addColumn('products', 'old_price', 'INTEGER');
   addColumn('products', 'seats_left', 'INTEGER');
