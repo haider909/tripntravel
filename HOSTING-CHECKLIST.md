@@ -122,11 +122,13 @@ The code for this is in the repo and does nothing while the site is built with `
 4. In `.github/workflows/deploy.yml` change `NEXT_PUBLIC_APP_MODE` to `local`, push, wait for the update script.
 5. Sign in as staff, check Packages, Bookings, a customer account and a ticket link by hand. Do not make test bookings.
 
-**Cron jobs (cPanel > Cron Jobs)**, each sends the secret:
-- Daily 00:05 UTC: `curl -s -H "Authorization: Bearer CRON_SECRET" https://tripntravel.pk/api/cron/hide-expired-packages`
-- Daily 06:00 UTC: same address ending `review-after-trip`
-- Mondays 06:00 UTC: same address ending `weekly-newsletter`
-- Nightly backup: `cd /home/tripntra/<site folder> && DATABASE_URL=file:/home/tripntra/tnt-data/tripntravel.db UPLOAD_DIR=/home/tripntra/tnt-data/uploads node scripts/backup.mjs --local` (keeps 14 days in `backups/`). Download a copy now and then; JetBackup also covers the account.
+**Cron jobs (cPanel > Cron Jobs)** run `/home/tripntra/beehost-jobs.sh` (kept in the repo as `site/deploy/beehost-jobs.sh`; upload it again after editing):
+- `5 0 * * *` `hide-expired-packages`
+- `0 6 * * *` `review-after-trip`
+- `0 6 * * 1` `weekly-newsletter`
+- `30 2 * * *` `backup` (keeps 14 days in `/home/tripntra/tnt-backups`; download a copy now and then)
+
+Results are logged in `/home/tripntra/tnt-backups/jobs.log`.
 
 **Risks to know:** the site and its data now live on one server, so backups matter; keeping the server and `AUTH_SECRET` private is now our job.
 
