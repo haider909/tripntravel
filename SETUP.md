@@ -10,7 +10,7 @@ The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` upd
 
 ## Own-server database (optional)
 
-The site can run on its own SQLite file and a BeeHost mailbox instead of Supabase: set `NEXT_PUBLIC_APP_MODE=local` and the variables in `site/.env.example`. `site/scripts/import-from-supabase.mjs` copies the live data across, `site/scripts/backup.mjs --local` makes nightly backups, and `/api/cron/<job>` runs the scheduled jobs (hide expired packages, review emails, weekly newsletter). The step-by-step switch-over is in section 9 of HOSTING-CHECKLIST.md. The live site stays on Supabase until that is done.
+**The live site uses this since 20 December 2026** (`NEXT_PUBLIC_APP_MODE=local` in `.github/workflows/deploy.yml`): a SQLite file on BeeHost in `/home/tripntra/tnt-data`, with emails sent from the `info@tripntravel.pk` mailbox. Settings are listed in `site/.env.example`; scheduled jobs and the nightly backup run through `site/deploy/beehost-jobs.sh`. Supabase is only a fallback: its three scheduled jobs are turned off. Details are in section 9 of HOSTING-CHECKLIST.md.
 
 ## Replacing a picture
 

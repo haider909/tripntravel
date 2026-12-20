@@ -30,7 +30,7 @@ So a change is live about 5 to 10 minutes after the push.
 
 - Cron Jobs has two jobs: the update script every 5 minutes, and a `curl` of `/packages/` every 10 minutes, which keeps the site from going to sleep and, if the site fails twice a minute apart, emails info@tripntravel.pk (the Cron Email address on that page). Don't delete either. The old WordPress `wp-cron.php` jobs were removed.
 - `info@tripntravel.pk` is a mailbox (read and reply at https://tripntravel.pk/webmail) and also forwards a copy to the agency's Gmail (cPanel > Forwarders). The password is reset in cPanel > Email Accounts.
-- The sender of the site's emails is `mail_from` in the Supabase `mail_settings` table (`TripnTravel <info@tripntravel.pk>`). Without it, emails don't reach customers.
+- The site's emails are sent from the `info@tripntravel.pk` mailbox: `SMTP_PASS` and `MAIL_FROM` in cPanel > Setup Node.js App. If the mailbox password changes, change `SMTP_PASS` too.
 - Google Search Console: tripntravel.pk is verified under the agency Gmail (17 December 2026) and `https://tripntravel.pk/sitemap.xml` is submitted. Do not delete the `google-site-verification` TXT record in Zone Editor, or Google unverifies the site.
 - Already on and needing nothing: AutoSSL, SPF/DKIM/DMARC, JetBackup daily and weekly backups, the Imunify360 malware scanner.
 - `stepforward.pk` shares this cPanel account (folder `public_html/stepforward.pk`). It is a separate site: leave it alone.
@@ -105,9 +105,9 @@ Without a domain yet, use the address the host gives you for both site address s
 - [ ] Replace all secret keys and passwords after the transfer, and remove your own access.
 - [ ] Free Supabase projects can pause when unused; consider the paid plan.
 
-## 9. Own-server database (optional, replaces Supabase)
+## 9. Own-server database (live since 20 December 2026)
 
-The code for this is in the repo and does nothing while the site is built with `NEXT_PUBLIC_APP_MODE=supabase` (today's setting). Switch-over is one planned evening. Supabase stays untouched for 30 days as a fallback.
+The live site runs this way now: sections above that mention Supabase settings, Resend or Supabase Cron describe the old setup, kept as a fallback until about 19 January 2027. Supabase's three scheduled jobs were turned off on 20 December 2026; turn them on again only if you switch back. Anyone whose password was not copied uses **Forgot password** once. The steps below are a record of the switch-over.
 
 **Before the evening**
 - In cPanel make a folder outside the site, e.g. `/home/tripntra/tnt-data` (the update script only replaces `.next` and `public`, so data there is safe).
