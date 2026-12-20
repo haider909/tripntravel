@@ -22,6 +22,11 @@ healthy() {
   done
   return 1
 }
+# A new build was made without the database, so visit every page once to fill it with the real packages.
+warm() {
+  curl -s -o /dev/null --max-time 40 "$SITE/sitemap.xml"; sleep 10
+  curl -s --max-time 40 "$SITE/sitemap.xml" | grep -o "<loc>[^<]*" | cut -c6- | head -150 | while read -r u; do curl -s -o /dev/null --max-time 40 "$u"; done
+}
 restart() { mkdir -p "$APP/tmp" && touch "$APP/tmp/restart.txt"; }
 
 get "$BASE/version.txt" version.new 2>/dev/null || exit 0
@@ -50,6 +55,7 @@ restart
 if [ "$ok" = 1 ] && healthy; then
   echo "$commit" > installed; rm -f failed
   log "live: $commit"
+  warm
 else
   log "site did not answer, putting the previous version back"
   rm -rf "$APP/.next" "$APP/public"

@@ -44,6 +44,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Every page refreshes within a minute, so a changed phone number shows everywhere (own-server mode has no
+// cached web request to do this by itself).
+export const revalidate = 60;
+
 async function savedPhone(): Promise<string> {
   if (IS_LOCAL_MODE) {
     try {
