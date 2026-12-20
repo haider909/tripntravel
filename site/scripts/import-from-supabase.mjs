@@ -32,6 +32,8 @@ const url = (process.env.SUPABASE_URL || 'https://cjaezuvibjehyokogiwk.supabase.
 const headers = { apikey: key, Authorization: `Bearer ${key}` };
 const force = process.argv.includes('--force');
 
+// A copy of the live data must never contain the demo accounts and sample packages of a development database.
+process.env.NODE_ENV = 'production';
 const { getLocalDb, resolveUploadDir } = await import('../src/lib/local-db.ts');
 const db = getLocalDb();
 
