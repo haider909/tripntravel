@@ -49,6 +49,9 @@ function writeRule(
   auth: { id: string; isAdmin: boolean; isOwner: boolean } | null,
 ): { ok: true; clauses: string[]; values: string[] } | { ok: false; status: number; message: string } {
   if (!auth) return { ok: false, status: 401, message: 'Unauthorized' };
+  // Profiles change only through their own functions, so staff cannot make themselves the owner here.
+  // The activity log is never edited or deleted.
+  if (table === 'profiles' || table === 'staff_activity') return { ok: false, status: 403, message: 'Forbidden' };
   if (table === 'saved_travellers') return { ok: true, clauses: ['user_id = ?'], values: [auth.id] };
   if (table === 'business_settings' || table === 'payment_settings') {
     return auth.isOwner ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
@@ -93,7 +96,7 @@ function emailOf(db: ReturnType<typeof getLocalDb>, userId: string): string | nu
   return (db.prepare('SELECT email FROM users WHERE id = ?').get(userId) as { email: string } | undefined)?.email ?? null;
 }
 
-const RESERVED_PARAMS = new Set(['select', 'order', 'limit', 'on_conflict']);
+const RESERVED_PARAMS = new Set(['select', 'order', 'limit', 'offset', 'on_conflict']);
 
 function parseInValues(raw: string): string[] {
   const inner = raw.slice(4, -1); // strip in.( and )
@@ -153,6 +156,9 @@ function buildWhere(
       } else {
         clauses.push('1 = 0');
       }
+    } else {
+      // A filter this server does not know must match nothing, never everything.
+      clauses.push('1 = 0');
     }
   }
 
@@ -179,13 +185,16 @@ function hydrateRow(table: string, row: Record<string, unknown>): Record<string,
 }
 
 function orderClause(orderParam: string | null): string {
-  if (!orderParam) return '';
-  const parts = orderParam.split('.');
-  const col = parts[0];
-  if (!/^[a-z_]+$/.test(col)) return '';
-  const dir = parts[1]?.toLowerCase() === 'desc' ? 'DESC' : 'ASC';
-  return `ORDER BY ${col} ${dir}`;
+  const parts = (orderParam || '')
+    .split(',')
+    .map((part) => part.split('.'))
+    .filter(([col]) => /^[a-z_]+$/.test(col))
+    .map(([col, dir]) => `${col} ${dir?.toLowerCase() === 'desc' ? 'DESC' : 'ASC'}`);
+  return parts.length ? `ORDER BY ${parts.join(', ')}` : '';
 }
+
+// What people who are not staff may read from reviews (as the database grants said before).
+const PUBLIC_REVIEW_COLS = ['id', 'name', 'product_title', 'rating', 'body', 'approved', 'created_at', 'show_photo', 'public_photo'];
 
 function selectColumns(selectParam: string | null): string {
   if (!selectParam || selectParam === '*') return '*';
@@ -259,14 +268,31 @@ export async function GET(
   }
 
   const { sql, values } = buildWhere(table, params, extraClauses, extraValues);
-  const cols = selectColumns(params.get('select'));
+  let cols = selectColumns(params.get('select'));
+  const wantsBookingRef = table === 'reviews' && Boolean(auth?.isAdmin) && Boolean(params.get('select')?.includes('bookings(ref)'));
+  if (wantsBookingRef) cols += ', (SELECT ref FROM bookings WHERE bookings.id = reviews.booking_id) AS booking_ref';
+  if (table === 'reviews' && !auth?.isAdmin) {
+    const allowed = auth ? [...PUBLIC_REVIEW_COLS, 'booking_id', 'photo'] : PUBLIC_REVIEW_COLS;
+    const asked = cols === '*' ? allowed : cols.split(', ').filter((c) => allowed.includes(c.split(' AS ')[0]));
+    cols = asked.length ? asked.join(', ') : 'id';
+  }
   const order = orderClause(params.get('order'));
   const limitNum = Number.parseInt(params.get('limit') || '', 10);
-  const limit = Number.isFinite(limitNum) && limitNum > 0 ? `LIMIT ${Math.min(limitNum, 1000)}` : '';
+  const offsetNum = Number.parseInt(params.get('offset') || '', 10);
+  const offset = Number.isFinite(offsetNum) && offsetNum > 0 ? ` OFFSET ${offsetNum}` : '';
+  const max = Number.isFinite(limitNum) && limitNum > 0 ? Math.min(limitNum, 1000) : offset ? 1000 : 0;
+  const limit = max ? `LIMIT ${max}${offset}` : '';
 
   const rows = db
     .prepare(`SELECT ${cols} FROM ${table} ${sql} ${order} ${limit}`)
     .all(...values) as Array<Record<string, unknown>>;
+
+  if (wantsBookingRef) {
+    for (const row of rows) {
+      row.bookings = row.booking_ref ? { ref: row.booking_ref } : null;
+      delete row.booking_ref;
+    }
+  }
 
   return NextResponse.json(rows.map((r) => hydrateRow(table, r)));
 }
