@@ -2006,3 +2006,13 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .foot .news-row input{background:#161616;border:1px solid #444;color:#fff}
 .foot .news-row input:focus-visible{outline:2px solid #F5D000;outline-offset:2px}
 @media (min-width:1024px){.foot-boxes .news-row{margin-top:auto}}
+/* Phones and iPads */
+.segmented span{white-space:nowrap}
+@media (max-width:420px){.segmented span{padding-inline:11px}}
+/* iPad upright: the intro text runs over the bright part of the photo, so the shade reaches further. */
+@media (min-width:761px) and (max-width:1100px){
+  .hero.banner,.hero.banner:has(.quote){background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(90deg,#121212 20%,rgba(18,18,18,.9) 55%,rgba(18,18,18,.65) 80%,rgba(18,18,18,.3)),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),var(--hero-img,url(/img/banner-wing.webp)) center 62%/cover no-repeat #121212;background-blend-mode:normal,normal,multiply,normal}
+  html[dir=rtl] .hero.banner,html[dir=rtl] .hero.banner:has(.quote){background:linear-gradient(0deg,#161616,rgba(22,22,22,0) 30%),linear-gradient(270deg,#121212 20%,rgba(18,18,18,.9) 55%,rgba(18,18,18,.65) 80%,rgba(18,18,18,.3)),linear-gradient(rgba(255,176,0,.42),rgba(255,176,0,.42)),var(--hero-img,url(/img/banner-wing.webp)) center 62%/cover no-repeat #121212}
+}
+/* iPad sideways and small laptops: the flight search stays on one line, button included. */
+@media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
