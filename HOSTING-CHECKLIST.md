@@ -11,7 +11,7 @@ The live site is **https://tripntravel.pk** on TheBeeHost (cPanel).
 **To publish a change:** commit it and push to `main`. That's all.
 
 1. GitHub builds the site (repo > Actions > "Deploy to tripntravel.pk", about 3 minutes) and puts the build in the `beehost-live` release.
-2. A cron job on the server runs `/home/tripntra/beehost-update.sh` every 5 minutes. When there is a new build it installs it and restarts the site.
+2. A cron job on the server runs `/home/tripntra/beehost-update.sh` every 5 minutes. When there is a new build it installs it and restarts the site, then visits every page in the sitemap, because GitHub builds the pages without your database.
 3. If the site does not answer afterwards, the script puts the previous version back by itself.
 
 So a change is live about 5 to 10 minutes after the push.
@@ -21,14 +21,15 @@ So a change is live about 5 to 10 minutes after the push.
 **Where things are**
 
 - App folder: `/home/tripntra/tripntravel-app` (cPanel > Setup Node.js App, Node 24, startup file `app.cjs`)
-- Keys: `.env` in that folder. They are not in GitHub. After changing one, press Restart in Setup Node.js App.
+- Keys: `.env` in that folder. They are not in GitHub. The database and email settings are under Environment variables in Setup Node.js App. After changing either, press Restart there.
+- Data: `/home/tripntra/tnt-data` (database and uploaded pictures). Backups: `/home/tripntra/tnt-backups`.
 - The update script is kept in the repo at `site/deploy/beehost-update.sh`. The server runs its own copy, so after editing it, upload it to `/home/tripntra` again.
 - Old WordPress: files are still in `public_html`, switched off by the `TNT` rules in `public_html/.htaccess`.
 - DNS (including the three Resend records for email): cPanel > Zone Editor.
 
 **Set up in cPanel**
 
-- Cron Jobs has two jobs: the update script every 5 minutes, and a `curl` of `/packages/` every 10 minutes, which keeps the site from going to sleep and, if the site fails twice a minute apart, emails info@tripntravel.pk (the Cron Email address on that page). Don't delete either. The old WordPress `wp-cron.php` jobs were removed.
+- Cron Jobs also runs `beehost-jobs.sh` four times (see section 9). Besides those, it has two jobs: the update script every 5 minutes, and a `curl` of `/packages/` every 10 minutes, which keeps the site from going to sleep and, if the site fails twice a minute apart, emails info@tripntravel.pk (the Cron Email address on that page). Don't delete any of them. The old WordPress `wp-cron.php` jobs were removed.
 - `info@tripntravel.pk` is a mailbox (read and reply at https://tripntravel.pk/webmail) and also forwards a copy to the agency's Gmail (cPanel > Forwarders). The password is reset in cPanel > Email Accounts.
 - The site's emails are sent from the `info@tripntravel.pk` mailbox: `SMTP_PASS` and `MAIL_FROM` in cPanel > Setup Node.js App. If the mailbox password changes, change `SMTP_PASS` too.
 - Google Search Console: tripntravel.pk is verified under the agency Gmail (17 December 2026) and `https://tripntravel.pk/sitemap.xml` is submitted. Do not delete the `google-site-verification` TXT record in Zone Editor, or Google unverifies the site.
