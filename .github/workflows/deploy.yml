@@ -25,7 +25,7 @@ jobs:
     env:
       NEXT_PUBLIC_SITE_URL: https://tripntravel.pk
       SITE_URL: https://tripntravel.pk
-      NEXT_PUBLIC_APP_MODE: supabase
+      NEXT_PUBLIC_APP_MODE: local
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
