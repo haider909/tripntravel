@@ -61,7 +61,7 @@ export async function receiptImage(r: ReceiptContent): Promise<Blob> {
   };
 
   if (logo) ctx.drawImage(logo, PAD, 70, 300, (300 * logo.height) / logo.width);
-  else text('TripnTravel.pk', PAD, 130, `800 52px ${FONT}`, '#161616');
+  else text('TripnTravel.pk', PAD, 130, `800 52px ${FONT}`, '#12130F');
 
   ctx.fillStyle = '#E3F5EA';
   ctx.beginPath();
@@ -71,7 +71,7 @@ export async function receiptImage(r: ReceiptContent): Promise<Blob> {
 
   let y = 290;
   text('TOTAL PAID', W / 2, y, `700 28px ${FONT}`, '#6B6B6B', 'center');
-  text(r.total, W / 2, (y += 90), `800 84px ${FONT}`, '#161616', 'center');
+  text(r.total, W / 2, (y += 90), `800 84px ${FONT}`, '#12130F', 'center');
   text(`Receipt ${r.ref}`, W / 2, (y += 60), `500 32px ${FONT}`, '#6B6B6B', 'center');
 
   const rule = (at: number, dashed = false) => {
@@ -86,12 +86,12 @@ export async function receiptImage(r: ReceiptContent): Promise<Blob> {
   rule((y += 50), true);
 
   y += 30;
-  for (const line of title) text(line, PAD, (y += 58), `700 46px ${FONT}`, '#161616');
+  for (const line of title) text(line, PAD, (y += 58), `700 46px ${FONT}`, '#12130F');
   y += 30;
   for (const [name, value] of r.rows) {
     y += 82;
     text(name, PAD, y - 18, `500 34px ${FONT}`, '#6B6B6B');
-    text(value, W - PAD, y - 18, `700 34px ${FONT}`, '#161616', 'right');
+    text(value, W - PAD, y - 18, `700 34px ${FONT}`, '#12130F', 'right');
     rule(y + 10);
   }
 

@@ -54,7 +54,7 @@ const TEMPLATE = `<!doctype html>
 <meta name="color-scheme" content="light only">
 <title>{{subject}}</title>
 </head>
-<body style="margin:0;padding:0;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#161616">
+<body style="margin:0;padding:0;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#12130F">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{{message}}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:28px 12px">
 <tr><td align="center">
@@ -64,23 +64,23 @@ const TEMPLATE = `<!doctype html>
 </td></tr>
 <tr><td style="height:6px;line-height:6px;font-size:0;background:{{accent}}">&nbsp;</td></tr>
 <tr><td align="center" style="padding:34px 32px 8px">
-<span style="display:inline-block;background:{{accent_soft}};color:#161616;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{label}}</span>
-<h1 style="margin:18px 0 12px;font-size:30px;line-height:1.2;color:#161616">{{headline}}</h1>
+<span style="display:inline-block;background:{{accent_soft}};color:#12130F;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{label}}</span>
+<h1 style="margin:18px 0 12px;font-size:30px;line-height:1.2;color:#12130F">{{headline}}</h1>
 <p style="margin:0 auto;max-width:440px;font-size:16px;line-height:1.6;color:#5E5E5E;white-space:pre-line">{{message}}</p>
 </td></tr>
 <tr><td align="center" style="padding:22px 32px 6px">
 <table role="presentation" cellpadding="0" cellspacing="0" style="background:#F6F4EE;border-radius:12px"><tr><td style="padding:12px 22px;text-align:center">
 <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8A8A8A">Reference</div>
-<div style="font-size:20px;font-weight:800;letter-spacing:2px;color:#161616">{{ref}}</div>
+<div style="font-size:20px;font-weight:800;letter-spacing:2px;color:#12130F">{{ref}}</div>
 </td></tr></table>
 </td></tr>
 <tr><td align="center" style="padding:20px 32px 10px">
-<a href="{{button_url}}" style="display:inline-block;background:#F5D000;color:#161616;font-weight:800;font-size:16px;text-decoration:none;padding:15px 34px;border-radius:12px">{{button_text}}</a>
+<a href="{{button_url}}" style="display:inline-block;background:#F5D000;color:#12130F;font-weight:800;font-size:16px;text-decoration:none;padding:15px 34px;border-radius:12px">{{button_text}}</a>
 </td></tr>
 <tr><td align="center" style="padding:8px 32px 32px;font-size:12px;color:#8A8A8A;line-height:1.5">
 Button not working? Copy this link:<br><a href="{{button_url}}" style="color:#8A8A8A;word-break:break-all">{{button_url}}</a>
 </td></tr>
-<tr><td align="center" style="background:#161616;padding:22px 28px;font-size:13px;line-height:1.7;color:#D8D8D8">
+<tr><td align="center" style="background:#12130F;padding:22px 28px;font-size:13px;line-height:1.7;color:#D8D8D8">
 <b style="color:#F5D000">Need help?</b><br>
 <a href="https://wa.me/923332990779" style="color:#ffffff;font-weight:700">WhatsApp</a> &nbsp;|&nbsp; <a href="tel:+923332990779" style="color:#ffffff;font-weight:700">+92 333 2990779</a><br>
 <span style="color:#9A9A9A">Plot No. 68E, Block 2 P.E.C.H.S, Kashmir Road, Karachi</span>
@@ -256,7 +256,7 @@ export async function sendReceipt(to: string | null | undefined, b: ReceiptBooki
       .map(([k, v]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #EEEBE2;color:#6B6B6B">${k}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #EEEBE2;font-weight:700">${esc(v)}</td></tr>`)
       .join('');
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
-      + `<body style="margin:0;padding:24px 12px;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#161616">`
+      + `<body style="margin:0;padding:24px 12px;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#12130F">`
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;border-top:6px solid #F5D000">`
       + `<tr><td style="padding:22px 28px 0"><table role="presentation" width="100%"><tr><td style="font-size:22px;font-weight:800">TripnTravel.pk</td>`
       + `<td align="right"><span style="background:#E3F5EA;color:#146C43;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px">&#10003; Paid</span></td></tr></table></td></tr>`

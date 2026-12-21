@@ -27,7 +27,7 @@ export interface TicketData {
 
 const W = 1240;
 const H = 1754;
-const INK = '#161616';
+const INK = '#12130F';
 const MUTED = '#5E5E5E';
 const LINE = '#E4E1D8';
 const YELLOW = '#F5D000';

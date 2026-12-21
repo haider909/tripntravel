@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Travel agency in PECHS, Karachi: air tickets, Umrah and Hajj, visas, hotels and tours.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#161616',
+    background_color: '#12130F',
     theme_color: '#F5D000',
     lang: 'en',
     icons: [
