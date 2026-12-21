@@ -127,7 +127,7 @@ The live site runs this way now: sections above that mention Supabase settings, 
 - `5 0 * * *` `hide-expired-packages`
 - `0 6 * * *` `review-after-trip`
 - `0 6 * * 1` `weekly-newsletter`
-- `30 2 * * *` `backup` (keeps 14 days in `/home/tripntra/tnt-backups`; download a copy now and then)
+- `30 2 * * *` `backup` (keeps 14 days in `/home/tripntra/tnt-backups`). No downloads needed: BeeHost JetBackup also keeps daily and weekly copies of the whole account, including `tnt-data`. Check once in cPanel > JetBackup that recent dates are listed.
 
 Results are logged in `/home/tripntra/tnt-backups/jobs.log`.
 
