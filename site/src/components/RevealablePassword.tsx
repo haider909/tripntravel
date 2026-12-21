@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { EyeIcon } from './Icons';
 
 interface RevealablePasswordProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -9,12 +9,22 @@ interface RevealablePasswordProps extends Omit<React.InputHTMLAttributes<HTMLInp
 
 export function RevealablePassword({ label, ...inputProps }: RevealablePasswordProps) {
   const [shown, setShown] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
+
+  // Hidden again when the form is sent, so the browser still offers to save the password.
+  useEffect(() => {
+    const form = box.current?.form;
+    const hide = () => setShown(false);
+    form?.addEventListener('submit', hide);
+    return () => form?.removeEventListener('submit', hide);
+  }, []);
 
   return (
     <label>
       {label}
       <span className="pw">
         <input
+          ref={box}
           type={shown ? 'text' : 'password'}
           aria-label={label}
           {...inputProps}
@@ -22,24 +32,10 @@ export function RevealablePassword({ label, ...inputProps }: RevealablePasswordP
         <button
           type="button"
           className="eye"
-          title="Hold to show password"
-          aria-label="Hold to show password"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            setShown(true);
-          }}
-          onPointerUp={() => setShown(false)}
-          onPointerLeave={() => setShown(false)}
-          onPointerCancel={() => setShown(false)}
-          onBlur={() => setShown(false)}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              setShown(true);
-            }
-          }}
-          onKeyUp={() => setShown(false)}
-          onContextMenu={(e) => e.preventDefault()}
+          title={shown ? "Hide password" : "Show password"}
+          aria-label="Show password"
+          aria-pressed={shown}
+          onClick={() => setShown((v) => !v)}
         >
           <EyeIcon />
         </button>
