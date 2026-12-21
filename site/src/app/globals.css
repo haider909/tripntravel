@@ -2022,7 +2022,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
 /* Laptops: words only in the menu, so the logo and the items have room to breathe. */
-@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:38px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:10px}}
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:42px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
 @media (max-width:400px){.head .logo img{height:30px}}
 @media (max-width:340px){.head .logo img{height:25px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
