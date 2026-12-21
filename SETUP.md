@@ -108,7 +108,7 @@ On first run (or automatically on the first request), `getLocalDb()` creates all
 | `users` | Auth accounts with `scrypt` password hashes and metadata |
 | `profiles` | User profile info (`full_name`, `phone`, `position`, `is_admin`, `details` JSON) |
 | `products` | Packages (Umrah, Tours, Visas, Hotels, Transport, Insurance) |
-| `quote_requests` | Public lead / quote inquiries (`TT-XXXXXX` reference, spam-limited) |
+| `quote_requests` | Public lead / quote inquiries (`TT-XXXXXX` reference, spam-limited: on the own server 8 per visitor and 3 per phone number per 10 minutes, 300 in all; newsletter sign-ups 5 per visitor) |
 | `bookings` | Authenticated customer bookings and receipt metadata |
 | `booking_offers` | Up to 3 staff fare options, bank instructions, chosen index, e-ticket path |
 | `staff_tasks` | Staff Kanban tasks (`todo`, `doing`, `done`), including auto-generated tasks |
@@ -209,7 +209,7 @@ To grant staff access in Supabase:
 - `/book/` — 4-step flight request wizard (Trip → Flights → Travellers → Review); one way or round trip with live prices, or multi-city (up to four flights) sent to staff for a price. Live prices come from Google Flights through SerpApi (`/api/flights`, needs `SERPAPI_KEY`) with `deep_search` on, because without it Google often answers "no results" for routes that do have flights; a search takes about 5 to 15 seconds and the site waits up to 30. Each flight shows where it stops and how long the wait is (from Google's layover data; 8 hours or more is shown in red). The flight list marks Cheapest, Earliest and Recommended; Recommended leans on price (flight time counts a quarter as much, each stop is marked down a little), set in `score` in site/src/components/LiveFares.tsx. A landing time on a later day shows +1 with "next day" written out on every screen, no hover (`ArrivalTime` in the same file). In the flight list "next day" hangs under the arrival airport so both times line up; on an upright iPad the times get their own line, and on phones the three sort boxes show the price above the time. A customer can skip picking a flight with **Continue without choosing** (outlined while flights are listed, so Select stays the main choice; it turns into a yellow Continue once a flight is picked) and staff find the flight
 - `/request/` — Package checkout (`?package=<uuid>`) or custom travel request (`?about=...&hint=...`); what is typed is kept for the browser tab
 - `/track/` — Guest request status lookup by reference (`TT-XXXXXX`) + mobile number (also the Track booking tab in the home search box; both are site/src/components/TrackRequestClient.tsx). It searches both quote_requests and bookings through the Supabase function track_request
-- `/account/` — Customer sign-in, registration, profile & avatar upload, booking options, bank receipt upload, e-ticket download, and account deletion
+- `/account/` — Customer sign-in, registration, profile & avatar upload, booking options, bank receipt upload, e-ticket download, and account deletion (removes the account, bookings, enquiries, files, saved travellers and reviews)
 
 ### Staff Portal
 How staff get in: the **Staff portal** link in the header (laptops), the menu (phones and iPads) and the footer.
