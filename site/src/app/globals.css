@@ -2030,3 +2030,5 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .head .cta .register-btn{line-height:1.55}
 /* One black in dark mode, so tabs and cards are told apart by a thin outline instead of a lighter shade. */
 .tabs button{box-shadow:inset 0 0 0 1px var(--line)}
+/* Footer: all seven social icons on one row. */
+@media (min-width:1200px){.foot .foot-in{grid-template-columns:1.8fr .9fr .9fr 1fr 1.4fr}.foot .social{gap:6px}}
