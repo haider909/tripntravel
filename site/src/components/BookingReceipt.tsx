@@ -93,7 +93,7 @@ export function BookingReceipt({ booking }: { booking: ReceiptBooking }) {
     <div>
       <div className="pos-receipt receipt">
         <div className="receipt-top">
-          <img src="/img/logo.webp" alt={SITE.name} width={140} height={45} />
+          <img src="/img/logo.webp?v=2" alt={SITE.name} width={140} height={45} />
           <span className="receipt-paid">✓ Paid</span>
         </div>
         <div className="receipt-total">
