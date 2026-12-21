@@ -533,24 +533,22 @@ export async function POST(
 
   if (table === 'products') {
     const id = crypto.randomUUID();
-    const createdAt = new Date().toISOString();
-    db.prepare(
-      `INSERT INTO products (id, type, title, location, duration, price, departures, highlights, includes, image_url, active, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
+    // Every column the form sends is saved (old price, seats left and so on); unknown keys are dropped.
+    upsertRow(db, table, 'id', {
+      ...body,
       id,
-      String(body.type || 'tour'),
-      String(body.title || ''),
-      String(body.location || ''),
-      String(body.duration || ''),
-      Number(body.price) || 0,
-      JSON.stringify(body.departures || []),
-      JSON.stringify(body.highlights || []),
-      JSON.stringify(body.includes || []),
-      body.image_url ? String(body.image_url) : null,
-      body.active ? 1 : 0,
-      createdAt,
-    );
+      type: String(body.type || 'tour'),
+      title: String(body.title || ''),
+      location: String(body.location || ''),
+      duration: String(body.duration || ''),
+      price: Number(body.price) || 0,
+      departures: body.departures || [],
+      highlights: body.highlights || [],
+      includes: body.includes || [],
+      image_url: body.image_url ? String(body.image_url) : null,
+      active: Boolean(body.active),
+      created_at: new Date().toISOString(),
+    });
     const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<
       string,
       unknown
