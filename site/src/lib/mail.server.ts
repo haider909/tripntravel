@@ -53,8 +53,9 @@ const TEMPLATE = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>{{subject}}</title>
+<style>@font-face{font-family:'League Spartan';src:url(https://tripntravel.pk/fonts/LeagueSpartan-Variable.ttf) format('truetype');font-weight:200 900}</style>
 </head>
-<body style="margin:0;padding:0;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#12130F">
+<body style="margin:0;padding:0;background:#F6F4EE;font-family:'League Spartan',Arial,Helvetica,sans-serif;color:#12130F">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{{message}}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F4EE;padding:28px 12px">
 <tr><td align="center">
@@ -255,8 +256,8 @@ export async function sendReceipt(to: string | null | undefined, b: ReceiptBooki
       .filter(([, v]) => v)
       .map(([k, v]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #EEEBE2;color:#6B6B6B">${k}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #EEEBE2;font-weight:700">${esc(v)}</td></tr>`)
       .join('');
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
-      + `<body style="margin:0;padding:24px 12px;background:#F6F4EE;font-family:Arial,Helvetica,sans-serif;color:#12130F">`
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@font-face{font-family:'League Spartan';src:url(https://tripntravel.pk/fonts/LeagueSpartan-Variable.ttf) format('truetype');font-weight:200 900}</style></head>`
+      + `<body style="margin:0;padding:24px 12px;background:#F6F4EE;font-family:'League Spartan',Arial,Helvetica,sans-serif;color:#12130F">`
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;border-top:6px solid #F5D000">`
       + `<tr><td style="padding:22px 28px 0"><table role="presentation" width="100%"><tr><td style="font-size:22px;font-weight:800">TripnTravel.pk</td>`
       + `<td align="right"><span style="background:#E3F5EA;color:#146C43;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px">&#10003; Paid</span></td></tr></table></td></tr>`
