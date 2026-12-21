@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { League_Spartan } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./marquee.css";
 import { BackToTop } from "@/components/BackToTop";
@@ -8,17 +8,32 @@ import { DragAutoScroll } from "@/components/DragAutoScroll";
 import { SiteChrome } from "@/components/SiteChrome";
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
 
-// League Spartan everywhere, served from our own site so text appears without waiting on Google.
-const headFont = League_Spartan({
-  subsets: ["latin"],
+// League Spartan everywhere: the variable file from github.com/theleagueof/league-spartan (licence beside it).
+// The font's own line measurements put lettering high in
+// buttons, tabs and menus, so they are replaced here (77% above the baseline, 17% below) to centre it.
+const headFont = localFont({
+  src: "./fonts/LeagueSpartan-Variable.ttf",
+  weight: "200 900",
   variable: "--font-head",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "ascent-override", value: "77%" },
+    { prop: "descent-override", value: "17%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
 });
-// No matched fallback for body text: in Urdu --font-body comes first, and a stand-in system font there would
-// show Urdu letters before the Nastaliq font gets a chance. Verdana (set in globals.css) covers loading.
-const bodyFont = League_Spartan({
-  subsets: ["latin"],
+// No stand-in font in the list: a system font here would show Urdu letters before the Nastaliq font gets a
+// chance. Verdana (set in globals.css) covers loading.
+const bodyFont = localFont({
+  src: "./fonts/LeagueSpartan-Variable.ttf",
+  weight: "200 900",
   variable: "--font-body",
   adjustFontFallback: false,
+  declarations: [
+    { prop: "ascent-override", value: "77%" },
+    { prop: "descent-override", value: "17%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
 });
 
 export const viewport: Viewport = {

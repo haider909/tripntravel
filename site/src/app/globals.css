@@ -2021,7 +2021,8 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* iPad sideways and small laptops: the flight search stays on one line, button included. */
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
-@media (min-width:761px) and (max-width:1440px){.head .logo img{height:32px}}
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:34px}}
 @media (max-width:400px){.head .logo img{height:30px}}
+@media (max-width:340px){.head .logo img{height:25px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
 .head .logo img{translate:0 6.6%}
