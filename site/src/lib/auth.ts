@@ -27,13 +27,16 @@ const CUSTOMER_KEY = 'tt-customer';
 const STAFF_KEY = 'tt-staff';
 
 /**
- * A sign-in lasts for this tab only (sessionStorage): a refresh keeps it, a new visit asks for Sign in again.
- * Logins that older versions remembered in localStorage are removed when they are read.
+ * A customer stays signed in on this browser until they sign out (localStorage).
+ * A staff sign-in lasts for its tab only (sessionStorage), as office computers are often shared.
  */
+const storeFor = (key: string): Storage => (key === CUSTOMER_KEY ? localStorage : sessionStorage);
+
 function readStored<T>(key: string): T | null {
   try {
-    localStorage.removeItem(key);
-    const raw = sessionStorage.getItem(key);
+    // Older versions also remembered staff logins in localStorage: remove those when read.
+    if (key === STAFF_KEY) localStorage.removeItem(key);
+    const raw = storeFor(key).getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null; // storage blocked or corrupt value
@@ -41,8 +44,7 @@ function readStored<T>(key: string): T | null {
 }
 
 function writeStored(key: string, value: unknown): void {
-  sessionStorage.setItem(key, JSON.stringify(value));
-  localStorage.removeItem(key);
+  storeFor(key).setItem(key, JSON.stringify(value));
 }
 
 function clearStored(key: string): void {
