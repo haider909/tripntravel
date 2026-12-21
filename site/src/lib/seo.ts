@@ -45,7 +45,7 @@ export const AGENCY_SCHEMA = {
   name: SITE.name,
   url: SITE.url + '/',
   logo: SITE.url + '/img/logo.webp?v=2',
-  image: SITE.url + '/img/og-image.jpg?v=8',
+  image: SITE.url + '/img/og-image.jpg?v=9',
   get telephone() {
     return '+' + SITE.callDigits;
   },
@@ -200,7 +200,7 @@ export function buildPageMetadata(opts: {
   const url = SITE.url + opts.path;
   const picture = opts.image
     ? { url: `${SITE.url}/img/${opts.image}`, alt: opts.title }
-    : { url: `${SITE.url}/img/og-image.jpg?v=8`, width: 1200, height: 630, alt: opts.title };
+    : { url: `${SITE.url}/img/og-image.jpg?v=9`, width: 1200, height: 1200, alt: opts.title };
   return {
     title: opts.title,
     description: opts.description,
