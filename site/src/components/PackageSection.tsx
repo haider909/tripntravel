@@ -315,7 +315,7 @@ export function PackageSection({
     mode === 'umrah'
       ? 'Hotel or month'
       : mode === 'all'
-        ? 'Country, city or hotel'
+        ? 'City or hotel'
         : 'Country or city';
 
   // On iPad and laptops the filter choices are always shown; phones open them with the Filters button.

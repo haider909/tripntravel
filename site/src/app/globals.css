@@ -3,8 +3,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--danger:#FF8A80}}:root[data-theme=dark]{--danger:#FF8A80}
 :root{--bg:#F4F4F0;--card:#fff;--text:#12130F;--muted:#5E5E5E;--line:#E3E3DD;--y:#F5D000}
 /* Follows the device unless the visitor picks a theme with the header button (data-theme). */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12130F;--card:#1C1D18;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}}
-:root[data-theme=dark]{--bg:#12130F;--card:#1C1D18;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12130F;--card:#12130F;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}}
+:root[data-theme=dark]{--bg:#12130F;--card:#12130F;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--font-body),Verdana,system-ui,sans-serif}
@@ -276,7 +276,7 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 .alert-toast{position:fixed;right:16px;bottom:16px;z-index:55;background:var(--y);color:#12130F;border:0;border-radius:var(--r-sm);padding:14px 18px;font:700 var(--fs-md) var(--font-body),sans-serif;box-shadow:var(--shadow-2);cursor:pointer}
 /* Footer extras, floating WhatsApp, language button */
 .social{display:flex;gap:8px;margin:14px 0 0}.foot .social a{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border:1px solid #333;border-radius:var(--r-sm);color:#fff}.foot .social a:hover{border-color:var(--y);color:var(--y)}
-.foot-pay{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#222;border-radius:var(--r-md);padding:22px 26px;margin-bottom:22px}.foot-pay b{margin:0 0 4px;font-size:var(--fs-lg)}.foot .foot-pay a.btn{display:inline-flex;margin:0;color:#12130F}.foot .foot-pay a.btn:hover{color:#12130F}
+.foot-pay{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#12130F;border-radius:var(--r-md);padding:22px 26px;margin-bottom:22px}.foot-pay b{margin:0 0 4px;font-size:var(--fs-lg)}.foot .foot-pay a.btn{display:inline-flex;margin:0;color:#12130F}.foot .foot-pay a.btn:hover{color:#12130F}
 .foot-end a{margin:0}
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;box-shadow:var(--shadow-2)}.wa-float svg{width:30px;height:30px}.wa-float:hover{background:#1EBE5A}
 html[dir=rtl] .wa-float{right:auto;left:18px}
@@ -642,7 +642,7 @@ dialog.confirm::backdrop{background:rgba(0,0,0,.55)}
 .hero h1{text-wrap:balance}
 .quote{box-shadow:0 18px 50px rgba(245,208,0,.10),0 2px 0 rgba(0,0,0,.35);border-radius:var(--r-md)}
 
-.box{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,#fff),var(--card));box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.10)}
+.box{background:linear-gradient(180deg,var(--card),var(--card));box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.10)}
 .package{overflow:hidden}
 .glyph{box-shadow:0 0 0 1px color-mix(in srgb,var(--y) 28%,transparent)}
 
@@ -697,7 +697,7 @@ html[dir=rtl] .card h3,html[dir=rtl] .feature h3{margin-bottom:6px}
 html[dir=rtl] .foot,html[dir=rtl] footer{line-height:2.1}
 html[dir=rtl] .wa-float{left:18px;right:auto}
 /* Staff calls, Discord style: avatar tiles with a speaking ring, round control bar, minimise to a pill. */
-.call-box.discord{background:#1C1D18;border-radius:var(--r-lg);padding:18px 18px 22px;text-align:left}
+.call-box.discord{background:#12130F;border-radius:var(--r-lg);padding:18px 18px 22px;text-align:left}
 .call-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .call-top h2{margin:0;font-size:var(--fs-lg)}
 .call-status{margin:4px 0 0;color:#b5bac1;display:flex;align-items:center;gap:8px;font-size:var(--fs-sm)}
@@ -723,7 +723,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .call-bar{display:flex;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
 .call-ctl{width:52px;height:52px;border-radius:50%;border:0;background:#2A2B25;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .12s,transform .12s}
 .call-ctl:hover{background:#383a40}.call-ctl:active{transform:scale(.94)}
-.call-ctl.is-on{background:#fff;color:#1C1D18}
+.call-ctl.is-on{background:#fff;color:#12130F}
 .call-ctl.is-good{background:#23a559;color:#fff}
 .call-ctl.is-danger{background:#da373c;color:#fff}.call-ctl.is-danger:hover{background:#a12828}
 .call-ctl:focus-visible,.call-min:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -738,11 +738,11 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .call-overlay.mini video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;display:block}
 /* Team voice room */
 .voice-room{display:flex;flex-direction:column;min-height:0;height:100%}
-.voice-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:20px;background:#1C1D18;color:#fff;overflow:auto}
+.voice-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:20px;background:#12130F;color:#fff;overflow:auto}
 .voice-body .chat-empty{color:#b5bac1;text-align:center;max-width:380px}
 .voice-tiles{flex-wrap:wrap;padding:8px}
 .voice-bar{margin-top:0}
-.voice-pill{position:fixed;left:16px;bottom:16px;z-index:55;display:flex;align-items:center;gap:8px;background:#1C1D18;color:#fff;border-radius:var(--r-pill);padding:6px 8px 6px 14px;box-shadow:var(--shadow-2)}
+.voice-pill{position:fixed;left:16px;bottom:16px;z-index:55;display:flex;align-items:center;gap:8px;background:#12130F;color:#fff;border-radius:var(--r-pill);padding:6px 8px 6px 14px;box-shadow:var(--shadow-2)}
 .voice-pill .call-ctl{width:38px;height:38px}.voice-pill .call-ctl svg{width:18px;height:18px}
 .voice-pill-open{border:0;background:transparent;color:#fff;font:600 var(--fs-sm) var(--font-body),sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 4px}
 .chat-person .voice-count{margin-inline-start:auto;font-size:var(--fs-xs);background:#23a559;color:#fff;border-radius:var(--r-pill);padding:1px 8px}
@@ -1485,7 +1485,7 @@ html[dir=rtl] .news-pop button{right:auto;left:4px}
 
 /* How booking works: one card for each step, and a list down the page on phones */
 .sec.ink .steps{gap:16px;margin-top:28px}
-.sec.ink .steps li{background:#1C1D18;border:1px solid #333;border-radius:var(--r-lg);padding:24px 18px;line-height:1.55}
+.sec.ink .steps li{background:#12130F;border:1px solid #2E2F29;border-radius:var(--r-lg);padding:24px 18px;line-height:1.55}
 .sec.ink .steps li::after{display:none}
 .steps-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 0}
 @media (max-width:640px){
@@ -1957,7 +1957,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
    (in light mode the newsletter box was white with a white title). Side by side on laptops. */
 .foot-boxes{display:grid;gap:16px;margin-bottom:22px}
 .foot .foot-boxes>*{margin:0}
-.foot .news-form,.foot .foot-pay{background:#1C1D18;border:1px solid #2E2F29;border-radius:var(--r-lg);color:#BDBDBD}
+.foot .news-form,.foot .foot-pay{background:#12130F;border:1px solid #2E2F29;border-radius:var(--r-lg);color:#BDBDBD}
 .foot .news-form span,.foot .news-msg{color:#BDBDBD}
 @media (min-width:1024px){
   .foot-boxes{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
@@ -2021,8 +2021,12 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* iPad sideways and small laptops: the flight search stays on one line, button included. */
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
-@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:34px}}
+/* Laptops: words only in the menu, so the logo and the items have room to breathe. */
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:38px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:10px}}
 @media (max-width:400px){.head .logo img{height:30px}}
 @media (max-width:340px){.head .logo img{height:25px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
 .head .logo img{translate:0 6.6%}
+.head .cta .register-btn{line-height:1.55}
+/* One black in dark mode, so tabs and cards are told apart by a thin outline instead of a lighter shade. */
+.tabs button{box-shadow:inset 0 0 0 1px var(--line)}

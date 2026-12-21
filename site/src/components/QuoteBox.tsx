@@ -146,7 +146,7 @@ export function QuoteBox() {
               label="To"
               name="to"
               data-label="To"
-              placeholder="Jeddah, Dubai, Lahore…"
+              placeholder="Jeddah, Dubai…"
               value={to}
               onValueChange={setTo}
               exclude={from || 'Karachi (KHI)'}

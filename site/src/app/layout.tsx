@@ -30,8 +30,11 @@ const bodyFont = localFont({
   variable: "--font-body",
   adjustFontFallback: false,
   declarations: [
-    { prop: "ascent-override", value: "77%" },
-    { prop: "descent-override", value: "17%" },
+    // Its small letters are small for the point size, so body text is drawn 12% larger. The two
+    // measurements below are 77% and 17% divided by 1.12, as size-adjust scales them as well.
+    { prop: "size-adjust", value: "112%" },
+    { prop: "ascent-override", value: "68.75%" },
+    { prop: "descent-override", value: "15.18%" },
     { prop: "line-gap-override", value: "0%" },
   ],
 });
