@@ -1,5 +1,7 @@
 // Draws a receipt as a picture, so a customer can keep it in their gallery or send it to someone.
 
+import { CANVAS_FONT, loadCanvasFont } from './canvas-font';
+
 export interface ReceiptContent {
   ref: string;
   title: string;
@@ -10,7 +12,7 @@ export interface ReceiptContent {
 
 const W = 1080;
 const PAD = 80;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = CANVAS_FONT;
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -38,6 +40,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 }
 
 export async function receiptImage(r: ReceiptContent): Promise<Blob> {
+  await loadCanvasFont();
   const logo = await loadImage('/img/logo.webp?v=2');
   const canvas = document.createElement('canvas');
   canvas.width = W;

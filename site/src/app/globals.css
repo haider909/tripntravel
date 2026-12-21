@@ -2032,3 +2032,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .tabs button{box-shadow:inset 0 0 0 1px var(--line)}
 /* Footer: all seven social icons on one row. */
 @media (min-width:1200px){.foot .foot-in{grid-template-columns:1.8fr .9fr .9fr 1fr 1.4fr}.foot .social{gap:6px}}
+
+/* E-tickets and receipts are drawn with this (see lib/canvas-font.ts). */
+@font-face{font-family:'TT Ticket';src:url('/fonts/LeagueSpartan-Variable.ttf') format('truetype');font-weight:200 900;size-adjust:108%;font-display:swap}

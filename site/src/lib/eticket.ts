@@ -1,6 +1,7 @@
 // Branded e-ticket: drawn on a canvas in the staff's browser, then wrapped in a one-page A4 PDF.
 // No libraries: the PDF writer below only needs one JPEG image per page.
 
+import { CANVAS_FONT, loadCanvasFont } from './canvas-font';
 import { SITE } from './site';
 
 export interface TicketSegment {
@@ -32,7 +33,7 @@ const MUTED = '#5E5E5E';
 const LINE = '#E4E1D8';
 const YELLOW = '#F5D000';
 const SAND = '#F6F4EE';
-const FONT = 'Arial, Helvetica, sans-serif';
+const FONT = CANVAS_FONT;
 
 const codeOf = (place: string) => /\(([A-Za-z]{3})\)/.exec(place)?.[1]?.toUpperCase() || '';
 const cityOf = (place: string) => place.replace(/\s*\([A-Za-z]{3}\)\s*/, '').trim();
@@ -117,6 +118,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
+  await loadCanvasFont();
   const logo = await loadImage('/img/logo-email.png?v=2');
 
   ctx.fillStyle = '#FFFFFF';
