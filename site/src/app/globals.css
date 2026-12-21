@@ -1415,7 +1415,8 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .money-in{display:flex;align-items:center;gap:0;position:relative}.money-in>span{position:absolute;left:12px;top:calc(50% + 3px);transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}.money-in input{padding-left:52px}
 @media (max-width:500px){.prayer-box th,.prayer-box td{font-size:var(--fs-xs);text-align:center}.prayer-box tr>:first-child{text-align:left}.prayer-box td{white-space:nowrap}.prayer-box td span{display:block;font-size:var(--fs-xs)}}
 /* Phones zoom the page in when a box has text under 16px. */
-@media (max-width:760px){input,select,textarea{font-size:var(--fs-base)!important}}
+/* 16px fields stop iPhone and iPad zooming in on tap; iPads are wider than 760px, so touch screens count too. */
+@media (max-width:760px),(pointer:coarse){input,select,textarea{font-size:var(--fs-base)!important}}
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}
 .btn.ghost.danger-outline{color:var(--danger);border-color:var(--danger)}.btn.ghost.danger-outline:hover{background:#C62828;border-color:#C62828;color:#fff}
 .mobile-bar{display:none}
@@ -2035,3 +2036,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* E-tickets and receipts are drawn with this (see lib/canvas-font.ts). */
 @font-face{font-family:'TT Ticket';src:url('/fonts/LeagueSpartan-Variable.ttf') format('truetype');font-weight:200 900;size-adjust:108%;font-display:swap}
+
+/* Touch screens: the two short filter fields get a full-size tap area. */
+@media (pointer:coarse){.fare-search input,.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px}}
