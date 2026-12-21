@@ -51,10 +51,10 @@ export const metadata: Metadata = {
     // Sharp at every size: browsers pick the one that fits the screen, Google prefers multiples of 48.
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.svg?v=5", type: "image/svg+xml" },
-      ...[32, 48, 96, 144, 192, 512].map((n) => ({ url: `/img/tt-icon-${n}.png?v=5`, sizes: `${n}x${n}`, type: "image/png" })),
+      { url: "/favicon.svg?v=6", type: "image/svg+xml" },
+      ...[32, 48, 96, 144, 192, 512].map((n) => ({ url: `/img/tt-icon-${n}.png?v=6`, sizes: `${n}x${n}`, type: "image/png" })),
     ],
-    apple: [{ url: "/img/tt-apple-touch-icon.png?v=5" }],
+    apple: [{ url: "/img/tt-apple-touch-icon.png?v=6" }],
   },
 };
 
