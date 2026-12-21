@@ -19,7 +19,11 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
-  const meta = (body.data as Record<string, unknown> | undefined) || {};
+  // Only the name and phone are kept from the sign-up form, each cut to a sensible length.
+  const given = (body.data as Record<string, unknown> | undefined) || {};
+  const meta: Record<string, string> = {};
+  if (typeof given.full_name === 'string') meta.full_name = given.full_name.slice(0, 100);
+  if (typeof given.phone === 'string') meta.phone = given.phone.slice(0, 30);
 
   if (!email || !email.includes('@')) {
     return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });

@@ -136,21 +136,25 @@ export function verifyJwt(
   }
 }
 
-function endedSessions() {
+// The two small sign-in tables are made once per server start, not on every request.
+let authTablesReady = false;
+function authDb() {
   const db = getLocalDb();
-  db.exec('CREATE TABLE IF NOT EXISTS ended_sessions (sid TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+  if (!authTablesReady) {
+    db.exec('CREATE TABLE IF NOT EXISTS ended_sessions (sid TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+    db.exec('CREATE TABLE IF NOT EXISTS password_changes (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, keep_sid TEXT)');
+    authTablesReady = true;
+  }
   return db;
 }
+
+const endedSessions = authDb;
 
 function isSessionEnded(sid: string): boolean {
   return Boolean(endedSessions().prepare('SELECT 1 FROM ended_sessions WHERE sid = ?').get(sid));
 }
 
-function passwordChanges() {
-  const db = getLocalDb();
-  db.exec('CREATE TABLE IF NOT EXISTS password_changes (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, keep_sid TEXT)');
-  return db;
-}
+const passwordChanges = authDb;
 
 function isFromBeforePasswordChange(token: TokenPayload): boolean {
   const row = passwordChanges()
