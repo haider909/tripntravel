@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Atkinson_Hyperlegible_Next,
-  Bricolage_Grotesque,
-} from "next/font/google";
+import { League_Spartan } from "next/font/google";
 import "./globals.css";
 import "./marquee.css";
 import { BackToTop } from "@/components/BackToTop";
@@ -11,16 +8,14 @@ import { DragAutoScroll } from "@/components/DragAutoScroll";
 import { SiteChrome } from "@/components/SiteChrome";
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
 
-// Served from our own site, so the text appears without waiting on Google.
-const headFont = Bricolage_Grotesque({
+// League Spartan everywhere, served from our own site so text appears without waiting on Google.
+const headFont = League_Spartan({
   subsets: ["latin"],
-  axes: ["opsz"],
   variable: "--font-head",
 });
-// Next.js has no size data for this font, so it cannot make a matched fallback. Verdana (set in globals.css) has
-// similar letter sizes. The fallback is kept out of --font-body on purpose: in Urdu that variable comes first, and
-// a system font there would show Urdu letters before the Nastaliq font gets a chance.
-const bodyFont = Atkinson_Hyperlegible_Next({
+// No matched fallback for body text: in Urdu --font-body comes first, and a stand-in system font there would
+// show Urdu letters before the Nastaliq font gets a chance. Verdana (set in globals.css) covers loading.
+const bodyFont = League_Spartan({
   subsets: ["latin"],
   variable: "--font-body",
   adjustFontFallback: false,
@@ -38,10 +33,10 @@ export const metadata: Metadata = {
     // Sharp at every size: browsers pick the one that fits the screen, Google prefers multiples of 48.
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      ...[32, 48, 96, 144, 192, 512].map((n) => ({ url: `/img/tt-icon-${n}.png?v=2`, sizes: `${n}x${n}`, type: "image/png" })),
+      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
+      ...[32, 48, 96, 144, 192, 512].map((n) => ({ url: `/img/tt-icon-${n}.png?v=3`, sizes: `${n}x${n}`, type: "image/png" })),
     ],
-    apple: [{ url: "/img/tt-apple-touch-icon.png?v=2" }],
+    apple: [{ url: "/img/tt-apple-touch-icon.png?v=3" }],
   },
 };
 
