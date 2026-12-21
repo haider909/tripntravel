@@ -1,4 +1,5 @@
 // Builds optimised images into ./public/img and airline marquee sprite positions into ./src/app/marquee.css.
+// The logo and icon files are not built here: they come from the web logo pack.
 // Run: npm run assets
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -24,10 +25,7 @@ async function generateImages() {
   const src = (f) => path.join(assets, f);
   const webp = (file, out, opts, quality = 76) =>
     sharp(src(file)).resize(opts).webp({ quality }).toFile(path.join(imgDir, out));
-  const logo = 'bfea01a42eaa1efcc8fb933a86f69eda.png';
-
   await Promise.all([
-    webp(logo, 'logo.webp', { width: 417 }, 90),
     sharp(src('1f01b09061cf328e417c68b8f9aea06e.png'))
       .resize({ width: 1296 })
       .flatten({ background: '#fff' })
@@ -41,61 +39,6 @@ async function generateImages() {
     webp('02120bf5297713d5b10f7d89ae9e48b1.jpg', 'istanbul.webp', { width: 800, height: 500, fit: 'cover' }),
     webp('3fc521eea38aacc0b4524d8211c7bc1c.jpg', 'mountain-lake.webp', { width: 800, height: 500, fit: 'cover' }),
   ]);
-
-  const card = await sharp(src(logo)).resize({ width: 960 }).toBuffer();
-  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#ffffff' } })
-    .composite([{ input: card, gravity: 'centre' }])
-    .jpeg({ quality: 88 })
-    .toFile(path.join(imgDir, 'og-image.jpg'));
-
-  const { data, info } = await sharp(src(logo))
-    .extract({ left: 0, top: 0, width: 330, height: 345 })
-    .flatten({ background: '#ffffff' })
-    .toColourspace('srgb')
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const black = Buffer.alloc(info.width * info.height * 4);
-  for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.width; x++) {
-      const p = (y * info.width + x) * info.channels;
-      if (x >= 176 && y >= 165 && data[p] - data[p + 2] < 60) continue;
-      black[(y * info.width + x) * 4 + 3] = Math.min(255, (255 - Math.min(data[p], data[p + 1], data[p + 2])) * 1.6);
-    }
-  }
-
-  const tight = await sharp(
-    await sharp(black, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer(),
-  )
-    .trim()
-    .png()
-    .toBuffer();
-
-  const ink = await sharp(tight).raw().toBuffer({ resolveWithObject: true });
-  let reach = 0;
-  for (let y = 0; y < ink.info.height; y++) {
-    for (let x = 0; x < ink.info.width; x++) {
-      if (ink.data[(y * ink.info.width + x) * 4 + 3] > 40) {
-        reach = Math.max(reach, Math.hypot(x - ink.info.width / 2, y - ink.info.height / 2));
-      }
-    }
-  }
-
-  for (const [name, size, round] of [['icon-circle.png', 96, true], ['apple-touch-icon.png', 180, false]]) {
-    const scale = round ? (size * 0.46) / reach : (size * 0.86) / Math.max(ink.info.width, ink.info.height);
-    const fitted = await sharp(tight)
-      .resize(Math.round(ink.info.width * scale), Math.round(ink.info.height * scale))
-      .png()
-      .toBuffer();
-    const backdrop = Buffer.from(
-      `<svg width="${size}" height="${size}">${
-        round
-          ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#F5D000"/>`
-          : `<rect width="${size}" height="${size}" fill="#F5D000"/>`
-      }</svg>`,
-    );
-    await sharp(backdrop).composite([{ input: fitted, gravity: 'centre' }]).png().toFile(path.join(imgDir, name));
-  }
 }
 
 async function generateMarqueeCss() {

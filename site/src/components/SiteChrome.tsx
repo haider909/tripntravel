@@ -394,8 +394,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             }
           >
             <img
-              src="/img/logo.webp"
-              width={139}
+              className="logo-light"
+              src="/img/logo.svg"
+              width={195}
+              height={44}
+              alt={isStaff ? 'Staff portal home' : 'TripnTravel.pk home'}
+            />
+            <img
+              className="logo-dark"
+              src="/img/logo-dark.svg"
+              width={195}
               height={44}
               alt={isStaff ? 'Staff portal home' : 'TripnTravel.pk home'}
             />
@@ -525,8 +533,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               <div className="foot-brand">
                 <img
                   className="foot-logo"
-                  src="/img/logo.webp"
-                  width={139}
+                  src="/img/logo-dark.svg"
+                  width={195}
                   height={44}
                   alt="TripnTravel.pk"
                   loading="lazy"
