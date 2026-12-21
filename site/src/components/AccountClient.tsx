@@ -291,7 +291,7 @@ export function AccountClient() {
       const token = getCustomerSession()?.token || '';
       // Staff accounts cannot be deleted here, so stop before any files are removed.
       if (await asCustomer<boolean>('/rest/v1/rpc/is_admin', { method: 'POST', body: {} })) {
-        setMessage('Staff accounts are removed by the site owner in Supabase.');
+        setMessage('Staff accounts are removed by the site owner.');
         return;
       }
       // The same rule the database applies, checked first so no files are removed for nothing.

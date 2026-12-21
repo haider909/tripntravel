@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, getLocalDb } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest } from '@/lib/mail.server';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
 const ALLOWED_TABLES = new Set([
@@ -336,7 +337,9 @@ export async function POST(
       const sameDigits = digits
         ? recentRows.filter((r) => r.phone.replace(/\D/g, '').slice(-10) === digits).length
         : 0;
-      if (recentRows.length >= 30 || sameDigits >= 3) {
+      // Counted per visitor, so one sender cannot block the form for everyone; the overall cap is only a safety net.
+      const perVisitor = rateLimit(`quote:${clientIp(req)}`, 8, 10 * 60 * 1000);
+      if (!perVisitor.ok || recentRows.length >= 300 || sameDigits >= 3) {
         return NextResponse.json(
           {
             message:
@@ -709,8 +712,10 @@ export async function PATCH(
 
   const sets: string[] = [];
   const setVals: (string | number | null)[] = [];
+  const known = columnsOf(db, table);
   for (const [k, v] of Object.entries(body)) {
-    if (!/^[a-z_]+$/.test(k)) continue;
+    // A field the table does not have is ignored, so a save never fails on it.
+    if (!/^[a-z_]+$/.test(k) || !known.has(k)) continue;
     if (table === 'saved_travellers' && k === 'user_id') continue;
     sets.push(`${k} = ?`);
     if (table === 'products' && ['departures', 'highlights', 'includes'].includes(k)) {

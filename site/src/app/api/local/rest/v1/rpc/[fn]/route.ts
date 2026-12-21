@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { addAutoTask, getLocalDb } from '@/lib/local-db';
 import { notifyStaff, sendMail } from '@/lib/mail.server';
 import { newsletterTop } from '@/lib/newsletter.server';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
@@ -41,7 +42,8 @@ export async function POST(
     }
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     const recent = (db.prepare('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE created_at > ?').get(since) as { n: number }).n;
-    if (recent >= 60) return NextResponse.json({ message: 'Too many requests. Please try again later' }, { status: 400 });
+    const perVisitor = rateLimit(`newsletter:${clientIp(req)}`, 5, 10 * 60 * 1000);
+    if (!perVisitor.ok || recent >= 600) return NextResponse.json({ message: 'Too many requests. Please try again later' }, { status: 400 });
     const row = db.prepare('SELECT id, token, confirmed, active, last_confirm_sent FROM newsletter_subscribers WHERE lower(email) = ?').get(email) as
       | { id: string; token: string; confirmed: number; active: number; last_confirm_sent: string | null }
       | undefined;
@@ -209,6 +211,8 @@ export async function POST(
       .get(auth.id, todayIso());
     if (busy) return NextResponse.json({ message: 'You have a booking in progress' }, { status: 400 });
     db.prepare('DELETE FROM documents WHERE user_id = ?').run(auth.id);
+    db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
+    db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM bookings WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM quote_requests WHERE lower(email) = ?').run(auth.email.toLowerCase());
     db.prepare('DELETE FROM users WHERE id = ?').run(auth.id);
@@ -236,11 +240,16 @@ export async function POST(
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) return NextResponse.json({ message: 'Choose 1 to 5 stars' }, { status: 400 });
     const text = String(body.p_body ?? '').trim();
     if (text.length < 10 || text.length > 600) return NextResponse.json({ message: 'Write between 10 and 600 characters' }, { status: 400 });
+    // The photo is the small square picture the review form makes: nothing else is stored.
+    const photo = body.p_photo ? String(body.p_photo) : null;
+    if (photo && (photo.length > 60000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))) {
+      return NextResponse.json({ message: 'That photo could not be used. Please choose another' }, { status: 400 });
+    }
     // Only the first name is published.
     const first = booking.lead_name.trim().split(' ')[0] || 'Customer';
     try {
       db.prepare('INSERT INTO reviews (id, user_id, booking_id, name, product_title, rating, body, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-        crypto.randomUUID(), auth.id, booking.id, first.slice(0, 40), booking.product_title, rating, text, body.p_photo ? String(body.p_photo) : null,
+        crypto.randomUUID(), auth.id, booking.id, first.slice(0, 40), booking.product_title, rating, text, photo,
       );
     } catch {
       return NextResponse.json({ message: 'You have already reviewed this booking' }, { status: 400 });
