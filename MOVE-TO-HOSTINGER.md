@@ -1,0 +1,68 @@
+# Moving tripntravel.pk from BeeHost to Hostinger (planned for July 2027)
+
+Written for the site owner. Do the steps in order. Nothing here touches `stepforward.pk`: it shares the BeeHost account, so it needs its own plan, and BeeHost must stay until it has moved or been closed on purpose.
+
+## 0. Choose the plan (do this first, about two weeks before)
+
+The site needs all of these. Ask Hostinger support (or read the plan page) and write the answers down before paying:
+
+- [ ] Runs a Node.js app (not only PHP). A Hostinger VPS is the safest; a Node.js web hosting plan also works if it passes the rest of this list.
+- [ ] Node **24** (or at least 22.5), because the site uses the built-in SQLite (`node:sqlite`).
+- [ ] Cron jobs, with shell access (SSH) to run the update and backup scripts.
+- [ ] A mailbox on `tripntravel.pk` with SMTP sending allowed (the site sends all its emails this way).
+- [ ] Free SSL for the domain.
+- [ ] Daily backups of the whole account (like BeeHost's JetBackup), or a plan to make your own.
+
+## 1. Two weeks before
+
+- [ ] Buy the plan. Do not point the domain yet.
+- [ ] Lower the DNS "TTL" of the domain's records to 300 seconds, so the switch takes minutes, not hours (cPanel > Zone Editor on BeeHost).
+- [ ] Set up the Node.js app on Hostinger with the same settings as BeeHost: copy every name in cPanel > Setup Node.js App > Environment variables. The list is in HOSTING-CHECKLIST.md section 9 (`NEXT_PUBLIC_APP_MODE=local`, `DATABASE_URL`, `UPLOAD_DIR`, `AUTH_SECRET`, `CRON_SECRET`, `REQUIRE_EMAIL_CONFIRM=1`, `SMTP_*`, `MAIL_FROM`, `STAFF_ALERT_TO`, `SITE_URL`). **Use the same `AUTH_SECRET` as today**, or every signed-in customer is signed out and password links stop working. You type the secrets yourself; they are never put in GitHub.
+- [ ] Create the mailbox `info@tripntravel.pk` on Hostinger. Do not send from it until the switch day.
+- [ ] Make a data folder outside the site, e.g. `/home/<user>/tnt-data`, and a `tnt-backups` folder next to it.
+
+## 2. Adapt the scripts (I do this part; it needs your server details)
+
+The two server scripts in `site/deploy/` are written for BeeHost and cPanel:
+
+- `beehost-update.sh`: paths `/home/tripntra/...`, the Node folder `nodevenv/tripntravel-app/24`, and the restart trick (`tmp/restart.txt`). Most of these can be overridden with the `TNT_*` settings at the top; the restart line must change to Hostinger's way (for a VPS, restart the process with PM2 or systemd).
+- `beehost-jobs.sh`: reads the cron secret from a cPanel file (`.cl.selector/node-selector.json`) that does not exist on Hostinger. It must read `CRON_SECRET` from the app's environment instead.
+
+Give me: the plan type, the Linux username, the app folder, how Node is started (PM2, systemd or the Hostinger panel), and I will make `hostinger-update.sh` and `hostinger-jobs.sh` and test them against the checklist, then you upload them.
+
+The deploy workflow (`.github/workflows/deploy.yml`) can stay as it is: the server downloads the build from the GitHub release, GitHub never logs in to it.
+
+## 3. Switch day (pick a quiet day, not in peak Umrah season)
+
+1. [ ] In the Staff portal turn on the "updating" notice so no new bookings arrive.
+2. [ ] On BeeHost, run the backup once (`beehost-jobs.sh backup`) and download `tripntravel.db` and the `uploads` folder from `tnt-backups/<today>/` to your PC. This is your safety copy; keep it until the move is finished.
+3. [ ] Upload the database and `uploads` into `tnt-data` on Hostinger (File Manager, SFTP or `scp`).
+4. [ ] Install the app: download the latest `site.tar.gz` from the `beehost-live` release (or run the new update script once) and start the app.
+5. [ ] Check it on Hostinger's temporary address (or with a hosts-file entry on your PC) **before** changing DNS: home page, Packages, sign in as staff, a customer account, a ticket link. Do not make test bookings.
+6. [ ] Change DNS: point `tripntravel.pk` and `www` to Hostinger. Leave the Google `google-site-verification` TXT record alone.
+7. [ ] Email records: add Hostinger's **MX, SPF and DKIM** records, remove BeeHost's, and check that the DMARC record is still there. Without these, emails go to spam.
+8. [ ] Once DNS has switched (usually within minutes with a 300 TTL), check SSL works on both `tripntravel.pk` and `www`.
+9. [ ] Add the cron jobs on Hostinger: the update script every 5 minutes, the keep-awake call to `/packages/`, and `hide-expired-packages`, `review-after-trip`, `weekly-newsletter` and the nightly `backup` (times in HOSTING-CHECKLIST.md section 9).
+10. [ ] Turn off the "updating" notice.
+
+## 4. Check after the switch
+
+- [ ] Every page in the sitemap returns 200 (the old checklist: `curl` each `<loc>`).
+- [ ] The next real booking or quote request sends its "New booking" alert to the staff address and the customer's confirmation email (nobody should send a test).
+- [ ] The nightly backup appears in `tnt-backups` the next morning, and Hostinger's own backup lists recent dates.
+- [ ] Search Console still shows the site verified; submit the sitemap again.
+- [ ] Share the link with a `?v=` on the end in WhatsApp to see that the preview still shows.
+
+## 5. Afterwards
+
+- [ ] Keep BeeHost running for about a week as a fallback. To go back: point DNS at BeeHost again (the database there is only a week old, so copy any new bookings back first).
+- [ ] After a week with no problems, cancel the BeeHost plan for tripntravel.pk, but **only after** `stepforward.pk` has been moved or you have decided to close it.
+- [ ] Update SETUP.md and HOSTING-CHECKLIST.md ("Where the site runs now") with the new paths and say so here.
+- [ ] Raise the DNS TTL back to its normal value.
+
+## Risks, in order
+
+1. **Email going to spam** after the DNS change (fix: SPF/DKIM/DMARC as in step 7).
+2. **Different `AUTH_SECRET`**: everyone is signed out and old links break.
+3. **Bookings made during the copy** are lost if the notice is not on.
+4. **Node too old** on the plan: the site will not start. Check before buying.
