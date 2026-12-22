@@ -119,7 +119,7 @@ export async function renderTicket(data: TicketData): Promise<HTMLCanvasElement>
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   await loadCanvasFont();
-  const logo = await loadImage('/img/logo-email.png?v=2');
+  const logo = await loadImage('/img/logo-email.png?v=3');
 
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
