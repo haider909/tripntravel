@@ -455,7 +455,7 @@ export function PortalPackages({
           <img src={peek.src} alt="" />
         </div>
       ) : null}
-      {IS_LOCAL_MODE ? null : <ReviewsPanel tools={tools} />}
+      <ReviewsPanel tools={tools} />
       <div className="toolbar">
         <span>
           {loaded ? `${rows.length} package${rows.length === 1 ? '' : 's'} · ${activeCount} showing to customers` : 'Loading packages…'}

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
-import { formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { formatPKR, SITE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
 import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
@@ -324,7 +324,7 @@ export function CustomerBookingCard({
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
 
-      {booking.status === 'confirmed' && !IS_LOCAL_MODE ? <ReviewForm bookingId={booking.id} /> : null}
+      {booking.status === 'confirmed' ? <ReviewForm bookingId={booking.id} /> : null}
 
       {canRefund ? (
         refundRef ? (
