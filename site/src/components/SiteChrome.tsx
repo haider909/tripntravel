@@ -22,6 +22,7 @@ import {
   SunIcon,
   WhatsAppBadge,
   WhatsAppFloatIcon,
+  BarIcon,
 } from './Icons';
 
 const INTERACTIVE_PREFIXES = ['/book', '/request', '/track', '/refund', '/notice', '/ticket', '/newsletter', '/account', '/admin'];
@@ -42,7 +43,7 @@ function ThemeToggle() {
     const device = window.matchMedia('(prefers-color-scheme: dark)');
     const root = document.documentElement;
     const checkDark = () =>
-      root.dataset.theme ? root.dataset.theme === 'dark' : device.matches;
+      root.dataset.theme ? root.dataset.theme === 'dark' : false;
 
     const sync = () => setDark(checkDark());
     sync();
@@ -51,11 +52,8 @@ function ThemeToggle() {
 
     const onStorage = (e: StorageEvent) => {
       if (e.key !== 'tt-theme') return;
-      if (e.newValue === 'dark' || e.newValue === 'light') {
-        root.dataset.theme = e.newValue;
-      } else {
-        delete root.dataset.theme;
-      }
+      // The site opens in light mode unless the visitor chose dark.
+      root.dataset.theme = e.newValue === 'dark' ? 'dark' : 'light';
       sync();
     };
 
@@ -661,12 +659,17 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
           {/* On phones the three things most visitors want stay in reach at the bottom of the screen. */}
           <nav className="mobile-bar" aria-label="Quick contact">
-            <a href={`tel:+${SITE.callDigits}`}>Call</a>
+            <a href={`tel:+${SITE.callDigits}`}>
+              <BarIcon name="call" />
+              Call
+            </a>
             <a href={SITE.wa('Salam TripnTravel. I would like a price.')} target="_blank" rel="noopener">
+              <BarIcon name="whatsapp" />
               WhatsApp
             </a>
             <Link href="/request/" className="main">
               Get a quote
+              <BarIcon name="quote" />
             </Link>
           </nav>
         </>

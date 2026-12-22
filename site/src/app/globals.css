@@ -1420,7 +1420,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}
 .btn.ghost.danger-outline{color:var(--danger);border-color:var(--danger)}.btn.ghost.danger-outline:hover{background:#C62828;border-color:#C62828;color:#fff}
 .mobile-bar{display:none}
-@media (max-width:640px){.mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.mobile-bar a{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-md);text-decoration:none;color:inherit}.mobile-bar a.main{background:var(--y);border-color:var(--y);color:#12130F}.wa-float{display:none}body:has(.mobile-bar){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+@media (max-width:640px){.mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1.15fr 1.45fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.18)}.mobile-bar a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-md);text-decoration:none;color:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}.mobile-bar a:active{transform:scale(.97);filter:brightness(.92)}.mobile-bar svg{flex:none;width:18px;height:18px}.mobile-bar a.main{background:var(--y);border-color:var(--y);color:#12130F}.wa-float{display:none}body:has(.mobile-bar){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
   /* A package page has its own price and Book bar, which this one would cover. */
   body:has(.buy-bar) .mobile-bar{display:none}}
 
@@ -1583,7 +1583,7 @@ html[dir=rtl] .to-top{left:auto;right:18px}
 /* On phones it matches the WhatsApp button (48px, same height off the bottom) and clears the sticky booking bar with it. */
 @media (max-width:760px){.to-top{left:12px;bottom:12px;width:48px;height:48px;padding:0}html[dir=rtl] .to-top{left:auto;right:12px}body:has(.buy-bar) .to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}
 /* Below 640px most pages show the Call / WhatsApp / Get a quote bar, so the button sits above it. */
-@media (max-width:640px){body:has(.mobile-bar):not(:has(.buy-bar)) .to-top,body:has(.mobile-bar):not(:has(.buy-bar)) .saved-toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){body:has(.mobile-bar):not(:has(.buy-bar)) .to-top,body:has(.mobile-bar):not(:has(.buy-bar)) .saved-toast{bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media (max-width:760px){body:has(.buy-bar) .saved-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
 /* No back-to-top button on phones: the bottom bars already take that space. */
@@ -2039,3 +2039,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* Touch screens: the two short filter fields get a full-size tap area. */
 @media (pointer:coarse){.fare-search input,.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px}}
+
+/* Phones: the headline runs across the whole photo, so a dark shade covers all of it. The picture stays as it is, just calmer behind the words. */
+@media (max-width:760px){.hero.banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(18,19,15,.93) 0%,rgba(18,19,15,.84) 55%,#12130F 100%)}.hero.banner .banner-in{position:relative;z-index:1}}

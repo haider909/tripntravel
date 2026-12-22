@@ -229,6 +229,26 @@ export function WhatsAppFloatIcon() {
   );
 }
 
+/** Small icons for the three buttons in the phone's bottom bar. */
+export function BarIcon({ name }: { name: 'call' | 'whatsapp' | 'quote' }) {
+  if (name === 'whatsapp') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="#25D366">
+        <path d={WHATSAPP_PATH} />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill={name === 'call' ? 'currentColor' : 'none'} stroke={name === 'quote' ? 'currentColor' : 'none'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      {name === 'call' ? (
+        <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z" />
+      ) : (
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      )}
+    </svg>
+  );
+}
+
 export function SunIcon() {
   return (
     <svg
