@@ -21,6 +21,7 @@ So a change is live about 5 to 10 minutes after the push.
 **Where things are**
 
 - App folder: `/home/tripntra/tripntravel-app` (cPanel > Setup Node.js App, Node 24, startup file `app.cjs`)
+- Poster reader key: `GEMINI_API_KEY` goes in Setup Node.js App > Environment variables (or the `.env` in that folder). Press Restart afterwards.
 - Keys: `.env` in that folder. They are not in GitHub. The database and email settings are under Environment variables in Setup Node.js App. After changing either, press Restart there.
 - Data: `/home/tripntra/tnt-data` (database and uploaded pictures). Backups: `/home/tripntra/tnt-backups`.
 - The update script is kept in the repo at `site/deploy/beehost-update.sh`. The server runs its own copy, so after editing it, upload it to `/home/tripntra` again.

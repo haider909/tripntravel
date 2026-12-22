@@ -12,6 +12,10 @@ The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` upd
 
 **The live site uses this since 20 December 2026** (`NEXT_PUBLIC_APP_MODE=local` in `.github/workflows/deploy.yml`): a SQLite file on BeeHost in `/home/tripntra/tnt-data`, with emails sent from the `info@tripntravel.pk` mailbox. Settings are listed in `site/.env.example`; scheduled jobs and the nightly backup run through `site/deploy/beehost-jobs.sh`. Supabase is only a fallback: its three scheduled jobs are turned off. Details are in section 9 of HOSTING-CHECKLIST.md.
 
+On 23 December 2026 the staff and customer features that had been hidden in this mode were switched back on: the poster reader (needs `GEMINI_API_KEY` in the Node.js App settings on the server, then Restart), coupon codes (staff box and the checkout field), customer reviews with staff approval, the Receipts tab, payment details, the business phone box (owner only), the newsletter sign-up with its confirm and unsubscribe links, and package discount, seats left and hotel distance. The server side for all of them was already in `site/src/app/api/local`.
+
+The header logo picture has the letters exactly in its middle (768x317) and is pulled up with a negative margin so the header stays slim; the logo size per screen is set by `--lh` in `globals.css`.
+
 ## Replacing a picture
 
 Browsers keep everything in `site/public/img/` and `site/public/posters/` for 30 days (set in `site/next.config.ts`). To replace a picture, give the new file a new name and update where it is used, or returning visitors will keep seeing the old one.
