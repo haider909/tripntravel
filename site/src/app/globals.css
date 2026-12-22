@@ -2054,3 +2054,4 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* The picture has the tick and plane above the letters, so lift it until the letters line up with the menu words; the header is a little taller on laptops to give the plane room. */
 .head .logo img{translate:0 -10%}
 @media (min-width:761px){.head-in{padding-top:17px;padding-bottom:17px}.head .logo img{translate:0 -22%}}
+@media (max-width:760px){.head-in{padding-top:11px;padding-bottom:11px}.head .logo img{translate:0 -20%}}
