@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
 import { PaymentBadges } from './PaymentBadges';
-import { getCustomerSession } from '@/lib/auth';
+import { getCustomerSession, loadCustomerName } from '@/lib/auth';
 import { VISA_MENU } from '@/lib/destinations';
 import { LatestNews } from './LatestNews';
 import { trackEvent } from '@/lib/supabase';
@@ -260,6 +260,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [firstName, setFirstName] = useState('');
 
   const headRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -289,7 +290,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const syncAuth = () => {
-      setSignedIn(Boolean(getCustomerSession()));
+      const session = getCustomerSession();
+      setSignedIn(Boolean(session));
+      setFirstName(session?.name || '');
+      // Signed in before the greeting existed: look the name up once.
+      if (session && !session.name) void loadCustomerName().catch(() => {});
     };
     syncAuth();
     window.addEventListener('storage', syncAuth);
@@ -425,6 +430,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   <NavIcon name="home" />
                   Home
                 </Link>
+                {signedIn && firstName ? (
+                  <Link href="/account/" rel="nofollow" className="main-link narrow-only hi-row">
+                    <NavIcon name="account" />
+                    Hi, {firstName}
+                  </Link>
+                ) : null}
                 <Link href="/admin/" rel="nofollow" className="main-link narrow-only">
                   <NavIcon name="account" />
                   Staff portal
@@ -490,7 +501,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link className="account-link" href="/account/" rel="nofollow">
                   <NavIcon name="account" />
-                  <span data-account="">{signedIn ? 'My account' : 'Sign in'}</span>
+                  <span data-account="">{signedIn ? (firstName ? `Hi, ${firstName}` : 'My account') : 'Sign in'}</span>
                 </Link>
                 <Link
                   className="btn ghost register-btn"

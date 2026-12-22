@@ -2,7 +2,7 @@
 :root{--r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px;--fs-xs:13px;--fs-sm:14px;--fs-md:15px;--fs-base:16px;--fs-lg:18px;--fs-xl:20px;--fs-2xl:22px;--fs-3xl:24px;--fs-4xl:30px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--shadow-1:0 10px 28px rgba(0,0,0,.18);--shadow-2:0 14px 30px rgba(0,0,0,.35);--danger:#C62828;--tap:44px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--danger:#FF8A80}}:root[data-theme=dark]{--danger:#FF8A80}
 :root{--bg:#F4F4F0;--card:#fff;--text:#12130F;--muted:#5E5E5E;--line:#E3E3DD;--y:#F5D000}
-/* Follows the device unless the visitor picks a theme with the header button (data-theme). */
+/* Opens in light mode; dark only when the visitor chose it with the header button (data-theme, set before the page paints). */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12130F;--card:#12130F;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}}
 :root[data-theme=dark]{--bg:#12130F;--card:#12130F;--text:#EDEDED;--muted:#B5B5B5;--line:#2E2F29}
 *{box-sizing:border-box}
@@ -2042,3 +2042,8 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* Phones: the headline runs across the whole photo, so a dark shade covers all of it. The picture stays as it is, just calmer behind the words. */
 @media (max-width:760px){.hero.banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(18,19,15,.93) 0%,rgba(18,19,15,.84) 55%,#12130F 100%)}.hero.banner .banner-in{position:relative;z-index:1}}
+
+/* "Hi, Name": in the header from tablet width up; on phones, where the header only has room for the icon, as the first row of the menu. */
+.head .cta .account-link span[data-account]{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:641px){.has-menu .nav .main-link.narrow-only.hi-row{display:none}}
+@media (max-width:640px){.has-menu .nav .main-link.narrow-only.hi-row{color:var(--y);font-weight:700}}

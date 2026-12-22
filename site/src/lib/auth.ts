@@ -4,6 +4,8 @@ export interface CustomerSession {
   token: string;
   refresh: string;
   email: string;
+  /** First name, for the "Hi, Name" greeting in the header. */
+  name?: string;
 }
 
 export interface StaffSession {
@@ -52,6 +54,20 @@ function clearStored(key: string): void {
   sessionStorage.removeItem(key);
 }
 
+function firstNameOf(full: unknown): string {
+  return typeof full === 'string' ? full.trim().split(/\s+/)[0].slice(0, 20) : '';
+}
+
+/** Remembers the customer's first name for the header greeting (called when the profile is read or saved). */
+export function rememberCustomerName(full: unknown): void {
+  if (typeof window === 'undefined') return;
+  const session = readStored<CustomerSession>(CUSTOMER_KEY);
+  const name = firstNameOf(full);
+  if (!session || !name || session.name === name) return;
+  writeStored(CUSTOMER_KEY, { ...session, name });
+  window.dispatchEvent(new Event('tt-auth'));
+}
+
 export function getCustomerSession(): CustomerSession | null {
   if (typeof window === 'undefined') return null;
   return readStored<CustomerSession>(CUSTOMER_KEY);
@@ -60,9 +76,13 @@ export function getCustomerSession(): CustomerSession | null {
 export function keepCustomerSession(data: AuthTokenResponse | null): void {
   if (typeof window === 'undefined') return;
   if (data) {
+    // A name the customer already has on this browser wins: the sign-up name may be older than their profile.
+    const before = readStored<CustomerSession>(CUSTOMER_KEY);
+    const name =
+      (before?.email === data.user.email && before.name) || firstNameOf(data.user.user_metadata?.full_name);
     writeStored(
       CUSTOMER_KEY,
-      { token: data.access_token, refresh: data.refresh_token, email: data.user.email },
+      { token: data.access_token, refresh: data.refresh_token, email: data.user.email, ...(name ? { name } : {}) },
     );
   } else {
     clearStored(CUSTOMER_KEY);
@@ -137,6 +157,22 @@ export async function asCustomer<T = unknown>(
     const next = getCustomerSession();
     return request<T>(path, { ...options, token: next?.token });
   }
+}
+
+/** For customers who signed in before the greeting existed: finds the name once and keeps it. */
+export async function loadCustomerName(): Promise<void> {
+  // Once per visit to the site: a customer with no name saved is not asked about on every page.
+  try {
+    if (sessionStorage.getItem('tt-name-tried')) return;
+    sessionStorage.setItem('tt-name-tried', '1');
+  } catch {
+    // storage blocked: look it up anyway
+  }
+  const user = await asCustomer<{ id: string; user_metadata?: { full_name?: unknown } }>('/auth/v1/user');
+  const rows = await asCustomer<Array<{ full_name?: string | null }>>(
+    `/rest/v1/profiles?select=full_name&id=eq.${user.id}`,
+  ).catch(() => []);
+  rememberCustomerName(rows[0]?.full_name || user.user_metadata?.full_name);
 }
 
 export async function signOutCustomer(): Promise<void> {

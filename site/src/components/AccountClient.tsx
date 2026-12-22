@@ -10,6 +10,7 @@ import {
   getCustomerSession,
   keepCustomerSession,
   offerToSavePassword,
+  rememberCustomerName,
   signOutCustomer,
   type AuthTokenResponse,
 } from '@/lib/auth';
@@ -163,6 +164,7 @@ export function AccountClient() {
           body: { p_full_name: me.full_name, p_phone: me.phone },
         });
       }
+      rememberCustomerName(me.full_name);
       setProfileUser(user);
       setProfileData(me);
     } catch {
@@ -685,6 +687,7 @@ export function AccountClient() {
                           method: 'POST',
                           body: { p_full_name: fullName, p_phone: phone },
                         });
+                        rememberCustomerName(fullName);
                         const rawDetails = Object.fromEntries(
                           Array.from(v.entries()).map(([k, val]) => [k, String(val)]),
                         );
