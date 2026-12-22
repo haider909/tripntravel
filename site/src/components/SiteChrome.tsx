@@ -406,6 +406,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <img
               className="logo-dark"
               src="/img/logo-dark.svg"
+              loading="lazy"
               width={195}
               height={44}
               alt={isStaff ? 'Staff portal home' : 'TripnTravel.pk home'}
