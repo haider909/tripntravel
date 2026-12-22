@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { packageHref } from '@/lib/packages';
 import { request } from '@/lib/supabase';
-import { IS_LOCAL_MODE, SITE, formatPKR } from '@/lib/site';
+import { SITE, formatPKR } from '@/lib/site';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,7 +26,7 @@ export function NewsletterLanding() {
     .split(',')
     .filter((x) => UUID.test(x))
     .slice(0, 12);
-  if (ids.length && !IS_LOCAL_MODE && !params.get('c') && !params.get('u')) {
+  if (ids.length && !params.get('c') && !params.get('u')) {
     return <FeaturedPackages ids={ids} />;
   }
   return <Subscription />;
@@ -114,10 +114,10 @@ function Subscription() {
   const stopToken = params.get('u') || '';
   const action = UUID.test(confirmToken) ? 'confirm' : UUID.test(stopToken) ? 'stop' : '';
   const token = action === 'confirm' ? confirmToken : stopToken;
-  const [state, setState] = useState<State>(!action || IS_LOCAL_MODE ? 'invalid' : 'working');
+  const [state, setState] = useState<State>(!action ? 'invalid' : 'working');
 
   useEffect(() => {
-    if (!action || IS_LOCAL_MODE) return;
+    if (!action) return;
     let active = true;
     request<boolean>(
       `/rest/v1/rpc/${action === 'confirm' ? 'confirm_newsletter' : 'unsubscribe_newsletter'}`,
