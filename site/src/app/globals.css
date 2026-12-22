@@ -20,7 +20,7 @@ mark{background:var(--y);color:#12130F;padding:0 4px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--y);color:#12130F;padding:8px 12px}
 .head{position:sticky;top:0;z-index:20;background:var(--h-bg);color:var(--h-ink);border-bottom:1px solid var(--h-line)}
 .head-in{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-.logo{display:block;line-height:0}.logo img{--lh:50px;height:calc(var(--lh)*1.4464);width:auto;margin-block:calc(var(--lh)*-.2232)}
+.logo{display:block;line-height:0}.logo img{--lh:46px;height:calc(var(--lh)*1.4464);width:auto;margin-block:calc(var(--lh)*-.2232)}
 .nav{display:flex;gap:6px;flex:1;font-weight:600;font-size:var(--fs-md);overflow-x:auto;white-space:nowrap}
 .nav a{text-decoration:none;padding:4px 8px;border-radius:var(--r-xs)}.nav a:hover{background:var(--h-hover)}.nav a[aria-current]{background:var(--y)}
 .cta{display:flex;gap:8px}
@@ -2023,7 +2023,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
 /* Laptops: words only in the menu, so the logo and the items have room to breathe. */
-@media (min-width:1200px) and (max-width:1440px){.head .logo img{--lh:47px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{--lh:44px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
 @media (max-width:400px){.head .logo img{--lh:37px}}
 @media (max-width:340px){.head .logo img{--lh:31px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
@@ -2050,8 +2050,8 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* Narrow phones: the three buttons keep their words and icons inside the border. */
 @media (max-width:400px){.mobile-bar{gap:6px;padding-inline:8px}.mobile-bar a{gap:5px;padding-inline:4px;font-size:var(--fs-sm)}.mobile-bar svg{width:17px;height:17px}}
-/* Logo picture has the letters in its middle, so it lines up with the menu on its own; header padding gives the plane room. */
-.head-in{padding-top:21px;padding-bottom:21px}
-@media (max-width:1440px){.head-in{padding-top:20px;padding-bottom:20px}}
-@media (max-width:760px){.head-in{padding-top:16px;padding-bottom:16px}}
-@media (max-width:400px){.head-in{padding-top:14px;padding-bottom:14px}}
+/* Logo picture has the letters in its middle; nudge it down a little so the whole logo (plane and letters) looks centred in a slimmer header. */
+.head .logo img{translate:0 calc(var(--lh)*.13)}
+.head-in{padding-top:15px;padding-bottom:15px}
+@media (max-width:760px){.head-in{padding-top:12px;padding-bottom:12px}}
+@media (max-width:400px){.head-in{padding-top:11px;padding-bottom:11px}}
