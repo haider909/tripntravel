@@ -44,7 +44,7 @@ export const AGENCY_SCHEMA = {
   '@id': SITE.url + '/#agency',
   name: SITE.name,
   url: SITE.url + '/',
-  logo: SITE.url + '/img/logo.webp?v=4',
+  logo: SITE.url + '/img/logo.webp?v=5',
   image: SITE.url + '/img/og-image.jpg?v=10',
   get telephone() {
     return '+' + SITE.callDigits;
