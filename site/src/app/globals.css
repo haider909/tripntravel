@@ -2050,3 +2050,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* Narrow phones: the three buttons keep their words and icons inside the border. */
 @media (max-width:400px){.mobile-bar{gap:6px;padding-inline:8px}.mobile-bar a{gap:5px;padding-inline:4px;font-size:var(--fs-sm)}.mobile-bar svg{width:17px;height:17px}}
+
+/* The picture has the tick and plane above the letters, so lift it until the letters line up with the menu words. */
+.head .logo img{translate:0 -16%}
