@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
       })),
+      // The staff app manifest must be served as a manifest, or browsers ignore its icons.
+      { source: '/staff.webmanifest', headers: [{ key: 'Content-Type', value: 'application/manifest+json' }] },
       // Private areas are never indexed, even if a crawler ignores robots.txt or the page meta.
       ...['/admin/:path*', '/account/:path*', '/api/:path*', '/request/:path*', '/track/:path*', '/refund/:path*', '/notice/:path*', '/ticket/:path*', '/newsletter/:path*'].map((source) => ({
         source,
