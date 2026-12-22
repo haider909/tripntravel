@@ -20,7 +20,7 @@ mark{background:var(--y);color:#12130F;padding:0 4px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--y);color:#12130F;padding:8px 12px}
 .head{position:sticky;top:0;z-index:20;background:var(--h-bg);color:var(--h-ink);border-bottom:1px solid var(--h-line)}
 .head-in{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-.logo{display:block;line-height:0}.logo img{height:55px;width:auto}
+.logo{display:block;line-height:0}.logo img{height:50px;width:auto}
 .nav{display:flex;gap:6px;flex:1;font-weight:600;font-size:var(--fs-md);overflow-x:auto;white-space:nowrap}
 .nav a{text-decoration:none;padding:4px 8px;border-radius:var(--r-xs)}.nav a:hover{background:var(--h-hover)}.nav a[aria-current]{background:var(--y)}
 .cta{display:flex;gap:8px}
@@ -2023,7 +2023,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
 /* Laptops: words only in the menu, so the logo and the items have room to breathe. */
-@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:52px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:47px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
 @media (max-width:400px){.head .logo img{height:37px}}
 @media (max-width:340px){.head .logo img{height:31px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
@@ -2051,5 +2051,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 /* Narrow phones: the three buttons keep their words and icons inside the border. */
 @media (max-width:400px){.mobile-bar{gap:6px;padding-inline:8px}.mobile-bar a{gap:5px;padding-inline:4px;font-size:var(--fs-sm)}.mobile-bar svg{width:17px;height:17px}}
 
-/* The picture has the tick and plane above the letters, so lift it until the letters line up with the menu words. */
-.head .logo img{translate:0 -16%}
+/* The picture has the tick and plane above the letters, so lift it until the letters line up with the menu words; the header is a little taller on laptops to give the plane room. */
+.head .logo img{translate:0 -10%}
+@media (min-width:761px){.head-in{padding-top:17px;padding-bottom:17px}.head .logo img{translate:0 -22%}}

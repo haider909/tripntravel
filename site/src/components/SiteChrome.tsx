@@ -399,16 +399,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <img
               className="logo-light"
               src="/img/logo.webp?v=5"
-              width={192}
-              height={55}
+              width={175}
+              height={50}
               alt={isStaff ? 'Staff portal home' : 'TripnTravel.pk home'}
             />
             <img
               className="logo-dark"
               src="/img/logo-dark.webp?v=5"
               loading="lazy"
-              width={192}
-              height={55}
+              width={175}
+              height={50}
               alt={isStaff ? 'Staff portal home' : 'TripnTravel.pk home'}
             />
           </Link>
@@ -544,8 +544,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <img
                   className="foot-logo"
                   src="/img/logo-dark.webp?v=5"
-                  width={192}
-                  height={55}
+                  width={175}
+                  height={50}
                   alt="TripnTravel.pk"
                   loading="lazy"
                 />
