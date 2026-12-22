@@ -1420,7 +1420,7 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .section-gap{margin-top:32px}.empty-bookings{align-items:center;text-align:center;gap:6px}.empty-bookings .actions{margin-top:12px}
 .btn.ghost.danger-outline{color:var(--danger);border-color:var(--danger)}.btn.ghost.danger-outline:hover{background:#C62828;border-color:#C62828;color:#fff}
 .mobile-bar{display:none}
-@media (max-width:640px){.mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1.15fr 1.45fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.18)}.mobile-bar a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-md);text-decoration:none;color:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}.mobile-bar a:active{transform:scale(.97);filter:brightness(.92)}.mobile-bar svg{flex:none;width:18px;height:18px}.mobile-bar a.main{background:var(--y);border-color:var(--y);color:#12130F}.wa-float{display:none}body:has(.mobile-bar){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+@media (max-width:640px){.mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.6fr);gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.18)}.mobile-bar a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:700;font-size:var(--fs-md);text-decoration:none;color:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}.mobile-bar a:active{transform:scale(.97);filter:brightness(.92)}.mobile-bar svg{flex:none;width:18px;height:18px}.mobile-bar a.main{background:var(--y);border-color:var(--y);color:#12130F}.wa-float{display:none}body:has(.mobile-bar){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
   /* A package page has its own price and Book bar, which this one would cover. */
   body:has(.buy-bar) .mobile-bar{display:none}}
 
@@ -2047,3 +2047,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .head .cta .account-link span[data-account]{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:641px){.has-menu .nav .main-link.narrow-only.hi-row{display:none}}
 @media (max-width:640px){.has-menu .nav .main-link.narrow-only.hi-row{color:var(--y);font-weight:700}}
+
+/* Narrow phones: the three buttons keep their words and icons inside the border. */
+@media (max-width:400px){.mobile-bar{gap:6px;padding-inline:8px}.mobile-bar a{gap:5px;padding-inline:4px;font-size:var(--fs-sm)}.mobile-bar svg{width:17px;height:17px}}
