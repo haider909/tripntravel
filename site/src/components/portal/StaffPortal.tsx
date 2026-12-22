@@ -10,7 +10,7 @@ import {
   type StaffSession,
 } from '@/lib/auth';
 import type { PackageRecord } from '@/lib/packages';
-import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
+import { todayIso } from '@/lib/site';
 import {
   detailsFrom,
   memberSince,
@@ -53,9 +53,7 @@ import type {
 
 type TabName = 'today' | 'requests' | 'bookings' | 'pos' | 'packages' | 'tasks' | 'chat' | 'profile';
 // The point of sale needs the cloud database.
-const TAB_NAMES: TabName[] = (
-  ['today', 'requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'] as TabName[]
-).filter((t) => !(IS_LOCAL_MODE && t === 'pos'));
+const TAB_NAMES: TabName[] = ['today', 'requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'];
 const TAB_KEY = 'tt-staff-tab';
 // Staff are signed out after this long without touching the portal. The time is stored, so a refresh does not reset it.
 const ACTIVE_KEY = 'tt-staff-active';
@@ -388,9 +386,7 @@ export function StaffPortal() {
         'booking_offers?select=*&order=updated_at.desc&limit=500',
       );
       // The saved payment details come first; before any are saved, the last ones sent are used.
-      const saved = IS_LOCAL_MODE
-        ? []
-        : await db<Array<{ details: string }>>('payment_settings?select=details').catch(() => []);
+      const saved = await db<Array<{ details: string }>>('payment_settings?select=details').catch(() => []);
       return {
         offers,
         offersReady: true,
@@ -514,9 +510,9 @@ export function StaffPortal() {
     await loadTab(tab, openedRef);
   }, [loadTab, openedRef, tab, verifiedStaff, watch]);
 
-  const [isOwner, setIsOwner] = useState(IS_LOCAL_MODE);
+  const [isOwner, setIsOwner] = useState(false);
   useEffect(() => {
-    if (IS_LOCAL_MODE || !verifiedStaff) return;
+    if (!verifiedStaff) return;
     let live = true;
     db<boolean>('rpc/is_owner', { method: 'POST', body: {} })
       .then((yes) => live && setIsOwner(yes === true))
@@ -1359,8 +1355,8 @@ export function StaffPortal() {
                       })}
                     </div>
 
-                    {IS_LOCAL_MODE ? null : <PaymentDetailsPanel tools={tools} />}
-                    {!IS_LOCAL_MODE && isOwner ? <BusinessPhonePanel tools={tools} /> : null}
+                    <PaymentDetailsPanel tools={tools} />
+                    {isOwner ? <BusinessPhonePanel tools={tools} /> : null}
 
                     {renderFilterBar(
                       bookingFilter,

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
 import { PaymentBadges } from './PaymentBadges';
 import { getCustomerSession, loadCustomerName } from '@/lib/auth';
@@ -624,7 +624,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
             {/* Newsletter and How you pay sit side by side on laptops, stacked on smaller screens. */}
             <div className="wrap foot-boxes">
-              {IS_LOCAL_MODE ? null : <NewsletterForm />}
+              <NewsletterForm />
               <div className="foot-pay">
                 <div>
                   <b>How you pay</b>

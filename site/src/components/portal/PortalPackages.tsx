@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sameOffer } from '@/lib/duplicate-offer';
 import { uploadPackagePicture } from '@/lib/files';
 import type { PackageRecord, PackageType } from '@/lib/packages';
-import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
+import { todayIso } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { ActionIcon } from '../Icons';
 import { MoneyInput } from './MoneyInput';
@@ -103,7 +103,7 @@ function PackageForm({
           throw new Error('Each city price needs both a city and a price.');
         }
         if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
-        if (!IS_LOCAL_MODE) {
+        {
           if (!Number.isInteger(off) || off < 0 || off > 90) {
             throw new Error('Enter a discount from 0 to 90 percent.');
           }
@@ -140,7 +140,7 @@ function PackageForm({
           body,
         );
         await tools.log(`package saved: ${String(body.title)}`);
-        if (!IS_LOCAL_MODE) await refreshSite(tools);
+        await refreshSite(tools);
         onClose();
         await tools.redraw();
       })
@@ -204,7 +204,7 @@ function PackageForm({
           Price {PRICE_UNIT[type] ?? 'per person'} (PKR)
           <MoneyInput value={priceStr} onChange={setPriceStr} required />
         </label>
-        {IS_LOCAL_MODE ? null : (
+        {(
           <label>
             Discount % (optional)
             <input
@@ -221,7 +221,7 @@ function PackageForm({
             ) : null}
           </label>
         )}
-        {IS_LOCAL_MODE || type !== 'umrah' ? null : (
+        {type !== 'umrah' ? null : (
           <>
             <label>
               Seats left (optional)
