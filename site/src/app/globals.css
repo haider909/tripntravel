@@ -2041,7 +2041,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (pointer:coarse){.fare-search input,.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px}}
 
 /* Phones: the headline runs across the whole photo, so a dark shade covers all of it. The picture stays as it is, just calmer behind the words. */
-@media (max-width:760px){.hero.banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(18,19,15,.93) 0%,rgba(18,19,15,.84) 55%,#12130F 100%)}.hero.banner .banner-in{position:relative;z-index:1}}
+@media (max-width:760px){.hero.banner{isolation:isolate}.hero.banner::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(18,19,15,.93) 0%,rgba(18,19,15,.84) 55%,#12130F 100%)}}
 
 /* "Hi, Name": in the header from tablet width up; on phones, where the header only has room for the icon, as the first row of the menu. */
 .head .cta .account-link span[data-account]{max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
