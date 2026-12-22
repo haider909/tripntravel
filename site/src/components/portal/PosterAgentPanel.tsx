@@ -97,8 +97,6 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
     return () => document.removeEventListener("paste", onPaste);
   }, [busy]);
 
-  // The local test database has no staff sign-in for this.
-  if (process.env.NEXT_PUBLIC_APP_MODE === "local") return null;
 
   const setLine = (i: number, line: Partial<Line>) =>
     setLines((all) => all.map((l, n) => (n === i ? { ...l, ...line } : l)));

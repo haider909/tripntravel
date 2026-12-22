@@ -14,8 +14,6 @@ export function CouponBox({ coupon, onChange }: { coupon: Coupon | null; onChang
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
-  // The local test database has no coupons.
-  if (process.env.NEXT_PUBLIC_APP_MODE === 'local') return null;
 
   if (coupon) {
     return (

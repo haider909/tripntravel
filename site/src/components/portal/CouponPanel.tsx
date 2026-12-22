@@ -33,8 +33,6 @@ export function CouponPanel({ tools }: { tools: PortalTools }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
-  // The local test database has no coupons.
-  if (process.env.NEXT_PUBLIC_APP_MODE === 'local') return null;
 
   const add = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
