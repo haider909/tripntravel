@@ -1269,14 +1269,17 @@ export function StaffPortal() {
                   </button>
                 ) : null}
 
-                <span className="note">{session.email}</span>
-                <button
-                  type="button"
-                  className="textlink"
-                  onClick={() => void run(handleSignOut)}
-                >
-                  Sign out
-                </button>
+                <div className="portal-user">
+                  <span className="portal-avatar" aria-hidden="true">
+                    {(session.email || '?').charAt(0).toUpperCase()}
+                  </span>
+                  <span className="portal-email" title={session.email}>
+                    {session.email}
+                  </span>
+                  <button type="button" className="portal-signout" onClick={() => void run(handleSignOut)}>
+                    Sign out
+                  </button>
+                </div>
               </div>
 
               <div className="stack">

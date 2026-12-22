@@ -2060,3 +2060,11 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:981px){.head-in>.nav{margin-top:12px}}
 @media (max-width:760px){.head-in>.cta{margin-top:10px}}
 @media (max-width:400px){.head-in>.cta{margin-top:8px}}
+/* Staff portal: signed-in email and sign out as one tidy pill. */
+.portal-user{display:flex;align-items:center;gap:10px;margin-inline-start:auto;border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 4px 4px 6px;max-width:100%}
+.portal-avatar{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#12130F;font:700 var(--fs-sm) var(--font-body),sans-serif}
+.portal-email{min-width:0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 var(--fs-sm) var(--font-body),sans-serif;opacity:.85}
+.portal-signout{flex:none;min-height:36px;border:0;border-radius:var(--r-pill);padding:0 14px;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font:600 var(--fs-sm) var(--font-body),sans-serif;cursor:pointer;transition:background .15s}
+.portal-signout:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
+.portal-signout:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+@media (max-width:760px){.portal-email{max-width:150px}}
