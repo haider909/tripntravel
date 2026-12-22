@@ -20,7 +20,7 @@ mark{background:var(--y);color:#12130F;padding:0 4px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:50;background:var(--y);color:#12130F;padding:8px 12px}
 .head{position:sticky;top:0;z-index:20;background:var(--h-bg);color:var(--h-ink);border-bottom:1px solid var(--h-line)}
 .head-in{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-.logo{display:block;line-height:0}.logo img{height:50px;width:auto}
+.logo{display:block;line-height:0}.logo img{--lh:50px;height:calc(var(--lh)*1.4464);width:auto;margin-block:calc(var(--lh)*-.2232)}
 .nav{display:flex;gap:6px;flex:1;font-weight:600;font-size:var(--fs-md);overflow-x:auto;white-space:nowrap}
 .nav a{text-decoration:none;padding:4px 8px;border-radius:var(--r-xs)}.nav a:hover{background:var(--h-hover)}.nav a[aria-current]{background:var(--y)}
 .cta{display:flex;gap:8px}
@@ -67,7 +67,7 @@ input,select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;
 .foot-in{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.4fr;gap:32px;padding-top:48px;padding-bottom:24px}
 .foot b{display:block;color:#fff;margin-bottom:12px}.foot a,.foot-in div>span{display:block;margin-bottom:8px}
 .foot a{text-decoration:none}.foot a:hover{color:var(--y)}
-.foot-logo{height:55px;width:auto;max-width:100%}
+.foot-logo{height:79.5px;width:auto;max-width:100%;margin-block:-12px}
 .foot-end{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #333;padding-top:18px;padding-bottom:28px;font-size:var(--fs-xs)}
 .airlines{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;padding:0;margin:0}
 /* A white tile behind each logo. It must stay solid white to match the logo picture. */
@@ -304,7 +304,7 @@ section[id]{scroll-margin-top:90px}
 .has-menu .nav a{padding:12px 10px}
 .head.has-menu{position:sticky}
 }
-@media (max-width:640px){.head-in{padding:8px 12px}.logo img{height:45px}.has-menu .head-in{column-gap:6px}.has-menu .cta{gap:6px}.has-menu .wa-btn{display:none}.has-menu .theme-btn{width:40px;height:40px;min-width:40px;padding:0}.has-menu .lang-btn{width:auto;padding:0 8px}.call-btn span{display:none}.call-btn{width:40px;min-height:40px;padding:0}}
+@media (max-width:640px){.head-in{padding:8px 12px}.logo img{--lh:45px}.has-menu .head-in{column-gap:6px}.has-menu .cta{gap:6px}.has-menu .wa-btn{display:none}.has-menu .theme-btn{width:40px;height:40px;min-width:40px;padding:0}.has-menu .lang-btn{width:auto;padding:0 8px}.call-btn span{display:none}.call-btn{width:40px;min-height:40px;padding:0}}
 @media (prefers-reduced-motion:reduce){.head{transition:none}}
 .head.open~.wa-float{display:none}
 /* Header layout: icon links, a "More" menu, and sign-in on the same row */
@@ -2023,9 +2023,9 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1024px){.quote .fields:has(input[name=depart]):not(:has(input[name=back]:required)){grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end}}
 /* The wordmark is wide: keep it small enough that the menu fits beside it. */
 /* Laptops: words only in the menu, so the logo and the items have room to breathe. */
-@media (min-width:1200px) and (max-width:1440px){.head .logo img{height:47px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
-@media (max-width:400px){.head .logo img{height:37px}}
-@media (max-width:340px){.head .logo img{height:31px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
+@media (min-width:1200px) and (max-width:1440px){.head .logo img{--lh:47px}.has-menu .head-in .nav .main-link svg{display:none}.head .nav .main-link:not(#tt),.head .more-menu summary:not(#tt){padding-inline:8px}}
+@media (max-width:400px){.head .logo img{--lh:37px}}
+@media (max-width:340px){.head .logo img{--lh:31px}.has-menu .head-in{column-gap:4px}.head .cta .lang-btn{min-width:40px;padding:0 2px}.head .cta{gap:0}}
 /* The dotted arc sits under the lettering, so lower the picture until the letters line up with the menu text. */
 
 .head .cta .register-btn{line-height:1.55}
@@ -2050,8 +2050,8 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 
 /* Narrow phones: the three buttons keep their words and icons inside the border. */
 @media (max-width:400px){.mobile-bar{gap:6px;padding-inline:8px}.mobile-bar a{gap:5px;padding-inline:4px;font-size:var(--fs-sm)}.mobile-bar svg{width:17px;height:17px}}
-
-/* The picture has the tick and plane above the letters, so lift it until the letters line up with the menu words; the header is a little taller on laptops to give the plane room. */
-.head .logo img{translate:0 -10%}
-@media (min-width:761px){.head-in{padding-top:17px;padding-bottom:17px}.head .logo img{translate:0 -22%}}
-@media (max-width:760px){.head-in{padding-top:11px;padding-bottom:11px}.head .logo img{translate:0 -20%}}
+/* Logo picture has the letters in its middle, so it lines up with the menu on its own; header padding gives the plane room. */
+.head-in{padding-top:21px;padding-bottom:21px}
+@media (max-width:1440px){.head-in{padding-top:20px;padding-bottom:20px}}
+@media (max-width:760px){.head-in{padding-top:16px;padding-bottom:16px}}
+@media (max-width:400px){.head-in{padding-top:14px;padding-bottom:14px}}
