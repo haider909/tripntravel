@@ -77,7 +77,7 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
     <section className="box pos-view">
       <div className="pos-receipt receipt pos-slip">
         <div className="receipt-top">
-          <img src="/img/logo.webp?v=3" alt={SITE.name} width={140} height={45} />
+          <img src="/img/logo.webp?v=4" alt={SITE.name} width={140} height={45} />
           <span className={`receipt-paid${sale.voided ? ' void' : balance > 0 ? ' owes' : ''}`}>{state}</span>
         </div>
         <div className="receipt-total">

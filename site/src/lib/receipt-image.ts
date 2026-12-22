@@ -41,7 +41,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 export async function receiptImage(r: ReceiptContent): Promise<Blob> {
   await loadCanvasFont();
-  const logo = await loadImage('/img/logo.webp?v=3');
+  const logo = await loadImage('/img/logo.webp?v=4');
   const canvas = document.createElement('canvas');
   canvas.width = W;
   const ctx = canvas.getContext('2d')!;
