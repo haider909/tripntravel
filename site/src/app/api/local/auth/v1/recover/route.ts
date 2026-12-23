@@ -17,12 +17,12 @@ export async function POST(req: NextRequest) {
   if (email && mailReady()) {
     const user = getLocalDb().prepare('SELECT id, email FROM users WHERE lower(email) = ?').get(email) as { id: string; email: string } | undefined;
     if (user) {
-      const token = issueLinkToken(user, 60 * 60);
+      const token = issueLinkToken(user, 60 * 60, true);
       void sendMail({
         to: user.email,
         subject: 'Reset your TripnTravel password',
         headline: 'Choose a new password',
-        message: 'Tap the button to choose a new password. The link works for one hour. If you did not ask for this, ignore this email and your password stays the same.',
+        message: 'Tap the button to choose a new password. The link works once, for one hour. If you did not ask for this, ignore this email and your password stays the same.',
         button: 'Choose a new password',
         url: `${safeRedirect(req)}#access_token=${token}&type=recovery`,
         ref: 'PASSWORD',

@@ -55,6 +55,15 @@ function canAccessBucketPath(
   return false;
 }
 
+const MAX_CUSTOMER_FILES = 150;
+
+/** How many files a customer has uploaded (photos and receipts, not the tickets staff add). */
+async function countCustomerFiles(dir: string): Promise<number> {
+  let n = 0;
+  for (const folder of ['avatar', 'receipts']) n += (await fs.readdir(path.join(dir, folder)).catch(() => [])).length;
+  return n;
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ segments: string[] }> },
@@ -178,6 +187,11 @@ export async function POST(
     auth.isAdmin || (bucket === 'documents' && objectParts[0] === auth.id);
   if (!allowed) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
+  // Customers add a profile photo or a receipt. Tickets come from staff only.
+  if (!auth.isAdmin && (objectParts.length !== 3 || !['avatar', 'receipts'].includes(objectParts[1]))) {
+    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  }
+
   const filePath = safeJoin(uploadRoot, bucket, ...objectParts);
   if (!filePath) return NextResponse.json({ message: 'Invalid path' }, { status: 400 });
 
@@ -198,8 +212,17 @@ export async function POST(
   if (bytes.length > maxBytes) {
     return NextResponse.json({ message: 'That file is too large.' }, { status: 413 });
   }
+  if (!auth.isAdmin && (await countCustomerFiles(path.join(uploadRoot, 'documents', auth.id))) >= MAX_CUSTOMER_FILES) {
+    return NextResponse.json({ message: 'You have too many files. Please message us.' }, { status: 400 });
+  }
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  await fs.writeFile(filePath, bytes);
+  try {
+    // A customer can never replace a file that is already there, such as a receipt they sent before.
+    await fs.writeFile(filePath, bytes, { flag: auth.isAdmin ? 'w' : 'wx' });
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    return NextResponse.json({ message: 'That file already exists.' }, { status: 409 });
+  }
   return NextResponse.json({ Key: `${bucket}/${objectParts.join('/')}` }, { status: 200 });
 }
 
@@ -223,6 +246,10 @@ export async function DELETE(
     const parts = String(p).split('/').filter(Boolean);
     if (!parts.length) continue;
     if (!auth.isAdmin && (bucket !== 'documents' || parts[0] !== auth.id)) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
+    // Receipts and tickets are records of a booking: a customer can only remove their profile photo.
+    if (!auth.isAdmin && (parts.length !== 3 || parts[1] !== 'avatar')) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
     const target = safeJoin(uploadRoot, bucket, ...parts);

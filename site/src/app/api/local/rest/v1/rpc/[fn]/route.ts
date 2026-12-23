@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import crypto from 'node:crypto';
-import { addAutoTask, getLocalDb } from '@/lib/local-db';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { addAutoTask, getLocalDb, resolveUploadDir } from '@/lib/local-db';
 import { notifyStaff, sendMail } from '@/lib/mail.server';
 import { newsletterTop } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -185,9 +187,14 @@ export async function POST(
     if (!booking || booking.user_id !== auth.id || booking.status !== 'pending_payment') {
       return NextResponse.json({ message: 'This booking cannot be changed' }, { status: 400 });
     }
-    // A receipt must be a file in the customer's own folder.
-    if (!receiptPath.startsWith(`${auth.id}/`)) {
+    // A receipt must be a file that was really uploaded to the customer's own receipts folder.
+    const file = receiptPath.startsWith(`${auth.id}/receipts/`) ? receiptPath.slice(`${auth.id}/receipts/`.length) : '';
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file)) {
       return NextResponse.json({ message: 'Booking cannot take a receipt' }, { status: 400 });
+    }
+    const stored = await fs.stat(path.join(resolveUploadDir(), 'documents', auth.id, 'receipts', file)).catch(() => null);
+    if (!stored?.isFile() || !stored.size) {
+      return NextResponse.json({ message: 'The receipt did not arrive. Please upload it again' }, { status: 400 });
     }
 
     db.prepare(
@@ -216,9 +223,18 @@ export async function POST(
     db.prepare('DELETE FROM documents WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
+    db.prepare('DELETE FROM review_mails WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)').run(auth.id);
     db.prepare('DELETE FROM bookings WHERE user_id = ?').run(auth.id);
+    db.prepare('DELETE FROM newsletter_subscribers WHERE lower(email) = ?').run(auth.email.toLowerCase());
     db.prepare('DELETE FROM quote_requests WHERE lower(email) = ?').run(auth.email.toLowerCase());
     db.prepare('DELETE FROM users WHERE id = ?').run(auth.id);
+    db.prepare('DELETE FROM password_changes WHERE user_id = ?').run(auth.id);
+    // Their uploaded files (photo, receipts, tickets). The id is one of our own, never text from the browser.
+    if (/^[0-9a-f-]{36}$/i.test(auth.id)) {
+      await fs
+        .rm(path.join(resolveUploadDir(), 'documents', auth.id), { recursive: true, force: true })
+        .catch((e) => console.error('files of a deleted account were not removed:', (e as Error).message));
+    }
     return NextResponse.json(null);
   }
 

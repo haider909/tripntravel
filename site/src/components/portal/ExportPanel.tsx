@@ -20,7 +20,7 @@ const TABLES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 // Internal codes and file locations mean nothing in Excel, and a ticket link opens a private ticket.
-const LEFT_OUT = new Set(['id', 'user_id', 'receipt_path', 'ticket_path', 'ticket_link', 'payment_instructions', 'booking_id', 'photo', 'posterSize']);
+const LEFT_OUT = new Set(['id', 'user_id', 'receipt_path', 'ticket_path', 'ticket_link', 'payment_instructions', 'booking_id', 'photo', 'posterSize', 'seats_taken']);
 
 function words(value: unknown): string {
   if (value === null || value === undefined) return '';

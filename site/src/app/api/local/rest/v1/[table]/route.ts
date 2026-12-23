@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
-import { addAutoTask, getLocalDb, syncPublicPhotos } from '@/lib/local-db';
+import { addAutoTask, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
@@ -96,6 +97,12 @@ function upsertRow(db: ReturnType<typeof getLocalDb>, table: string, key: string
 function emailOf(db: ReturnType<typeof getLocalDb>, userId: string): string | null {
   return (db.prepare('SELECT email FROM users WHERE id = ?').get(userId) as { email: string } | undefined)?.email ?? null;
 }
+
+/** References are made in the browser: one that is already used by a booking or a request is refused. */
+function refUsed(db: ReturnType<typeof getLocalDb>, ref: string): boolean {
+  return Boolean(db.prepare('SELECT 1 FROM bookings WHERE ref = ? UNION ALL SELECT 1 FROM quote_requests WHERE ref = ?').get(ref, ref));
+}
+const refUsedAnswer = () => NextResponse.json({ code: '23505', message: 'Please press send again' }, { status: 409 });
 
 const RESERVED_PARAMS = new Set(['select', 'order', 'limit', 'offset', 'on_conflict']);
 
@@ -386,6 +393,7 @@ export async function POST(
         { status: 400 },
       );
     }
+    if (refUsed(db, ref)) return refUsedAnswer();
     if (details.length > 4000 || phone.length > 30 || (company && company.length > 200)) {
       return NextResponse.json({ message: 'That request is too long' }, { status: 400 });
     }
@@ -450,6 +458,7 @@ export async function POST(
         { status: 400 },
       );
     }
+    if (refUsed(db, ref)) return refUsedAnswer();
     const travellers = body.travellers === undefined || body.travellers === null ? 1 : Number(body.travellers);
     if (!Number.isInteger(travellers) || travellers < 1 || travellers > 50) {
       return NextResponse.json({ message: 'Choose between 1 and 50 travellers' }, { status: 400 });
@@ -557,6 +566,7 @@ export async function POST(
       createdAt,
     );
     addAutoTask(db, 'booking', ref, status);
+    if (status === 'confirmed' && syncSeats(db, id)) revalidatePath('/', 'layout');
     if (status === 'pending_payment') {
       // Bank details for paying: the saved ones, or the ones used last (as add_payment_details did).
       const saved = (db.prepare("SELECT details FROM payment_settings WHERE details <> ''").get() as { details: string } | undefined)?.details
@@ -807,6 +817,7 @@ export async function PATCH(
     // A field the table does not have is ignored, so a save never fails on it.
     if (!/^[a-z_]+$/.test(k) || !known.has(k)) continue;
     if (table === 'saved_travellers' && k === 'user_id') continue;
+    if (table === 'bookings' && k === 'seats_taken') continue; // counted by the server only
     sets.push(`${k} = ?`);
     if (table === 'products' && ['departures', 'highlights', 'includes'].includes(k)) {
       setVals.push(JSON.stringify(v || []));
@@ -827,6 +838,12 @@ export async function PATCH(
 
   db.prepare(`UPDATE ${table} SET ${sets.join(', ')} ${sql}`).run(...setVals, ...values);
   if (table === 'reviews') syncPublicPhotos(db);
+  if (table === 'bookings' && 'status' in body) {
+    let seatsChanged = false;
+    for (const row of existing) if (row.status !== body.status && syncSeats(db, String(row.id))) seatsChanged = true;
+    // The website shows the seats left, so its saved pages are made again.
+    if (seatsChanged) revalidatePath('/', 'layout');
+  }
 
   if (table === 'bookings' && body.status === 'payment_review') {
     for (const row of existing) {

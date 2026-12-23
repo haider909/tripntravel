@@ -11,6 +11,8 @@ interface TokenPayload {
   iat?: number;
   /** One id per sign-in, shared by its access and refresh tokens, so signing out can end it. */
   sid?: string;
+  /** A password reset link: it stops working once a new password has been chosen with it. */
+  once?: true;
 }
 
 const REFRESH_TTL = 60 * 60 * 24 * 30;
@@ -53,19 +55,20 @@ function signToken(
   user: { id: string; email: string },
   ttl: number,
   sid: string,
+  once = false,
 ): string {
   const now = Math.floor(Date.now() / 1000);
   const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64Url(
-    JSON.stringify({ sub: user.id, email: user.email, kind, exp: now + ttl, iat: Date.now(), sid } satisfies TokenPayload),
+    JSON.stringify({ sub: user.id, email: user.email, kind, exp: now + ttl, iat: Date.now(), sid, ...(once ? { once: true as const } : {}) } satisfies TokenPayload),
   );
   const sig = base64Url(crypto.createHmac('sha256', secret()).update(`${header}.${payload}`).digest());
   return `${header}.${payload}.${sig}`;
 }
 
 /** The token inside an email link (confirm the address, choose a new password). Valid for a short time. */
-export function issueLinkToken(user: { id: string; email: string }, ttlSeconds: number): string {
-  return signToken('access', user, ttlSeconds, crypto.randomUUID());
+export function issueLinkToken(user: { id: string; email: string }, ttlSeconds: number, once = false): string {
+  return signToken('access', user, ttlSeconds, crypto.randomUUID(), once);
 }
 
 /** A link to one private file that works without signing in until it expires (e-tickets in emails). */
@@ -163,9 +166,10 @@ function isFromBeforePasswordChange(token: TokenPayload): boolean {
   return Boolean(row && token.sid !== row.keep_sid && (token.iat || 0) <= row.at);
 }
 
-/** After a password change, every other sign-in stops working. */
+/** After a password change, every other sign-in stops working, and so does the reset link that was used. */
 export function endOtherSessions(userId: string, currentToken: string): void {
-  const keep = verifyJwt(currentToken, 'access')?.sid || null;
+  const current = verifyJwt(currentToken, 'access');
+  const keep = current && !current.once ? current.sid || null : null;
   passwordChanges()
     .prepare('INSERT OR REPLACE INTO password_changes (user_id, at, keep_sid) VALUES (?, ?, ?)')
     .run(userId, Date.now(), keep);

@@ -16,7 +16,7 @@ import {
 } from '@/lib/auth';
 import { removeAllCustomerFiles } from '@/lib/files';
 import { flagField } from '@/lib/form';
-import { todayIso } from '@/lib/site';
+import { IS_LOCAL_MODE, todayIso } from '@/lib/site';
 import {
   detailsFrom,
   memberSince,
@@ -309,7 +309,8 @@ export function AccountClient() {
         setMessage('You have a booking in progress, so the account cannot be deleted yet. Please message us.');
         return;
       }
-      await removeAllCustomerFiles(token, user.id);
+      // On our own server the files are removed together with the account.
+      if (!IS_LOCAL_MODE) await removeAllCustomerFiles(token, user.id);
       await asCustomer('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       keepCustomerSession(null);
       setView('signin');

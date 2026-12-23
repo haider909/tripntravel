@@ -67,6 +67,65 @@ export function syncPublicPhotos(db: DatabaseSync) {
     WHERE public_photo IS NOT (CASE WHEN approved = 1 AND show_photo = 1 THEN photo END)`);
 }
 
+/**
+ * Seats of a group: a confirmed booking takes its travellers from the seats staff entered, and gives back exactly
+ * what it took if it stops being confirmed. Call it after a booking changes. True when a package's seats changed.
+ */
+export function syncSeats(db: DatabaseSync, bookingId: string): boolean {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const b = db.prepare('SELECT ref, status, travellers, details, seats_taken FROM bookings WHERE id = ?').get(bookingId) as
+      | { ref: string; status: string; travellers: number; details: string; seats_taken: number }
+      | undefined;
+    let productId = '';
+    try {
+      productId = String((JSON.parse(b?.details || '{}') as { product_id?: unknown } | null)?.product_id || '');
+    } catch {
+      productId = '';
+    }
+    const product = productId
+      ? (db.prepare('SELECT seats_left FROM products WHERE id = ?').get(productId) as { seats_left: number | null } | undefined)
+      : undefined;
+    let changed = false;
+    if (b && product && product.seats_left !== null) {
+      if (b.status === 'confirmed' && b.seats_taken === 0) {
+        const wanted = Math.max(0, Math.floor(b.travellers));
+        const take = Math.min(wanted, Math.max(0, product.seats_left));
+        if (take) {
+          db.prepare('UPDATE products SET seats_left = seats_left - ? WHERE id = ?').run(take, productId);
+          db.prepare('UPDATE bookings SET seats_taken = ? WHERE id = ?').run(take, bookingId);
+          changed = true;
+        }
+        if (take < wanted) {
+          db.prepare('INSERT INTO staff_tasks (id, title, ref, priority, created_by) VALUES (?, ?, ?, ?, ?)').run(
+            crypto.randomUUID(), `Group is over its seats by ${wanted - take}: ${b.ref}`, b.ref, 'high', 'automatic',
+          );
+        }
+      } else if (b.status !== 'confirmed' && b.seats_taken > 0) {
+        db.prepare('UPDATE products SET seats_left = seats_left + ? WHERE id = ?').run(b.seats_taken, productId);
+        db.prepare('UPDATE bookings SET seats_taken = 0 WHERE id = ?').run(bookingId);
+        changed = true;
+      }
+    }
+    db.exec('COMMIT');
+    return changed;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+/** Makes references unique. If old rows already share one, nothing is changed: it only logs how many. */
+function indexRefs(db: DatabaseSync, table: 'bookings' | 'quote_requests') {
+  const twice = (db.prepare(`SELECT COUNT(*) AS n FROM (SELECT ref FROM ${table} GROUP BY ref HAVING COUNT(*) > 1)`).get() as { n: number }).n;
+  if (twice) {
+    console.error(`${table}: ${twice} references are used more than once, so they were not made unique`);
+    db.exec(`CREATE INDEX IF NOT EXISTS ${table}_ref ON ${table}(ref)`);
+  } else {
+    db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS ${table}_ref_unique ON ${table}(ref)`);
+  }
+}
+
 function initSchema(db: DatabaseSync) {
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -299,6 +358,13 @@ function initSchema(db: DatabaseSync) {
   addColumn('profiles', 'is_owner', 'INTEGER NOT NULL DEFAULT 0');
   addColumn('staff_tasks', 'notes', "TEXT DEFAULT ''");
   addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
+  // How many seats this booking took from its group (0 for bookings confirmed before seats were counted).
+  addColumn('bookings', 'seats_taken', 'INTEGER NOT NULL DEFAULT 0');
+  indexRefs(db, 'bookings');
+  indexRefs(db, 'quote_requests');
+  db.exec('CREATE INDEX IF NOT EXISTS bookings_user ON bookings(user_id)');
+  db.exec('CREATE INDEX IF NOT EXISTS bookings_created ON bookings(created_at)');
+  db.exec('CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests(created_at)');
   syncPublicPhotos(db);
 }
 
