@@ -10,11 +10,11 @@ The live site is **https://tripntravel.pk** on TheBeeHost (cPanel).
 
 **To publish a change:** commit it and push to `main`. That's all.
 
-1. GitHub builds the site (repo > Actions > "Deploy to tripntravel.pk", about 3 minutes) and puts the build in the `beehost-live` release.
+1. GitHub first runs the typecheck, lint and tests. If one fails, nothing is published. Then it builds the site (repo > Actions > "Deploy to tripntravel.pk") and puts the build in the `beehost-live` release.
 2. A cron job on the server runs `/home/tripntra/beehost-update.sh` every 5 minutes. When there is a new build it installs it and restarts the site, then visits every page in the sitemap, because GitHub builds the pages without your database.
 3. If the site does not answer afterwards, the script puts the previous version back by itself.
 
-So a change is live about 5 to 10 minutes after the push.
+So a change is live about 5 to 15 minutes after the push.
 
 **If a change doesn't appear:** look at repo > Actions for a red run, then at `/home/tripntra/tnt-deploy/deploy.log` in cPanel File Manager. A build that was rolled back is not tried again; push a new commit after fixing it.
 
@@ -60,7 +60,7 @@ Copy the values from `site/.env` on your computer. Type them into the host's set
 | `NEXT_PUBLIC_SITE_URL` | your real address, e.g. `https://tripntravel.pk` |
 | `SITE_URL` | the same address |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret, from `site/.env` |
-| `SERPAPI_KEY` | secret, from `site/.env` (live flight prices, at most 25 new searches a day; the free SerpApi plan gives 250 a month, check what is left at serpapi.com) |
+| `SERPAPI_KEY` | secret, from `site/.env` (live flight prices, at most 25 searches a day, every one counted; the free SerpApi plan gives 250 a month, check what is left at serpapi.com) |
 | `GEMINI_API_KEY` | secret, from `site/.env` (poster reader in the staff portal) |
 
 The site takes no card payments. Customers pay by bank transfer, Raast, JazzCash or Easypaisa, upload the receipt, and staff check it.
@@ -132,6 +132,6 @@ The live site runs this way now: sections above that mention Supabase settings, 
 
 Results are logged in `/home/tripntra/tnt-backups/jobs.log`.
 
-**Risks to know:** the site and its data now live on one server, so backups matter; keeping the server and `AUTH_SECRET` private is now our job.
+**Risks to know:** the site, its data and its backups are all with one host, and no copy is kept elsewhere yet, so choose a private place for one (never GitHub, the repo is public); keeping the server and `AUTH_SECRET` private is now our job.
 
 **Going back:** set `NEXT_PUBLIC_APP_MODE` back to `supabase` in `deploy.yml` and push.

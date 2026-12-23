@@ -6,13 +6,24 @@ Complete setup guide for the **TripnTravel.pk** Next.js application (`site/`), c
 
 ## Hosting
 
-The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 10 minutes. See "Where the site runs now" in HOSTING-CHECKLIST.md, which also covers the cron jobs, backups and the info@ email forwarder.
+The live site runs on TheBeeHost at https://tripntravel.pk. A push to `main` updates it automatically in about 5 to 15 minutes, once the typecheck, lint and tests pass. See "Where the site runs now" in HOSTING-CHECKLIST.md, which also covers the cron jobs, backups and the info@ email forwarder.
 
 ## Own-server database (optional)
 
 **The live site uses this since 20 December 2026** (`NEXT_PUBLIC_APP_MODE=local` in `.github/workflows/deploy.yml`): a SQLite file on BeeHost in `/home/tripntra/tnt-data`, with emails sent from the `info@tripntravel.pk` mailbox. Settings are listed in `site/.env.example`; scheduled jobs and the nightly backup run through `site/deploy/beehost-jobs.sh`. Supabase is only a fallback: its three scheduled jobs are turned off. Details are in section 9 of HOSTING-CHECKLIST.md.
 
 On 23 December 2026 the staff and customer features that had been hidden in this mode were switched back on: the poster reader (needs `GEMINI_API_KEY` in the Node.js App settings on the server, then Restart), coupon codes (staff box and the checkout field), customer reviews with staff approval, the Receipts tab, payment details, the business phone box (owner only), the newsletter sign-up with its confirm and unsubscribe links, and package discount, seats left and hotel distance. The server side for all of them was already in `site/src/app/api/local`.
+
+How the own server behaves:
+
+- **Seats:** where staff entered seats left, confirming a booking takes its travellers off, and cancelling gives them back. Staff do not lower the number by hand. If a group goes over, a high-priority task appears. Bookings confirmed before this was added are not counted.
+- **References** (`TT-XXXXXX`) are unique in the database. If old duplicates exist, the site still runs and writes "references are used more than once" to its error log.
+- **Files:** customers can add receipts and profile pictures (150 files at most) but cannot replace or delete a receipt or ticket.
+- **Password reset link:** works once, for one hour.
+- **Uploaded package pictures:** phones get a 600px copy (`?w=600`), made on the first visit and kept in `media-small` inside the uploads folder. It can be deleted safely; originals are never changed.
+- **Newsletter:** sent in small groups. If a run is cut off, the two daily jobs finish it for up to 3 days without mailing anyone twice. Mail apps can show their own Unsubscribe button.
+- **Live flight prices:** every search sent to SerpApi counts towards the 25 a day.
+- **Owner:** payment details and the business phone can only be saved by the owner account. If no account is marked as owner, the Staff portal says so.
 
 The header logo picture has the letters exactly in its middle (768x317) and is pulled up with a negative margin so the header stays slim; the logo size per screen is set by `--lh` in `globals.css`.
 
