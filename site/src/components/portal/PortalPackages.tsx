@@ -51,7 +51,8 @@ function PackageForm({
   );
   const [active, setActive] = useState(Boolean(pkg.active));
   const [removePic, setRemovePic] = useState(false);
-  const [seats, setSeats] = useState(pkg.seats_left === null || pkg.seats_left === undefined ? '' : String(pkg.seats_left));
+  const [seatsBefore] = useState(pkg.seats_left === null || pkg.seats_left === undefined ? '' : String(pkg.seats_left));
+  const [seats, setSeats] = useState(seatsBefore);
   const [distance, setDistance] = useState(pkg.haram_distance || '');
   const [previewSrc, setPreviewSrc] = useState(pkg.image_url || '');
   const [busy, setBusy] = useState(false);
@@ -103,19 +104,18 @@ function PackageForm({
           throw new Error('Each city price needs both a city and a price.');
         }
         if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
-        {
-          if (!Number.isInteger(off) || off < 0 || off > 90) {
-            throw new Error('Enter a discount from 0 to 90 percent.');
-          }
-          const left = seats.trim() === '' ? null : Number(seats);
-          if (left !== null && (!Number.isInteger(left) || left < 0 || left > 999)) {
-            throw new Error('Seats left must be a number from 0 to 999.');
-          }
-          body.seats_left = type === 'umrah' ? left : null;
-          body.haram_distance = type === 'umrah' ? distance.trim() || null : null;
-          body.old_price = off ? body.price : null;
-          body.price = off ? salePrice : body.price;
+        if (!Number.isInteger(off) || off < 0 || off > 90) {
+          throw new Error('Enter a discount from 0 to 90 percent.');
         }
+        const left = seats.trim() === '' ? null : Number(seats);
+        if (left !== null && (!Number.isInteger(left) || left < 0 || left > 999)) {
+          throw new Error('Seats left must be a number from 0 to 999.');
+        }
+        // Seats also go down by themselves when a booking is confirmed, so they are only saved when typed here.
+        if (!pkg.id || type !== 'umrah' || seats !== seatsBefore) body.seats_left = type === 'umrah' ? left : null;
+        body.haram_distance = type === 'umrah' ? distance.trim() || null : null;
+        body.old_price = off ? body.price : null;
+        body.price = off ? salePrice : body.price;
         if ((body.departures as string[]).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) {
           throw new Error('Write each date as year-month-day, like 2027-01-23.');
         }
@@ -204,28 +204,27 @@ function PackageForm({
           Price {PRICE_UNIT[type] ?? 'per person'} (PKR)
           <MoneyInput value={priceStr} onChange={setPriceStr} required />
         </label>
-        {(
-          <label>
-            Discount % (optional)
-            <input
-              type="number"
-              min={0}
-              max={90}
-              step={1}
-              placeholder="0"
-              value={discount}
-              onChange={(e) => setDiscount(e.target.value)}
-            />
-            {off > 0 && off <= 90 && amountOf(priceStr) > 0 ? (
-              <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
-            ) : null}
-          </label>
-        )}
+        <label>
+          Discount % (optional)
+          <input
+            type="number"
+            min={0}
+            max={90}
+            step={1}
+            placeholder="0"
+            value={discount}
+            onChange={(e) => setDiscount(e.target.value)}
+          />
+          {off > 0 && off <= 90 && amountOf(priceStr) > 0 ? (
+            <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
+          ) : null}
+        </label>
         {type !== 'umrah' ? null : (
           <>
             <label>
               Seats left (optional)
               <input type="number" min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
+              <small>Goes down by itself when a booking is confirmed.</small>
             </label>
             <label>
               Hotel distance from the Haram (optional)

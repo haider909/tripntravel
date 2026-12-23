@@ -14,7 +14,6 @@ export function CouponBox({ coupon, onChange }: { coupon: Coupon | null; onChang
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
-
   if (coupon) {
     return (
       <p className="coupon-on" role="status">

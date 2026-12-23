@@ -38,7 +38,7 @@ export function TodayPanel({
         db<Array<{ booking_id: string; options: unknown[] | null }>>(
           'booking_offers?select=booking_id,options&limit=500',
         ).catch(() => []),
-        db<Array<{ assignee: string | null; status: string }>>('staff_tasks?select=assignee,status&limit=500'),
+        db<Array<{ assignee: string | null; status: string }>>('staff_tasks?select=assignee,status&status=neq.done&limit=500'),
       ]);
       if (!live) return;
       // A booking with options already sent is waiting on the customer, not on us.

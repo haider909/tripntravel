@@ -33,7 +33,6 @@ export function CouponPanel({ tools }: { tools: PortalTools }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
-
   const add = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;

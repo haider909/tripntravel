@@ -37,7 +37,9 @@ import { PosPanel, DRAFT_KEY, POS_PICK_KEY } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
+import { OwnerNote } from './OwnerNote';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
+import { findFilter, useFindRows, withFound } from './useFindRows';
 import { StaffBookingCard } from './StaffBookingCard';
 import { emailLink } from './email-link';
 import { useConfirm } from '../useConfirm';
@@ -86,6 +88,8 @@ const FINISHED: Record<string, string[]> = {
 };
 
 const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const PAGE = 200; // requests and bookings loaded at a time
+const DONE_PAGE = 30; // finished tasks loaded at a time
 const RING_MS = 45000;
 
 const words = (s: string) => String(s).replace(/_/g, ' ');
@@ -232,6 +236,10 @@ export function StaffPortal() {
   const [requestsRows, setRequestsRows] = useState<QuoteRequestRow[]>([]);
   const [requestFilter, setRequestFilter] = useState('all');
   const [requestSearch, setRequestSearch] = useState('');
+  // How many of the newest rows are loaded; "Load older" raises it.
+  const [requestLimit, setRequestLimit] = useState(PAGE);
+  const [bookingLimit, setBookingLimit] = useState(PAGE);
+  const [doneLimit, setDoneLimit] = useState(DONE_PAGE);
 
   const [bookingRows, setBookingRows] = useState<StaffBookingRow[]>([]);
   const [bookingOffers, setBookingOffers] = useState<StaffBookingOffer[]>([]);
@@ -380,11 +388,44 @@ export function StaffPortal() {
     }
   }, []);
 
-  const loadOffers = useCallback(async () => {
+  /** Offers of these bookings, asked for in small groups so the address never gets too long. */
+  const offersFor = useCallback(
+    async (ids: string[]) => {
+      const groups: string[][] = [];
+      for (let i = 0; i < ids.length; i += 80) groups.push(ids.slice(i, i + 80));
+      const lists = await Promise.all(
+        groups.map((g) => db<StaffBookingOffer[]>(`booking_offers?select=*&booking_id=in.(${g.join(',')})`)),
+      );
+      return lists.flat();
+    },
+    [db],
+  );
+
+  /** The newest rows of a list, read in pages because the server gives at most 1000 at a time. */
+  const newest = useCallback(
+    async <T,>(table: string, count: number) => {
+      const all: T[] = [];
+      while (all.length < count) {
+        const ask = Math.min(500, count - all.length);
+        const page = await db<T[]>(`${table}?select=*&order=created_at.desc,id&limit=${ask}&offset=${all.length}`);
+        all.push(...page);
+        if (page.length < ask) break;
+      }
+      return all;
+    },
+    [db],
+  );
+
+  const loadOffers = useCallback(async (bookingIds: string[] = []) => {
     try {
       const offers = await db<StaffBookingOffer[]>(
         'booking_offers?select=*&order=updated_at.desc&limit=500',
       );
+      if (offers.length === 500) {
+        // There are more: also read the ones of the bookings on screen, or their price would look unsent.
+        const have = new Set(offers.map((o) => o.booking_id));
+        offers.push(...(await offersFor(bookingIds.filter((id) => !have.has(id)))));
+      }
       // The saved payment details come first; before any are saved, the last ones sent are used.
       const saved = await db<Array<{ details: string }>>('payment_settings?select=details').catch(() => []);
       return {
@@ -400,7 +441,7 @@ export function StaffPortal() {
       if (err.status !== 404) throw e;
       return { offers: [] as StaffBookingOffer[], offersReady: false, lastInstructions: '' };
     }
-  }, [db]);
+  }, [db, offersFor]);
 
   const watch = useCallback(async () => {
     if (!sessionRef.current) return;
@@ -450,15 +491,10 @@ export function StaffPortal() {
   const loadTab = useCallback(
     async (targetTab: TabName, currentOpenedRef: string | null) => {
       if (targetTab === 'requests') {
-        const rows = await db<QuoteRequestRow[]>(
-          'quote_requests?select=*&order=created_at.desc&limit=200',
-        );
-        setRequestsRows(rows);
+        setRequestsRows(await newest<QuoteRequestRow>('quote_requests', requestLimit));
       } else if (targetTab === 'bookings') {
-        const [rows, offerData] = await Promise.all([
-          db<StaffBookingRow[]>('bookings?select=*&order=created_at.desc&limit=200'),
-          loadOffers(),
-        ]);
+        const rows = await newest<StaffBookingRow>('bookings', bookingLimit);
+        const offerData = await loadOffers(rows.map((r) => r.id));
         setBookingRows(rows);
         setBookingOffers(offerData.offers);
         setOffersReady(offerData.offersReady);
@@ -468,11 +504,12 @@ export function StaffPortal() {
         setPackageRows(rows);
         setPackagesLoaded(true);
       } else if (targetTab === 'tasks') {
-        const [rows, people] = await Promise.all([
-          db<StaffTaskRow[]>('staff_tasks?select=*&order=created_at.desc'),
+        const [openTasks, doneTasks, people] = await Promise.all([
+          db<StaffTaskRow[]>('staff_tasks?select=*&status=neq.done&order=created_at.desc'),
+          db<StaffTaskRow[]>(`staff_tasks?select=*&status=eq.done&order=created_at.desc&limit=${doneLimit}`),
           db<StaffPresenceRow[]>('staff_presence?select=email,last_seen'),
         ]);
-        setTaskRows(rows);
+        setTaskRows([...openTasks, ...doneTasks]);
         setStaffPeople(people);
         if (currentOpenedRef) {
           const [[booking], [enquiry]] = await Promise.all([
@@ -480,7 +517,7 @@ export function StaffPortal() {
             db<QuoteRequestRow[]>(`quote_requests?select=*&ref=eq.${currentOpenedRef}`),
           ]);
           const offerData = booking
-            ? await loadOffers()
+            ? await loadOffers([booking.id])
             : { offers: [], offersReady: false, lastInstructions: '' };
           setOpenedWorkData({
             booking,
@@ -501,7 +538,7 @@ export function StaffPortal() {
         setProfileData(rows[0] || {});
       }
     },
-    [db, loadOffers],
+    [db, loadOffers, newest, requestLimit, bookingLimit, doneLimit],
   );
 
   const redraw = useCallback(async () => {
@@ -1067,11 +1104,31 @@ export function StaffPortal() {
     </div>
   );
 
+  const searchRequests = useCallback(
+    (term: string) =>
+      db<QuoteRequestRow[]>(
+        `quote_requests?select=*&${findFilter(term, ['ref', 'name', 'email', 'phone', 'company', 'details'])}&order=created_at.desc&limit=50`,
+      ),
+    [db],
+  );
+  const searchBookings = useCallback(
+    async (term: string) => {
+      const rows = await db<StaffBookingRow[]>(
+        `bookings?select=*&${findFilter(term, ['ref', 'lead_name', 'phone', 'product_title'])}&order=created_at.desc&limit=50`,
+      );
+      return { rows, offers: await offersFor(rows.map((r) => r.id)) };
+    },
+    [db, offersFor],
+  );
+  const foundRequests = useFindRows(requestSearch, searchRequests, requestsRows);
+  const foundBookings = useFindRows(bookingSearch, searchBookings, bookingRows);
+
   const searchTerm = requestSearch.trim().toLowerCase();
-  const visibleRequests = requestsRows.filter(
+  const visibleRequests = withFound(requestsRows, foundRequests ?? undefined).filter(
     (r) =>
       (requestFilter === 'all' || r.status === requestFilter) &&
       (!searchTerm ||
+        foundRequests?.some((f) => f.id === r.id) ||
         [r.ref, r.name, r.email, r.phone, r.company, r.service, r.details]
           .filter(Boolean)
           .join(' ')
@@ -1079,10 +1136,11 @@ export function StaffPortal() {
           .includes(searchTerm)),
   );
   const bookingTerm = bookingSearch.trim().toLowerCase();
-  const visibleBookings = bookingRows.filter(
+  const visibleBookings = withFound(bookingRows, foundBookings?.rows).filter(
     (b) =>
       (bookingFilter === 'all' || b.status === bookingFilter) &&
       (!bookingTerm ||
+        foundBookings?.rows.some((f) => f.id === b.id) ||
         [b.ref, b.lead_name, b.phone, b.product_title].filter(Boolean).join(' ').toLowerCase().includes(bookingTerm)),
   );
   const staffEmails = useMemo(
@@ -1316,7 +1374,9 @@ export function StaffPortal() {
                         onChange={(e) => setRequestSearch(e.target.value)}
                       />
                       <span className="note" role="status">
-                        {visibleRequests.length} of {requestsRows.length}
+                        {searchTerm
+                          ? `${visibleRequests.length} found`
+                          : `${visibleRequests.length} of ${requestsRows.length}${requestsRows.length === requestLimit ? ' newest' : ''}`}
                       </span>
                     </div>
                     {visibleRequests.length ? (
@@ -1330,6 +1390,11 @@ export function StaffPortal() {
                           : 'No requests yet.'}
                       </p>
                     )}
+                    {requestsRows.length === requestLimit && !searchTerm ? (
+                      <button type="button" className="btn ghost" onClick={() => setRequestLimit((n) => n + PAGE)}>
+                        Load older requests
+                      </button>
+                    ) : null}
                   </>
                 )}
 
@@ -1356,7 +1421,7 @@ export function StaffPortal() {
                     </div>
 
                     <PaymentDetailsPanel tools={tools} />
-                    {isOwner ? <BusinessPhonePanel tools={tools} /> : null}
+                    {isOwner ? <BusinessPhonePanel tools={tools} /> : <OwnerNote tools={tools} />}
 
                     {renderFilterBar(
                       bookingFilter,
@@ -1373,7 +1438,9 @@ export function StaffPortal() {
                         onChange={(e) => setBookingSearch(e.target.value)}
                       />
                       <span className="note" role="status">
-                        {visibleBookings.length} of {bookingRows.length}
+                        {bookingTerm
+                          ? `${visibleBookings.length} found`
+                          : `${visibleBookings.length} of ${bookingRows.length}${bookingRows.length === bookingLimit ? ' newest' : ''}`}
                       </span>
                     </div>
 
@@ -1389,7 +1456,11 @@ export function StaffPortal() {
                         <StaffBookingCard
                           key={b.id}
                           booking={b}
-                          offer={bookingOffers.find((o) => o.booking_id === b.id) || null}
+                          offer={
+                            bookingOffers.find((o) => o.booking_id === b.id) ||
+                            foundBookings?.offers.find((o) => o.booking_id === b.id) ||
+                            null
+                          }
                           offersReady={offersReady}
                           lastInstructions={lastInstructions}
                           tools={tools}
@@ -1403,6 +1474,11 @@ export function StaffPortal() {
                           : 'No bookings yet. Requests from signed-in customers appear here.'}
                       </p>
                     )}
+                    {bookingRows.length === bookingLimit && !bookingTerm ? (
+                      <button type="button" className="btn ghost" onClick={() => setBookingLimit((n) => n + PAGE)}>
+                        Load older bookings
+                      </button>
+                    ) : null}
                   </>
                 )}
 
@@ -1512,7 +1588,8 @@ export function StaffPortal() {
                         return (
                           <section key={colId} className={`column ${colId}`}>
                             <h3>
-                              {colLabel} ({mine.length})
+                              {colLabel} ({mine.length}
+                              {colId === 'done' && mine.length === doneLimit ? '+' : ''})
                             </h3>
                             {mine.length ? (
                               mine.map((t) => {
@@ -1634,6 +1711,15 @@ export function StaffPortal() {
                             ) : (
                               <p className="empty">Nothing here.</p>
                             )}
+                            {colId === 'done' && mine.length === doneLimit ? (
+                              <button
+                                type="button"
+                                className="btn ghost"
+                                onClick={() => setDoneLimit((n) => n + DONE_PAGE)}
+                              >
+                                Show older finished tasks
+                              </button>
+                            ) : null}
                           </section>
                         );
                       })}

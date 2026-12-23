@@ -126,6 +126,13 @@ function parseInValues(raw: string): string[] {
   return out;
 }
 
+/** or=(ref.ilike.*abc*,name.ilike.*abc*): the staff search. Other forms are not known here (null). */
+function parseOr(val: string): Array<{ col: string; text: string }> | null {
+  if (!val.startsWith('(') || !val.endsWith(')')) return null;
+  const parts = val.slice(1, -1).split(',').map((p) => /^([a-z_]+)\.ilike\.(.+)$/.exec(p));
+  return parts.every((p) => p) ? parts.map((p) => ({ col: p![1], text: p![2].replace(/\*/g, '%') })) : null;
+}
+
 function buildWhere(
   table: string,
   params: URLSearchParams,
@@ -139,7 +146,11 @@ function buildWhere(
     if (RESERVED_PARAMS.has(key)) continue;
     if (!/^[a-z_]+$/.test(key)) continue;
 
-    if (val.startsWith('eq.')) {
+    if (key === 'or') {
+      const any = parseOr(val);
+      clauses.push(any ? `(${any.map((p) => `${p.col} LIKE ?`).join(' OR ')})` : '1 = 0');
+      if (any) values.push(...any.map((p) => p.text));
+    } else if (val.startsWith('eq.')) {
       let v: string | number = val.slice(3);
       if ((BOOL_COLS[table] || []).includes(key) && (v === 'true' || v === 'false')) v = v === 'true' ? 1 : 0;
       clauses.push(`${key} = ?`);
@@ -221,7 +232,12 @@ function unknownColumn(
   params: URLSearchParams,
   allowed: Set<string> = columnsOf(db, table),
 ): string | null {
-  for (const key of params.keys()) {
+  for (const [key, val] of params.entries()) {
+    if (key === 'or') {
+      const wrong = parseOr(val)?.find((p) => !allowed.has(p.col));
+      if (wrong) return wrong.col;
+      continue;
+    }
     if (!RESERVED_PARAMS.has(key) && !allowed.has(key)) return key;
   }
   for (const part of (params.get('select') || '*').split(',')) {
