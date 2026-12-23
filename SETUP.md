@@ -16,7 +16,7 @@ On 23 December 2026 the staff and customer features that had been hidden in this
 
 How the own server behaves:
 
-- **Seats:** for Umrah and tour packages where staff entered seats left, confirming a booking takes its travellers off, and cancelling gives them back. Staff do not lower the number by hand. If a group goes over, a high-priority task appears. Bookings confirmed before this was added are not counted.
+- **Seats:** optional, for Umrah and tour packages. The box is hidden until staff tick **Count seats for this group**; unticking it removes the number. Where seats are entered, confirming a booking takes its travellers off, and cancelling gives them back. Staff do not lower the number by hand. If a group goes over, a high-priority task appears. Bookings confirmed before this was added are not counted.
 - **References** (`TT-XXXXXX`) are unique in the database. If old duplicates exist, the site still runs and writes "references are used more than once" to its error log.
 - **Files:** customers can add receipts and profile pictures (150 files at most) but cannot replace or delete a receipt or ticket.
 - **Password reset link:** works once, for one hour.

@@ -53,6 +53,8 @@ function PackageForm({
   const [removePic, setRemovePic] = useState(false);
   const [seatsBefore] = useState(pkg.seats_left === null || pkg.seats_left === undefined ? '' : String(pkg.seats_left));
   const [seats, setSeats] = useState(seatsBefore);
+  // The seats box stays hidden until staff ask for it.
+  const [countSeats, setCountSeats] = useState(seatsBefore !== '');
   const [distance, setDistance] = useState(pkg.haram_distance || '');
   const [previewSrc, setPreviewSrc] = useState(pkg.image_url || '');
   const [busy, setBusy] = useState(false);
@@ -220,10 +222,10 @@ function PackageForm({
             <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
           ) : null}
         </label>
-        {type === 'umrah' || type === 'tour' ? (
+        {countSeats && (type === 'umrah' || type === 'tour') ? (
           <label>
-            Seats left (optional)
-            <input type="number" min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
+            Seats left
+            <input type="number" required min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
             <small>Goes down by itself when a booking is confirmed.</small>
           </label>
         ) : null}
@@ -234,6 +236,20 @@ function PackageForm({
           </label>
         ) : null}
       </div>
+
+      {type === 'umrah' || type === 'tour' ? (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={countSeats}
+            onChange={(e) => {
+              setCountSeats(e.target.checked);
+              setSeats(e.target.checked ? seatsBefore : '');
+            }}
+          />
+          Count seats for this group (customers see how many are left)
+        </label>
+      ) : null}
 
       <label>
         What is included (separate with commas)
