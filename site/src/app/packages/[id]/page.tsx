@@ -126,7 +126,7 @@ export default async function PackagePage({ params }: Props) {
             <div>
               <h1>{p.title}</h1>
               {meta ? <p className="note">{meta}</p> : null}
-              {p.type === 'umrah' && (p.haram_distance || seatsText(p)) ? (
+              {p.haram_distance || seatsText(p) ? (
                 <p>
                   <b>
                     {[p.haram_distance ? `Hotel ${p.haram_distance} from the Haram` : '', seatsText(p)].filter(Boolean).join(' · ')}

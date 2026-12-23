@@ -112,7 +112,8 @@ function PackageForm({
           throw new Error('Seats left must be a number from 0 to 999.');
         }
         // Seats also go down by themselves when a booking is confirmed, so they are only saved when typed here.
-        if (!pkg.id || type !== 'umrah' || seats !== seatsBefore) body.seats_left = type === 'umrah' ? left : null;
+        const group = type === 'umrah' || type === 'tour';
+        if (!pkg.id || !group || seats !== seatsBefore) body.seats_left = group ? left : null;
         body.haram_distance = type === 'umrah' ? distance.trim() || null : null;
         body.old_price = off ? body.price : null;
         body.price = off ? salePrice : body.price;
@@ -219,19 +220,19 @@ function PackageForm({
             <small>Customers pay PKR {salePrice.toLocaleString('en-PK')}</small>
           ) : null}
         </label>
-        {type !== 'umrah' ? null : (
-          <>
-            <label>
-              Seats left (optional)
-              <input type="number" min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
-              <small>Goes down by itself when a booking is confirmed.</small>
-            </label>
-            <label>
-              Hotel distance from the Haram (optional)
-              <input maxLength={60} placeholder="400 m" value={distance} onChange={(e) => setDistance(e.target.value)} />
-            </label>
-          </>
-        )}
+        {type === 'umrah' || type === 'tour' ? (
+          <label>
+            Seats left (optional)
+            <input type="number" min={0} max={999} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
+            <small>Goes down by itself when a booking is confirmed.</small>
+          </label>
+        ) : null}
+        {type === 'umrah' ? (
+          <label>
+            Hotel distance from the Haram (optional)
+            <input maxLength={60} placeholder="400 m" value={distance} onChange={(e) => setDistance(e.target.value)} />
+          </label>
+        ) : null}
       </div>
 
       <label>
