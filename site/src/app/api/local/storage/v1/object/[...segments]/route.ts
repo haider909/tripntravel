@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
+import sharp from 'sharp';
 import { checkFileToken, getAuthFromRequest, signFileToken } from '@/lib/local-auth';
 import { resolveUploadDir } from '@/lib/local-db';
 
@@ -55,6 +56,28 @@ function canAccessBucketPath(
   return false;
 }
 
+/**
+ * The 600px copy of a package picture for phones (?w=600). Made the first time it is asked for and kept in
+ * media-small, so pictures uploaded earlier have one too. Null when it cannot be made: the full picture is sent.
+ */
+async function smallPicture(uploadRoot: string, filePath: string): Promise<Buffer | null> {
+  const mediaRoot = path.join(uploadRoot, 'media');
+  const copy = `${path.join(uploadRoot, 'media-small', path.relative(mediaRoot, filePath))}.webp`;
+  const kept = await fs.readFile(copy).catch(() => null);
+  if (kept) return kept;
+  try {
+    const made = await sharp(await fs.readFile(filePath)).rotate().resize({ width: 600, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+    await fs.mkdir(path.dirname(copy), { recursive: true });
+    // Written under another name first, so a visitor never gets half a picture.
+    const part = `${copy}.${process.pid}-${Date.now()}`;
+    await fs.writeFile(part, made);
+    await fs.rename(part, copy);
+    return made;
+  } catch {
+    return null;
+  }
+}
+
 const MAX_CUSTOMER_FILES = 150;
 
 /** How many files a customer has uploaded (photos and receipts, not the tickets staff add). */
@@ -101,10 +124,15 @@ export async function GET(
   if (!filePath) return NextResponse.json({ message: 'Invalid path' }, { status: 400 });
 
   try {
-    const data = await fs.readFile(filePath);
-    const ext = path.extname(filePath).toLowerCase();
+    let ext = path.extname(filePath).toLowerCase();
+    let data: Buffer | null = null;
+    if (mode === 'public' && req.nextUrl.searchParams.get('w') === '600' && ['.webp', '.jpg', '.jpeg', '.png'].includes(ext)) {
+      data = await smallPicture(uploadRoot, filePath);
+      if (data) ext = '.webp';
+    }
+    data ??= await fs.readFile(filePath);
     const known = MIME_BY_EXT[ext];
-    return new NextResponse(data, {
+    return new NextResponse(new Uint8Array(data), {
       status: 200,
       headers: {
         'Content-Type': known || 'application/octet-stream',
@@ -255,6 +283,10 @@ export async function DELETE(
     const target = safeJoin(uploadRoot, bucket, ...parts);
     if (target) {
       await fs.rm(target, { recursive: true, force: true }).catch(() => {});
+      if (bucket === 'media') {
+        const small = path.join(uploadRoot, 'media-small', path.relative(path.join(uploadRoot, 'media'), target));
+        await fs.rm(`${small}.webp`, { force: true }).catch(() => {});
+      }
     }
   }
   return NextResponse.json([]);

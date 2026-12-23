@@ -614,18 +614,18 @@ export function AccountClient() {
 
           {view === 'home' && (
             <>
-              <div className="summary">
-                <div>
-                  <b>Signed in</b>
-                  <span>{sessionEmail}</span>
-                </div>
-                <div className="row">
-                  <Link className="btn" href="/book/">
-                    Book a flight
-                  </Link>
+              <div className="account-bar">
+                <div className="portal-user">
+                  <span className="portal-avatar" aria-hidden="true">
+                    {(sessionEmail || '?').charAt(0).toUpperCase()}
+                  </span>
+                  <span className="portal-email" title={sessionEmail || undefined}>
+                    <span className="sr-only">Signed in as </span>
+                    {sessionEmail}
+                  </span>
                   <button
                     type="button"
-                    className="btn ghost"
+                    className="portal-signout"
                     onClick={async () => {
                       await signOutCustomer();
                       switchView('signin');
@@ -634,6 +634,9 @@ export function AccountClient() {
                     Sign out
                   </button>
                 </div>
+                <Link className="btn" href="/book/">
+                  Book a flight
+                </Link>
               </div>
 
               <h2 className="section-gap">My bookings</h2>

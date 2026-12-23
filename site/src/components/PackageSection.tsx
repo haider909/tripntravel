@@ -19,6 +19,7 @@ import { startsFrom,
   NO_FILTERS,
   departureMonths,
   isSupabaseMediaUrl,
+  pictureSet,
   PACKAGE_TYPE_LABELS,
   packageSearchText,
   pickFeaturedPackages,
@@ -515,7 +516,7 @@ export function PackageSection({
                   >
                     <img
                       src={p.image_url}
-                      srcSet={p.posterSize ? `${p.image_url.replace('/posters/', '/posters/small/')} 450w, ${p.image_url} ${p.posterSize.width}w` : undefined}
+                      srcSet={pictureSet(p)}
                       sizes="(max-width: 760px) 45vw, 260px"
                       alt={posterAlt}
                       width={p.posterSize?.width}

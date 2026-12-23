@@ -1,5 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { saveFares, savedFares, searchesInLast } from '@/lib/fare-cache.server';
+import { countSearch, saveFares, savedFares, searchesInLast } from '@/lib/fare-cache.server';
 import type { Fare, FareReply } from '@/lib/flights';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { CABINS } from '@/lib/trip';
@@ -13,6 +13,8 @@ const DAY_MS = 24 * HOUR_MS;
 // New paid searches allowed in 24 hours, so a bot cannot use up the month's allowance in one day.
 const DAILY_LIMIT = 25;
 const cache = new Map<string, { at: number; fares: Fare[] }>();
+// Trips whose last search found nothing, and when.
+const emptyAt = new Map<string, number>();
 
 interface Segment {
   departure_airport?: { time?: string };
@@ -112,31 +114,28 @@ export async function GET(req: NextRequest) {
 
   try {
     search.set('api_key', key);
-    const started = Date.now();
-    let fares: Fare[] = [];
-    // Google Flights now and then answers "no results" for a busy route, so an empty answer is asked once more.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (attempt > 0) {
-        if (Date.now() - started > 20000) break;
-        search.set('no_cache', 'true'); // Otherwise SerpApi hands back the same empty answer.
-      }
-      const res = await fetch(`https://serpapi.com/search.json?${search}`, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(30000), // Deep search is slower; 5 to 15 seconds is normal.
-      });
-      const data = (await res.json()) as { best_flights?: Itinerary[]; other_flights?: Itinerary[]; error?: string };
-      // "No results" also arrives as an error message; anything else (bad key, allowance used up) is a failure.
-      if (!res.ok || (data.error && !/any results/i.test(data.error))) {
-        console.error('Flight price search failed:', res.status, data.error);
-        return reply({ enabled: true }, 502);
-      }
-      fares = [...(data.best_flights ?? []), ...(data.other_flights ?? [])]
-        .map(toFare)
-        .filter((f): f is Fare => f !== null)
-        .sort((a, b) => a.price - b.price)
-        .slice(0, 30);
-      if (fares.length) break;
+    // One search for one request. If the last answer for this trip was empty, SerpApi would hand back the same
+    // empty answer for an hour, so a customer who tries again gets a fresh look.
+    if (Date.now() - (emptyAt.get(id) ?? 0) < HOUR_MS) search.set('no_cache', 'true');
+    await countSearch();
+    const res = await fetch(`https://serpapi.com/search.json?${search}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(30000), // Deep search is slower; 5 to 15 seconds is normal.
+    });
+    const data = (await res.json()) as { best_flights?: Itinerary[]; other_flights?: Itinerary[]; error?: string };
+    // "No results" also arrives as an error message; anything else (bad key, allowance used up) is a failure.
+    if (!res.ok || (data.error && !/any results/i.test(data.error))) {
+      console.error('Flight price search failed:', res.status, data.error);
+      return reply({ enabled: true }, 502);
     }
+    const fares = [...(data.best_flights ?? []), ...(data.other_flights ?? [])]
+      .map(toFare)
+      .filter((f): f is Fare => f !== null)
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 30);
+    if (emptyAt.size > 200) emptyAt.clear();
+    if (fares.length) emptyAt.delete(id);
+    else emptyAt.set(id, Date.now());
     // An empty answer is never saved, or every customer would see "no flights" for half an hour.
     if (fares.length) {
       if (cache.size > 200) cache.clear();

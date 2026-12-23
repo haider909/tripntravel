@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { addAutoTask, getLocalDb, resolveUploadDir } from '@/lib/local-db';
 import { notifyStaff, sendMail } from '@/lib/mail.server';
-import { newsletterTop } from '@/lib/newsletter.server';
+import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { DETAIL_KEYS } from '@/lib/supabase';
@@ -84,10 +84,7 @@ export async function POST(
     return NextResponse.json(res.changes > 0);
   }
   if (fn === 'unsubscribe_newsletter') {
-    const res = db
-      .prepare('UPDATE newsletter_subscribers SET active = 0, confirmed = 0, token = ? WHERE token = ?')
-      .run(crypto.randomUUID(), String(body.p_token || ''));
-    return NextResponse.json(res.changes > 0);
+    return NextResponse.json(stopNewsletter(String(body.p_token || '')));
   }
 
   const auth = getAuthFromRequest(req);

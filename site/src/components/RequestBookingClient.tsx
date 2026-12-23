@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { canBuy, cityPrices, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
+import { canBuy, cityPrices, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -628,7 +628,7 @@ export function RequestBookingClient() {
                   <div className="summary-item">
                     {item.image_url ? (
                       <span className="summary-pic">
-                        <img src={item.image_url} alt="" />
+                        <img src={smallPicture(item.image_url)} alt="" />
                       </span>
                     ) : null}
                     <div>

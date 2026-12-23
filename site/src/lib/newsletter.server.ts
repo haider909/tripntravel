@@ -1,5 +1,15 @@
+import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { getLocalDb } from './local-db';
 import { todayIso } from './site';
+
+/** Stops the newsletter for the person this link belongs to. The link itself stops working too. */
+export function stopNewsletter(token: string): boolean {
+  const res = getLocalDb()
+    .prepare('UPDATE newsletter_subscribers SET active = 0, confirmed = 0, token = ? WHERE token = ?')
+    .run(crypto.randomUUID(), token);
+  return res.changes > 0;
+}
 
 export interface NewsletterPick {
   id: string;

@@ -70,25 +70,66 @@ export async function sendDueReviewMails(): Promise<number> {
   return n;
 }
 
-/** The weekly "trips leaving soon" email to everyone who confirmed (up to 500). */
-export async function sendWeeklyNewsletter(): Promise<number> {
-  if (!mailReady()) return 0;
+const NEWSLETTER_KEY = 'newsletter_started';
+const newsletterStarted = () =>
+  (getLocalDb().prepare('SELECT value FROM mail_settings WHERE key = ?').get(NEWSLETTER_KEY) as { value: string } | undefined)?.value;
+
+/** Starts this week's "trips leaving soon" email. False when it already went out in the last 5 days or cannot be sent. */
+export function startWeeklyNewsletter(): boolean {
+  const db = getLocalDb();
+  const last = newsletterStarted();
+  if (!mailReady() || !newsletterTop(db).length || (last && Date.parse(last) > Date.now() - 5 * dayMs)) return false;
+  db.prepare('INSERT INTO mail_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(NEWSLETTER_KEY, new Date().toISOString());
+  return true;
+}
+
+let newsletterRunning = false;
+
+/**
+ * Sends the started newsletter to everyone who confirmed and has not had it yet, a few at a time. Who got it is
+ * written down as it goes, so a stopped run is finished by the next daily job (up to 3 days) and nobody gets it twice.
+ */
+export async function continueNewsletter(maxMs = 10 * 60 * 1000): Promise<number> {
+  const started = newsletterStarted();
+  if (newsletterRunning || !mailReady() || !started || Date.parse(started) < Date.now() - 3 * dayMs) return 0;
   const db = getLocalDb();
   const picks = newsletterTop(db);
   if (!picks.length) return 0;
-  const site = (process.env.SITE_URL || 'https://tripntravel.pk').replace(/\/$/, '');
-  const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  const lines = picks
-    .map((p) => `- ${p.title}\n  ${[p.location, p.duration, `departs ${nice(p.next_departure)}`, `from PKR ${p.price.toLocaleString('en-US')}`].filter(Boolean).join(' | ')}`)
-    .join('\n');
-  const ids = picks.map((p) => p.id).join(',');
-  const people = db.prepare('SELECT email, token FROM newsletter_subscribers WHERE confirmed = 1 AND active = 1 ORDER BY created_at LIMIT 500').all() as Array<{ email: string; token: string }>;
-  for (const p of people) {
-    await sendMail({
-      to: p.email, subject: 'Trips leaving soon from TripnTravel', headline: 'Popular trips leaving soon', message: lines,
-      button: 'View these packages', url: `${site}/newsletter/?p=${ids}`, ref: 'OFFERS',
-      footer: `You subscribed on tripntravel.pk. Unsubscribe: ${site}/newsletter/?u=${p.token}`,
-    });
+  newsletterRunning = true;
+  try {
+    const site = (process.env.SITE_URL || 'https://tripntravel.pk').replace(/\/$/, '');
+    const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const lines = picks
+      .map((p) => `- ${p.title}\n  ${[p.location, p.duration, `departs ${nice(p.next_departure)}`, `from PKR ${p.price.toLocaleString('en-US')}`].filter(Boolean).join(' | ')}`)
+      .join('\n');
+    const ids = picks.map((p) => p.id).join(',');
+    const people = db
+      .prepare('SELECT id, email, token, last_sent FROM newsletter_subscribers WHERE confirmed = 1 AND active = 1 AND (last_sent IS NULL OR last_sent < ?) ORDER BY created_at')
+      .all(started) as Array<{ id: string; email: string; token: string; last_sent: string | null }>;
+    const mark = db.prepare('UPDATE newsletter_subscribers SET last_sent = ? WHERE id = ?');
+    const until = Date.now() + maxMs;
+    let sent = 0;
+    for (let i = 0; i < people.length && Date.now() < until; i += 3) {
+      const group = people.slice(i, i + 3);
+      const results = await Promise.all(
+        group.map(async (p) => {
+          // Someone may have unsubscribed since the list was read.
+          if (!db.prepare('SELECT 1 FROM newsletter_subscribers WHERE id = ? AND active = 1 AND token = ?').get(p.id, p.token)) return false;
+          mark.run(new Date().toISOString(), p.id);
+          const ok = await sendMail({
+            to: p.email, subject: 'Trips leaving soon from TripnTravel', headline: 'Popular trips leaving soon', message: lines,
+            button: 'View these packages', url: `${site}/newsletter/?p=${ids}`, ref: 'OFFERS',
+            footer: `You subscribed on tripntravel.pk. Unsubscribe: ${site}/newsletter/?u=${p.token}`,
+            unsubscribe: `${site}/api/newsletter/unsubscribe/?u=${p.token}`,
+          });
+          if (!ok) mark.run(p.last_sent, p.id); // tried again by the next daily job
+          return ok;
+        }),
+      );
+      sent += results.filter(Boolean).length;
+    }
+    return sent;
+  } finally {
+    newsletterRunning = false;
   }
-  return people.length;
 }

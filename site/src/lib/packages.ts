@@ -191,6 +191,23 @@ export function packageSearchText(p: PackageRecord): string {
   return [p.title, meta, ...lines].join(' ').toLowerCase();
 }
 
+const LOCAL_MEDIA = '/api/local/storage/v1/object/public/media/';
+
+/** The small copy of a package picture, for phones and thumbnails. The same address when there is none. */
+export function smallPicture(url: string): string {
+  if (url.startsWith('/posters/')) return url.replace('/posters/', '/posters/small/');
+  return url.startsWith(LOCAL_MEDIA) ? `${url}?w=600` : url;
+}
+
+/** Both sizes of a package picture, so each screen downloads the one that fits it. */
+export function pictureSet(p: Pick<PackageRecord, 'image_url' | 'posterSize'>): string | undefined {
+  if (!p.image_url || !p.posterSize) return undefined;
+  const small = smallPicture(p.image_url);
+  const smallWidth = p.image_url.startsWith('/posters/') ? 450 : 600;
+  if (small === p.image_url || p.posterSize.width <= smallWidth) return undefined;
+  return `${small} ${smallWidth}w, ${p.image_url} ${p.posterSize.width}w`;
+}
+
 export function isSupabaseMediaUrl(url: string | null | undefined): boolean {
   return Boolean(
     url?.startsWith('/api/local/storage/v1/object/public/media/') ||

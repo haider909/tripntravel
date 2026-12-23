@@ -50,7 +50,7 @@ export async function savedFares(search: string, maxAgeMs: number): Promise<Fare
 export async function searchesInLast(ms: number): Promise<number> {
   if (IS_LOCAL_MODE) {
     try {
-      return ((await localDb()).prepare('SELECT COUNT(*) AS n FROM fare_cache WHERE updated_at >= ?').get(since(ms)) as { n: number }).n;
+      return ((await localDb()).prepare('SELECT COUNT(*) AS n FROM flight_searches WHERE at >= ?').get(since(ms)) as { n: number }).n;
     } catch {
       return 0;
     }
@@ -64,6 +64,18 @@ export async function searchesInLast(ms: number): Promise<number> {
     return Number(res.headers.get('content-range')?.split('/')[1]) || 0;
   } catch {
     return 0;
+  }
+}
+
+/** Counts a paid search before it is made, whatever it answers (own-server mode). */
+export async function countSearch(): Promise<void> {
+  if (!IS_LOCAL_MODE) return;
+  try {
+    const db = await localDb();
+    db.prepare('INSERT INTO flight_searches (at) VALUES (?)').run(new Date().toISOString());
+    db.prepare('DELETE FROM flight_searches WHERE at < ?').run(since(48 * 3600_000));
+  } catch {
+    // Only the in-memory limit counts then.
   }
 }
 

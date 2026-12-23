@@ -2068,3 +2068,5 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .portal-signout:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
 .portal-signout:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 @media (max-width:760px){.portal-email{max-width:150px}}
+/* My account: the same signed-in pill as the staff portal, with Book a flight beside it. */
+.account-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.account-bar .portal-user{margin-inline-start:0;background:var(--card)}.account-bar .portal-signout{min-height:40px}

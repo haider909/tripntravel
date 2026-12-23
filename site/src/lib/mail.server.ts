@@ -61,7 +61,7 @@ const TEMPLATE = `<!doctype html>
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #E4E1D8">
 <tr><td align="center" style="padding:26px 24px 20px;background:#ffffff">
-<a href="https://tripntravel.pk/"><img src="https://raw.githubusercontent.com/haider909/tripntravel/main/site/public/img/logo-email.png" width="210" alt="TripnTravel.pk - Travel Smart, Travel with Us" style="display:block;border:0;height:auto;max-width:210px"></a>
+<a href="https://tripntravel.pk/"><img src="https://tripntravel.pk/img/logo-email.png" width="210" alt="TripnTravel.pk - Travel Smart, Travel with Us" style="display:block;border:0;height:auto;max-width:210px"></a>
 </td></tr>
 <tr><td style="height:6px;line-height:6px;font-size:0;background:{{accent}}">&nbsp;</td></tr>
 <tr><td align="center" style="padding:34px 32px 8px">
@@ -93,12 +93,13 @@ Button not working? Copy this link:<br><a href="{{button_url}}" style="color:#8A
 </body>
 </html>`;
 
-async function post(to: string, subject: string, html: string): Promise<void> {
+async function post(to: string, subject: string, html: string, headers?: Record<string, string>): Promise<void> {
   await getTransport().sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to,
     subject,
     html,
+    headers,
   });
 }
 
@@ -112,12 +113,14 @@ export interface MailParts {
   ref: string;
   alert?: boolean;
   footer?: string;
+  /** Newsletter only: the address mail apps call when someone presses their own Unsubscribe button. */
+  unsubscribe?: string;
 }
 
-/** Sends one branded email. It never throws: a mail problem must not stop a booking or a request. */
-export async function sendMail(m: MailParts): Promise<void> {
+/** Sends one branded email. It never throws: a mail problem must not stop a booking or a request. True when it was sent. */
+export async function sendMail(m: MailParts): Promise<boolean> {
   try {
-    if (!mailReady() || !m.to || !EMAIL_RE.test(m.to)) return;
+    if (!mailReady() || !m.to || !EMAIL_RE.test(m.to)) return false;
     const values: Record<string, string> = {
       subject: m.subject,
       message: m.message,
@@ -134,9 +137,14 @@ export async function sendMail(m: MailParts): Promise<void> {
     for (const [k, v] of Object.entries(values)) html = html.split(`{{${k}}}`).join(esc(v));
     const phone = businessPhone();
     html = html.split('+92 333 2990779').join(phone).split('923332990779').join(phone.replace(/\D/g, ''));
-    await post(m.to, m.subject, html);
+    await post(
+      m.to, m.subject, html,
+      m.unsubscribe ? { 'List-Unsubscribe': `<${m.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined,
+    );
+    return true;
   } catch (err) {
     console.error('mail failed:', err instanceof Error ? err.message : err);
+    return false;
   }
 }
 

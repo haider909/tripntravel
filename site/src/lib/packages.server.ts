@@ -1,16 +1,19 @@
 import path from 'node:path';
 import sharp from 'sharp';
-import { getLocalDb } from './local-db';
+import { getLocalDb, resolveUploadDir } from './local-db';
 import { IS_LOCAL_MODE, SITE } from './site';
 import type { PackageRecord, PackageType } from './packages';
 
 const posterCache = new Map<string, { width: number; height: number } | null>();
 
 async function readPosterSize(imageUrl: string | null): Promise<{ width: number; height: number } | null> {
-  if (!imageUrl || !/^\/posters\/[\w-]+\.webp$/.test(imageUrl)) return null;
+  if (!imageUrl) return null;
+  // Our own posters, or a picture staff uploaded (own-server mode).
+  const uploaded = IS_LOCAL_MODE ? /^\/api\/local\/storage\/v1\/object\/public\/media\/(packages\/[\w-]+\.(?:webp|png|jpe?g))$/.exec(imageUrl)?.[1] : undefined;
+  if (!uploaded && !/^\/posters\/[\w-]+\.webp$/.test(imageUrl)) return null;
   if (posterCache.has(imageUrl)) return posterCache.get(imageUrl) ?? null;
   try {
-    const filePath = path.join(process.cwd(), 'public', imageUrl.slice(1));
+    const filePath = uploaded ? path.join(resolveUploadDir(), 'media', uploaded) : path.join(process.cwd(), 'public', imageUrl.slice(1));
     const meta = await sharp(filePath).metadata();
     const size = meta.width && meta.height ? { width: meta.width, height: meta.height } : null;
     posterCache.set(imageUrl, size);

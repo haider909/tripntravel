@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./marquee.css";
+import "./urdu-letters.css";
 import { BackToTop } from "@/components/BackToTop";
 import { CookieNotice } from "@/components/CookieNotice";
 import { DragAutoScroll } from "@/components/DragAutoScroll";
@@ -114,17 +115,6 @@ export default async function RootLayout({
             __html:
               "try{var t=localStorage.getItem('tt-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}",
           }}
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* The four Urdu letters on the language button. Keep this a normal stylesheet: loaded late, the font changes their size and the whole page jumps. */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&text=%D8%A7%D8%B1%D8%AF%D9%88&display=swap"
         />
       </head>
       <body>
