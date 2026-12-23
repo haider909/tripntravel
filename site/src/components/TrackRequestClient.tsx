@@ -7,7 +7,7 @@ import { SITE } from '@/lib/site';
 import { useRevealOnChange } from './useReveal';
 
 const STATUS_LABELS: Record<string, string> = {
-  new: 'Received. We will contact you with the fare.',
+  new: 'Received. We will contact you with the price.',
   quoted: 'Price sent. Check your email.',
   paid: 'Payment received.',
   completed: 'Completed.',

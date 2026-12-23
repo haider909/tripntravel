@@ -2074,6 +2074,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .link-row{display:flex;flex-wrap:wrap;gap:10px}
 .prayer-box table+.note{margin-top:12px}
 .panel-card.center .actions+.note{margin-top:14px}
+.stack+div>.profile-card{margin-top:24px}
 .foot .news-row input::placeholder{color:#BDBDBD;opacity:1}
 @media (max-width:640px){
   .progress{gap:6px}
