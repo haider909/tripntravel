@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
-import { addAutoTask, getLocalDb } from '@/lib/local-db';
+import { addAutoTask, getLocalDb, syncPublicPhotos } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
@@ -207,6 +207,53 @@ function selectColumns(selectParam: string | null): string {
   return cols.length ? cols.join(', ') : '*';
 }
 
+/** A filter, column or sort name the table does not have (or the visitor may not use). Null when all are fine. */
+function unknownColumn(
+  db: ReturnType<typeof getLocalDb>,
+  table: string,
+  params: URLSearchParams,
+  allowed: Set<string> = columnsOf(db, table),
+): string | null {
+  for (const key of params.keys()) {
+    if (!RESERVED_PARAMS.has(key) && !allowed.has(key)) return key;
+  }
+  for (const part of (params.get('select') || '*').split(',')) {
+    const col = part.trim().split(':').pop() || '';
+    if (!col || col === '*' || (table === 'reviews' && col === 'bookings(ref)')) continue;
+    if (!allowed.has(col)) return col;
+  }
+  for (const part of (params.get('order') || '').split(',')) {
+    const col = part.split('.')[0].trim();
+    if (col && !allowed.has(col)) return col;
+  }
+  return null;
+}
+
+const MAX_PRICE = 100_000_000;
+
+/** Checks the numbers staff save, so a wrong one can never reach a customer's price. Null when all are fine. */
+function badNumber(table: string, body: Record<string, unknown>): string | null {
+  const inRange = (key: string, min: number, max: number, whole = false) => {
+    if (!(key in body)) return true;
+    const raw = body[key];
+    if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return false;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= min && n <= max && (!whole || Number.isInteger(n));
+  };
+  const orEmpty = (key: string, min: number, max: number, whole = false) =>
+    body[key] === null || body[key] === undefined || inRange(key, min, max, whole);
+  if (table === 'coupons' && !inRange('percent', 1, 90, true)) return 'Enter a discount from 1 to 90 percent';
+  if (table === 'products') {
+    if (!inRange('price', 0, MAX_PRICE) || !orEmpty('old_price', 0, MAX_PRICE)) return 'Enter a correct price';
+    if (!orEmpty('seats_left', 0, 100_000, true)) return 'Enter a correct number of seats';
+  }
+  if (table === 'bookings') {
+    if (!inRange('amount', 0, MAX_PRICE)) return 'Enter a correct amount';
+    if (!inRange('travellers', 1, 1000, true)) return 'Enter a correct number of travellers';
+  }
+  return null;
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ table: string }> },
@@ -268,14 +315,28 @@ export async function GET(
     if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
+  let readable = columnsOf(db, table);
+  if (table === 'reviews' && !auth?.isAdmin) {
+    readable = new Set(PUBLIC_REVIEW_COLS);
+    if (auth) {
+      // Which booking a review belongs to is only for the person who wrote it.
+      readable.add('booking_id');
+      const asksBooking = params.has('booking_id') || `${params.get('select')},${params.get('order')}`.includes('booking_id');
+      if (asksBooking) {
+        extraClauses.push('user_id = ?');
+        extraValues.push(auth.id);
+      }
+    }
+  }
+  const unknown = unknownColumn(db, table, params, readable);
+  if (unknown) return NextResponse.json({ message: `Unknown column ${unknown.slice(0, 40)}` }, { status: 400 });
+
   const { sql, values } = buildWhere(table, params, extraClauses, extraValues);
   let cols = selectColumns(params.get('select'));
   const wantsBookingRef = table === 'reviews' && Boolean(auth?.isAdmin) && Boolean(params.get('select')?.includes('bookings(ref)'));
   if (wantsBookingRef) cols += ', (SELECT ref FROM bookings WHERE bookings.id = reviews.booking_id) AS booking_ref';
   if (table === 'reviews' && !auth?.isAdmin) {
-    const allowed = auth ? [...PUBLIC_REVIEW_COLS, 'booking_id', 'photo'] : PUBLIC_REVIEW_COLS;
-    const asked = cols === '*' ? allowed : cols.split(', ').filter((c) => allowed.includes(c.split(' AS ')[0]));
-    cols = asked.length ? asked.join(', ') : 'id';
+    if (cols === '*') cols = PUBLIC_REVIEW_COLS.join(', ');
   }
   const order = orderClause(params.get('order'));
   const limitNum = Number.parseInt(params.get('limit') || '', 10);
@@ -389,6 +450,22 @@ export async function POST(
         { status: 400 },
       );
     }
+    const travellers = body.travellers === undefined || body.travellers === null ? 1 : Number(body.travellers);
+    if (!Number.isInteger(travellers) || travellers < 1 || travellers > 50) {
+      return NextResponse.json({ message: 'Choose between 1 and 50 travellers' }, { status: 400 });
+    }
+    if (
+      String(body.lead_name || '').length > 150 ||
+      String(body.phone || '').length > 30 ||
+      String(body.product_title || '').length > 300 ||
+      String(body.product_type || '').length > 40 ||
+      String(body.travel_date || '').length > 40 ||
+      JSON.stringify(body.details || {}).length > 12000
+    ) {
+      return NextResponse.json({ message: 'That request is too long' }, { status: 400 });
+    }
+    const wrong = auth.isAdmin && body.amount ? badNumber('bookings', { amount: body.amount }) : null;
+    if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
     let status = auth.isAdmin && body.status ? String(body.status) : 'quote_requested';
     let amount = auth.isAdmin && body.amount ? Number(body.amount) : 0;
     // Buying a package: the price comes from the package, never from the browser (as in price_booking).
@@ -415,7 +492,7 @@ export async function POST(
         if (departures.length && (!departures.includes(date) || date < todayIso())) {
           return NextResponse.json({ message: 'That departure date is not available' }, { status: 400 });
         }
-        const people = Math.max(Number(body.travellers) || 1, 1);
+        const people = travellers;
         if (product.seats_left !== null && people > product.seats_left) {
           const message =
             product.seats_left === 0
@@ -439,7 +516,7 @@ export async function POST(
             .prepare('SELECT percent FROM coupons WHERE code = ? AND active = 1 AND (expires_on IS NULL OR expires_on >= ?)')
             .get(code, todayIso()) as { percent: number } | undefined;
           if (!coupon) return NextResponse.json({ message: 'That coupon code is not valid' }, { status: 400 });
-          const off = Math.round((amount * coupon.percent) / 100);
+          const off = Math.min(amount, Math.max(0, Math.round((amount * coupon.percent) / 100)));
           amount -= off;
           lines.push(`Coupon ${code}: PKR ${off.toLocaleString('en-US')} off (${coupon.percent}%)`);
           details.coupon = code;
@@ -455,6 +532,10 @@ export async function POST(
       if (Array.isArray(details.lines)) details.lines = details.lines.filter((l) => !String(l).startsWith('Coupon '));
       body.details = details;
     }
+    // Every booking emails the customer and the office, so one account cannot send them without end.
+    if (!auth.isAdmin && (!rateLimit(`booking:${auth.id}`, 6, 10 * 60 * 1000).ok || !rateLimit(`booking-day:${auth.id}`, 25, 24 * 60 * 60 * 1000).ok)) {
+      return NextResponse.json({ message: 'Too many requests. Please try again later or message us on WhatsApp' }, { status: 429 });
+    }
     const createdAt = new Date().toISOString();
 
     db.prepare(
@@ -467,7 +548,7 @@ export async function POST(
       String(body.product_type || 'custom'),
       String(body.product_title || ''),
       body.travel_date ? String(body.travel_date) : null,
-      Number(body.travellers) || 1,
+      travellers,
       String(body.lead_name || ''),
       String(body.phone || ''),
       amount,
@@ -523,6 +604,8 @@ export async function POST(
     const row: Record<string, unknown> = { ...body };
     if (table === 'business_settings' || table === 'payment_settings') row.id = 1;
     if (table === 'coupons') row.code = String(row.code || '').trim().toUpperCase();
+    const wrong = badNumber(table, row);
+    if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
     try {
       upsertRow(db, table, keyed[table], row);
     } catch {
@@ -535,6 +618,8 @@ export async function POST(
   }
 
   if (table === 'products') {
+    const wrong = badNumber(table, body);
+    if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
     const id = crypto.randomUUID();
     // Every column the form sends is saved (old price, seats left and so on); unknown keys are dropped.
     upsertRow(db, table, 'id', {
@@ -698,6 +783,8 @@ export async function PATCH(
   const prefer = req.headers.get('prefer') || '';
   const returnRep = prefer.includes('return=representation');
 
+  const unknown = unknownColumn(db, table, params);
+  if (unknown) return NextResponse.json({ message: `Unknown column ${unknown.slice(0, 40)}` }, { status: 400 });
   const { sql, values } = buildWhere(table, params, rule.clauses, rule.values);
   if (![...params.keys()].some((k) => !RESERVED_PARAMS.has(k))) {
     return NextResponse.json({ message: 'Missing filter' }, { status: 400 });
@@ -709,6 +796,9 @@ export async function PATCH(
   if (!existing.length) {
     return NextResponse.json(returnRep ? [] : null);
   }
+
+  const wrong = badNumber(table, body);
+  if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
 
   const sets: string[] = [];
   const setVals: (string | number | null)[] = [];
@@ -736,6 +826,7 @@ export async function PATCH(
   }
 
   db.prepare(`UPDATE ${table} SET ${sets.join(', ')} ${sql}`).run(...setVals, ...values);
+  if (table === 'reviews') syncPublicPhotos(db);
 
   if (table === 'bookings' && body.status === 'payment_review') {
     for (const row of existing) {
@@ -819,6 +910,8 @@ export async function DELETE(
   const prefer = req.headers.get('prefer') || '';
   const returnRep = prefer.includes('return=representation');
 
+  const unknown = unknownColumn(db, table, params);
+  if (unknown) return NextResponse.json({ message: `Unknown column ${unknown.slice(0, 40)}` }, { status: 400 });
   const { sql, values } = buildWhere(table, params, rule.clauses, rule.values);
   if (![...params.keys()].some((k) => !RESERVED_PARAMS.has(k))) {
     return NextResponse.json({ message: 'Missing filter' }, { status: 400 });

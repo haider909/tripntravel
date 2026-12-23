@@ -20,6 +20,9 @@ export async function POST(
     const pRef = String(body.p_ref || '').trim().toUpperCase();
     const digits = String(body.p_phone || '').replace(/\D/g, '').slice(-10);
     if (!pRef || !digits) return NextResponse.json([]);
+    if (!rateLimit(`track:${clientIp(req)}`, 20, 10 * 60 * 1000).ok) {
+      return NextResponse.json({ message: 'Too many tries. Please wait a few minutes' }, { status: 429 });
+    }
 
     const rows = db
       .prepare(

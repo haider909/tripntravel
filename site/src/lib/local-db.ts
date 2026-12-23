@@ -61,6 +61,12 @@ export function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(actual, expectedBuf);
 }
 
+/** The picture the website shows: only for a published review whose customer photo is switched on. */
+export function syncPublicPhotos(db: DatabaseSync) {
+  db.exec(`UPDATE reviews SET public_photo = CASE WHEN approved = 1 AND show_photo = 1 THEN photo END
+    WHERE public_photo IS NOT (CASE WHEN approved = 1 AND show_photo = 1 THEN photo END)`);
+}
+
 function initSchema(db: DatabaseSync) {
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -293,6 +299,7 @@ function initSchema(db: DatabaseSync) {
   addColumn('profiles', 'is_owner', 'INTEGER NOT NULL DEFAULT 0');
   addColumn('staff_tasks', 'notes', "TEXT DEFAULT ''");
   addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
+  syncPublicPhotos(db);
 }
 
 function seedIfNeeded(db: DatabaseSync) {

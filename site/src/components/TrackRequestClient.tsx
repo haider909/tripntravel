@@ -57,8 +57,12 @@ export function TrackRequestClient({ embedded = false }: { embedded?: boolean })
         return;
       }
       setResult(found);
-    } catch {
-      setError('We could not check right now. Please try again or message us on WhatsApp.');
+    } catch (e) {
+      setError(
+        (e as { status?: number }).status === 429
+          ? 'Too many tries. Please wait a few minutes and try again.'
+          : 'We could not check right now. Please try again or message us on WhatsApp.',
+      );
     } finally {
       setLoading(false);
     }
