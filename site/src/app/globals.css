@@ -2070,3 +2070,15 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (max-width:760px){.portal-email{max-width:150px}}
 /* My account: the same signed-in pill as the staff portal, with Book a flight beside it. */
 .account-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.account-bar .portal-user{margin-inline-start:0;background:var(--card)}.account-bar .portal-signout{min-height:40px}
+/* Small spacing fixes found on phones. */
+.link-row{display:flex;flex-wrap:wrap;gap:10px}
+.prayer-box table+.note{margin-top:12px}
+.panel-card.center .actions+.note{margin-top:14px}
+.foot .news-row input::placeholder{color:#BDBDBD;opacity:1}
+@media (max-width:640px){
+  .progress{gap:6px}
+  .progress li{flex:1 1 auto;font-size:var(--fs-xs);white-space:nowrap}
+  .hero span.actions .btn{padding-inline:10px;white-space:nowrap}
+  .packages .package p.departs{padding-inline:6px}
+  .quote .datefield-btn{height:48px}
+}

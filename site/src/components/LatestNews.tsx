@@ -9,13 +9,11 @@ const KEY = 'tt-news-seen';
 /** A small card with the newest travel headline. Once closed, it stays closed until there is a newer one. */
 export function LatestNews() {
   const [item, setItem] = useState<NewsItem | null>(null);
-  // It waits until the visitor has scrolled down, so it never covers the search box.
+  // Shown only below the search box: it goes away when the visitor scrolls back up to it.
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY > 500) setScrolled(true);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 500);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

@@ -1,0 +1,4 @@
+# The web server sends these pictures itself, without asking the site, so the 30 days from next.config.ts are set here too.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+</IfModule>

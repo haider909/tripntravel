@@ -542,7 +542,7 @@ export function PackageSection({
                 <CityPrices p={p} />
                 {meta ? <p className="meta">{meta}</p> : null}
                 {dates.length > 0 ? (
-                  <p className="departs">Departs {dates.map(formatShortDate).join(', ')}</p>
+                  <p className="departs">Departs {dates.map((d) => formatShortDate(d).replace(/ /g, '\u00a0')).join(', ')}</p>
                 ) : null}
                 {mounted && daysLeftCount !== null ? (
                   <p className={daysLeftCount <= 14 ? 'days-left soon' : 'days-left'}>

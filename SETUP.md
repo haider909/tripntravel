@@ -29,7 +29,7 @@ The header logo picture has the letters exactly in its middle (768x317) and is p
 
 ## Replacing a picture
 
-Browsers keep everything in `site/public/img/` and `site/public/posters/` for 30 days (set in `site/next.config.ts`). To replace a picture, give the new file a new name and update where it is used, or returning visitors will keep seeing the old one.
+Browsers keep everything in `site/public/img/` and `site/public/posters/` for 30 days (set in `site/next.config.ts`, and in the `.htaccess` file in both folders because the web server sends these pictures itself). To replace a picture, give the new file a new name and update where it is used, or returning visitors will keep seeing the old one.
 
 ## Phone numbers
 
