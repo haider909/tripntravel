@@ -14,22 +14,44 @@ Written for the site owner. Do the steps in order. Nothing here touches `stepfor
 
 The code, logo and page pictures are on GitHub and come with the build.
 
-## 0. Choose the plan (do this first, about two weeks before)
+## 0. The plan to buy: Hostinger "Unlimited" web hosting
 
-The site needs all of these. Ask Hostinger support (or read the plan page) and write the answers down before paying:
+Chosen on 23 December 2026. A VPS is not needed: it costs more and you would have to look after the server yourself. Prices change, so check them again before paying (seen that day: Rs. 38,352 for 48 months, renews at Rs. 2,299 a month).
 
-- [ ] Runs a Node.js app (not only PHP). A Hostinger VPS is the safest; a Node.js web hosting plan also works if it passes the rest of this list.
-- [ ] Node **24** (or at least 22.5), because the site uses the built-in SQLite (`node:sqlite`).
-- [ ] Cron jobs, with shell access (SSH) to run the update and backup scripts.
-- [ ] A mailbox on `tripntravel.pk` with SMTP sending allowed (the site sends all its emails this way).
-- [ ] Free SSL for the domain.
-- [ ] Uploads of at least 50 MB per file (staff chat files). On a VPS with nginx this is `client_max_body_size 55m`.
+| The site needs | Unlimited plan | Where this comes from |
+|---|---|---|
+| Node.js 24 | Yes (18, 20, 22 and 24) | Hostinger help pages |
+| A data folder outside the website folders | Yes, in the home directory | Hostinger support chat |
+| SSH, SFTP and rsync | Yes (Premium and up) | Hostinger support chat |
+| Daily backups that include that data folder | Yes, 7 days kept | Hostinger support chat |
+| Cron jobs | Yes, in **UTC**, each run up to 30 minutes | Hostinger help pages |
+| Mailbox with SMTP | Yes, free for the first year | Plan page |
+| 30-day money back | Yes, on new purchases | Hostinger support chat |
+
+Limits to know about:
+
+- **Email:** about 10 a minute and 100 a day from one mailbox. Fine for booking emails, but the weekly newsletter shares it. Before the list passes about 80 people, use a bigger email plan or a separate sending service.
+- **Slow requests** are stopped after 120 seconds.
+- **Hostinger's own deploy overwrites `hbuilds/` and `public_html`.** Never keep the database or uploads there.
+
+Buying:
+
+- [ ] Buy about two weeks before the move, not earlier: the 30 days start when you pay.
+- [ ] If the client will own the site, use the client's own email and card.
+- [ ] Skip the extras at checkout. Do not move the domain or cancel BeeHost yet.
+- [ ] Save a screenshot of the support chat with the answers above.
+- [ ] Find out the mailbox price after the first year.
+
+Still to check in the first days, while money back is possible:
+
+- [ ] The site starts on Node 24 with its database in the data folder, and the data is still there after a restart and an update.
+- [ ] A 50 MB file uploads (staff chat allows this size).
 - [ ] The server passes on the visitor's address (`X-Forwarded-For`). The limits on sign-in and booking tracking count per visitor.
-- [ ] Daily backups of the whole account (like BeeHost's JetBackup), or a plan to make your own.
+- [ ] Free SSL is on for the domain and `www` (after the DNS switch).
 
 ## 1. Two weeks before
 
-- [ ] Buy the plan. Do not point the domain yet.
+- [ ] Buy the plan (step 0). Do not point the domain yet.
 - [ ] Lower the DNS "TTL" of the domain's records to 300 seconds, so the switch takes minutes, not hours (cPanel > Zone Editor on BeeHost).
 - [ ] Set up the Node.js app on Hostinger with the same settings as BeeHost: copy every name in cPanel > Setup Node.js App > Environment variables. The list is in HOSTING-CHECKLIST.md section 9 (`NEXT_PUBLIC_APP_MODE=local`, `DATABASE_URL`, `UPLOAD_DIR`, `AUTH_SECRET`, `CRON_SECRET`, `REQUIRE_EMAIL_CONFIRM=1`, `SMTP_*`, `MAIL_FROM`, `STAFF_ALERT_TO`, `SITE_URL`), plus `GEMINI_API_KEY` (poster reader) and `SERPAPI_KEY` (live flight prices). `SMTP_HOST`, `SMTP_PORT` and `SMTP_PASS` change to the new mailbox; `DATABASE_URL` and `UPLOAD_DIR` change to the new folder. **Use the same `AUTH_SECRET` as today**, or every signed-in customer is signed out and password links stop working. You type the secrets yourself; they are never put in GitHub.
 - [ ] Create the mailbox `info@tripntravel.pk` on Hostinger. Do not send from it until the switch day. Set its forward to the agency Gmail again.
@@ -40,12 +62,12 @@ The site needs all of these. Ask Hostinger support (or read the plan page) and w
 
 The two server scripts in `site/deploy/` are written for BeeHost and cPanel:
 
-- `beehost-update.sh`: paths `/home/tripntra/...`, the Node folder `nodevenv/tripntravel-app/24`, and the restart trick (`tmp/restart.txt`). Most of these can be overridden with the `TNT_*` settings at the top; the restart line must change to Hostinger's way (for a VPS, restart the process with PM2 or systemd).
-- `beehost-jobs.sh`: reads the cron secret from a cPanel file (`.cl.selector/node-selector.json`) that does not exist on Hostinger. It must read `CRON_SECRET` from the app's environment instead.
+- `beehost-update.sh`: paths `/home/tripntra/...`, the Node folder `nodevenv/tripntravel-app/24`, and the restart trick (`tmp/restart.txt`). Most of these can be overridden with the `TNT_*` settings at the top; the restart line must change to Hostinger's way (to be found out over SSH once the plan is bought).
+- `beehost-jobs.sh`: reads the cron secret from a cPanel file (`.cl.selector/node-selector.json`) that does not exist on Hostinger. Hostinger's cron jobs do not get the app's settings either, so it must read `CRON_SECRET` from a private file in the data folder that you fill in yourself.
 
-Give me: the plan type, the Linux username, the app folder, how Node is started (PM2, systemd or the Hostinger panel), and I will make `hostinger-update.sh` and `hostinger-jobs.sh` and test them against the checklist, then you upload them.
+Give me the Linux username and the app folder (never the password), and I will make `hostinger-update.sh` and `hostinger-jobs.sh` and test them against the checklist, then you upload them.
 
-The deploy workflow (`.github/workflows/deploy.yml`) can stay as it is: the server downloads the build from the GitHub release, GitHub never logs in to it.
+The deploy workflow (`.github/workflows/deploy.yml`) can stay as it is: the server downloads the build from the GitHub release, GitHub never logs in to it. Hostinger can also deploy straight from GitHub, but that skips the checks our workflow runs first, so the download way is preferred. If GitHub is connected anyway, give it access to the `tripntravel` repository only.
 
 ## 3. Switch day (pick a quiet day, not in peak Umrah season)
 
@@ -57,7 +79,7 @@ The deploy workflow (`.github/workflows/deploy.yml`) can stay as it is: the serv
 6. [ ] Change DNS (the records, or the nameservers where the domain is registered): point `tripntravel.pk` and `www` to Hostinger. Leave the Google `google-site-verification` TXT record alone.
 7. [ ] Email records: add Hostinger's **MX, SPF and DKIM** records, remove BeeHost's, and check that the DMARC record is still there. Without these, emails go to spam.
 8. [ ] Once DNS has switched (usually within minutes with a 300 TTL), check SSL works on both `tripntravel.pk` and `www`.
-9. [ ] Add the cron jobs on Hostinger: the update script every 5 minutes, the keep-awake call to `/packages/`, and `hide-expired-packages`, `review-after-trip`, `weekly-newsletter` and the nightly `backup` (times in HOSTING-CHECKLIST.md section 9).
+9. [ ] Add the cron jobs on Hostinger: the update script every 5 minutes, the keep-awake call to `/packages/`, and `hide-expired-packages`, `review-after-trip`, `weekly-newsletter` and the nightly `backup` (times in HOSTING-CHECKLIST.md section 9). Hostinger's times are in UTC and BeeHost's clock is 5 hours behind UTC in winter, so add 5 hours to keep the same moments: `5 5 * * *`, `0 11 * * *`, `0 11 * * 1` and `30 7 * * *`. A cron command can be at most 255 characters and cannot contain `%`.
 10. [ ] Copy the old emails from the BeeHost mailbox to the new one (Hostinger's email import, or a mail program with both mailboxes open). Use BeeHost's server name, not `tripntravel.pk`, which now points to Hostinger.
 
 ## 4. Check after the switch
@@ -81,5 +103,6 @@ The deploy workflow (`.github/workflows/deploy.yml`) can stay as it is: the serv
 1. **Email going to spam** after the DNS change (fix: SPF/DKIM/DMARC as in step 7).
 2. **Different `AUTH_SECRET`**: everyone is signed out and old links break.
 3. **Bookings made during the copy** are lost if the BeeHost site is not stopped first.
-4. **Node too old** on the plan: the site will not start. Check before buying.
+4. **Node too old**: the site will not start. Choose Node 24 when the app is set up.
 5. **Cancelling BeeHost while the domain still uses its nameservers**: the site and email both stop.
+6. **Data saved in the wrong folder**: a deploy on Hostinger would wipe it. Keep `DATABASE_URL` and `UPLOAD_DIR` in `tnt-data`, outside `hbuilds/` and `public_html`.
