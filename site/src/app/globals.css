@@ -809,7 +809,9 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .eticket-builder .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .eticket-seg{border:1px solid var(--line);border-radius:var(--r-md);margin:10px 0;padding:8px 12px}
 .eticket-seg legend{font-weight:700;padding:0 6px}
-@media (max-width:560px){.eticket-builder .two{grid-template-columns:1fr}}
+@media (max-width:360px){.eticket-builder .two{grid-template-columns:1fr}}
+.eticket-builder .two input,.eticket-builder .two select{min-width:0;width:100%}
+.eticket-builder textarea{line-height:1.5}
 
 /* E-ticket landing page (/ticket/) */
 .ticket-card{max-width:760px}
@@ -837,8 +839,6 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .newsletter-cards .card h2{font-size:var(--fs-xl);margin:6px 0 8px}
 
 /* Page loading state */
-.page-loading{min-height:100vh;text-align:center}
-.page-loading .wrap{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted)}
 .spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
@@ -1381,7 +1381,6 @@ html[dir=rtl] .hero.banner,html[dir=rtl] .hero.banner:has(.quote){background:lin
 .news-pop b{font-size:var(--fs-sm);line-height:1.4;padding-right:6px}.news-pop small{color:var(--muted);font-size:var(--fs-xs)}
 .news-pop a{font-size:var(--fs-sm);font-weight:700;color:inherit}
 .news-pop button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:var(--fs-2xl);cursor:pointer}
-@media (max-width:760px){.news-pop{right:12px;bottom:72px;width:min(300px,calc(100vw - 24px))}}
 html[dir=rtl] .news-pop{right:auto;left:18px}
 html[dir=rtl] .news-pop button{right:auto;left:4px}
 
@@ -1693,16 +1692,6 @@ body:has(.cookie-note) .news-pop{display:none}
 /* Staff see their portal link in the tablet header too (phones have it at the top of ☰). */
 @media (min-width:761px) and (max-width:1199px){.head .cta .staff-link{display:inline-flex}}
 @media (min-width:1024px) and (max-width:1099px){.head.has-menu:not(.open) .head-in .nav .main-link svg{display:none}}
-/* Phones: a slim news card, two lines of headline and the link. */
-@media (max-width:640px){
-  .news-pop{width:min(240px,calc(100vw - 96px));gap:3px;padding:9px 38px 9px 12px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
-  .news-pop .news-tag,.news-pop small{display:none}
-  .news-pop b{padding:0;font-size:var(--fs-xs);line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .news-pop a{font-size:var(--fs-xs);padding-block:3px}
-  .news-pop button{top:0;right:0;width:38px;height:38px;font-size:var(--fs-xl)}
-  html[dir=rtl] .news-pop{padding:9px 12px 9px 38px}
-  html[dir=rtl] .news-pop button{right:auto;left:0}
-}
 /* Upright tablets: with the staff link added, "My account" drops to its icon so the top row stays on one line. */
 @media (min-width:761px) and (max-width:899px){
   .head:has(.staff-link) .cta .account-link:not(.staff-link){width:40px;padding:0;margin-left:0;justify-content:center}
@@ -1971,7 +1960,7 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (min-width:1200px){.foot .foot-in{grid-template-columns:1.8fr .9fr .9fr 1fr 1.4fr}.foot .social{gap:6px}}
 
 /* E-tickets and receipts are drawn with this (see lib/canvas-font.ts). */
-@font-face{font-family:'TT Ticket';src:url('/fonts/LeagueSpartan-Variable.ttf') format('truetype');font-weight:200 900;size-adjust:108%;font-display:swap}
+@font-face{font-family:'TT Ticket';src:url('/fonts/LeagueSpartan-Variable.woff2') format('woff2');font-weight:200 900;size-adjust:108%;font-display:swap}
 
 /* Touch screens: the two short filter fields get a full-size tap area. */
 @media (pointer:coarse){.fare-search input,.hero+.sec:has(.package-tools) .package-tools input,.hero+.sec:has(.package-tools) .package-tools select{height:44px}}
@@ -2137,3 +2126,34 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .account-save{align-items:center;padding-top:20px;border-top:1px solid var(--line)}.account-save .note{flex:1 1 160px;margin:0;color:var(--text);font-weight:600}.account-save .note:empty{flex:0 0 0;margin-inline-end:-10px}
 .account-delete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:16px 0 0}.account-delete>div{flex:1 1 280px}.account-delete h3{margin:0}.account-delete .note{margin:4px 0 0}
 @media (max-width:700px){.account-delete .btn,.account-bar>.btn{flex:1 1 100%}}
+
+/* ---- Phone and iPad pass, December 2026 ---- */
+/* Long lists: the cards after the first 12 wait for "Show more". */
+.package.folded{display:none}
+/* Upright iPad: three cards in a row. */
+@media (min-width:700px) and (max-width:1023px){.grid.packages:not(:has(>:nth-child(4):last-child)){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+/* Phones: search on one row, sort and Filters together on the next. */
+@media (max-width:760px){
+  .hero+.sec:has(.package-tools) .package-tools .filter-toggle{grid-column:2;align-self:end;min-height:48px;border-radius:var(--r-sm)}
+  .hero+.sec:has(.package-tools) .package-tools .filter-panel,.hero+.sec:has(.package-tools) .package-tools .filter-active{grid-column:1/-1}
+}
+/* Small text links get a finger-sized area. Their look does not change. */
+@media (pointer:coarse){
+  .card-title,.crumb a,.head .logo,.foot-legal a,.foot-legal button,.grid .more{position:relative}
+  .card-title::after,.crumb a::after,.head .logo::after,.foot-legal a::after,.foot-legal button::after,.grid .more::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+  .foot-legal{row-gap:20px}
+}
+@media (min-width:761px) and (pointer:coarse){.filter-panel .chip{min-height:44px}}
+/* Booking pages and My account: the footer waits below the screen while they load, so nothing jumps. */
+main:has(>.booking){min-height:100vh}
+/* Build a package has six steps: on phones only the current one shows its name, the others their number. */
+@media (max-width:480px){
+  .build-package .progress li:not([aria-current]){flex:1 1 0;font-size:0}
+  .build-package .progress li:not([aria-current])::before{content:counter(p);font-size:var(--fs-xs)}
+}
+/* Staff portal on an iPad: all tabs in one row, the alerts button and account under them. */
+@media (min-width:761px) and (max-width:1099px){
+  .portal-bar{justify-content:space-between}
+  .portal-bar nav{flex:1 1 100%;justify-content:space-between}
+  .portal-bar .portal-tab{padding-inline:12px}
+}

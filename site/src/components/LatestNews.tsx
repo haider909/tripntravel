@@ -6,7 +6,7 @@ import type { NewsItem } from '@/lib/news';
 
 const KEY = 'tt-news-seen';
 
-/** A small card with the newest travel headline. Once closed, it stays closed until there is a newer one. */
+/** iPad and computers only: a small card with the newest travel headline. Once closed, it stays closed until there is a newer one. */
 export function LatestNews() {
   const [item, setItem] = useState<NewsItem | null>(null);
   // Shown only below the search box: it goes away when the visitor scrolls back up to it.
@@ -20,6 +20,7 @@ export function LatestNews() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(max-width: 760px)').matches) return; // on a phone it would cover the page; the news is in the footer
     let active = true;
     fetch('/api/news/')
         .then((r) => r.json() as Promise<{ items?: NewsItem[] }>)

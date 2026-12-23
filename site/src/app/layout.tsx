@@ -13,7 +13,7 @@ import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
 // The font's own line measurements put lettering high in
 // buttons, tabs and menus, so they are replaced here (77% above the baseline, 17% below) to centre it.
 const headFont = localFont({
-  src: "./fonts/LeagueSpartan-Variable.ttf",
+  src: "./fonts/LeagueSpartan-Variable.woff2",
   weight: "200 900",
   variable: "--font-head",
   adjustFontFallback: false,
@@ -26,7 +26,7 @@ const headFont = localFont({
 // No stand-in font in the list: a system font here would show Urdu letters before the Nastaliq font gets a
 // chance. Verdana (set in globals.css) covers loading.
 const bodyFont = localFont({
-  src: "./fonts/LeagueSpartan-Variable.ttf",
+  src: "./fonts/LeagueSpartan-Variable.woff2",
   weight: "200 900",
   variable: "--font-body",
   adjustFontFallback: false,

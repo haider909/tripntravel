@@ -31,6 +31,9 @@ import { startsFrom,
   otherDetails,
 } from '@/lib/packages';
 
+/** How many cards show before "Show more". The rest stay in the page, so search engines and searching still find them. */
+const FIRST_CARDS = 12;
+
 // Wording for the pages that are not trip packages.
 const SERVICE_TEXT: Record<string, { noun: string; prices: string }> = {
   visa: {
@@ -152,6 +155,7 @@ export function PackageSection({
 
   const [filters, setFilters] = useState(NO_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const months = useMemo(() => departureMonths(baseList, today), [baseList, today]);
   const filterCount = [filters.price, filters.month, filters.length].filter(Boolean).length;
   const filtering = filterCount > 0;
@@ -239,6 +243,9 @@ export function PackageSection({
       return soonestDeparture(a, today).localeCompare(soonestDeparture(b, today));
     });
   }, [searched, effectiveSort, today, filters, bands]);
+
+  // A few extra cards are simply shown: a button for one or two would be silly.
+  const folded = !showAll && !query.trim() && !filtering && filtered.length > FIRST_CARDS + 3;
 
   if (!baseList.length) {
     // The home page just leaves the section out; package pages say why the list is empty.
@@ -471,7 +478,7 @@ export function PackageSection({
         )}
 
         <div className="grid packages">
-          {filtered.map((p) => {
+          {filtered.map((p, at) => {
             const dates = (p.departures || []).filter((d) => d >= today).sort();
             const meta = [p.location, p.duration].filter(Boolean).join(' · ');
             const hasLines = Boolean(p.includes?.length || p.highlights?.length);
@@ -483,7 +490,7 @@ export function PackageSection({
               <article
                 key={p.id}
                 id={`p-${p.id}`}
-                className="box package"
+                className={folded && at >= FIRST_CARDS ? 'box package folded' : 'box package'}
                 data-type={p.type}
                 data-price={Number(p.price)}
               >
@@ -574,6 +581,14 @@ export function PackageSection({
             );
           })}
         </div>
+
+        {folded ? (
+          <p className="view-all">
+            <button type="button" className="btn ghost" onClick={() => setShowAll(true)}>
+              Show {filtered.length - FIRST_CARDS} more
+            </button>
+          </p>
+        ) : null}
 
         {mode === 'featured' ? (
           <p className="view-all">
