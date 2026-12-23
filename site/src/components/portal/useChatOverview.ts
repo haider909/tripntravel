@@ -21,6 +21,13 @@ export function useChatOverview(db: DbFn, me: string | null): ChatOverviewApi {
   const refresh = useCallback(async () => {
     if (!me) return;
     const next = await db<ChatOverview>('rpc/chat_overview', { method: 'POST', body: {} });
+    // Someone who no longer works here keeps their place in the list while there are messages with them.
+    for (const r of next.rooms) {
+      const email = r.room.startsWith('dm:') ? r.room.slice(3).split('|').find((e) => e !== me) : undefined;
+      if (email && !next.people.some((p) => p.email === email)) {
+        next.people.push({ email, name: null, position: 'No longer on the staff', last_seen: null, online: false, gone: true });
+      }
+    }
     setData({ ...next, me });
     const waiting = next.rooms.filter((r) => r.unread > 0);
     const newest = waiting.map((r) => r.last_at).sort().pop() || '';

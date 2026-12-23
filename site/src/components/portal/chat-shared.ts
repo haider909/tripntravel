@@ -29,6 +29,7 @@ export interface ChatPerson {
   position: string | null;
   last_seen: string | null;
   online: boolean;
+  gone?: boolean;
 }
 
 export interface ChatRoom {

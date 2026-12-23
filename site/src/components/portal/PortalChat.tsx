@@ -74,6 +74,9 @@ export function PortalChat({
   const pickerRef = useRef<HTMLInputElement>(null);
   const pictureRef = useRef<HTMLDialogElement>(null);
   const versionRef = useRef(0);
+  const roomRef = useRef('');
+  const askedRef = useRef(0);
+  const shownRef = useRef(0);
   const limitRef = useRef(PAGE);
   const firstRef = useRef(true);
   const seenRef = useRef('');
@@ -97,6 +100,7 @@ export function PortalChat({
 
   const refresh = useCallback(
     async (target: string, v: number, keepPlace = false) => {
+      const asked = ++askedRef.current;
       const where = `room=eq.${encodeURIComponent(target)}`;
       const [rows, pins] = await Promise.all([
         db<ChatMessageRow[]>(
@@ -104,7 +108,9 @@ export function PortalChat({
         ),
         db<ChatMessageRow[]>(`staff_messages?select=${COLS}&${where}&pinned_at=gt.0&order=pinned_at.desc&limit=5`),
       ]);
-      if (v !== versionRef.current) return;
+      // A slow answer to an earlier question must not replace a newer one.
+      if (v !== versionRef.current || asked < shownRef.current) return;
+      shownRef.current = asked;
       const el = logRef.current;
       const first = firstRef.current;
       const atEnd = first || !el || el.scrollHeight - el.scrollTop - el.clientHeight < 60;
@@ -122,10 +128,16 @@ export function PortalChat({
       if (newest > seenRef.current && el?.offsetParent && !document.hidden) {
         const firstLook = !seenRef.current;
         seenRef.current = newest;
-        const previous = await db<string | null>('rpc/chat_seen', { method: 'POST', body: { p_room: target, p_at: newest } });
-        if (v !== versionRef.current) return;
-        if (firstLook && previous) setNewFrom(previous);
-        await refreshList();
+        // Not waited for: sending and editing must not be held up by the read mark.
+        db<string | null>('rpc/chat_seen', { method: 'POST', body: { p_room: target, p_at: newest } })
+          .then((previous) => {
+            if (v !== versionRef.current) return;
+            if (firstLook && previous) setNewFrom(previous);
+            return refreshList();
+          })
+          .catch(() => {
+            if (v === versionRef.current) seenRef.current = ''; // try again on the next round
+          });
       }
     },
     [db, refreshList],
@@ -147,6 +159,7 @@ export function PortalChat({
   useEffect(() => {
     versionRef.current += 1;
     const v = versionRef.current;
+    roomRef.current = room;
     limitRef.current = PAGE;
     firstRef.current = true;
     seenRef.current = '';
@@ -194,7 +207,8 @@ export function PortalChat({
     };
   }, [term, room, db]);
 
-  const reload = () => refresh(room, versionRef.current);
+  // Always the conversation on the screen now, even when a send that began in another one has just finished.
+  const reload = () => refresh(roomRef.current, versionRef.current);
 
   const openRoom = (email: string | null) => {
     setVoiceView(false);
@@ -440,7 +454,7 @@ export function PortalChat({
                   <small>
                     {other
                       ? otherPerson?.online ? 'Online now' : lastSeen(otherPerson?.last_seen ?? null)
-                      : `${chat.people.length} staff · ${onlineCount} online`}
+                      : `${chat.people.filter((p) => !p.gone).length} staff · ${onlineCount} online`}
                   </small>
                 </div>
               </div>
@@ -673,7 +687,8 @@ export function PortalChat({
                 }}
                 onPaste={(e) => {
                   const files = [...e.clipboardData.files];
-                  if (files.length) {
+                  // Text copied from Excel or Word also carries a picture of itself: then the text is what is wanted.
+                  if (files.length && !e.clipboardData.getData('text/plain')) {
                     e.preventDefault();
                     void run(() => sendFiles(files));
                   }
