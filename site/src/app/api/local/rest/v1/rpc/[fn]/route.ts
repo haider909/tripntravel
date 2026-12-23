@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { addAutoTask, getLocalDb, resolveUploadDir } from '@/lib/local-db';
-import { notifyStaff, sendMail } from '@/lib/mail.server';
+import { notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
@@ -73,7 +73,6 @@ export async function POST(
       message: 'Tap the button to confirm that you want featured Umrah, tour and travel packages from TripnTravel by email. You can unsubscribe at any time.',
       button: 'Confirm subscription',
       url: `${(process.env.SITE_URL || 'https://tripntravel.pk').replace(/\/$/, '')}/newsletter/?c=${token}`,
-      ref: 'SUBSCRIBE',
       footer: 'If you did not ask for this, ignore this email and nothing will be sent.',
     });
     return NextResponse.json(null);
@@ -203,6 +202,14 @@ export async function POST(
     return NextResponse.json(null);
   }
 
+  // Staff press "Send again" on a booking whose email did not go out. True when nothing is left to send.
+  if (fn === 'retry_mail') {
+    if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    const ref = String(body.p_ref || '');
+    await retryMail(ref);
+    return NextResponse.json(!unsentMail([ref]).size);
+  }
+
   if (fn === 'is_admin') {
     return NextResponse.json(auth.isAdmin);
   }
@@ -225,6 +232,7 @@ export async function POST(
     db.prepare('DELETE FROM bookings WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM newsletter_subscribers WHERE lower(email) = ?').run(auth.email.toLowerCase());
     db.prepare('DELETE FROM quote_requests WHERE lower(email) = ?').run(auth.email.toLowerCase());
+    db.prepare('DELETE FROM mail_log WHERE lower(email) = ?').run(auth.email.toLowerCase());
     db.prepare('DELETE FROM users WHERE id = ?').run(auth.id);
     db.prepare('DELETE FROM password_changes WHERE user_id = ?').run(auth.id);
     // Their uploaded files (photo, receipts, tickets). The id is one of our own, never text from the browser.

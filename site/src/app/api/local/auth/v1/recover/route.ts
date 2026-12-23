@@ -25,7 +25,6 @@ export async function POST(req: NextRequest) {
         message: 'Tap the button to choose a new password. The link works once, for one hour. If you did not ask for this, ignore this email and your password stays the same.',
         button: 'Choose a new password',
         url: `${safeRedirect(req)}#access_token=${token}&type=recovery`,
-        ref: 'PASSWORD',
         footer: 'You got this email because someone asked to reset the password on tripntravel.pk.',
       });
     }

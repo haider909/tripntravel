@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
-import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest } from '@/lib/mail.server';
+import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
@@ -386,6 +386,12 @@ export async function GET(
       row.bookings = row.booking_ref ? { ref: row.booking_ref } : null;
       delete row.booking_ref;
     }
+  }
+
+  // Staff see when an email about a booking or request did not go out.
+  if (auth?.isAdmin && (table === 'bookings' || table === 'quote_requests')) {
+    const unsent = unsentMail(rows.map((r) => String(r.ref || '')).filter(Boolean));
+    for (const row of rows) if (unsent.has(String(row.ref))) row.mail_unsent = unsent.get(String(row.ref));
   }
 
   return NextResponse.json(rows.map((r) => hydrateRow(table, r)));

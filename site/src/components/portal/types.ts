@@ -31,6 +31,8 @@ export interface StaffBookingRow {
   payment_method?: string | null;
   details: { lines?: string[]; parts?: Array<{ title: string; price: number }>; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
+  /** The subject of an email about this booking that did not go out. */
+  mail_unsent?: string;
 }
 
 export interface StaffBookingOffer {
@@ -53,6 +55,7 @@ export interface QuoteRequestRow {
   company: string | null;
   details: string | null;
   created_at: string;
+  mail_unsent?: string;
 }
 
 export interface StaffTaskRow {

@@ -82,7 +82,6 @@ export async function POST(req: NextRequest) {
       message: 'Tap the button to confirm your email address. Then you can sign in and see your bookings.',
       button: 'Confirm email',
       url: `${safeRedirect(req)}#access_token=${token}&type=signup`,
-      ref: 'WELCOME',
       footer: 'You got this email because someone created an account on tripntravel.pk with this address.',
     });
     return NextResponse.json({});

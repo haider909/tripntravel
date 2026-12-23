@@ -25,7 +25,7 @@ export function TicketLanding() {
   const rawRef = (params.get('ref') || '').toUpperCase();
   const ref = /^TT-[A-Z0-9]{6}$/.test(rawRef) ? rawRef : '';
   const pdf = ownSignedUrl(params.get('p'));
-  const image = ownSignedUrl(params.get('i'));
+  const images = params.getAll('i').map(ownSignedUrl).filter(Boolean);
 
   if (!pdf) {
     return (
@@ -82,10 +82,12 @@ export function TicketLanding() {
             </button>
           </div>
 
-          {image ? (
-            <a className="ticket-view" href={image} target="_blank" rel="noopener">
-              <img src={image} alt={`E-ticket ${ref}`} />
-            </a>
+          {images.length ? (
+            images.map((image, i) => (
+              <a key={image} className="ticket-view" href={image} target="_blank" rel="noopener">
+                <img src={image} alt={images.length > 1 ? `E-ticket ${ref}, page ${i + 1}` : `E-ticket ${ref}`} />
+              </a>
+            ))
           ) : (
             <p className="notice-text">Use the button above to open your ticket.</p>
           )}

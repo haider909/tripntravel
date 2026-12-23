@@ -42,6 +42,7 @@ import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { OwnerNote } from './OwnerNote';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
 import { findFilter, useFindRows, withFound } from './useFindRows';
+import { MailTrouble } from './MailTrouble';
 import { StaffBookingCard } from './StaffBookingCard';
 import { emailLink } from './email-link';
 import { useConfirm } from '../useConfirm';
@@ -159,6 +160,7 @@ function RequestCard({
         </div>
         <span className={`badge st-${row.status}`}>{capital(words(row.status))}</span>
       </div>
+      {row.ref ? <MailTrouble bookingRef={row.ref} subject={row.mail_unsent} tools={tools} /> : null}
       <p className="req-contact">
         {row.email ? <a href={`mailto:${row.email}`}>{row.email}</a> : null}
         {row.phone ? <a href={`tel:${row.phone}`}>{row.phone}</a> : null}

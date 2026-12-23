@@ -343,6 +343,20 @@ function initSchema(db: DatabaseSync) {
       sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
 
+    -- Emails about bookings and requests: one that failed keeps its words here until it is sent.
+    CREATE TABLE IF NOT EXISTS mail_log (
+      id TEXT PRIMARY KEY,
+      ref TEXT NOT NULL,
+      email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      letter TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL,
+      tries INTEGER NOT NULL DEFAULT 0,
+      error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS mail_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -385,6 +399,7 @@ function initSchema(db: DatabaseSync) {
   indexRefs(db, 'bookings');
   indexRefs(db, 'quote_requests');
   db.exec('CREATE INDEX IF NOT EXISTS staff_messages_room ON staff_messages(room, created_at)');
+  db.exec('CREATE INDEX IF NOT EXISTS mail_log_ref ON mail_log(ref, status)');
   db.exec('CREATE INDEX IF NOT EXISTS bookings_user ON bookings(user_id)');
   db.exec('CREATE INDEX IF NOT EXISTS bookings_created ON bookings(created_at)');
   db.exec('CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests(created_at)');

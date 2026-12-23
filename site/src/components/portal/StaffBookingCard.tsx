@@ -6,7 +6,9 @@ import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
+import { needsTicket } from '@/lib/eticket';
 import { ETicketBuilder } from './ETicketBuilder';
+import { MailTrouble } from './MailTrouble';
 import { MoneyInput } from './MoneyInput';
 import { BookingReceipt } from '../BookingReceipt';
 import { AirlineLogo } from '../AirlineLogo';
@@ -134,7 +136,7 @@ export function StaffBookingCard({
   };
 
   // Stores the ticket, makes a 7 day download link for the email, and confirms the booking.
-  const publishTicket = async (file: Blob, ext: string, image?: Blob) => {
+  const publishTicket = async (file: Blob, ext: string, images: Blob[] = []) => {
     const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
     await uploadFile(await tools.token(), path, file);
     await saveOffer({ ticket_path: path });
@@ -143,15 +145,16 @@ export function StaffBookingCard({
     if (!link) {
       throw new Error('The ticket was saved but could not be sent. The booking is not confirmed yet. Please try again.');
     }
-    // A picture of the ticket for the landing page (only when staff made the ticket here).
-    let imageLink = '';
-    if (image && link) {
-      const imagePath = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}-view.jpg`;
+    // Pictures of the ticket for the landing page (only when staff made the ticket here).
+    let pictures = '';
+    for (const [i, image] of images.entries()) {
+      const imagePath = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}-view${i + 1}.jpg`;
       await uploadFile(await tools.token(), imagePath, image);
-      imageLink = await signedFileUrl(await tools.token(), imagePath);
+      const imageLink = await signedFileUrl(await tools.token(), imagePath);
+      if (imageLink) pictures += `&i=${encodeURIComponent(imageLink)}`;
     }
     const page = link
-      ? `${SITE.url}/ticket/?ref=${encodeURIComponent(booking.ref)}&p=${encodeURIComponent(link)}${imageLink ? `&i=${encodeURIComponent(imageLink)}` : ''}`
+      ? `${SITE.url}/ticket/?ref=${encodeURIComponent(booking.ref)}&p=${encodeURIComponent(link)}${pictures}`
       : '';
     const details = await latestDetails();
     await updateBooking({
@@ -227,6 +230,7 @@ export function StaffBookingCard({
       <p>
         {booking.lead_name} · {booking.phone} · {booking.travellers} traveller(s)
       </p>
+      <MailTrouble bookingRef={booking.ref} subject={booking.mail_unsent} tools={tools} />
       {flight ? (
         <div className="staff-flight">
           <AirlineLogo flightNumbers={flight.flightNumbers} />
@@ -426,11 +430,11 @@ export function StaffBookingCard({
 
       {offersReady && ['payment_review', 'confirmed'].includes(booking.status) ? (
         <div className="pay">
-          {booking.product_type === 'flight' ? (
+          {needsTicket(booking.product_type, booking.product_title) ? (
             <ETicketBuilder
               booking={booking}
               busy={busyAction !== null}
-              onPublish={(pdf, image) => publishTicket(pdf, 'pdf', image)}
+              onPublish={(pdf, images) => publishTicket(pdf, 'pdf', images)}
             />
           ) : null}
           <label>

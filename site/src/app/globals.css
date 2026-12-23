@@ -803,6 +803,8 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .flight-notice{display:grid;gap:4px;margin:8px 0 12px;padding:12px 14px;border-radius:var(--r-md);border:1px solid #D64545;background:rgba(214,69,69,.1)}
 .flight-notice small{color:var(--muted)}
 
+/* An email about this booking did not go out */
+.mail-trouble{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:10px 0;padding:10px 14px;border:1px solid var(--danger);border-radius:var(--r-md)}
 /* Staff e-ticket builder */
 .eticket-builder .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .eticket-seg{border:1px solid var(--line);border-radius:var(--r-md);margin:10px 0;padding:8px 12px}
@@ -817,6 +819,7 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
   .head,.topbar,.foot,.wa-float,.no-print,.eyebrow,.notice-icon{display:none!important}
   .ticket-page .notice-card{box-shadow:none;border:0;padding:0;max-width:none}
   .ticket-view{border:0;box-shadow:none;margin:0}
+  .ticket-view + .ticket-view{break-before:page}
   body{background:#fff!important}
 }
 
