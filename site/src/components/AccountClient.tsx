@@ -675,12 +675,13 @@ export function AccountClient() {
                 )}
               </div>
 
-              <div>
+              <h2 className="section-gap">My profile</h2>
+              <div className="stack">
                 {profileError ? (
                   <p className="note">{profileError}</p>
                 ) : !profileLoading && profileUser && profileData ? (
                   <form
-                    className="panel-card profile-card"
+                    className="panel-card profile-card account-profile"
                     onSubmit={(e) =>
                       void runFormAction(e, async (v) => {
                         setProfileSavedMsg('');
@@ -710,7 +711,6 @@ export function AccountClient() {
                       })
                     }
                   >
-                    <h2>My profile</h2>
                     <AvatarPicker
                       userId={profileUser.id}
                       name={profileData.full_name}
@@ -743,19 +743,27 @@ export function AccountClient() {
                       </label>
                     </div>
                     <ProfileDetailsFields details={profileData.details} />
-                    <p className="note" role="status">
-                      {profileSavedMsg}
-                    </p>
-                    <div className="actions">
+                    <div className="actions account-save">
+                      <p className="note" role="status">
+                        {profileSavedMsg}
+                      </p>
                       <button className="btn" type="submit" disabled={busy}>
                         {busy ? 'Please wait…' : 'Save profile'}
                       </button>
                     </div>
                   </form>
-                ) : null}
+                ) : (
+                  <p className="note">Loading your profile…</p>
+                )}
               </div>
 
-              <p>
+              <div className="panel-card account-delete">
+                <div>
+                  <h3>Delete account</h3>
+                  <p className="note">
+                    Removes your account, bookings and uploaded documents. This cannot be undone.
+                  </p>
+                </div>
                 <button
                   type="button"
                   className="btn ghost danger-outline"
@@ -763,7 +771,7 @@ export function AccountClient() {
                 >
                   Delete my account
                 </button>
-              </p>
+              </div>
             </>
           )}
         </div>

@@ -2006,7 +2006,6 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 .link-row{display:flex;flex-wrap:wrap;gap:10px}
 .prayer-box table+.note{margin-top:12px}
 .panel-card.center .actions+.note{margin-top:14px}
-.stack+div>.profile-card{margin-top:24px}
 .foot .news-row input::placeholder{color:#BDBDBD;opacity:1}
 @media (max-width:640px){
   .progress{gap:6px}
@@ -2128,3 +2127,9 @@ ol.ticks.numbered li::before{counter-increment:step;content:counter(step);width:
 @media (max-width:700px){.chat-dock,.chat-dock.open{right:8px;max-width:calc(100vw - 16px)}.chat-shell{height:max(400px,calc(100dvh - 245px))}}
 /* The portal tabs stay on one line beside the account, which shortens its email first. */
 @media (min-width:1100px){.portal-bar{flex-wrap:nowrap}.portal-bar nav{flex:1 0 auto;flex-wrap:nowrap}.portal-bar .portal-tab{padding-inline:13px}.portal-bar .chip,.portal-signout,.portal-avatar{flex:none}.portal-bar .portal-user{min-width:0}}
+/* My account: the profile and delete boxes line up with the bookings above, with even gaps between rows. */
+.account-profile{max-width:none;margin-bottom:0}.account-profile .profile-head{margin:0 0 20px;padding-bottom:20px}
+.account-profile .two{gap:16px;margin:0}.account-profile .two+.two{margin-top:16px}.account-profile label{margin:0}
+.account-save{align-items:center;padding-top:20px;border-top:1px solid var(--line)}.account-save .note{flex:1 1 160px;margin:0;color:var(--text);font-weight:600}.account-save .note:empty{flex:0 0 0;margin-inline-end:-10px}
+.account-delete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:16px 0 0}.account-delete>div{flex:1 1 280px}.account-delete h3{margin:0}.account-delete .note{margin:4px 0 0}
+@media (max-width:700px){.account-delete .btn{flex:1 1 100%}}
