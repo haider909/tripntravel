@@ -106,6 +106,9 @@ export function syncSeats(db: DatabaseSync, bookingId: string): boolean {
         db.prepare('UPDATE bookings SET seats_taken = 0 WHERE id = ?').run(bookingId);
         changed = true;
       }
+    } else if (b && b.status !== 'confirmed' && b.seats_taken > 0) {
+      // Seats are no longer counted for this package: nothing to give back, but a later confirm must count afresh.
+      db.prepare('UPDATE bookings SET seats_taken = 0 WHERE id = ?').run(bookingId);
     }
     db.exec('COMMIT');
     return changed;

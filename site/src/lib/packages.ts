@@ -155,9 +155,9 @@ export function canBuy(p: PackageRecord, today: string): boolean {
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }
 
-/** True for quote-only packages, where the listed price is just the starting point. */
+/** True for quote-only packages, where the listed price is just the starting point. A full group still has a fixed price. */
 export function startsFrom(p: PackageRecord, today: string): boolean {
-  return !canBuy(p, today);
+  return !canBuy({ ...p, seats_left: null }, today);
 }
 
 /** Where a package's main button goes. */
