@@ -1,3 +1,4 @@
+import { addMessage, roomRule } from '@/lib/staff-chat.server';
 import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
@@ -42,6 +43,7 @@ const JSON_COLS: Record<string, { cols: string[]; fallback: unknown }[]> = {
   booking_offers: [{ cols: ['options'], fallback: [] }],
   payment_settings: [{ cols: ['fields'], fallback: {} }],
   site_content: [{ cols: ['value'], fallback: null }],
+  staff_messages: [{ cols: ['reactions'], fallback: {} }],
   pos_sales: [{ cols: ['items', 'payments'], fallback: [] }],
 };
 
@@ -58,6 +60,7 @@ function writeRule(
   if (table === 'business_settings' || table === 'payment_settings') {
     return auth.isOwner ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
   }
+  if (table === 'staff_messages') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the chat functions
   if (table === 'pos_sales') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the sale functions
   return auth.isAdmin ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
 }
@@ -336,6 +339,12 @@ export async function GET(
     // quote_requests, staff_tasks, staff_messages, staff_presence, staff_activity, coupons, payment_settings, pos_sales
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    if (table === 'staff_messages') {
+      // Direct messages are only for the two people in them.
+      const rule = roomRule(auth.email);
+      extraClauses.push(rule.clause);
+      extraValues.push(rule.value);
+    }
   }
 
   let readable = columnsOf(db, table);
@@ -745,31 +754,14 @@ export async function POST(
   }
 
   if (table === 'staff_messages') {
-    const id = crypto.randomUUID();
-    db.prepare(
-      `INSERT INTO staff_messages (id, room, sender, body, kind, media, name, size)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
-      id,
-      String(body.room || 'team'),
-      String(body.sender || auth.email),
-      String(body.body || ''),
-      String(body.kind || 'text'),
-      body.media ? String(body.media) : null,
-      body.name ? String(body.name) : null,
-      body.size ? Number(body.size) : null,
-    );
-    if (!returnRep) return new NextResponse(null, { status: 201 });
-    const row = db.prepare('SELECT * FROM staff_messages WHERE id = ?').get(id) as Record<
-      string,
-      unknown
-    >;
-    return NextResponse.json([row], { status: 201 });
+    const saved = addMessage(db, auth.email, body);
+    if (saved.status === 201 && !returnRep) return new NextResponse(null, { status: 201 });
+    return NextResponse.json(saved.status === 201 ? [hydrateRow(table, saved.data as Record<string, unknown>)] : saved.data, { status: saved.status });
   }
 
   if (table === 'staff_presence') {
-    const email = String(body.email || auth.email);
-    const lastSeen = String(body.last_seen || new Date().toISOString());
+    const email = auth.email;
+    const lastSeen = new Date().toISOString();
     db.prepare(
       `INSERT INTO staff_presence (email, last_seen) VALUES (?, ?)
        ON CONFLICT(email) DO UPDATE SET last_seen = excluded.last_seen`,

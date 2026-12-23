@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { ChatIcon } from './ChatIcons';
 import { RoundButton, useSpeaking } from './CallPanel';
 import type { VoiceApi, VoiceMember } from './useVoiceRoom';
 
@@ -55,18 +56,25 @@ function Tile({
 export function VoicePanel({
   voice,
   run,
+  back,
 }: {
   voice: VoiceApi;
   run: (action: () => Promise<void>) => Promise<void>;
+  /** Button back to the list on narrow screens. */
+  back?: React.ReactNode;
 }) {
   const count = voice.members.length;
   return (
     <div className="voice-room">
       <div className="chat-head">
-        <b>🔊 Team voice room</b>
-        <span className="note">
-          {count ? `${count} in the room` : 'Nobody is here yet'}
-        </span>
+        {back}
+        <div className="chat-head-title">
+          <span className="chat-hash big" aria-hidden="true"><ChatIcon name="sound" /></span>
+          <div>
+            <b>Team voice room</b>
+            <small>{count ? `${count} in the room` : 'Nobody is here yet'}</small>
+          </div>
+        </div>
       </div>
       <div className="voice-body">
         {count ? (

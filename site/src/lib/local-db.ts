@@ -231,6 +231,13 @@ function initSchema(db: DatabaseSync) {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
 
+    CREATE TABLE IF NOT EXISTS staff_reads (
+      email TEXT NOT NULL,
+      room TEXT NOT NULL,
+      read_at TEXT NOT NULL,
+      PRIMARY KEY (email, room)
+    );
+
     CREATE TABLE IF NOT EXISTS staff_presence (
       email TEXT PRIMARY KEY,
       last_seen TEXT NOT NULL
@@ -364,6 +371,11 @@ function initSchema(db: DatabaseSync) {
   addColumn('products', 'haram_distance', 'TEXT');
   addColumn('products', 'source', 'TEXT');
   addColumn('profiles', 'is_owner', 'INTEGER NOT NULL DEFAULT 0');
+  addColumn('staff_messages', 'reply_to', 'TEXT');
+  addColumn('staff_messages', 'edited_at', 'TEXT');
+  addColumn('staff_messages', 'deleted_at', 'TEXT');
+  addColumn('staff_messages', 'pinned_at', 'TEXT');
+  addColumn('staff_messages', 'reactions', "TEXT NOT NULL DEFAULT '{}'");
   addColumn('staff_tasks', 'notes', "TEXT DEFAULT ''");
   addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
   // How many seats this booking took from its group (0 for bookings confirmed before seats were counted).
@@ -372,6 +384,7 @@ function initSchema(db: DatabaseSync) {
   addColumn('newsletter_subscribers', 'last_sent', 'TEXT');
   indexRefs(db, 'bookings');
   indexRefs(db, 'quote_requests');
+  db.exec('CREATE INDEX IF NOT EXISTS staff_messages_room ON staff_messages(room, created_at)');
   db.exec('CREATE INDEX IF NOT EXISTS bookings_user ON bookings(user_id)');
   db.exec('CREATE INDEX IF NOT EXISTS bookings_created ON bookings(created_at)');
   db.exec('CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests(created_at)');

@@ -8,6 +8,7 @@ import { notifyStaff, sendMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
+import { chatAction } from '@/lib/staff-chat.server';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
 export async function POST(
@@ -286,6 +287,12 @@ export async function POST(
   }
 
   // Point of sale (staff only).
+  if (fn.startsWith('chat_')) {
+    if (!auth.isAdmin) return NextResponse.json({ message: 'Not allowed' }, { status: 403 });
+    const done = await chatAction(db, fn, auth.email, body);
+    return NextResponse.json(done.data, { status: done.status });
+  }
+
   if (fn === 'pos_create_sale' || fn === 'pos_receive_payment' || fn === 'pos_void_sale') {
     if (!auth.isAdmin) return NextResponse.json({ message: 'Not allowed' }, { status: 403 });
     const METHODS = ['Cash', 'Card', 'Bank transfer', 'JazzCash', 'Easypaisa'];

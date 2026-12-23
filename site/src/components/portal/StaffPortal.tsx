@@ -24,7 +24,9 @@ import { AvatarPicker } from '../AvatarPicker';
 import { ActionIcon } from '../Icons';
 import { ProfileDetailsFields } from '../ProfileDetailsFields';
 import { RevealablePassword } from '../RevealablePassword';
-import { PortalChat, roomFor } from './PortalChat';
+import { PortalChat } from './PortalChat';
+import { roomFor } from './chat-shared';
+import { useChatOverview } from './useChatOverview';
 import { CallPanel } from './CallPanel';
 import { ChatDock } from './ChatDock';
 import { VoiceAudio, VoicePill } from './VoiceRoom';
@@ -487,6 +489,19 @@ export function StaffPortal() {
       }
     }
   }, [db]);
+
+  const chat = useChatOverview(db, verifiedStaff && session ? session.email : null);
+
+  /** A booking number clicked in the chat opens that booking or request with its tasks. */
+  const openRefFromChat = async (ref: string) => {
+    const [bookings, requests] = await Promise.all([
+      db<Array<{ ref: string }>>(`bookings?select=ref&ref=eq.${ref}`),
+      db<Array<{ ref: string }>>(`quote_requests?select=ref&ref=eq.${ref}`),
+    ]);
+    if (!bookings.length && !requests.length) throw new Error(`No booking or request has the number ${ref}.`);
+    setTab('tasks');
+    setOpenedRef(ref);
+  };
 
   const loadTab = useCallback(
     async (targetTab: TabName, currentOpenedRef: string | null) => {
@@ -1290,7 +1305,9 @@ export function StaffPortal() {
                         ? waiting.requests
                         : name === 'bookings'
                           ? waiting.bookings
-                          : 0;
+                          : name === 'chat'
+                            ? chat.unread
+                            : 0;
                     return (
                       <button
                         key={name}
@@ -1734,7 +1751,9 @@ export function StaffPortal() {
                     run={run}
                     me={session.email}
                     onStartCall={startCall}
+                    onOpenRef={openRefFromChat}
                     voice={{ ...voice, join: joinVoice }}
+                    chat={chat}
                   />
                 )}
 
@@ -1845,7 +1864,9 @@ export function StaffPortal() {
           run={run}
           me={session.email}
           onStartCall={startCall}
+          onOpenRef={openRefFromChat}
           voice={{ ...voice, join: joinVoice }}
+          chat={chat}
           onOpenFull={() => setTab('chat')}
         />
       ) : null}

@@ -127,7 +127,8 @@ On first run (or automatically on the first request), `getLocalDb()` creates all
 | `bookings` | Authenticated customer bookings and receipt metadata |
 | `booking_offers` | Up to 3 staff fare options, bank instructions, chosen index, e-ticket path |
 | `staff_tasks` | Staff Kanban tasks (`todo`, `doing`, `done`), including auto-generated tasks |
-| `staff_messages` | Team chat, direct messages, file attachments, and WebRTC call signals |
+| `staff_messages` | Team chat, direct messages, files of any type (50 MB each), replies, reactions, pins, and WebRTC call signals. A direct message can only be read by the two people in it; messages change only through the `chat_*` functions (`site/src/lib/staff-chat.server.ts`) |
+| `staff_reads` | Up to where each staff member has read each conversation (unread counts, "Seen") |
 | `staff_presence` | Staff online/last-seen timestamps |
 | `staff_activity` | Audit log of staff actions |
 
