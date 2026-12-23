@@ -20,11 +20,11 @@ export interface NewsletterPick {
   next_departure: string;
 }
 
-/** The four packages shown in the newsletter: leaving soon, most booked in the last 30 days first. */
+/** The four packages shown in the newsletter: leaving soon with seats left, most booked in the last 30 days first. */
 export function newsletterTop(db: DatabaseSync): NewsletterPick[] {
   const today = todayIso();
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const rows = db.prepare('SELECT id, title, location, duration, price, departures FROM products WHERE active = 1').all() as Array<{
+  const rows = db.prepare('SELECT id, title, location, duration, price, departures FROM products WHERE active = 1 AND (seats_left IS NULL OR seats_left > 0)').all() as Array<{
     id: string; title: string; location: string; duration: string; price: number; departures: string;
   }>;
   const popular = db.prepare("SELECT COUNT(*) AS n FROM bookings WHERE product_title = ? AND status <> 'cancelled' AND created_at > ?");

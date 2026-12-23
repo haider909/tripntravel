@@ -112,7 +112,7 @@ function buildPackageItemList(
                 '@type': 'Offer',
                 priceCurrency: 'PKR',
                 price: Number(p.price),
-                availability: 'https://schema.org/InStock',
+                availability: stockOf(p, today),
                 url: `${SITE.url}${packageHref(p)}`,
                 seller: { '@id': AGENCY_SCHEMA['@id'] },
               },
@@ -126,6 +126,12 @@ function buildPackageItemList(
 /** Only packages with one whole price can be shown to Google as an offer. */
 export function hasFixedPrice(p: { type: string; price: number | string }): boolean {
   return Number(p.price) > 0 && !['hotel', 'transport', 'insurance'].includes(p.type);
+}
+
+/** Sold out when no seats are left, or every listed date has passed. */
+export function stockOf(p: Pick<PackageRecord, 'seats_left' | 'departures'>, today: string): string {
+  const over = Boolean(p.departures?.length) && !p.departures?.some((d) => d >= today);
+  return `https://schema.org/${p.seats_left === 0 || over ? 'SoldOut' : 'InStock'}`;
 }
 
 export function buildPageJsonLd(opts: {

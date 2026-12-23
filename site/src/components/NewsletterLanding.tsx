@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { NewsletterForm } from './NewsletterForm';
 import { packageHref } from '@/lib/packages';
 import { request } from '@/lib/supabase';
 import { SITE, formatPKR } from '@/lib/site';
@@ -29,7 +30,25 @@ export function NewsletterLanding() {
   if (ids.length && !params.get('c') && !params.get('u')) {
     return <FeaturedPackages ids={ids} />;
   }
+  if (!params.get('c') && !params.get('u')) return <Join />;
   return <Subscription />;
+}
+
+/** The page opened by itself, without a link from one of our emails. */
+function Join() {
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <h1>Trips and offers by email</h1>
+        <NewsletterForm />
+        <div className="actions">
+          <Link className="btn ghost" href="/packages/">
+            See all packages
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function FeaturedPackages({ ids }: { ids: string[] }) {
@@ -98,7 +117,7 @@ function FeaturedPackages({ ids }: { ids: string[] }) {
             </div>
           )}
           <div className="actions middle">
-            <Link className="btn ghost" href="/tours/">
+            <Link className="btn ghost" href="/packages/">
               See all packages
             </Link>
           </div>
@@ -183,7 +202,7 @@ function Subscription() {
             {c.text}
           </p>
           <div className="actions middle">
-            <Link className="btn" href="/tours/">
+            <Link className="btn" href="/packages/">
               See packages
             </Link>
             <Link className="btn ghost" href="/">

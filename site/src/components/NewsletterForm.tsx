@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { plainError, request } from '@/lib/supabase';
 
 export function NewsletterForm() {
+  const id = useId(); // the form can be on a page twice: in the footer and on /newsletter/
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -42,11 +43,11 @@ export function NewsletterForm() {
       ) : (
         <>
           <div className="news-row">
-            <label className="sr-only" htmlFor="news-email">
+            <label className="sr-only" htmlFor={id}>
               Your email
             </label>
             <input
-              id="news-email"
+              id={id}
               type="email"
               required
               maxLength={200}

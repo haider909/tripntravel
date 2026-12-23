@@ -10,7 +10,7 @@ import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
 import { startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, hasFixedPrice } from '@/lib/seo';
+import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, hasFixedPrice, stockOf } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
@@ -82,8 +82,7 @@ export default async function PackagePage({ params }: Props) {
                 price: p.price,
                 priceCurrency: 'PKR',
                 url,
-                // Sold out when no seats are left, or every listed date has passed.
-                availability: `https://schema.org/${p.seats_left === 0 || (p.departures?.length && !dates.length) ? 'SoldOut' : 'InStock'}`,
+                availability: stockOf(p, today),
                 ...(dates.length ? { priceValidUntil: dates[dates.length - 1] } : {}),
                 seller: { '@id': AGENCY_SCHEMA['@id'] },
               },

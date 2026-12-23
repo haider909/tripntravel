@@ -870,7 +870,8 @@ export async function PATCH(
     const detailsOf = (r: Record<string, unknown>) => parseJsonSafe(r.details, {}) as Record<string, unknown>;
     const linkOf = (d: Record<string, unknown>) => {
       const t = d.ticket_link as { url?: string; page?: string } | undefined;
-      return t?.url || t?.page || null;
+      // The ticket page first: it shows the ticket, prints it and has the PDF button.
+      return t?.page || t?.url || null;
     };
     for (const row of after) {
       const before = existing.find((r) => r.id === row.id);

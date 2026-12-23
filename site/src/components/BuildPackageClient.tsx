@@ -275,6 +275,18 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
       return;
     }
     if (!trip || JSON.stringify(trip) !== JSON.stringify(result)) setFare(null);
+    // A hotel, ride or visa picked for another place does not belong to this trip any more.
+    const near = placeWords(result.to, d.kind);
+    const fits = (list: PackageOption[], id: string) => list.some((p) => p.id === id && matches(p, near));
+    setD((prev) => ({
+      ...prev,
+      hotel: ['own', 'skip'].includes(prev.hotel) || fits(options.hotels, prev.hotel) ? prev.hotel : '',
+      ride:
+        prev.ride === 'skip' || QUICK_RIDES[prev.kind].includes(prev.ride) || fits(options.transport, prev.ride)
+          ? prev.ride
+          : '',
+      visas: prev.visas.filter((id) => fits(options.visas, id)),
+    }));
     setTrip(result);
     go(2);
   };

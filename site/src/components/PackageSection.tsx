@@ -73,7 +73,6 @@ export function PackageSection({
   initialToday,
   initialType = '',
 }: PackageSectionProps) {
-  const [mounted, setMounted] = useState(false);
   const [today, setToday] = useState(initialToday);
   const [selectedType, setSelectedType] = useState(initialType);
   const [query, setQuery] = useState('');
@@ -89,7 +88,6 @@ export function PackageSection({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only values are read after hydration to avoid a server/client mismatch
-    setMounted(true);
     setToday(todayIso());
     if (mode === 'all') {
       const fromUrl = new URLSearchParams(window.location.search).get('type') || '';
@@ -326,8 +324,6 @@ export function PackageSection({
     ? `${filtered.length} of ${shownByType.length} found`
     : `${shownByType.length} ${SERVICE_TEXT[mode]?.noun ?? 'packages'}`;
 
-  const canUseDialog = mounted && typeof window !== 'undefined' && 'HTMLDialogElement' in window;
-
   return (
     <section className="sec">
       <div className="wrap">
@@ -365,7 +361,7 @@ export function PackageSection({
         )}
 
         {mode !== 'featured' && (
-          <div className="package-tools" hidden={!mounted || baseList.length < 5}>
+          <div className="package-tools" hidden={baseList.length < 5}>
             <label>
               Search
               <input
@@ -463,7 +459,7 @@ export function PackageSection({
           </div>
         )}
 
-        {mounted && hasAnyDaysLeft && (
+        {hasAnyDaysLeft && (
           <p className="days-key">
             <span className="soon">
               <b>Book soon</b> leaves within 14 days
@@ -544,7 +540,7 @@ export function PackageSection({
                 {dates.length > 0 ? (
                   <p className="departs">Departs {dates.map((d) => formatShortDate(d).replace(/ /g, '\u00a0')).join(', ')}</p>
                 ) : null}
-                {mounted && daysLeftCount !== null ? (
+                {daysLeftCount !== null ? (
                   <p className={daysLeftCount <= 14 ? 'days-left soon' : 'days-left'}>
                     {daysLeftCount === 0
                       ? 'Departs today'
@@ -553,44 +549,22 @@ export function PackageSection({
                   </p>
                 ) : null}
 
-                {hasLines ? (
-                  <details hidden={canUseDialog}>
-                    <summary>Full details</summary>
-                    {p.includes?.length ? (
-                      <>
-                        <h4>Included</h4>
-                        <ul>
-                          {p.includes.map((line, i) => (
-                            <li key={i}>{line}</li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : null}
-                    {otherDetails(p).length ? (
-                      <>
-                        <h4>Good to know</h4>
-                        <ul>
-                          {otherDetails(p).map((line, i) => (
-                            <li key={i}>{line}</li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : null}
-                  </details>
-                ) : null}
-
                 <div className="card-actions">
                   {hasLines ? (
-                    <button
-                      type="button"
+                    // A real link to the package page, so it also works before the page is ready and in very old browsers.
+                    <Link
                       className="btn ghost"
                       data-info=""
+                      href={packageHref(p)}
                       aria-label={`Info about ${p.title}`}
-                      hidden={!canUseDialog}
-                      onClick={() => setInfoPkg(p)}
+                      onClick={(e) => {
+                        if (e.ctrlKey || e.metaKey || e.shiftKey || !('HTMLDialogElement' in window)) return;
+                        e.preventDefault();
+                        setInfoPkg(p);
+                      }}
                     >
                       Info
-                    </button>
+                    </Link>
                   ) : null}
                   <Link className="btn" href={orderLink(p, today).href} aria-label={`${orderLink(p, today).label}: ${p.title}`}>
                     {orderLink(p, today).label}
