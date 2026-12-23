@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { getLocalDb, resolveUploadDir } from './local-db';
+import { inMaintenance } from './maintenance.server';
 
 /**
  * Emails sent by the site itself (own-server mode). It replaces the mail functions that ran inside Supabase,
@@ -262,7 +263,8 @@ function retrySoon() {
 let retrying = false;
 /** Tries the emails that failed in the last 3 days once more (or only those of one booking). Says how many are still waiting. */
 export async function retryMail(ref?: string): Promise<number> {
-  if (!mailReady() || retrying) return 0;
+  // Closed for the move: the new server sends these, so nobody gets an email twice.
+  if (!mailReady() || retrying || inMaintenance()) return 0;
   retrying = true;
   let left = 0;
   try {

@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   // Lets a production build go to its own folder so it can be tested next to a running dev server.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
+  // proxy.ts runs before uploads, and Next.js cuts what passes it at 10 MB unless told otherwise. Staff chat takes 50 MB.
+  experimental: { proxyClientMaxBodySize: '52mb' },
   // Poster sizes are read from disk while the site runs, so hosts like Vercel must ship these files with the server.
   outputFileTracingIncludes: { '/**': ['./public/posters/*.webp'] },
   async redirects() {

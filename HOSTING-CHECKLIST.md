@@ -132,6 +132,14 @@ The live site runs this way now: sections above that mention Supabase settings, 
 
 Results are logged in `/home/tripntra/tnt-backups/jobs.log`.
 
+**Health check:** `https://tripntravel.pk/api/health/` answers `"ok":true` when the database and the uploads folder work. `email` says whether the email settings are filled in (it does not send one), `open` is false while the "back soon" page is on.
+
+**"Back soon" page:** make an empty file named `maintenance.on` in `/home/tripntra/tnt-data` (cPanel > File Manager). Every page then shows a short notice with WhatsApp and call buttons, nothing new can be saved, and the automatic jobs and emails wait. Delete the file to open the site again. No restart is needed. Pause the site update cron job first: it would take the notice for a broken site and put the previous version back.
+
+**Emails that fail** are kept in the `mail_log` table and tried again for 3 days, by a timer and by the two daily jobs. Staff see "Email not sent" with a **Send again** button on the booking or request. The text is deleted once it is sent. Password and sign-up links are never kept.
+
+**Newsletter limit:** `NEWSLETTER_DAILY_LIMIT` (optional) is the most newsletters sent in one day. The rest go out on the following days. Leave it empty on BeeHost for no limit.
+
 **Risks to know:** the site, its data and its backups are all with one host, and no copy is kept elsewhere yet, so choose a private place for one (never GitHub, the repo is public); keeping the server and `AUTH_SECRET` private is now our job.
 
 **Going back:** set `NEXT_PUBLIC_APP_MODE` back to `supabase` in `deploy.yml` and push.

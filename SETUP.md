@@ -127,6 +127,7 @@ On first run (or automatically on the first request), `getLocalDb()` creates all
 | `bookings` | Authenticated customer bookings and receipt metadata |
 | `booking_offers` | Up to 3 staff fare options, bank instructions, chosen index, e-ticket path |
 | `staff_tasks` | Staff Kanban tasks (`todo`, `doing`, `done`), including auto-generated tasks |
+| `mail_log` | Emails sent by the site and whether they went out. Failed ones are tried again for 3 days (`site/src/lib/mail.server.ts`). Rows go after 60 days |
 | `staff_messages` | Team chat, direct messages, files of any type (50 MB each), replies, reactions, pins, and WebRTC call signals. A direct message can only be read by the two people in it; messages change only through the `chat_*` functions (`site/src/lib/staff-chat.server.ts`) |
 | `staff_reads` | Up to where each staff member has read each conversation (unread counts, "Seen") |
 | `staff_presence` | Staff online/last-seen timestamps |
@@ -239,6 +240,8 @@ How sign-in works (staff and customers): a customer stays signed in on that brow
 - `/admin/` — Staff dashboard with live alert badges, **Today** (counts of what is waiting), **Requests**, **Bookings** (send up to 3 fare options, payment instructions, upload e-ticket, per-booking history), **Packages** (create/edit/hide/upload picture, full poster on hover, coupon codes, **Add packages from posters**: staff pick poster pictures, drop them in, or copy a picture (from Facebook, WhatsApp…) and press Ctrl + V while the section is open (pasting the same picture twice adds it once), Google Gemini's free tier reads them through `/api/read-poster` (staff only, needs `GEMINI_API_KEY` in `site/.env`), a package already in the list is skipped (same words in the title plus the same price or dates; the manual Add package form blocks it too, see site/src/lib/duplicate-offer.ts), and each package that looks right is saved hidden (marked source poster_reader, see site/database/product-source.sql) for staff to check and show one by one (a picture that fails to read, or is past the 10 limit, stays in the list to try again); the poster text is sent to Google, whose free tier may use it to improve its products), **Tasks** (3-column Kanban board), **Chat** (team/DM messages, file attachments, WebRTC voice/video calls), **Receipts** (walk-in sales: fill from a customer's booking, with the **Make receipt** button on each booking card, or from a package, discount, part payment, print or WhatsApp), and **Profile** (the owner can download all data as Excel)
 
 ### Local Backend API Routes (`site/src/app/api/local/`)
+- `/api/health` — Yes or no for the database, uploads folder, email settings and whether the site is open (`site/src/app/api/health`)
+- `site/src/proxy.ts` — Runs before every page: the "back soon" page while `maintenance.on` exists beside the database, and no local test backend in Supabase mode. Uploads pass through it too, so `proxyClientMaxBodySize` in `next.config.ts` must stay above the largest file allowed (50 MB in staff chat)
 - `/api/local/auth/v1/*` — `token`, `signup`, `user`, `recover`, `logout`
 - `/api/local/rest/v1/[table]` — Filtered CRUD (`GET`, `POST`, `PATCH`, `DELETE`) with role/ownership checks
 - `/api/local/rest/v1/rpc/[fn]` — `track_request`, `update_my_profile`, `update_my_profile_details`, `choose_option`, `submit_receipt`, `delete_my_account`

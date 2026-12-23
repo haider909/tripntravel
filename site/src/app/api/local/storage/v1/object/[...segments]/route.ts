@@ -240,6 +240,10 @@ export async function POST(
   if (bytes.length > maxBytes) {
     return NextResponse.json({ message: 'That file is too large.' }, { status: 413 });
   }
+  // Never keep half a file: what arrived must be as long as what was sent.
+  if (declared && bytes.length < declared) {
+    return NextResponse.json({ message: 'The file did not arrive complete. Please send it again.' }, { status: 400 });
+  }
   if (!auth.isAdmin && (await countCustomerFiles(path.join(uploadRoot, 'documents', auth.id))) >= MAX_CUSTOMER_FILES) {
     return NextResponse.json({ message: 'You have too many files. Please message us.' }, { status: 400 });
   }
