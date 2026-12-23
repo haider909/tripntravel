@@ -8,9 +8,9 @@ import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, seatsText, tripDays } from '@/lib/packages';
+import { startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
-import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, hasFixedPrice, stockOf } from '@/lib/seo';
+import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, clip, hasFixedPrice, stockOf } from '@/lib/seo';
 import { formatPKR, SITE, todayIso } from '@/lib/site';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
@@ -30,9 +30,12 @@ async function findPackage(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await findPackage((await params).id);
   if (!p) return { title: 'Package not found | TripnTravel', robots: { index: false } };
-  const description = [p.title, p.location, p.duration, hasFixedPrice(p) ? `from ${formatPKR(p.price)}` : '']
+  const about = [p.title, p.location, p.duration, hasFixedPrice(p) ? `from ${formatPKR(p.price)}` : '']
     .filter(Boolean)
-    .join(' · ') + '. Book with TripnTravel in Karachi. Pay after we confirm.';
+    .join(' · ');
+  // The trip itself matters more than our closing line, which is left out when there is no room.
+  const closing = '. Book with TripnTravel in Karachi. Pay after we confirm.';
+  const description = clip(about.length + closing.length <= 155 ? about + closing : about);
   const meta = buildPageMetadata({
     title: brandTitle(p.title),
     description,
@@ -115,6 +118,9 @@ export default async function PackagePage({ params }: Props) {
               <a href={p.image_url} target="_blank" rel="noopener" className="package-poster">
                 <img
                   src={p.image_url}
+                  srcSet={pictureSet(p)}
+                  sizes="(max-width: 760px) 340px, 640px"
+                  fetchPriority="high"
                   alt={`${p.title} poster`}
                   width={p.posterSize?.width}
                   height={p.posterSize?.height}

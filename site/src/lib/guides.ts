@@ -7,7 +7,21 @@ export interface Guide {
   intro: string;
   sections: ReadonlyArray<{ h: string; text?: string; list?: readonly string[] }>;
   more: { href: string; label: string };
+  /** Other pages on this site that help with the same trip. */
+  related: ReadonlyArray<{ href: string; label: string }>;
+  /** The day the words were last changed, shown to readers and to Google. Change it with the text. */
+  updated: string;
+  /** Link preview picture, from /img/. */
+  image: string;
 }
+
+const UMRAH_PAGES = [
+  { href: '/guides/first-umrah-from-karachi/', label: 'Your first Umrah' },
+  { href: '/guides/umrah-packing-list/', label: 'Umrah packing list' },
+  { href: '/guides/ziyarat-makkah-madinah/', label: 'Ziyarat places' },
+  { href: '/flights/karachi-to-jeddah/', label: 'Karachi to Jeddah flights' },
+  { href: '/visa-services/saudi-arabia/', label: 'Saudi Arabia visa' },
+] as const;
 
 export const GUIDES: readonly Guide[] = [
   {
@@ -50,6 +64,9 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     more: { href: '/umrah-packages/', label: 'See Umrah packages' },
+    related: UMRAH_PAGES,
+    updated: '2026-12-17',
+    image: 'makkah.webp',
   },
   {
     slug: 'prepare-a-visa-file',
@@ -83,6 +100,14 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     more: { href: '/visa-services/', label: 'Get help with a visa' },
+    related: [
+      { href: '/visa-services/dubai/', label: 'Dubai visa' },
+      { href: '/visa-services/turkey/', label: 'Turkey visa' },
+      { href: '/visa-services/uk/', label: 'UK visa' },
+      { href: '/visa-services/schengen/', label: 'Schengen visa' },
+    ],
+    updated: '2026-12-17',
+    image: 'travellers.webp',
   },
   {
     slug: 'first-international-flight',
@@ -114,6 +139,14 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     more: { href: '/book/', label: 'Search flights' },
+    related: [
+      { href: '/flights/karachi-to-dubai/', label: 'Karachi to Dubai flights' },
+      { href: '/flights/karachi-to-istanbul/', label: 'Karachi to Istanbul flights' },
+      { href: '/guides/prepare-a-visa-file/', label: 'How to prepare a visa file' },
+      { href: '/tours/', label: 'Tours' },
+    ],
+    updated: '2026-12-17',
+    image: 'banner-wing.webp',
   },
   {
     slug: 'umrah-packing-list',
@@ -164,6 +197,9 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     more: { href: '/umrah-packages/', label: 'See Umrah packages' },
+    related: UMRAH_PAGES,
+    updated: '2026-12-17',
+    image: 'makkah.webp',
   },
   {
     slug: 'ziyarat-makkah-madinah',
@@ -201,6 +237,9 @@ export const GUIDES: readonly Guide[] = [
       },
     ],
     more: { href: '/umrah-packages/', label: 'See Umrah packages with ziyarat' },
+    related: UMRAH_PAGES,
+    updated: '2026-12-17',
+    image: 'makkah.webp',
   },
 ];
 

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
 import { GUIDES, guidePath } from '@/lib/guides';
+import { formatShortDate } from '@/lib/site';
 import { brandTitle, buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
@@ -21,6 +22,8 @@ const pageInfo = (g: (typeof GUIDES)[number]) => ({
   parent: { name: 'Travel guides', path: '/guides/' },
   title: brandTitle(g.title),
   description: g.description,
+  image: g.image,
+  article: { headline: g.title, updated: g.updated },
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,6 +41,9 @@ export default async function GuidePage({ params }: Props) {
       <HeroSection crumb="Travel guide" title={g.title} intro={g.intro} />
       <section className="sec">
         <div className="wrap prose">
+          <p className="note">
+            Updated <time dateTime={g.updated}>{formatShortDate(g.updated)}</time>
+          </p>
           {g.sections.map((s) => (
             <div key={s.h}>
               <h2>{s.h}</h2>
@@ -59,6 +65,16 @@ export default async function GuidePage({ params }: Props) {
             <Link className="btn ghost" href="/guides/">
               More guides
             </Link>
+          </p>
+          <h2>Useful for the same trip</h2>
+          <p className="row link-grid">
+            {g.related
+              .filter((r) => r.href !== guidePath(g))
+              .map((r) => (
+                <Link key={r.href} className="btn ghost" href={r.href}>
+                  {r.label}
+                </Link>
+              ))}
           </p>
         </div>
       </section>

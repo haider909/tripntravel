@@ -123,6 +123,12 @@ function buildPackageItemList(
   };
 }
 
+/** Cuts a description where Google would, but on a whole word. */
+export function clip(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[\s·,.;:-]+$/, '')}…`;
+}
+
 /** Only packages with one whole price can be shown to Google as an offer. */
 export function hasFixedPrice(p: { type: string; price: number | string }): boolean {
   return Number(p.price) > 0 && !['hotel', 'transport', 'insurance'].includes(p.type);
@@ -143,6 +149,9 @@ export function buildPageJsonLd(opts: {
   parent?: { name: string; path: string };
   packages?: PackageRecord[];
   today?: string;
+  image?: string;
+  /** Guides only. */
+  article?: { headline: string; updated: string };
 }): string {
   const graph: Array<Record<string, unknown>> = [AGENCY_SCHEMA];
   if (opts.path && opts.packages && opts.today) {
@@ -166,6 +175,18 @@ export function buildPageJsonLd(opts: {
       description: opts.description,
       provider: { '@id': AGENCY_SCHEMA['@id'] },
       areaServed: AGENCY_SCHEMA.areaServed,
+    });
+  }
+  if (opts.path && opts.article) {
+    graph.push({
+      '@type': 'Article',
+      headline: opts.article.headline,
+      description: opts.description,
+      dateModified: opts.article.updated,
+      mainEntityOfPage: SITE.url + opts.path,
+      image: `${SITE.url}/img/${opts.image || 'og-image.jpg'}`,
+      author: { '@id': AGENCY_SCHEMA['@id'] },
+      publisher: { '@id': AGENCY_SCHEMA['@id'] },
     });
   }
   if (opts.path && opts.path !== '/' && opts.crumb) {

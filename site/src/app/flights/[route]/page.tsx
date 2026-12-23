@@ -25,6 +25,7 @@ function pageInfo(r: (typeof FLIGHT_ROUTES)[number]) {
     parent: { name: 'Air tickets', path: '/air-tickets/' },
     title: brandTitle(`Karachi to ${r.city} Flights & Tickets`),
     description: `Karachi to ${r.city} flights and air tickets: see today’s prices and times, then book with TripnTravel in PECHS, Karachi. Pay after we confirm.`,
+    image: ['Jeddah', 'Madinah'].includes(r.city) ? 'makkah.webp' : r.city === 'Istanbul' ? 'istanbul.webp' : 'banner-wing.webp',
   };
 }
 
@@ -81,7 +82,14 @@ export default async function FlightRoutePage({ params }: Props) {
                 <Link className="btn ghost" href="/umrah-packages/">
                   Umrah packages
                 </Link>
-              ) : null}
+              ) : (
+                <Link className="btn ghost" href="/tours/">
+                  Tour packages
+                </Link>
+              )}
+              <Link className="btn ghost" href="/guides/first-international-flight/">
+                First time flying abroad
+              </Link>
             </p>
           ) : null}
         </div>

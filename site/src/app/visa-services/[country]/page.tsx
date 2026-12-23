@@ -25,6 +25,7 @@ function pageInfo(v: (typeof VISA_COUNTRIES)[number]) {
     parent: { name: 'Visa services', path: '/visa-services/' },
     title: brandTitle(`${v.title}: Requirements`),
     description: `${v.title}: requirements, the documents you need and help applying, from TripnTravel in PECHS, Karachi. The embassy decides.`,
+    image: v.slug === 'saudi-arabia' ? 'makkah.webp' : v.slug === 'turkey' ? 'istanbul.webp' : 'travellers.webp',
   };
 }
 
@@ -69,15 +70,19 @@ export default async function VisaCountryPage({ params }: Props) {
               <li key={tip}>{tip}</li>
             ))}
           </ul>
-          {routesFor(v).length ? (
-            <p className="row link-grid">
-              {routesFor(v).map((r) => (
-                <Link key={r.slug} className="btn ghost" href={routePath(r)}>
-                  Flights from Karachi to {r.city}
-                </Link>
-              ))}
-            </p>
-          ) : null}
+          <p className="row link-grid">
+            <Link className="btn ghost" href="/guides/prepare-a-visa-file/">
+              How to prepare your visa file
+            </Link>
+            {routesFor(v).map((r) => (
+              <Link key={r.slug} className="btn ghost" href={routePath(r)}>
+                Flights from Karachi to {r.city}
+              </Link>
+            ))}
+            <Link className="btn ghost" href={v.slug === 'saudi-arabia' ? '/umrah-packages/' : '/tours/'}>
+              {v.slug === 'saudi-arabia' ? 'Umrah packages' : 'Tour packages'}
+            </Link>
+          </p>
         </div>
       </section>
 
