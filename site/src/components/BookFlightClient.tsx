@@ -10,7 +10,7 @@ import { AirlineLogo } from './AirlineLogo';
 import { AddOns } from './AddOns';
 import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
 import { PlacesInput } from './PlacesInput';
@@ -228,7 +228,7 @@ export function BookFlightClient() {
   };
 
   // Anyone can search and see flights; booking (Travellers onwards) needs an account.
-  const mustSignIn = !signedInEmail && !IS_LOCAL_MODE;
+  const mustSignIn = !signedInEmail;
   // After signing in, come back to the same flight list.
   const signInHref = () => {
     const q = new URLSearchParams({ trip: tripType, from, to, depart, cabin, adults: String(adults), children: String(children), infants: String(infants), go: '1' });

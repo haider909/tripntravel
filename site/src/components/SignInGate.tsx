@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getCustomerSession } from '@/lib/auth';
-import { IS_LOCAL_MODE } from '@/lib/site';
 
 /** Booking and sending a request need a customer account. After signing in, the visitor comes back to the same page. */
 export function SignInGate({ title, children }: { title: string; children: React.ReactNode }) {
@@ -13,7 +12,7 @@ export function SignInGate({ title, children }: { title: string; children: React
 
   useEffect(() => {
     const check = () => {
-      setAllowed(IS_LOCAL_MODE || Boolean(getCustomerSession()));
+      setAllowed(Boolean(getCustomerSession()));
       const query = new URLSearchParams(window.location.search).toString();
       setNext(window.location.pathname + (query ? `?${query}` : ''));
     };

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getCustomerSession } from '@/lib/auth';
 import { flagField } from '@/lib/form';
-import { formatPKR, formatWeekdayDate, IS_LOCAL_MODE } from '@/lib/site';
+import { formatPKR, formatWeekdayDate } from '@/lib/site';
 import { newRef, request } from '@/lib/supabase';
 import type { ValidatedTrip } from '@/lib/trip';
 
@@ -18,9 +18,9 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
   useEffect(() => {
     const check = () =>
       setSignInHref(
-        IS_LOCAL_MODE || getCustomerSession()
+        getCustomerSession()
           ? null
-          : `/account/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+          : `/account/?next=${encodeURIComponent(`${window.location.pathname}?${new URLSearchParams(window.location.search)}`)}`,
       );
     check();
     window.addEventListener('tt-auth', check);
