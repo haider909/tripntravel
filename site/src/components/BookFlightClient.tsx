@@ -345,8 +345,8 @@ export function BookFlightClient() {
       `${travellerText(validatedTrip)} · ${validatedTrip.cabin}`,
       `Travellers: ${details.passengers.join(', ')}`,
       emailVal ? `Email: ${emailVal}` : '',
-      details.time !== 'Any time' ? `Preferred time: ${details.time}` : '',
-      details.direct ? 'Direct flights only' : '',
+      !fare && details.time !== 'Any time' ? `Preferred time: ${details.time}` : '',
+      !fare && details.direct ? 'Direct flights only' : '',
       fare
         ? `Chosen flight: ${fare.airline} ${fare.flightNumbers}, ${fareTime(fare.departs, validatedTrip.depart)} → ${fareTime(fare.arrives, validatedTrip.depart)}, ${fareStops(fare.stops)}. Online price when chosen: ${formatPKR(fare.price)}`
         : '',
@@ -818,9 +818,10 @@ export function BookFlightClient() {
                   </label>
                 </div>
 
+                {/* The time and stops are already settled once a flight is picked. */}
                 <h2>Preferences</h2>
                 <div className="two">
-                  <label>
+                  {fare ? null : <label>
                     Preferred departure time
                     <select
                       name="time"
@@ -835,7 +836,7 @@ export function BookFlightClient() {
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </label>}
                   <label>
                     Anything else (optional)
                     <input
@@ -850,7 +851,7 @@ export function BookFlightClient() {
                   </label>
                 </div>
 
-                <label className="check">
+                {fare ? null : <label className="check">
                   <input
                     type="checkbox"
                     name="direct"
@@ -860,7 +861,7 @@ export function BookFlightClient() {
                     }
                   />
                   Direct flights only
-                </label>
+                </label>}
 
                 <AddOns
                   options={FLIGHT_ADDONS}
@@ -873,7 +874,7 @@ export function BookFlightClient() {
                     Back
                   </button>
                   <button type="submit" className="btn">
-                    Continue to checkout
+                    Check my request
                   </button>
                 </div>
               </form>
@@ -936,10 +937,14 @@ export function BookFlightClient() {
                       <dd>{details.email || signedInEmail}</dd>
                     </>
                   ) : null}
-                  <dt>Preferred time</dt>
-                  <dd>{details.time}</dd>
-                  <dt>Stops</dt>
-                  <dd>{details.direct ? 'Direct only' : 'Any'}</dd>
+                  {fare ? null : (
+                    <>
+                      <dt>Preferred time</dt>
+                      <dd>{details.time}</dd>
+                      <dt>Stops</dt>
+                      <dd>{details.direct ? 'Direct only' : 'Any'}</dd>
+                    </>
+                  )}
                   {details.addOns.length ? (
                     <>
                       <dt>Add-ons</dt>

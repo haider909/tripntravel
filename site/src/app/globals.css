@@ -984,7 +984,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 @media (max-width:520px){
   /* Flight form: one field per row so nothing is cut off */
   .booking .when{grid-template-columns:minmax(0,1fr)!important}
-  .booking .row.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .booking .row.quick{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
   .booking .row.quick .note{grid-column:1/-1;margin:0}
   .booking .row.quick button{padding:6px 2px;font-size:var(--fs-xs);white-space:nowrap}
   .booking .pax-menu{left:0;right:0;width:auto;min-width:0}
@@ -2158,7 +2158,7 @@ main:has(>.booking){min-height:100vh}
   .portal-bar .portal-tab{padding-inline:12px}
 }
 /* Flight list. "next day" says it, so the +1 is not repeated. */
-.fare-way .fare-plus{display:none}
+.fare-plus{display:none}
 .fare-length i{white-space:nowrap}
 @media (max-width:700px){
   /* No box around the boxes: the flights get the full width of the screen. */
@@ -2185,3 +2185,16 @@ main:has(>.booking){min-height:100vh}
 @media (max-width:350px){.fare-way{gap:4px}.fare-length{gap:4px}.fare-length::before,.fare-length::after{min-width:0}}
 /* Laptops: long airline names get as much room as the times. */
 @media (min-width:1024px){.fare{grid-template-columns:minmax(0,1.6fr) minmax(0,1.7fr) auto auto}}
+/* Booking steps */
+.addons{min-width:0}
+.booking .panel-card>.actions+.note{margin-top:14px}
+.booking .ref+.note{margin-top:10px}
+.booking .progress[hidden]~form.panel-card{margin-top:20px}
+.fare-later-note{margin-left:0;white-space:nowrap}
+.chosen-flight>:first-child{margin:0}
+@media (max-width:520px){
+  /* The picked flight: logo beside the times, price and "Change flight" under them. */
+  .chosen-flight{gap:10px 12px}
+  .chosen-flight>:nth-child(2){flex:1 1 calc(100% - 80px);min-width:0;margin:0}
+  .chosen-flight>.textlink{margin-inline-start:auto}
+}
