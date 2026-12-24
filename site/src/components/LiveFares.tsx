@@ -18,7 +18,7 @@ export function ArrivalTime({ time, startDay }: { time: string; startDay: string
     <>
       {clock}{' '}
       <span>
-        <span aria-hidden="true">+{later}</span>
+        <span className="fare-plus" aria-hidden="true">+{later}</span>
         <span className="sr-only">, {words.toLowerCase()}</span>
       </span>
       <span className="fare-later-note" aria-hidden="true">
@@ -125,7 +125,7 @@ export function LiveFares({
   const byTime = [...fares].sort((a, b) => a.minutes - b.minutes || a.price - b.price);
   const cheapest = byPrice[0];
   const quickest = byTime[0];
-  // Recommended weighs price most (time in the air counts a quarter as much), and marks down every change of plane.
+  // "Best" weighs price most (time in the air counts a quarter as much), and marks down every change of plane.
   const score = (f: Fare) => f.price / cheapest.price + (f.minutes / Math.max(1, quickest.minutes)) * 0.25 + f.stops * 0.25;
   const byDeparture = [...fares].sort((a, b) => a.departs.localeCompare(b.departs) || a.price - b.price);
   const earliest = byDeparture[0];
@@ -189,7 +189,7 @@ export function LiveFares({
           <div className="fare-sort" role="group" aria-label="Sort flights">
             {(
               [
-                ['best', 'Recommended', recommended],
+                ['best', 'Best', recommended],
                 ['price', 'Cheapest', cheapest],
                 ['early', 'Earliest', earliest],
               ] as const
@@ -249,7 +249,7 @@ export function LiveFares({
                   <button type="button" className={`fare${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChoose(f)}>
                     {f === recommended || f === cheapest ? (
                       <span className="fare-top">
-                        {f === recommended ? <em>Recommended</em> : null}
+                        {f === recommended ? <em>Best</em> : null}
                         {f === cheapest ? <em>Cheapest</em> : null}
                       </span>
                     ) : null}

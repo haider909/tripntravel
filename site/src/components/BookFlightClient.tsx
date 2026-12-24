@@ -720,7 +720,7 @@ export function BookFlightClient() {
                 </button>
                 {/* Plain until a flight is picked, so Select stays the main choice. */}
                 <button type="button" className={fare || !flightsListed ? 'btn' : 'btn ghost'} onClick={() => go(3)}>
-                  {fare || !flightsListed ? 'Continue' : 'Continue without choosing'}
+                  {fare || !flightsListed ? 'Continue' : 'Skip this step'}
                 </button>
               </div>
             </>

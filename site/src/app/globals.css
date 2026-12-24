@@ -2157,3 +2157,23 @@ main:has(>.booking){min-height:100vh}
   .portal-bar nav{flex:1 1 100%;justify-content:space-between}
   .portal-bar .portal-tab{padding-inline:12px}
 }
+/* Flight list. "next day" says it, so the +1 is not repeated. */
+.fare-way .fare-plus{display:none}
+.fare-length i{white-space:nowrap}
+@media (max-width:700px){
+  /* No box around the boxes: the flights get the full width of the screen. */
+  .panel-card.fares{padding:0;border:0;background:none;box-shadow:none}
+  .fare-sort button{min-width:0;padding:10px 4px}
+  .fare-search{max-width:none}
+  .fare-filters{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
+  .fare-filters button{padding-inline:2px;white-space:nowrap}
+  .fare-filters button:nth-child(5){grid-column:1/-1;justify-self:start;padding-inline:16px}
+  .fare{gap:12px;padding:14px}
+  .fare-logo{width:68px;height:42px}
+  .fare-logo .lg{width:60px;height:32px}
+  /* Leaving on the left edge, landing on the right edge, in line with the price and the button below. */
+  .fare-way>span:first-child{text-align:start}
+  .fare-way>span:last-child{text-align:end}
+  .fare-way .fare-later-note{left:auto;right:0;transform:none}
+  html[dir=rtl] .fare-way .fare-later-note{right:auto;left:0}
+}
