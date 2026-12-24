@@ -2177,3 +2177,11 @@ main:has(>.booking){min-height:100vh}
   .fare-way .fare-later-note{left:auto;right:0;transform:none}
   html[dir=rtl] .fare-way .fare-later-note{right:auto;left:0}
 }
+/* Without a Best or Cheapest badge the card keeps the same space above as below. */
+.fare:not(:has(.fare-top)){padding-top:6px}
+.fare-logo{box-shadow:inset 0 0 0 1px var(--line)}
+.fare-airline>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:700px){.fare:not(:has(.fare-top)){padding-top:2px}}
+@media (max-width:350px){.fare-way{gap:4px}.fare-length{gap:4px}.fare-length::before,.fare-length::after{min-width:0}}
+/* Laptops: long airline names get as much room as the times. */
+@media (min-width:1024px){.fare{grid-template-columns:minmax(0,1.6fr) minmax(0,1.7fr) auto auto}}
