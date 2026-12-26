@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readTrip, samePlace } from './src/lib/trip.ts';
 import { SITE } from './src/lib/site.ts';
+import { aboutTrip, searchTitle, sortDetails, tripPlaces } from './src/lib/tour-facts.ts';
 
 // Load .env.local then .env when running directly via `node` (matching Next.js precedence)
 for (const file of ['.env.local', '.env']) {
@@ -15,6 +16,23 @@ for (const file of ['.env.local', '.env']) {
       if (m && !(m[1] in process.env)) process.env[m[1]] = m[2];
     }
   }
+}
+
+// Tour facts are read from what staff typed, and never guessed.
+{
+  const three = {
+    title: '1 Journey 3 Destinations', location: 'Malaysia, Singapore, Thailand', duration: '11 nights hotel stay',
+    highlights: ['From Karachi: PKR 499,000', 'From Lahore: PKR 525,000', 'Malaysia', '11 nights hotel stay', 'Group tour', 'Coral Island Tour', 'Based on twin sharing'],
+  };
+  assert.equal(searchTitle(three), '3 Country Tour from Pakistan: Malaysia, Singapore, Thailand');
+  assert.equal(
+    aboutTrip(three, { price: 'PKR 499,000', date: '21 Mar 2027' }),
+    '3 country tour package to Malaysia, Singapore and Thailand from Karachi or Lahore, 11 nights. The next group leaves on 21 Mar 2027. The price is PKR 499,000 per person on twin sharing.',
+  );
+  assert.deepEqual(sortDetails(three, three.highlights.slice(2)), { days: [], sights: ['Coral Island Tour'], rest: ['Group tour', 'Based on twin sharing'] });
+  assert.deepEqual(tripPlaces({ title: 'Baku + Dubai Promo Package', location: 'Karachi special' }), ['Baku', 'Dubai']);
+  assert.equal(searchTitle({ ...three, title: 'Bali + Malaysia Promo Package', location: 'Karachi special' }), 'Bali + Malaysia Promo Package');
+  assert.equal(aboutTrip({ ...three, title: 'Surprise trip', location: null }, {}), '');
 }
 
 const good = { from: 'Karachi', to: 'Dubai', trip: 'return', depart: '2099-01-10', back: '2099-01-20', adults: 2 };

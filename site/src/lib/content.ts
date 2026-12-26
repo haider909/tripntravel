@@ -183,7 +183,7 @@ export const PAGE_META = {
     image: 'istanbul.webp',
     title: 'Tour Packages from Karachi & Pakistan | TripnTravel',
     description:
-      'Tours to Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned from Karachi around your days and budget.',
+      'Tour packages from Pakistan with prices and dates: Turkey, Malaysia, Thailand, Bali, Dubai and Baku. One country, or 2, 3 and 4 country tours.',
   },
   packages: {
     path: '/packages/',

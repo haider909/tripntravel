@@ -3,30 +3,27 @@ import Link from 'next/link';
 import { BookingSteps } from '@/components/BookingSteps';
 import { FaqSection } from '@/components/FaqSection';
 import { HeroPhoto, HeroSection, RelatedServices } from '@/components/HeroSection';
-import { Glyph, type GlyphName } from '@/components/Icons';
+import { Glyph } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
-import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META } from '@/lib/content';
+import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META, type FaqItem } from '@/lib/content';
+import { filterOpenPackages, packageHref, soonestDeparture, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
-import { requestLink, todayIso } from '@/lib/site';
+import { formatPKR, formatShortDate, requestLink, todayIso } from '@/lib/site';
+import { inWords, leavesFrom, tripLength, tripPlaces } from '@/lib/tour-facts';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
 export const metadata: Metadata = buildPageMetadata(PAGE_META.tours);
 
-const REGIONS: Array<{ glyph: GlyphName; title: string; text: string }> = [
-  { glyph: 'pin', title: 'Northern Pakistan', text: 'Northern trips, planned on request.' },
-  { glyph: 'plane', title: 'The Gulf', text: 'Gulf trips, planned around your days and budget.' },
-  { glyph: 'suitcase', title: 'Central Asia', text: 'Including Baku and the wider region.' },
-  { glyph: 'hotel', title: 'Far East and Europe', text: 'Including Turkey. Planned around your dates.' },
-];
-
 const POPULAR: ReadonlyArray<readonly [string, string]> = [
   ['Turkey', 'Istanbul city tour and Bosphorus cruise, Bursa, Antalya and Cappadocia.'],
-  ['Azerbaijan', 'Baku Old City, Flame Towers, Heydar Aliyev Center and Shahdag.'],
+  ['Baku', 'Old City, Flame Towers, Heydar Aliyev Center and Shahdag, in Azerbaijan.'],
   ['Malaysia', 'Kuala Lumpur, Putrajaya, Genting Highlands, Langkawi and Penang.'],
-  ['Indonesia', 'Bali: Ubud, Mount Batur, Gili Island, Seminyak and Nusa Penida.'],
+  ['Thailand', 'Bangkok, Phuket, Phi Phi Island, Pattaya and Coral Island.'],
+  ['Bali', 'Ubud, Mount Batur, Gili Island, Seminyak and Nusa Penida.'],
+  ['Dubai', 'On its own, or together with Baku in one trip.'],
   ['Japan', 'Tokyo, Mount Fuji, Osaka, Kyoto and Nara.'],
   ['China', 'Beijing, Xi’an, Chongqing, Zhangjiajie, Furong and Shanghai.'],
   ['Uzbekistan', 'Tashkent, Samarkand and Bukhara.'],
@@ -43,9 +40,52 @@ const IDEAS: ReadonlyArray<readonly [string, string]> = [
 
 const WINTER = ['Switzerland', 'Finland', 'Austria', 'Norway', 'Canada'];
 
+/** "Malaysia, Singapore and Thailand, 11 nights, leaves 21 Mar 2027" */
+function tripLine(p: PackageRecord, today: string): string {
+  const next = soonestDeparture(p, today);
+  return [tripLength(p.duration), next === '9999' ? '' : `leaves ${formatShortDate(next)}`].filter(Boolean).join(', ');
+}
+
+/** Answers built from the packages that are open now, so they never name a trip that has gone. */
+function tourFaqs(tours: PackageRecord[], today: string): FaqItem[] {
+  const three = tours.filter((p) => tripPlaces(p).length === 3);
+  const cities = ['Karachi', 'Lahore', 'Islamabad'].filter((city) => tours.some((p) => leavesFrom(p).includes(city)));
+  return [
+    ...(three.length
+      ? [
+          {
+            q: 'Do you have 3 country tour packages from Pakistan?',
+            a: `Yes. ${three
+              .map((p) => `${inWords(tripPlaces(p))}: ${[formatPKR(p.price), tripLine(p, today)].filter(Boolean).join(', ')}.`)
+              .join(' ')} You can also ask us to plan your own mix of countries.`,
+          },
+        ]
+      : []),
+    ...(cities.length > 1
+      ? [
+          {
+            q: 'Which cities do the tours leave from?',
+            a: `Our listed tours leave from ${inWords(cities, 'or')}. Each package says which city its price is for. Ask us if you want to leave from another one.`,
+          },
+        ]
+      : []),
+    {
+      q: 'Are the visa and flights included?',
+      a: 'In many packages, yes. Each package page lists what is included, so check it before you book, or ask us.',
+    },
+  ];
+}
+
 export default async function ToursPage() {
   const today = todayIso();
   const packages = await fetchActivePackages();
+  const tours = filterOpenPackages(packages, today).filter((p) => p.type === 'tour');
+  const byCountries = [2, 3, 4]
+    .map((n) => ({ n, trips: tours.filter((p) => tripPlaces(p).length === n) }))
+    .filter((group) => group.trips.length);
+  // The lowest priced open tour that goes only to this place.
+  const cheapest = (place: string) =>
+    tours.filter((p) => tripPlaces(p).join() === place).sort((a, b) => a.price - b.price)[0];
 
   return (
     <>
@@ -53,8 +93,8 @@ export default async function ToursPage() {
 
       <HeroSection
         crumb={PAGE_META.tours.crumb}
-        title="Tours planned from Karachi"
-        intro="Northern Pakistan, the Gulf, Central Asia, the Far East and Europe, planned around your days and budget."
+        title="Tour packages from Karachi and Pakistan"
+        intro="Ready packages with prices below, or a trip planned around your days and budget: Northern Pakistan, the Gulf, Central Asia, the Far East and Europe."
         actions={
           <Link className="btn" href={requestLink('Tour planning. Destination, days, budget')}>
             Plan a tour
@@ -78,31 +118,49 @@ export default async function ToursPage() {
         initialToday={today}
       />
 
-      <section className="sec">
-        <div className="wrap">
-          <h2>Where we plan tours</h2>
-          <div className="grid corp-cards">
-            {REGIONS.map((r) => (
-              <div key={r.title} className="box">
-                <Glyph name={r.glyph} />
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
-              </div>
-            ))}
+      {byCountries.length ? (
+        <section className="sec">
+          <div className="wrap">
+            <h2>Tours to more than one country</h2>
+            <div className="grid country-trips">
+              {byCountries.map(({ n, trips }) => (
+                <div key={n} className="box">
+                  <h3>{n} country tour packages</h3>
+                  <ul className="trip-links">
+                    {trips.map((p) => (
+                      <li key={p.id}>
+                        <Link href={packageHref(p)} prefetch={false}>
+                          {inWords(tripPlaces(p))}
+                        </Link>{' '}
+                        <span>{[formatPKR(p.price), tripLine(p, today)].filter(Boolean).join(', ')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="sec">
         <div className="wrap">
           <h2>Popular destinations and what to see</h2>
           <div className="grid corp-cards tour-places">
-            {POPULAR.map(([name, text]) => (
-              <div key={name} className="box">
-                <h3>{name}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
+            {POPULAR.map(([name, text]) => {
+              const trip = cheapest(name);
+              return (
+                <div key={name} className="box">
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                  {trip ? (
+                    <Link className="more" href={packageHref(trip)} prefetch={false} aria-label={`${name} tour from ${formatPKR(trip.price)}`}>
+                      From {formatPKR(trip.price)}
+                    </Link>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -170,7 +228,7 @@ export default async function ToursPage() {
       </section>
 
       <BookingSteps />
-      <FaqSection items={[FAQ_PAY, FAQ_HOW, FAQ_CHANGE]} />
+      <FaqSection items={[...tourFaqs(tours, today), FAQ_PAY, FAQ_HOW, FAQ_CHANGE]} />
       <RelatedServices path={PAGE_META.tours.path} />
     </>
   );

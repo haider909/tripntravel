@@ -2241,3 +2241,13 @@ main:has(>.booking){min-height:100vh}
 @media (max-width:420px){
   .hero+.sec:has(.package-tools) .package-tools{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 }
+
+/* ---- Tours: links from place to package ---- */
+.trip-links{list-style:none;margin:0;padding:0}
+.trip-links li{padding:10px 0;border-top:1px solid var(--line)}
+.trip-links li:first-child{border-top:0}
+.trip-links a{display:block;font-weight:700}
+.trip-links span{font-size:var(--fs-sm);color:var(--muted)}
+.country-trips{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
+.country-trips .box h3{margin:0 0 4px;font-size:var(--fs-lg)}
+.corp-cards.tour-places .box .more{display:inline-block;margin-top:8px}

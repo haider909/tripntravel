@@ -8,10 +8,11 @@ import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays } from '@/lib/packages';
+import { filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, clip, hasFixedPrice, stockOf } from '@/lib/seo';
-import { formatPKR, SITE, todayIso } from '@/lib/site';
+import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
+import { aboutTrip, searchTitle, sortDetails, tripPlaces } from '@/lib/tour-facts';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
 export const revalidate = 60;
@@ -27,17 +28,36 @@ async function findPackage(id: string) {
   return packages.find((p) => p.id === wanted) || null;
 }
 
+/** The trip in a sentence or two, for tours only. */
+function aboutText(p: PackageRecord, today: string, withPrice = true): string {
+  if (p.type !== 'tour') return '';
+  const next = (p.departures || []).filter((d) => d >= today).sort()[0];
+  return aboutTrip(p, { price: withPrice ? formatPKR(p.price) : undefined, date: next ? formatShortDate(next) : undefined });
+}
+
+/** Other open tours that share a country with this one, the most alike first. */
+async function similarTours(p: PackageRecord, today: string): Promise<PackageRecord[]> {
+  if (p.type !== 'tour') return [];
+  const places = tripPlaces(p);
+  const shared = (other: PackageRecord) => tripPlaces(other).filter((name) => places.includes(name)).length;
+  return filterOpenPackages(await fetchActivePackages(), today)
+    .filter((other) => other.type === 'tour' && other.id !== p.id && shared(other) > 0)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, 4);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await findPackage((await params).id);
   if (!p) return { title: 'Package not found | TripnTravel', robots: { index: false } };
-  const about = [p.title, p.location, p.duration, hasFixedPrice(p) ? `from ${formatPKR(p.price)}` : '']
+  const trip = aboutText(p, todayIso(), false);
+  const about = trip ? `${trip} From ${formatPKR(p.price)}` : [p.title, p.location, p.duration, hasFixedPrice(p) ? `from ${formatPKR(p.price)}` : '']
     .filter(Boolean)
     .join(' · ');
   // The trip itself matters more than our closing line, which is left out when there is no room.
   const closing = '. Book with TripnTravel in Karachi. Pay after we confirm.';
   const description = clip(about.length + closing.length <= 155 ? about + closing : about);
   const meta = buildPageMetadata({
-    title: brandTitle(p.title),
+    title: brandTitle(p.type === 'tour' ? searchTitle(p) : p.title),
     description,
     path: packageHref(p),
   });
@@ -64,7 +84,11 @@ export default async function PackagePage({ params }: Props) {
   const order = orderLink(p, today);
   // Staff type "… not included" among the notes; those get their own list.
   const excluded = (p.highlights || []).filter((line) => /\bnot included\b/i.test(line));
-  const notes = otherDetails(p).filter((line) => !excluded.includes(line));
+  const others = otherDetails(p).filter((line) => !excluded.includes(line));
+  const { days, sights, rest: notes } =
+    p.type === 'tour' ? sortDetails(p, others) : { days: [], sights: [], rest: others };
+  const about = aboutText(p, today);
+  const similar = await similarTours(p, today);
   const buyable = order.label === 'Book & pay';
 
   const jsonLd = JSON.stringify({
@@ -74,7 +98,7 @@ export default async function PackagePage({ params }: Props) {
       {
         '@type': 'Product',
         name: p.title,
-        description: meta || p.title,
+        description: about || meta || p.title,
         ...(p.image_url ? { image: new URL(p.image_url, SITE.url).href } : {}),
         brand: { '@id': AGENCY_SCHEMA['@id'] },
         // No price for hotels, transport and insurance: they are priced per night, per trip or on request.
@@ -168,6 +192,28 @@ export default async function PackagePage({ params }: Props) {
                 <ShareButton title={p.title} />
               </div>
 
+              {about ? <p>{about}</p> : null}
+
+              {sights.length ? (
+                <>
+                  <h2>Tours and sights</h2>
+                  <ul>
+                    {sights.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {days.length ? (
+                <>
+                  <h2>Day by day</h2>
+                  <ul>
+                    {days.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
               {p.includes?.length ? (
                 <>
                   <h2>What is included</h2>
@@ -205,6 +251,21 @@ export default async function PackagePage({ params }: Props) {
                     ? 'We confirm the price for your dates before you pay.'
                     : 'Ask us to confirm the price and seats before you pay.'}
               </p>
+              {similar.length ? (
+                <>
+                  <h2>Similar tours</h2>
+                  <ul className="trip-links">
+                    {similar.map((other) => (
+                      <li key={other.id}>
+                        <Link href={packageHref(other)} prefetch={false}>
+                          {other.title}
+                        </Link>{' '}
+                        <span>{formatPKR(other.price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
