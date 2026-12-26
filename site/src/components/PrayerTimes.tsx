@@ -37,11 +37,10 @@ export function PrayerTimes({ cities }: { cities: CityPrayers[] }) {
   return (
     <div className="box prayer-box">
       <h3>Prayer times today</h3>
-      {time ? (
-        <p className="saudi-clock">
-          Time now in Makkah: <b>{twelveHour(time).join(' ')}</b>
-        </p>
-      ) : null}
+      {/* The line is there from the start, so the table does not move down when the clock appears. */}
+      <p className="saudi-clock">
+        Time now in Makkah: <b>{time ? twelveHour(time).join(' ') : '--:--'}</b>
+      </p>
       <table>
         <thead>
           <tr>

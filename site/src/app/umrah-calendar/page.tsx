@@ -41,7 +41,7 @@ export default async function UmrahCalendarPage() {
                       <li key={`${p.id} ${d}`}>
                         <span>
                           <b>{formatWeekdayDate(d)}</b>
-                          <Link href={packageHref(p)}>{p.title}</Link>
+                          <Link href={packageHref(p)} prefetch={false}>{p.title}</Link>
                           <small>
                             {[p.duration, p.haram_distance ? `Hotel ${p.haram_distance} from the Haram` : '', seatsText(p)]
                               .filter(Boolean)

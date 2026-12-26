@@ -530,7 +530,8 @@ export function PackageSection({
                 ) : null}
 
                 <h3>
-                  <Link className="card-title" href={packageHref(p)}>
+                  {/* Not loaded ahead: each package page brings its full-size poster, a lot of data on a phone. */}
+                  <Link className="card-title" href={packageHref(p)} prefetch={false}>
                     {p.title}
                   </Link>
                 </h3>
@@ -562,6 +563,7 @@ export function PackageSection({
                     <Link
                       className="btn ghost"
                       data-info=""
+                      prefetch={false}
                       href={packageHref(p)}
                       aria-label={`Info about ${p.title}`}
                       onClick={(e) => {

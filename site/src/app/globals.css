@@ -2198,3 +2198,46 @@ main:has(>.booking){min-height:100vh}
   .chosen-flight>:nth-child(2){flex:1 1 calc(100% - 80px);min-width:0;margin:0}
   .chosen-flight>.textlink{margin-inline-start:auto}
 }
+
+/* ---- Phones and iPads: less scrolling, nothing jumps ---- */
+/* The poster keeps its place while it loads. */
+.package-page .package-poster{display:block;width:100%}
+.package-tools .chip small,.type-filter small{font-size:12px}
+@media (max-width:1023px){
+  /* Umrah page: the packages come before the prayer times and the currency box. */
+  main:has(>.trip-info){display:flex;flex-direction:column}
+  main:has(>.trip-info)>*{width:100%}
+  main>.trip-info{order:1;margin-block:24px}
+  main>.trip-info~.sec~*{order:2}
+  .prayer-box th,.prayer-box td{text-align:center}
+  .prayer-box tr>:first-child{text-align:left}
+  .prayer-box td span{display:block;font-size:var(--fs-xs)}
+}
+@media (min-width:700px) and (max-width:1023px){
+  /* Four fields a row; the button fills what is left of the second row. */
+  .quote .fields:has(input[name=depart]){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .quote .fields:has(input[name=back]):not(:has(input[name=back]:required))>.btn{grid-column:span 2}
+  /* Four boxes sit two and two, not three and one. */
+  .sec .grid:not(.packages):has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  /* Flight search: short fields share a row. */
+  .quote .fields:has(input[name=back]){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .quote .fields:has(input[name=back])>*{grid-column:1/-1}
+  .quote .fields:has(input[name=back])>:nth-child(6){grid-column:span 2}
+  .quote .fields:has(input[name=back])>:nth-child(7){grid-column:span 4}
+  .quote .fields:has(input[name=back]:required)>:nth-child(4),.quote .fields:has(input[name=back]:required)>:nth-child(5){grid-column:span 3}
+  .quote .fields:has(input[name=back]:required) .datefield-btn{padding-inline:10px}
+  .quote .fields:has(input[name=back]:required) .datefield-btn svg{display:none}
+  /* What we book: small tiles, two in a row. The whole tile opens the page. */
+  .services .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .services .grid>.box{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;gap:10px;padding:14px}
+  .services .grid>.box p{display:none}
+  .services .grid>.box .more{height:0;padding:0;border:0;font-size:0}
+  /* A package on its own uses the full width. */
+  .grid.packages>:only-child{grid-column:1/-1}
+  .foot .social{gap:clamp(6px,calc((100vw - 300px)/6),14px)}
+}
+@media (max-width:420px){
+  .hero+.sec:has(.package-tools) .package-tools{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+}
