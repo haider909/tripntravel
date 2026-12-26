@@ -1,7 +1,7 @@
 import { getLocalDb } from './local-db';
 import { emailCustomer, mailReady, sendMail } from './mail.server';
 import { newsletterRoom, newsletterTop } from './newsletter.server';
-import { packageHref, smallPicture } from './packages';
+import { packageHref, smallPicture, tripDays } from './packages';
 import { todayIso } from './site';
 
 const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -39,7 +39,7 @@ export function tripEndDate(details: Record<string, unknown>, travelDate: string
   }
   if (!travelDate || !/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) return null;
   const product = getLocalDb().prepare('SELECT duration FROM products WHERE id = ?').get(String(details.product_id || '')) as { duration: string } | undefined;
-  const days = Number(/(\d+)\s*[Dd]ay/.exec(product?.duration || '')?.[1]) || 1;
+  const days = tripDays(product?.duration || null) || 1; // also reads "11 nights"
   return asIso(isoMs(travelDate) + Math.max(days - 1, 0) * dayMs);
 }
 

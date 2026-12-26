@@ -77,6 +77,18 @@ export function cityPrices(p: Pick<PackageRecord, 'highlights'>): Array<{ city: 
   });
 }
 
+/**
+ * What a customer pays per person from each city, or an empty list when one price fits all.
+ * A discount on the package counts for every city, so the city prices drop by the same share.
+ */
+export function cityPricesNow(p: Pick<PackageRecord, 'highlights' | 'price' | 'old_price'>): Array<{ city: string; price: number }> {
+  const prices = cityPrices(p);
+  if (prices.length < 2) return [];
+  const old = Number(p.old_price);
+  const share = old > Number(p.price) ? Number(p.price) / old : 1;
+  return prices.map((c) => ({ ...c, price: Math.round(c.price * share) }));
+}
+
 /** The extra details without the city price lines, when those already show as their own list. */
 export const CITY_PRICE_LINE = /^from [^:]{2,40}:\s*(?:PKR|Rs\.?)\s*[\d,]+/i;
 

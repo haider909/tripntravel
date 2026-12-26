@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
+import { cityPricesNow } from '@/lib/packages';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
@@ -513,9 +514,9 @@ export async function POST(
     if (buys) {
       const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
       const product = db
-        .prepare('SELECT title, price, type, departures, seats_left FROM products WHERE id = ? AND active = 1')
+        .prepare('SELECT title, price, old_price, type, departures, highlights, seats_left FROM products WHERE id = ? AND active = 1')
         .get(productId) as
-        | { title: string; price: number; type: string; departures: string | null; seats_left: number | null }
+        | { title: string; price: number; old_price: number | null; type: string; departures: string | null; highlights: string | null; seats_left: number | null }
         | undefined;
       if (!product) {
         return NextResponse.json({ message: 'Package not available' }, { status: 400 });
@@ -541,11 +542,23 @@ export async function POST(
           return NextResponse.json({ message }, { status: 400 });
         }
         // The online price is for a sharing room only.
-        const details = (body.details || {}) as { lines?: unknown; coupon?: unknown };
+        const details = (body.details || {}) as { lines?: unknown; coupon?: unknown; city?: unknown };
+        // Some packages cost more from one city than from another: the price follows the city the customer chose.
+        let each = product.price;
+        const cities = cityPricesNow({
+          price: product.price,
+          old_price: product.old_price,
+          highlights: parseJsonSafe(product.highlights, []) as string[],
+        });
+        if (cities.length) {
+          const chosen = cities.find((c) => c.city === details.city);
+          if (!chosen) return NextResponse.json({ message: 'Choose the city you leave from' }, { status: 400 });
+          each = chosen.price;
+        }
         if (product.type === 'umrah' && Array.isArray(details.lines)) {
           details.lines = [...details.lines.filter((l) => !String(l).startsWith('Room:')), 'Room: Sharing'];
         }
-        amount = product.price * people;
+        amount = each * people;
         status = 'pending_payment';
         // Coupon (as price_coupon): old "Coupon ..." lines are dropped, then the code is checked again here.
         const lines = Array.isArray(details.lines) ? details.lines.filter((l) => !String(l).startsWith('Coupon ')) : [];

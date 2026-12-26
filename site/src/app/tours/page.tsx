@@ -7,11 +7,11 @@ import { Glyph } from '@/components/Icons';
 import { JsonLd } from '@/components/JsonLd';
 import { PackageSection } from '@/components/PackageSection';
 import { FAQ_CHANGE, FAQ_HOW, FAQ_PAY, PAGE_META, type FaqItem } from '@/lib/content';
-import { filterOpenPackages, packageHref, soonestDeparture, type PackageRecord } from '@/lib/packages';
+import { cityPricesNow, filterOpenPackages, packageHref, soonestDeparture, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatShortDate, requestLink, todayIso } from '@/lib/site';
-import { inWords, leavesFrom, tripLength, tripPlaces } from '@/lib/tour-facts';
+import { countryOf, inWords, leavesFrom, tripLength, tripPlaces } from '@/lib/tour-facts';
 
 // Rebuilt at most once a minute, so visitors get a ready page and staff changes still show quickly.
 export const revalidate = 60;
@@ -40,6 +40,9 @@ const IDEAS: ReadonlyArray<readonly [string, string]> = [
 
 const WINTER = ['Switzerland', 'Finland', 'Austria', 'Norway', 'Canada'];
 
+/** "From" when the price depends on the city. */
+const priceText = (p: PackageRecord) => `${cityPricesNow(p).length ? 'From ' : ''}${formatPKR(p.price)}`;
+
 /** "Malaysia, Singapore and Thailand, 11 nights, leaves 21 Mar 2027" */
 function tripLine(p: PackageRecord, today: string): string {
   const next = soonestDeparture(p, today);
@@ -56,7 +59,7 @@ function tourFaqs(tours: PackageRecord[], today: string): FaqItem[] {
           {
             q: 'Do you have 3 country tour packages from Pakistan?',
             a: `Yes. ${three
-              .map((p) => `${inWords(tripPlaces(p))}: ${[formatPKR(p.price), tripLine(p, today)].filter(Boolean).join(', ')}.`)
+              .map((p) => `${inWords(tripPlaces(p))}: ${[priceText(p), tripLine(p, today)].filter(Boolean).join(', ')}.`)
               .join(' ')} You can also ask us to plan your own mix of countries.`,
           },
         ]
@@ -79,13 +82,14 @@ function tourFaqs(tours: PackageRecord[], today: string): FaqItem[] {
 export default async function ToursPage() {
   const today = todayIso();
   const packages = await fetchActivePackages();
-  const tours = filterOpenPackages(packages, today).filter((p) => p.type === 'tour');
+  // Fully booked groups still show in the package list above, but are not offered again below it.
+  const tours = filterOpenPackages(packages, today).filter((p) => p.type === 'tour' && p.seats_left !== 0);
   const byCountries = [2, 3, 4]
     .map((n) => ({ n, trips: tours.filter((p) => tripPlaces(p).length === n) }))
     .filter((group) => group.trips.length);
   // The lowest priced open tour that goes only to this place.
   const cheapest = (place: string) =>
-    tours.filter((p) => tripPlaces(p).join() === place).sort((a, b) => a.price - b.price)[0];
+    tours.filter((p) => tripPlaces(p).map(countryOf).join() === String(countryOf(place))).sort((a, b) => a.price - b.price)[0];
 
   return (
     <>
@@ -132,7 +136,7 @@ export default async function ToursPage() {
                         <Link href={packageHref(p)} prefetch={false}>
                           {inWords(tripPlaces(p))}
                         </Link>{' '}
-                        <span>{[formatPKR(p.price), tripLine(p, today)].filter(Boolean).join(', ')}</span>
+                        <span>{[priceText(p), tripLine(p, today)].filter(Boolean).join(', ')}</span>
                       </li>
                     ))}
                   </ul>

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { canBuy, cityPrices, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
+import { canBuy, cityPricesNow, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -44,6 +44,8 @@ interface OrderDraft {
   email: string;
   notes: string;
   travellers: number;
+  /** Where the trip starts, for a package with a price for each city. */
+  city: string;
 }
 
 /** What the customer typed is kept for this tab, so a refresh or a trip to another page does not lose it. */
@@ -53,9 +55,9 @@ function savedDraft(about: string): Partial<OrderDraft> {
   try {
     const kept = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null') as { about: string; draft: OrderDraft } | null;
     if (!kept) return {};
-    const { lead, phone, email, notes, travellers, date, room } = kept.draft;
+    const { lead, phone, email, notes, travellers, date, room, city } = kept.draft;
     // Name and number suit any request. The rest only fits the one it was typed for.
-    return kept.about === about ? { lead, phone, email, notes, travellers, date, room } : { lead, phone, email };
+    return kept.about === about ? { lead, phone, email, notes, travellers, date, room, city } : { lead, phone, email };
   } catch {
     return {};
   }
@@ -103,6 +105,7 @@ export function RequestBookingClient() {
     // A search box elsewhere on the site can fill in what was already asked.
     notes: (searchParams.get('details') || '').slice(0, 300),
     travellers: 1,
+    city: '',
   });
   const [picked, setMethod] = useState('');
   const [coupon, setCoupon] = useState<Coupon | null>(null);
@@ -159,6 +162,7 @@ export function RequestBookingClient() {
       if (!active) return;
       const openDates = (loadedItem?.departures || []).filter((d) => d >= todayIso()).sort();
       setItem(loadedItem);
+      const cities = loadedItem ? cityPricesNow(loadedItem) : [];
       const kept = savedDraft(packageId || about);
       const keptDate = kept.date && openDates.includes(kept.date) ? kept.date : '';
       setDraft((prev) => ({
@@ -171,6 +175,7 @@ export function RequestBookingClient() {
         // What the link asks for wins over what was typed earlier.
         notes: prev.notes || kept.notes || '',
         travellers: kept.travellers || prev.travellers,
+        city: cities.find((c) => c.city === kept.city)?.city || cities[0]?.city || '',
       }));
       setLoading(false);
     })();
@@ -198,7 +203,11 @@ export function RequestBookingClient() {
   const subject = item ? item.title : about || 'Travel request';
   // Buying: the price is fixed now and the customer pays straight away, so they need an account.
   const buying = Boolean(wantsToBuy && item && today && canBuy(item, today));
-  const fullTotal = item ? item.price * draft.travellers : 0;
+  const cities = item ? cityPricesNow(item) : [];
+  // The price for one person, from the chosen city when the package has a price for each.
+  const each = cities.find((c) => c.city === draft.city)?.price ?? item?.price ?? 0;
+  const eachBefore = item?.old_price && item.old_price > item.price ? Math.round((each * item.old_price) / item.price) : 0;
+  const fullTotal = each * draft.travellers;
   // The database works this out again when the order is saved.
   const couponOff = buying && coupon ? Math.round((fullTotal * coupon.percent) / 100) : 0;
   const orderTotal = fullTotal - couponOff;
@@ -220,7 +229,8 @@ export function RequestBookingClient() {
   const placeBooking = async (order: OrderDraft, payMethod?: string) => {
     const lines = [
       subject,
-      item ? (buying ? `Bought online at ${formatPKR(item.price)} per person` : `Listed price: from ${formatPKR(item.price)}`) : '',
+      item ? (buying ? `Bought online at ${formatPKR(each)} per person` : `Listed price: from ${formatPKR(each)}`) : '',
+      order.city ? `Leaving from: ${order.city}` : '',
       order.date ? `Date: ${formatShortDate(order.date)}` : '',
       `Travellers: ${order.travellers}`,
       order.room ? `Room: ${order.room}` : '',
@@ -255,7 +265,7 @@ export function RequestBookingClient() {
             travellers: order.travellers,
             lead_name: order.lead,
             phone: order.phone,
-            details: { lines, product_id: item?.id || null, ...(buying && coupon ? { coupon: coupon.code } : {}) },
+            details: { lines, product_id: item?.id || null, ...(order.city ? { city: order.city } : {}), ...(buying && coupon ? { coupon: coupon.code } : {}) },
           },
         });
       } else {
@@ -288,7 +298,7 @@ export function RequestBookingClient() {
         setError('Not sent. This package is no longer offered. Please choose another one, or call us.');
       } else if (/^Please press send again/.test(err.message)) {
         setError('Not sent. Please press send again.');
-      } else if (/^(Too many requests|That request is too long|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
+      } else if (/^(Too many requests|That request is too long|Choose the city you leave from|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
         setError(`Not sent. ${err.message}.`);
       } else {
         setError('Not sent. Check your connection and try again, or call us.');
@@ -362,7 +372,7 @@ export function RequestBookingClient() {
           ) : buying && !signedIn && item ? (
             <div className="panel-card center">
               <p className="total">
-                {formatPKR(item.price)} <small>per person</small>
+                {cities.length ? <small>From</small> : null} {formatPKR(item.price)} <small>per person</small>
               </p>
               <WasPrice p={item} />
               <p>Sign in or register to buy. Your order, payment and documents stay in My account.</p>
@@ -378,7 +388,7 @@ export function RequestBookingClient() {
               <form className="panel-card" onSubmit={handleFormSubmit}>
                 {item ? (
                   <p>
-                    <b>{buying ? `${formatPKR(item.price)} per person` : `From ${formatPKR(item.price)}`}</b>{' '}
+                    <b>{buying ? `${formatPKR(each)} per person` : `From ${formatPKR(each)}`}</b>{' '}
                     {[item.location, item.duration].filter(Boolean).join(' · ')}{' '}
                     <WasPrice p={item} />
                   </p>
@@ -398,7 +408,7 @@ export function RequestBookingClient() {
                         required
                         dates={futureDates}
                         days={tripDays(item?.duration ?? null) ?? undefined}
-                        price={buying && item ? item.price : undefined}
+                        price={buying && item ? each : undefined}
                         value={draft.date}
                         onChange={(date) => setDraft((p) => ({ ...p, date }))}
                       />
@@ -437,6 +447,23 @@ export function RequestBookingClient() {
                       </button>
                     </div>
                   </div>
+
+                  {cities.length ? (
+                    <label>
+                      Leaving from
+                      <select
+                        name="city"
+                        value={draft.city}
+                        onChange={(e) => setDraft((p) => ({ ...p, city: e.target.value }))}
+                      >
+                        {cities.map((c) => (
+                          <option key={c.city} value={c.city}>
+                            {c.city}: {formatPKR(c.price)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
 
                   {item?.type === 'umrah' ? (
                     <label>
@@ -517,10 +544,9 @@ export function RequestBookingClient() {
                     <Link href={`/request/?package=${item.id}`}>ask for a price</Link>.
                   </p>
                 ) : null}
-                {buying && item && cityPrices(item).length > 1 ? (
+                {buying && item && cities.length ? (
                   <p className="note">
-                    This price is for {cityPrices(item).find((c) => c.price === Number(item.old_price || item.price))?.city || 'the main city'}. Flying from another city?{' '}
-                    <Link href={`/request/?package=${item.id}`}>Ask for that price</Link>.
+                    Flying from another city? <Link href={`/request/?package=${item.id}`}>Ask for a price</Link>.
                   </p>
                 ) : null}
                 <p className="note">{buying ? 'You pay after placing the order.' : 'Nothing is charged now.'}</p>
@@ -647,6 +673,7 @@ export function RequestBookingClient() {
                     <li>
                       {draft.travellers} {draft.travellers === 1 ? 'traveller' : 'travellers'}
                     </li>
+                    {draft.city ? <li>From {draft.city}</li> : null}
                     {draft.room ? <li>{draft.room} room</li> : null}
                     {addOns.map((name) => (
                       <li key={name}>+ {name}</li>
@@ -655,13 +682,13 @@ export function RequestBookingClient() {
                   {buying ? <CouponBox coupon={coupon} onChange={setCoupon} /> : null}
                   <dl className="summary-sums">
                     <dt>
-                      {perPerson ? `${formatPKR(item.price)} × ${draft.travellers}` : 'Listed price'}
+                      {perPerson ? `${formatPKR(each)} × ${draft.travellers}` : 'Listed price'}
                     </dt>
-                    <dd>{formatPKR(perPerson ? fullTotal : item.price)}</dd>
-                    {perPerson && item.old_price && item.old_price > item.price ? (
+                    <dd>{formatPKR(perPerson ? fullTotal : each)}</dd>
+                    {perPerson && eachBefore ? (
                       <>
                         <dt className="summary-save">You save</dt>
-                        <dd className="summary-save">{formatPKR((item.old_price - item.price) * draft.travellers)}</dd>
+                        <dd className="summary-save">{formatPKR((eachBefore - each) * draft.travellers)}</dd>
                       </>
                     ) : null}
                     {couponOff ? (

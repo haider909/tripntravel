@@ -8,11 +8,11 @@ import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
+import { cityPricesNow, filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, clip, hasFixedPrice, stockOf } from '@/lib/seo';
 import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
-import { aboutTrip, searchTitle, sortDetails, tripPlaces } from '@/lib/tour-facts';
+import { aboutTrip, countryOf, inWords, searchTitle, sortDetails, tripPlaces } from '@/lib/tour-facts';
 
 // Each package page is built on its first visit, then rebuilt at most once a minute.
 export const revalidate = 60;
@@ -32,16 +32,18 @@ async function findPackage(id: string) {
 function aboutText(p: PackageRecord, today: string, withPrice = true): string {
   if (p.type !== 'tour') return '';
   const next = (p.departures || []).filter((d) => d >= today).sort()[0];
-  return aboutTrip(p, { price: withPrice ? formatPKR(p.price) : undefined, date: next ? formatShortDate(next) : undefined });
+  const cities = cityPricesNow(p).map((c) => `${formatPKR(c.price)} from ${c.city}`);
+  const price = cities.length ? `${inWords(cities)},` : formatPKR(p.price);
+  return aboutTrip(p, { price: withPrice ? price : undefined, date: next ? formatShortDate(next) : undefined });
 }
 
 /** Other open tours that share a country with this one, the most alike first. */
 async function similarTours(p: PackageRecord, today: string): Promise<PackageRecord[]> {
   if (p.type !== 'tour') return [];
-  const places = tripPlaces(p);
-  const shared = (other: PackageRecord) => tripPlaces(other).filter((name) => places.includes(name)).length;
+  const places = tripPlaces(p).map(countryOf);
+  const shared = (other: PackageRecord) => tripPlaces(other).filter((name) => places.includes(countryOf(name))).length;
   return filterOpenPackages(await fetchActivePackages(), today)
-    .filter((other) => other.type === 'tour' && other.id !== p.id && shared(other) > 0)
+    .filter((other) => other.type === 'tour' && other.id !== p.id && other.seats_left !== 0 && shared(other) > 0)
     .sort((a, b) => shared(b) - shared(a))
     .slice(0, 4);
 }

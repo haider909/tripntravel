@@ -35,6 +35,9 @@ export function tripPlaces(p: Pick<Trip, 'title' | 'location'>): string[] {
     .map((x) => x.name);
 }
 
+/** One number per country, so "Bali" and "Indonesia" count as the same place. -1 when it is not known. */
+export const countryOf = (name: string): number => COUNTRIES.findIndex((country) => country.test(name));
+
 /** "Malaysia, Singapore and Thailand" */
 export function inWords(names: readonly string[], last = 'and'): string {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names[names.length - 1]}`;
@@ -57,7 +60,7 @@ export function leavesFrom(p: Pick<Trip, 'location' | 'highlights'>): string[] {
 /** A name for search results when the trip's own name does not say where it goes. */
 export function searchTitle(p: Trip): string {
   const places = tripPlaces(p);
-  if (places.length < 2 || places.every((name) => p.title.includes(name))) return p.title;
+  if (places.length < 2 || places.every((name) => p.title.toLowerCase().includes(name.toLowerCase()))) return p.title;
   return `${places.length} Country Tour from Pakistan: ${places.join(', ')}`;
 }
 
