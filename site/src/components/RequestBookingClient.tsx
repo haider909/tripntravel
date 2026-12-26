@@ -282,6 +282,12 @@ export function RequestBookingClient() {
       } else if (/coupon code is not valid/.test(err.message)) {
         setCoupon(null);
         setError('That coupon code has stopped working, so it was removed. Check the new total and try again.');
+      } else if (/^That departure date is not available/.test(err.message)) {
+        setError('Not sent. That departure date is no longer available. Go back and pick another date, or call us.');
+      } else if (/^Package not available/.test(err.message)) {
+        setError('Not sent. This package is no longer offered. Please choose another one, or call us.');
+      } else if (/^Please press send again/.test(err.message)) {
+        setError('Not sent. Please press send again.');
       } else if (/^(Too many requests|That request is too long|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
         setError(`Not sent. ${err.message}.`);
       } else {

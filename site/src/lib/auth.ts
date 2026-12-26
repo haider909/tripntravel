@@ -175,15 +175,19 @@ export async function loadCustomerName(): Promise<void> {
   rememberCustomerName(rows[0]?.full_name || user.user_metadata?.full_name);
 }
 
-export async function signOutCustomer(): Promise<void> {
-  const session = getCustomerSession();
-  keepCustomerSession(null);
+/** Half-filled forms hold names and phone numbers; they must not wait for the next person on this device. */
+export function forgetDrafts(): void {
   try {
-    // A half-built package holds a name and phone number; it must not wait for the next person on this device.
-    sessionStorage.removeItem('tt-package-draft');
+    for (const key of ['tt-package-draft', 'tt-book-draft', 'tt-request-draft']) sessionStorage.removeItem(key);
   } catch {
     // storage blocked: there is no draft to remove
   }
+}
+
+export async function signOutCustomer(): Promise<void> {
+  const session = getCustomerSession();
+  keepCustomerSession(null);
+  forgetDrafts();
   if (session) {
     await request('/auth/v1/logout?scope=local', { method: 'POST', token: session.token }).catch(() => {});
   }

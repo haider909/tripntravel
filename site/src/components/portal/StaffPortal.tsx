@@ -1465,8 +1465,8 @@ export function StaffPortal() {
 
                     {!offersReady ? (
                       <p className="note">
-                        To send flight options and e-tickets, run database/booking-offers.sql in
-                        Supabase.
+                        Prices and e-tickets could not be loaded. Refresh the page. If this stays, tell the
+                        person who looks after the website.
                       </p>
                     ) : null}
 

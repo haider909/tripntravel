@@ -72,7 +72,7 @@ export function plainError(e: unknown): string {
     return 'Wrong email or password.';
   }
   if (/not confirmed/i.test(err?.message || '')) {
-    return 'Please open the confirmation link we emailed you first.';
+    return 'Open the confirmation link we emailed you first. No email? Press Create account and sign up again: we will send a new link.';
   }
   if (e instanceof TypeError && /fetch|network|load failed/i.test(e.message)) {
     return 'No connection. Check your internet and try again.';

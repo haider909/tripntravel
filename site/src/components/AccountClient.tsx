@@ -7,6 +7,7 @@ import { useConfirm } from './useConfirm';
 import { useRevealOnChange } from './useReveal';
 import {
   asCustomer,
+  forgetDrafts,
   getCustomerSession,
   keepCustomerSession,
   offerToSavePassword,
@@ -313,6 +314,7 @@ export function AccountClient() {
       if (!IS_LOCAL_MODE) await removeAllCustomerFiles(token, user.id);
       await asCustomer('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       keepCustomerSession(null);
+      forgetDrafts();
       setView('signin');
       setMessage('');
       setSuccess('Your account has been deleted.');
@@ -339,8 +341,8 @@ export function AccountClient() {
         }
         steps={[
           'Open the email from TripnTravel. Look in Spam too.',
-          'Press “Confirm my email”.',
-          'You come back here, signed in and ready to book.',
+          'Press “Confirm email”.',
+          'You come back here. Sign in, and you are ready to book.',
         ]}
       >
         <button type="button" className="btn" onClick={() => switchView('signin')}>
@@ -393,7 +395,7 @@ export function AccountClient() {
         icon="alert"
         eyebrow="Email link"
         title="That link did not work"
-        text="It has expired or was already used. If you were confirming your email, try signing in: it may already be done."
+        text="It has expired or was already used. If you were confirming your email, try signing in: it may already be done. If not, create the account again and we will send a new link."
       >
         <button type="button" className="btn" onClick={() => switchView('signin')}>
           Go to sign in

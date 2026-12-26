@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { addAutoTask, getLocalDb, resolveUploadDir } from '@/lib/local-db';
-import { notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
+import { emailCustomer, notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
@@ -198,6 +198,7 @@ export async function POST(
       'UPDATE bookings SET receipt_path = ?, payment_method = ?, status = ? WHERE id = ?',
     ).run(receiptPath, method, 'payment_review', bookingId);
     addAutoTask(db, 'receipt', booking.ref);
+    void emailCustomer(auth.email, 'payment_received', booking.ref);
     void notifyStaff('Payment receipt', booking.ref);
     return NextResponse.json(null);
   }

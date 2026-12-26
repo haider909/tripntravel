@@ -343,12 +343,14 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
       });
     }
 
+    // Hotels are listed per night, for one room.
+    const stay = Math.max(1, nights);
     const hotel = options.hotels.find((p) => p.id === d.hotel);
     if (hotel) {
       parts.push({
-        title: `Hotel: ${hotel.title}`,
-        price: hotel.price,
-        line: `Hotel: ${hotel.title}${hotel.duration ? ` (${hotel.duration})` : ''}. Listed price: ${formatPKR(hotel.price)}`,
+        title: `Hotel: ${hotel.title}, ${stay} ${stay === 1 ? 'night' : 'nights'}`,
+        price: hotel.price * stay,
+        line: `Hotel: ${hotel.title}${hotel.duration ? ` (${hotel.duration})` : ''}. Listed price: ${formatPKR(hotel.price)} per night for one room`,
       });
     } else if (d.hotel === 'own') {
       const wish = [
@@ -463,13 +465,14 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
     </label>
   );
 
-  const priced = (p: PackageOption) => (
+  const priced = (p: PackageOption, unit = '') => (
     <>
       <b>{p.title}</b>
       <small>
         {[p.location, p.duration].filter(Boolean).join(' · ')}
         {p.location || p.duration ? ' · ' : ''}
         {formatPKR(p.price)}
+        {unit}
       </small>
     </>
   );
@@ -686,7 +689,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                 <div className="panel-card">
                   <h2>Your hotel</h2>
                   <div className="picks">
-                    {hotels.map((p) => optionRadio('hotel', p.id, d.hotel, priced(p), (v) => set('hotel', v)))}
+                    {hotels.map((p) => optionRadio('hotel', p.id, d.hotel, priced(p, ' per night'), (v) => set('hotel', v)))}
                     {optionRadio(
                       'hotel',
                       'own',
@@ -841,7 +844,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                     </p>
                   ) : null}
                   <p className="note">
-                    These are listed prices. Fares and hotel rates change, so we check each one and send you the final
+                    These are listed prices, with one room for a hotel. Fares and hotel rates change, so we check each one and send you the final
                     price by email and under My account. Nothing is booked or charged until you agree.
                   </p>
 

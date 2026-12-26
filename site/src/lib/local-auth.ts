@@ -175,6 +175,14 @@ export function endOtherSessions(userId: string, currentToken: string): void {
     .run(userId, Date.now(), keep);
 }
 
+/** Links emailed to this person before now stop working, so only the newest one counts. */
+export function endEarlierLinks(userId: string): void {
+  // One millisecond back, so a link made right after this call works.
+  passwordChanges()
+    .prepare('INSERT OR REPLACE INTO password_changes (user_id, at, keep_sid) VALUES (?, ?, NULL)')
+    .run(userId, Date.now() - 1);
+}
+
 /** Signs out one session: its access and refresh tokens stop working. */
 export function endSession(token: string): void {
   // An expired token can still sign out, otherwise its refresh token would live on.

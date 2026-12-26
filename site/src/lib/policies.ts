@@ -10,7 +10,7 @@ export interface Policy {
   sections: ReadonlyArray<{ h: string; text?: string; list?: readonly string[] }>;
 }
 
-export const POLICY_UPDATED = '11 December 2026';
+export const POLICY_UPDATED = '27 December 2026';
 
 export const PRIVACY: Policy = {
   path: '/privacy/',
@@ -40,7 +40,7 @@ export const PRIVACY: Policy = {
     {
       h: 'Services we use',
       list: [
-        'Supabase stores our database and your uploaded files',
+        'Our website hosting company stores our database and your uploaded files. An older copy from before 20 December 2026 is kept with Supabase for a short time as a backup',
         'Google Flights prices are searched with your route, dates and number of travellers, without your name',
         'An email service sends your updates, and WhatsApp is used when you message us',
       ],
