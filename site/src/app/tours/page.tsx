@@ -65,7 +65,7 @@ function tourFaqs(tours: PackageRecord[], today: string): FaqItem[] {
       ? [
           {
             q: 'Which cities do the tours leave from?',
-            a: `Our listed tours leave from ${inWords(cities, 'or')}. Each package says which city its price is for. Ask us if you want to leave from another one.`,
+            a: `Our listed tours leave from ${inWords(cities, 'or')}. Ask us if a package does not name its city, or if you want to leave from another one.`,
           },
         ]
       : []),
