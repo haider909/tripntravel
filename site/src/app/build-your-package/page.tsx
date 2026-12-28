@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { BuildPackageClient, type PackageOption } from '@/components/BuildPackageClient';
 import { JsonLd } from '@/components/JsonLd';
 import { PAGE_META } from '@/lib/content';
-import type { PackageRecord } from '@/lib/packages';
+import { isGroupPrice, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 
@@ -15,6 +15,7 @@ const slim = (p: PackageRecord): PackageOption => ({
   location: p.location,
   duration: p.duration,
   price: p.price,
+  group: isGroupPrice(p),
 });
 
 export default async function BuildPackagePage() {

@@ -106,6 +106,11 @@ function PackageForm({
           throw new Error('Each city price needs both a city and a price.');
         }
         if (!(Number(body.price) > 0)) throw new Error('Enter a price above zero.');
+        // The website shows the main price as "From PKR …", so it has to be the lowest city price.
+        const perCity = cityPrices({ highlights: body.highlights as string[] }).map((c) => c.price);
+        if (perCity.length > 1 && Math.min(...perCity) !== Number(body.price)) {
+          throw new Error(`The main price must be the lowest city price: PKR ${Math.min(...perCity).toLocaleString('en-PK')}.`);
+        }
         if (!Number.isInteger(off) || off < 0 || off > 90) {
           throw new Error('Enter a discount from 0 to 90 percent.');
         }
@@ -310,7 +315,7 @@ function PackageForm({
         >
           + Add a city price
         </button>
-        {cities.length ? <small>Book & pay charges the main price above. Customers from other cities are asked to request a price.</small> : null}
+        {cities.length ? <small>Customers choose their city at checkout and pay that city&apos;s price. The main price above must be the lowest one.</small> : null}
       </fieldset>
 
       <label>

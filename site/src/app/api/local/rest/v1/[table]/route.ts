@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
-import { cityPricesNow } from '@/lib/packages';
+import { canBuy, cityPricesNow, type PackageType } from '@/lib/packages';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
@@ -541,6 +541,11 @@ export async function POST(
               : `Only ${product.seats_left} ${product.seats_left === 1 ? 'seat' : 'seats'} left in this group`;
           return NextResponse.json({ message }, { status: 400 });
         }
+        const highlights = parseJsonSafe(product.highlights, []) as string[];
+        // Family prices, minimum numbers and "ask us" packages are priced by staff first, as on the website.
+        if (!canBuy({ type: product.type as PackageType, price: product.price, seats_left: null, highlights, departures }, todayIso())) {
+          return NextResponse.json({ message: 'This package needs a price from us first' }, { status: 400 });
+        }
         // The online price is for a sharing room only.
         const details = (body.details || {}) as { lines?: unknown; coupon?: unknown; city?: unknown };
         // Some packages cost more from one city than from another: the price follows the city the customer chose.
@@ -548,7 +553,7 @@ export async function POST(
         const cities = cityPricesNow({
           price: product.price,
           old_price: product.old_price,
-          highlights: parseJsonSafe(product.highlights, []) as string[],
+          highlights,
         });
         if (cities.length) {
           const chosen = cities.find((c) => c.city === details.city);

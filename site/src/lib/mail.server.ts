@@ -264,7 +264,9 @@ let retrying = false;
 /** Tries the emails that failed in the last 3 days once more (or only those of one booking). Says how many are still waiting. */
 export async function retryMail(ref?: string): Promise<number> {
   // Closed for the move: the new server sends these, so nobody gets an email twice.
-  if (!mailReady() || retrying || inMaintenance()) return 0;
+  if (!mailReady() || inMaintenance()) return 0;
+  // Another round is running: say something is still waiting, so the timer looks again later.
+  if (retrying) return 1;
   retrying = true;
   let left = 0;
   try {

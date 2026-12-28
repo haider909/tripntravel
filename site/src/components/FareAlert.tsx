@@ -13,6 +13,7 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [problem, setProblem] = useState('');
   // Fare alerts need an account; the flight list itself is open to everyone.
   const [signInHref, setSignInHref] = useState<string | null>(null);
   useEffect(() => {
@@ -71,18 +72,24 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
           prefer: 'return=minimal',
           body: {
             ref: newRef(),
-            name: 'Fare alert',
-            service: 'Flight',
+            name: getCustomerSession()?.name || null,
+            // Staff write to customers by email.
+            email: getCustomerSession()?.email || null,
+            service: 'Fare alert',
             phone,
             details: [
-              'FARE ALERT: message this customer if the price drops',
-              `${trip.from} → ${trip.to}, ${formatWeekdayDate(trip.depart)}${trip.back ? `, back ${formatWeekdayDate(trip.back)}` : ''}`,
+              // The first line is also shown to the customer in their email.
+              `Fare alert: ${trip.from} → ${trip.to}, ${formatWeekdayDate(trip.depart)}${trip.back ? `, back ${formatWeekdayDate(trip.back)}` : ''}`,
               `Cheapest seen: ${formatPKR(price)}`,
+              'Message this customer if the price drops.',
             ].join('\n'),
           },
         })
           .then(() => setState('sent'))
-          .catch(() => setState('failed'));
+          .catch((err: Error) => {
+            setProblem(/^Too many requests/.test(err.message) ? `Not sent. ${err.message}.` : 'Not sent. Check your connection and try again.');
+            setState('failed');
+          });
       }}
     >
       <label>
@@ -102,7 +109,7 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
       </button>
       {state === 'failed' ? (
         <p className="error" role="alert">
-          Not sent. Check your connection and try again.
+          {problem}
         </p>
       ) : null}
     </form>

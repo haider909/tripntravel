@@ -34,7 +34,7 @@ export function HotelSearch({ today }: { today: string }) {
     if (!where.trim()) {
       return flagField((e.currentTarget as HTMLFormElement).elements.namedItem('where') as Element, 'Enter a city or area.');
     }
-    router.push(`/request/?${new URLSearchParams({ about: 'Hotel request', details: details() })}`);
+    router.push(`/request/?${new URLSearchParams({ about: 'Hotel request', details: details(), people: guests })}`);
   };
 
   return (

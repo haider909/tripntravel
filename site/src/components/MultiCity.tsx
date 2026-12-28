@@ -49,7 +49,7 @@ export function MultiCity({
       `adults ${adults}`,
       cabin,
     ].join('; ');
-    router.push(`/request/?${new URLSearchParams({ about: 'Multi-city flight', details })}`);
+    router.push(`/request/?${new URLSearchParams({ about: 'Multi-city flight', details, people: adults })}`);
   };
 
   return (

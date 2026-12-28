@@ -12,7 +12,7 @@ import {
   SITE,
   todayIso,
 } from '@/lib/site';
-import { startsFrom,
+import { isGroupPrice, startsFrom,
   filterOpenPackages,
   matchesFilters,
   monthLabel,
@@ -538,7 +538,7 @@ export function PackageSection({
                 <p className="price">
                   {startsFrom(p, today) ? <small>From</small> : null} {formatPKR(p.price)}
                   {(p.type === 'umrah' || p.type === 'tour') &&
-                  !(p.highlights || []).some((h) => /not per person|for \d+ adults/i.test(h)) ? (
+                  !isGroupPrice(p) ? (
                     <small> per person</small>
                   ) : null}
                   <WasPrice p={p} />

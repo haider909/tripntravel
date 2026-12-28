@@ -38,7 +38,7 @@ export function TransportSearch({ today }: { today: string }) {
     if (samePlace(from, to)) {
       return flagField(fields.namedItem('dropoff') as Element, 'Pick up and drop off are the same place. Pick a different one.');
     }
-    router.push(`/request/?${new URLSearchParams({ about: 'Transport request', details: details() })}`);
+    router.push(`/request/?${new URLSearchParams({ about: 'Transport request', details: details(), people: passengers })}`);
   };
 
   return (

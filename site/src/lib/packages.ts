@@ -156,14 +156,21 @@ export function matchesFilters(
   return true;
 }
 
+/** The price is for a family or group, so it is not multiplied by the travellers. */
+export const isGroupPrice = (p: Pick<PackageRecord, 'highlights'>): boolean =>
+  (p.highlights || []).some((h) => /not per person|for \d+ adults/i.test(h));
+
 /**
  * Can be bought straight away at the listed price. Family or group pricing, minimum numbers and
  * "ask us" details need a quote first, and so does a package whose dates have all passed.
  */
-export function canBuy(p: PackageRecord, today: string): boolean {
+export function canBuy(
+  p: Pick<PackageRecord, 'type' | 'price' | 'seats_left' | 'highlights' | 'departures'>,
+  today: string,
+): boolean {
   // Hotel prices depend on dates and rooms, and the database always quotes them first.
   if (p.type === 'hotel' || p.type === 'transport' || !(p.price > 0) || p.seats_left === 0) return false;
-  if ((p.highlights || []).some((h) => /not per person|for \d+ adults|^minimum \d|ask us whether/i.test(h))) return false;
+  if (isGroupPrice(p) || (p.highlights || []).some((h) => /^minimum \d|ask us whether/i.test(h))) return false;
   return !p.departures?.length || p.departures.some((d) => d >= today);
 }
 

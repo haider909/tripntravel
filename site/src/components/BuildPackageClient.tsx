@@ -24,6 +24,8 @@ export interface PackageOption {
   location: string | null;
   duration: string | null;
   price: number;
+  /** One price for the whole family or group. */
+  group?: boolean;
 }
 
 export interface PackageOptions {
@@ -382,10 +384,11 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
     for (const id of d.visas) {
       const v = options.visas.find((p) => p.id === id);
       if (!v) continue;
+      const count = v.group ? '' : ` × ${people}`;
       parts.push({
-        title: `${v.title} × ${people}`,
-        price: v.price * people,
-        line: `Visa: ${v.title} × ${people}. Listed price: ${formatPKR(v.price)} each`,
+        title: `${v.title}${count}`,
+        price: v.group ? v.price : v.price * people,
+        line: `Visa: ${v.title}${count}. Listed price: ${formatPKR(v.price)} ${v.group ? 'for the family' : 'each'}`,
       });
     }
     if (d.needVisa) parts.push({ title: 'Visa', price: 0, line: 'Visa: Please tell me which visa I need' });
@@ -806,7 +809,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
                                 set('visas', e.target.checked ? [...d.visas, v.id] : d.visas.filter((x) => x !== v.id))
                               }
                             />
-                            {v.title}, {formatPKR(v.price)} each
+                            {v.title}, {formatPKR(v.price)} {v.group ? 'for the family' : 'each'}
                           </label>
                         ))}
                       </div>

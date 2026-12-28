@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
-import { canBuy, cityPricesNow, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
+import { canBuy, cityPricesNow, isGroupPrice, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -88,6 +88,8 @@ export function RequestBookingClient() {
   const hint = (searchParams.get('hint') || '').slice(0, 120);
   const wantsToBuy = searchParams.get('buy') === '1';
   const askedDate = searchParams.get('date') || '';
+  // How many people were typed in a search box elsewhere on the site.
+  const askedPeople = Math.min(50, Math.max(0, Number.parseInt(searchParams.get('people') || '', 10) || 0));
 
   const [today, setToday] = useState('');
   const [loading, setLoading] = useState(true);
@@ -104,7 +106,7 @@ export function RequestBookingClient() {
     email: '',
     // A search box elsewhere on the site can fill in what was already asked.
     notes: (searchParams.get('details') || '').slice(0, 300),
-    travellers: 1,
+    travellers: askedPeople || 1,
     city: '',
   });
   const [picked, setMethod] = useState('');
@@ -174,7 +176,7 @@ export function RequestBookingClient() {
         email: session?.email || kept.email || '',
         // What the link asks for wins over what was typed earlier.
         notes: prev.notes || kept.notes || '',
-        travellers: kept.travellers || prev.travellers,
+        travellers: askedPeople || kept.travellers || prev.travellers,
         city: cities.find((c) => c.city === kept.city)?.city || cities[0]?.city || '',
       }));
       setLoading(false);
@@ -183,7 +185,7 @@ export function RequestBookingClient() {
     return () => {
       active = false;
     };
-  }, [packageId, askedDate, about]);
+  }, [packageId, askedDate, askedPeople, about]);
 
   useEffect(() => {
     if (loading) return;
@@ -298,7 +300,7 @@ export function RequestBookingClient() {
         setError('Not sent. This package is no longer offered. Please choose another one, or call us.');
       } else if (/^Please press send again/.test(err.message)) {
         setError('Not sent. Please press send again.');
-      } else if (/^(Too many requests|That request is too long|Choose the city you leave from|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
+      } else if (/^(Too many requests|That request is too long|Choose the city you leave from|This package needs a price from us first|Only \d+ seats? left|This group is fully booked)/.test(err.message)) {
         setError(`Not sent. ${err.message}.`);
       } else {
         setError('Not sent. Check your connection and try again, or call us.');
@@ -346,7 +348,7 @@ export function RequestBookingClient() {
 
   // Hotel and transport prices are per night or per trip, so they are not multiplied by travellers.
   const perPerson = item
-    ? item.type !== 'hotel' && item.type !== 'transport' && !(item.highlights || []).some((h) => /not per person/i.test(h))
+    ? item.type !== 'hotel' && item.type !== 'transport' && !isGroupPrice(item)
     : true;
 
   const nextUrl =
@@ -390,7 +392,7 @@ export function RequestBookingClient() {
                   <p>
                     <b>{buying ? `${formatPKR(each)} per person` : `From ${formatPKR(each)}`}</b>{' '}
                     {[item.location, item.duration].filter(Boolean).join(' · ')}{' '}
-                    <WasPrice p={item} />
+                    <WasPrice p={{ price: each, old_price: eachBefore || null }} />
                   </p>
                 ) : null}
                 {item && seatsText(item) ? (

@@ -33,6 +33,7 @@ for (const file of ['.env.local', '.env']) {
   assert.deepEqual(tripPlaces({ title: 'Baku + Dubai Promo Package', location: 'Karachi special' }), ['Baku', 'Dubai']);
   assert.equal(searchTitle({ ...three, title: 'Bali + Malaysia Promo Package', location: 'Karachi special' }), 'Bali + Malaysia Promo Package');
   assert.equal(aboutTrip({ ...three, title: 'Surprise trip', location: null }, {}), '');
+  assert.equal(tripPlaces({ title: 'Malaysia, Singapore and Cambodia', location: null }).length, 3);
 }
 
 const good = { from: 'Karachi', to: 'Dubai', trip: 'return', depart: '2099-01-10', back: '2099-01-20', adults: 2 };
