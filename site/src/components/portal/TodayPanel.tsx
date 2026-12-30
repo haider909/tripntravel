@@ -36,7 +36,7 @@ export function TodayPanel({
           'bookings?select=id,status&status=in.(quote_requested,pending_payment,payment_review)&limit=500',
         ),
         db<Array<{ booking_id: string; options: unknown[] | null }>>(
-          'booking_offers?select=booking_id,options&limit=500',
+          'booking_offers?select=booking_id,options&order=updated_at.desc&limit=500',
         ).catch(() => []),
         db<Array<{ assignee: string | null; status: string }>>('staff_tasks?select=assignee,status&status=neq.done&limit=500'),
       ]);

@@ -144,11 +144,14 @@ export function AccountClient() {
       return;
     }
     setSessionEmail(session.email);
+    // Nothing of whoever was signed in here before may show while this person's details load.
+    setProfileLoading(true);
+    setProfileData(null);
+    setProfileSavedMsg('');
     setView('home');
     await loadBookings();
 
     if (!getCustomerSession()) return;
-    setProfileLoading(true);
     setProfileError('');
     try {
       const user = await asCustomer<CustomerUser>('/auth/v1/user');

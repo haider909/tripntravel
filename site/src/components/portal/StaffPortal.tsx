@@ -259,6 +259,8 @@ export function StaffPortal() {
   const [staffPeople, setStaffPeople] = useState<StaffPresenceRow[]>([]);
   const [openedRef, setOpenedRef] = useState<string | null>(null);
   const [openedWorkData, setOpenedWorkData] = useState<{
+    /** The reference these belong to, so an earlier booking never shows under a new one. */
+    ref: string;
     booking?: StaffBookingRow;
     offer?: StaffBookingOffer | null;
     offersReady: boolean;
@@ -455,7 +457,7 @@ export function StaffPortal() {
         'bookings?select=id,status&status=in.(quote_requested,payment_review)&limit=200',
       ),
       db<Array<{ booking_id: string; options: unknown[] | null }>>(
-        'booking_offers?select=booking_id,options&limit=500',
+        'booking_offers?select=booking_id,options&order=updated_at.desc&limit=500',
       ).catch(() => []),
     ]);
     const quoted = new Set(offers.filter((o) => o.options?.length).map((o) => o.booking_id));
@@ -537,6 +539,7 @@ export function StaffPortal() {
             ? await loadOffers([booking.id])
             : { offers: [], offersReady: false, lastInstructions: '' };
           setOpenedWorkData({
+            ref: currentOpenedRef,
             booking,
             offer: booking
               ? offerData.offers.find((o) => o.booking_id === booking.id) || null
@@ -624,6 +627,13 @@ export function StaffPortal() {
     [db],
   );
 
+  /** Changes the call that is on now. A call that has already ended is never brought back. */
+  const updateCall = useCallback((id: string, change: Partial<CallState>) => {
+    if (callRef.current?.id !== id) return;
+    callRef.current = { ...callRef.current, ...change };
+    setCallState((prev) => (prev?.id === id ? { ...prev, ...change } : prev));
+  }, []);
+
   const hangUp = useCallback(() => {
     const c = callRef.current;
     if (!c) return;
@@ -648,26 +658,31 @@ export function StaffPortal() {
     }
     const pc = new RTCPeerConnection(ICE);
     stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+    // Mute or camera off may have been pressed while the browser was still asking for the microphone.
+    const { muted, camOff } = callRef.current;
+    stream.getAudioTracks().forEach((t) => (t.enabled = !muted));
+    stream.getVideoTracks().forEach((t) => (t.enabled = !camOff));
+    // Kept with the call straight away, so ending it at any moment turns the microphone and camera off.
+    updateCall(c.id, { stream, pc });
     pc.ontrack = (e) => {
+      if (callRef.current?.id !== c.id) return;
       remoteStreamRef.current = e.streams[0];
       if (remoteVideoRef.current) remoteVideoRef.current.srcObject = e.streams[0];
-      setCallState((prev) => (prev ? { ...prev, remote: e.streams[0] } : prev));
+      updateCall(c.id, { remote: e.streams[0] });
     };
     pc.onconnectionstatechange = () => {
+      const now = callRef.current;
+      if (now?.id !== c.id) return;
       if (pc.connectionState === 'connected') {
-        if (callRef.current?.timeout) clearTimeout(callRef.current.timeout);
-        setCallState((prev) =>
-          prev ? { ...prev, status: 'Connected', connectedAt: prev.connectedAt ?? Date.now() } : prev,
-        );
+        if (now.timeout) clearTimeout(now.timeout);
+        updateCall(c.id, { status: 'Connected', connectedAt: now.connectedAt ?? Date.now() });
       }
       if (pc.connectionState === 'failed') {
-        setCallState((prev) =>
-          prev ? { ...prev, status: 'Could not connect. This network may block direct calls.' } : prev,
-        );
+        updateCall(c.id, { status: 'Could not connect. This network may block direct calls.' });
       }
     };
     return { stream, pc };
-  }, []);
+  }, [updateCall]);
 
   const gatherIce = (pc: RTCPeerConnection) =>
     new Promise<void>((done) => {
@@ -703,8 +718,6 @@ export function StaffPortal() {
       try {
         const media = await connectCallMedia(c);
         if (!media) return;
-        c.stream = media.stream;
-        c.pc = media.pc;
         if (localVideoRef.current) localVideoRef.current.srcObject = media.stream;
 
         await media.pc.setLocalDescription(await media.pc.createOffer());
@@ -716,7 +729,7 @@ export function StaffPortal() {
           video,
           sdp: media.pc.localDescription?.sdp,
         });
-        c.timeout = setTimeout(() => {
+        const timeout = setTimeout(() => {
           if (callRef.current?.id === c.id) {
             hangUp();
             void run(async () => {
@@ -724,27 +737,25 @@ export function StaffPortal() {
             });
           }
         }, RING_MS);
-        setCallState({ ...c });
+        updateCall(c.id, { timeout });
       } catch (e) {
         if (callRef.current?.id === c.id) closeCall();
         throw e;
       }
     },
-    [closeCall, connectCallMedia, hangUp, run, signalCall, voice.joined],
+    [closeCall, connectCallMedia, hangUp, run, signalCall, updateCall, voice.joined],
   );
 
   const acceptIncomingCall = useCallback(async () => {
     const c = callRef.current;
     if (!c || !c.incomingOffer) return;
     if (voice.joined) voice.leave();
-    setCallState((prev) =>
-      prev ? { ...prev, accepted: true, status: 'Connecting…' } : prev,
-    );
+    // Answered: the ringing time limit must not end the call while it is still connecting.
+    if (c.timeout) clearTimeout(c.timeout);
+    updateCall(c.id, { accepted: true, status: 'Connecting…', timeout: undefined });
     try {
       const media = await connectCallMedia(c);
       if (!media) return;
-      c.stream = media.stream;
-      c.pc = media.pc;
       if (localVideoRef.current) localVideoRef.current.srcObject = media.stream;
       await media.pc.setRemoteDescription({ type: 'offer', sdp: c.incomingOffer.sdp });
       await media.pc.setLocalDescription(await media.pc.createAnswer());
@@ -756,12 +767,11 @@ export function StaffPortal() {
           sdp: media.pc.localDescription?.sdp,
         });
       }
-      setCallState((prev) => (prev ? { ...prev, stream: media.stream, pc: media.pc } : prev));
     } catch (e) {
       if (callRef.current?.id === c.id) hangUp();
       throw e;
     }
-  }, [connectCallMedia, hangUp, signalCall, voice]);
+  }, [connectCallMedia, hangUp, signalCall, updateCall, voice]);
 
   const setMic = (on: boolean, stream?: MediaStream) =>
     stream?.getAudioTracks().forEach((t) => {
@@ -823,6 +833,11 @@ export function StaffPortal() {
     } catch {
       return; // the person closed the picker
     }
+    // The call ended while the picker was open.
+    if (callRef.current?.id !== c.id) {
+      screen.getTracks().forEach((t) => t.stop());
+      return;
+    }
     screenRef.current = screen;
     const track = screen.getVideoTracks()[0];
     track.onended = stopSharing;
@@ -859,6 +874,8 @@ export function StaffPortal() {
       // The stored session is the newest one, as the check above may have renewed the token.
       const live = getStaffSession() || s;
       sessionRef.current = live;
+      // The profile form must never open with the details of whoever used this tab before.
+      setProfileData(null);
       setSession(live);
       setVerifiedStaff(true);
     },
@@ -921,9 +938,11 @@ export function StaffPortal() {
     }
   }, [openedWorkData]);
 
-  // Background watchers: alerts + presence + WebRTC call signaling
+  // Background watchers: alerts + presence + WebRTC call signaling.
+  // They follow the person, not the session: a sign-in renewed in the background must not end a call.
+  const staffId = session?.id;
   useEffect(() => {
-    if (!verifiedStaff || !session) return;
+    if (!verifiedStaff || !staffId) return;
     knownAlertsRef.current = null;
     firstCallCheckRef.current = true;
     seenCallMsgsRef.current.clear();
@@ -992,6 +1011,8 @@ export function StaffPortal() {
           }
         } else if (callRef.current && String(data.id) === callRef.current.id) {
           if (data.t === 'answer' && callRef.current.outgoing && callRef.current.pc) {
+            if (callRef.current.timeout) clearTimeout(callRef.current.timeout);
+            updateCall(callRef.current.id, { status: 'Connecting…', timeout: undefined });
             await callRef.current.pc.setRemoteDescription({
               type: 'answer',
               sdp: String(data.sdp || ''),
@@ -1020,7 +1041,7 @@ export function StaffPortal() {
       if (callRef.current) hangUp();
       document.title = 'Staff portal | TripnTravel';
     };
-  }, [verifiedStaff, session, db, watch, signalCall, closeCall, hangUp]);
+  }, [verifiedStaff, staffId, db, watch, signalCall, updateCall, closeCall, hangUp]);
 
   useEffect(() => {
     if (!verifiedStaff && authView === 'signin' && window.matchMedia('(hover: hover)').matches) {
@@ -1571,7 +1592,7 @@ export function StaffPortal() {
                       </button>
                     </form>
 
-                    {openedRef && openedWorkData ? (
+                    {openedRef && openedWorkData?.ref === openedRef ? (
                       <section ref={openedSectionRef} className="stack opened-work">
                         <div className="toolbar">
                           <b>Working on {openedRef}</b>
