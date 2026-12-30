@@ -84,7 +84,8 @@ function ThemeToggle() {
       type="button"
       className="theme-btn"
       data-theme-toggle=""
-      hidden={!mounted}
+      // Its place is kept from the start, so the header does not move when it appears.
+      style={mounted ? undefined : { visibility: 'hidden' }}
       title={label}
       aria-label={label}
       onClick={toggle}
@@ -178,7 +179,8 @@ function LangToggle({ canTranslate }: { canTranslate: boolean }) {
       data-lang-toggle=""
       lang={urdu ? 'en' : 'ur'}
       aria-label={urdu ? 'English: show the page in English' : 'اردو: read this page in Urdu'}
-      hidden={!mounted || (!canTranslate && !urdu)}
+      hidden={!canTranslate && !urdu}
+      style={mounted ? undefined : { visibility: 'hidden' }}
       title={urdu ? 'Show the page in English' : 'Read this page in Urdu (translated by Google)'}
       onClick={toggle}
     >

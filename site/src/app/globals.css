@@ -2251,3 +2251,24 @@ main:has(>.booking){min-height:100vh}
 .country-trips{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
 .country-trips .box h3{margin:0 0 4px;font-size:var(--fs-lg)}
 .corp-cards.tour-places .box .more{display:inline-block;margin-top:8px}
+
+/* ---- iPad and loading pass, 30 December 2026 ---- */
+/* Shown for a moment while League Spartan loads, sized to match it so text does not jump. English letters only. */
+@font-face{font-family:'TT Body Loading';font-weight:200 599;src:local('Arial'),local('ArialMT'),local('Roboto'),local('Roboto-Regular');size-adjust:103.3%;ascent-override:74.5%;descent-override:16.5%;line-gap-override:0%;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'TT Body Loading';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Roboto Bold'),local('Roboto-Bold');size-adjust:103.1%;ascent-override:74.7%;descent-override:16.5%;line-gap-override:0%;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'TT Head Loading';font-weight:200 599;src:local('Arial'),local('ArialMT'),local('Roboto'),local('Roboto-Regular');size-adjust:92.2%;ascent-override:83.5%;descent-override:18.4%;line-gap-override:0%;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}
+@font-face{font-family:'TT Head Loading';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Roboto Bold'),local('Roboto-Bold');size-adjust:92%;ascent-override:83.7%;descent-override:18.5%;line-gap-override:0%;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}
+/* The bullet indent of the card's lists does not belong on the city prices. */
+.package ul.city-prices,html[dir=rtl] .package ul.city-prices{padding:0;margin:0 0 10px}
+/* iPad sideways: four packages in one row instead of two very large ones. */
+@media (min-width:1024px) and (max-width:1199px){
+  .grid.packages:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .quote .fields:has(input[name=depart]) .datefield-btn,.quote .fields:has(input[name=depart]) input{padding:0 8px}
+  .quote .fields:has(input[name=depart]) .datefield-btn svg{display:none}
+}
+/* iPad: a package on its own fills the row, picture beside the text. */
+@media (min-width:700px) and (max-width:1199px){
+  .grid.packages>.package:only-child{grid-column:1/-1}
+  .grid.packages>.package:only-child:has(>.package-frame){position:relative;min-height:332px;padding-inline-start:332px}
+  .grid.packages>.package:only-child>.package-frame{position:absolute;top:16px;inset-inline-start:16px;width:300px;height:300px;aspect-ratio:auto;margin:0}
+}

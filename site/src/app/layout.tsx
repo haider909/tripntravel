@@ -17,19 +17,22 @@ const headFont = localFont({
   weight: "200 900",
   variable: "--font-head",
   adjustFontFallback: false,
+  fallback: ["TT Head Loading"],
   declarations: [
     { prop: "ascent-override", value: "77%" },
     { prop: "descent-override", value: "17%" },
     { prop: "line-gap-override", value: "0%" },
   ],
 });
-// No stand-in font in the list: a system font here would show Urdu letters before the Nastaliq font gets a
-// chance. Verdana (set in globals.css) covers loading.
+// While the font loads, "TT Head Loading" and "TT Body Loading" (set in globals.css) show the text at the same
+// size, so nothing jumps. They cover English letters only: a full system font here would show Urdu letters
+// before the Nastaliq font gets a chance.
 const bodyFont = localFont({
   src: "./fonts/LeagueSpartan-Variable.woff2",
   weight: "200 900",
   variable: "--font-body",
   adjustFontFallback: false,
+  fallback: ["TT Body Loading"],
   declarations: [
     // Its small letters are small for the point size, so body text is drawn 12% larger. The two
     // measurements below are 77% and 17% divided by 1.12, as size-adjust scales them as well.
