@@ -374,7 +374,7 @@ function ticketOf(ref: string): { files: string[]; flight: boolean } {
 }
 
 export type CustomerEvent =
-  | 'received' | 'order_placed' | 'price_ready' | 'payment_received' | 'confirmed' | 'ticket_ready'
+  | 'received' | 'order_placed' | 'price_ready' | 'payment_received' | 'payment_problem' | 'confirmed' | 'ticket_ready'
   | 'cancelled' | 'refund_received' | 'refund_done' | 'refund_declined'
   | 'flight_delayed' | 'flight_cancelled' | 'flight_changed' | 'review_request';
 
@@ -402,11 +402,15 @@ export async function emailCustomer(to: string | null | undefined, event: string
       break;
     case 'price_ready':
       subject = `Your price is ready ${ref}`; head = 'Your price is ready';
-      msg = 'We have added the options for your booking. Open My account to compare them, choose one and pay by bank transfer.';
+      msg = 'We have added the options for your booking. Open My account to compare them, choose one and pay.';
       break;
     case 'payment_received':
       subject = `We got your payment receipt ${ref}`; head = 'We are checking your payment';
       msg = 'Your receipt is with our team. We will confirm your booking as soon as the payment is checked.';
+      break;
+    case 'payment_problem':
+      subject = `Please check your payment ${ref}`; head = 'We could not confirm your payment';
+      msg = `${note || 'We could not match your payment.'} Open My account to see the details and send a new receipt.`;
       break;
     case 'confirmed':
       subject = `Booking confirmed ${ref}`; head = 'Your booking is confirmed';
@@ -454,7 +458,7 @@ export async function emailCustomer(to: string | null | undefined, event: string
     default:
       return;
   }
-  const alert = ['cancelled', 'refund_declined', 'flight_delayed', 'flight_cancelled', 'flight_changed'].includes(event);
+  const alert = ['payment_problem', 'cancelled', 'refund_declined', 'flight_delayed', 'flight_cancelled', 'flight_changed'].includes(event);
   try {
     const attached = attachmentsOf(attach).length;
     if (attached && attached < attach.length) msg += ' Some files were too large to attach, so open those with the button or in My account.';
@@ -462,6 +466,23 @@ export async function emailCustomer(to: string | null | undefined, event: string
     await sendMail({ to, subject, headline: head, message: msg, button: btn, url, ref, alert, rows: tripRows(ref, event), attach });
   } catch (err) {
     console.error('mail failed:', reason(err));
+  }
+}
+
+/** Every owner hears when the account customers pay into changes, so nobody can swap it quietly. */
+export async function notifyBankChange(who: string, endings: Array<[string, string]>): Promise<void> {
+  const owners = getLocalDb()
+    .prepare('SELECT u.email FROM profiles p JOIN users u ON u.id = p.id WHERE p.is_admin = 1 AND p.is_owner = 1')
+    .all() as Array<{ email: string }>;
+  const when = new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' });
+  for (const { email } of owners) {
+    await sendMail({
+      to: email, subject: 'TripnTravel: payment details changed', headline: 'The payment details were changed',
+      message: 'Customers now pay into the account below. If you did not expect this, open the staff portal at once, correct the details and check who has owner access.',
+      button: 'Open the staff portal', url: `${SITE_URL}/admin/`, alert: true,
+      rows: [['Changed by', who], ['When', when], ...(endings.length ? endings : [['Details', 'all removed'] as [string, string]])],
+      footer: 'Every owner of tripntravel.pk gets this email when the payment details change.',
+    });
   }
 }
 

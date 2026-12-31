@@ -5,9 +5,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isTicketPath, MAX_TICKET_FILES } from '@/lib/tickets';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
-import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
+import { emailCustomer, notifyBankChange, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
 import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
-import { PAY_FIELDS, payProblem, payText, type PayFields } from '@/lib/pay-details';
+import { PAY_FIELDS, payEndings, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { bookingChangeProblem, BOOKING_STATUSES, can, requestStatusProblem, statusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
@@ -76,7 +76,9 @@ function writeRule(
   // The activity log is never edited or deleted.
   if (table === 'profiles' || table === 'staff_activity') return { ok: false, status: 403, message: 'Forbidden' };
   if (table === 'saved_travellers') return { ok: true, clauses: ['user_id = ?'], values: [auth.id] };
-  if (table === 'business_settings' || table === 'payment_settings') {
+  // Saved with POST only, which checks the account, tells the owners and corrects the waiting orders.
+  if (table === 'payment_settings') return { ok: false, status: 403, message: 'Forbidden' };
+  if (table === 'business_settings') {
     return auth.isOwner ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
   }
   if (table === 'staff_messages') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the chat functions
@@ -92,7 +94,7 @@ const STAFF_MAY_DELETE = new Set(['products', 'staff_tasks', 'saved_travellers']
 /** Set once when the row is made. */
 const FIXED_COLS: Record<string, string[]> = {
   // The seats are counted by the server only. The receipt and how it was paid come from the customer.
-  bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken', 'receipt_path', 'payment_method'],
+  bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken', 'receipt_path', 'payment_method', 'payment_ref', 'receipt_hash', 'payment_problem'],
   quote_requests: ['id', 'ref', 'created_at'],
   reviews: ['id', 'user_id', 'booking_id', 'rating', 'body', 'created_at'], // staff approve a review, they do not rewrite it
   saved_travellers: ['id', 'user_id'],
@@ -448,6 +450,17 @@ export async function GET(
   if (can(auth, 'seeBookings') && (table === 'bookings' || table === 'quote_requests')) {
     const unsent = unsentMail(rows.map((r) => String(r.ref || '')).filter(Boolean));
     for (const row of rows) if (unsent.has(String(row.ref))) row.mail_unsent = unsent.get(String(row.ref));
+    // The same receipt, or the same bank number, sent for two bookings: whoever checks the payment has to see that.
+    if (table === 'bookings') {
+      const twin = db.prepare(
+        "SELECT ref FROM bookings WHERE id <> ? AND ((receipt_hash = ? AND receipt_hash <> '') OR (payment_ref = ? AND payment_ref <> '')) ORDER BY created_at LIMIT 1",
+      );
+      for (const row of rows) {
+        if (row.status !== 'payment_review' || !(row.receipt_hash || row.payment_ref)) continue;
+        const other = twin.get(String(row.id), String(row.receipt_hash || ''), String(row.payment_ref || '')) as { ref: string } | undefined;
+        if (other) row.receipt_twin = other.ref;
+      }
+    }
   }
 
   return NextResponse.json(rows.map((r) => hydrateRow(table, r)));
@@ -748,6 +761,13 @@ export async function POST(
       // Customers already waiting to pay, with nowhere to pay into, get the details as soon as they are saved.
       const waiting = db.prepare("SELECT id FROM bookings WHERE status = 'pending_payment'").all() as Array<{ id: string }>;
       for (const b of waiting) fillPaymentDetails(db, b.id);
+      if (row.details !== payBefore) {
+        // Written and emailed by the server itself, so a browser cannot leave it out.
+        db.prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, NULL)').run(crypto.randomUUID(), auth.email, 'payment details changed');
+        void notifyBankChange(auth.email, payEndings(row.fields as PayFields));
+        // The footer and the questions name the ways to pay.
+        revalidatePath('/', 'layout');
+      }
     }
     const where = table === 'coupons' ? ['code', row.code] : table === 'site_content' ? ['key', row.key] : ['id', 1];
     if (!returnRep) return new NextResponse(null, { status: 201 });
@@ -973,6 +993,8 @@ export async function PATCH(
     return NextResponse.json(returnRep ? existing.map((r) => hydrateRow(table, r)) : null);
   }
 
+  // Why an earlier payment was refused no longer counts once the booking moves on.
+  if (table === 'bookings' && 'status' in body && body.status !== 'pending_payment') sets.push('payment_problem = NULL');
   db.prepare(`UPDATE ${table} SET ${sets.join(', ')} ${sql}`).run(...setVals, ...values);
   if (table === 'reviews') syncPublicPhotos(db);
   if (table === 'bookings' && 'status' in body) {

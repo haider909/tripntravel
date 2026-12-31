@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { PAY_FIELDS, payProblem, payText, type PayFields } from '@/lib/pay-details';
+import { useConfirm } from '../useConfirm';
 import { PayLogo } from './PayLogo';
 import type { PortalTools } from './types';
 
@@ -9,6 +10,7 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
   const [fields, setFields] = useState<PayFields | null>(null);
   const [savedText, setSavedText] = useState('');
   const [problem, setProblem] = useState('');
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     let live = true;
@@ -28,11 +30,22 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
 
   if (!fields) return null;
 
-  const save = (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const wrong = payProblem(fields);
     setProblem(wrong || '');
     if (wrong) return;
+    const text = payText(fields);
+    if (text === savedText) return tools.saved('Nothing changed.');
+    if (savedText) {
+      const ok = await confirm(
+        text
+          ? 'Replace the saved payment details? Customers who have not paid yet see the new ones at once, and every owner gets an email.'
+          : 'Remove all payment details? Customers will have nowhere to pay, and every owner gets an email.',
+        { confirmLabel: text ? 'Replace' : 'Remove', danger: !text },
+      );
+      if (!ok) return;
+    }
     void tools.run(async () => {
       await tools.db('payment_settings?on_conflict=id', {
         method: 'POST',
@@ -40,7 +53,6 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
         body: { id: true, fields, details: payText(fields), updated_at: new Date().toISOString() },
       });
       setSavedText(payText(fields));
-      await tools.log('payment details updated');
       await tools.redraw();
       tools.saved('Payment details saved.');
     });
@@ -51,10 +63,10 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
       <summary>Payment details{savedText ? '' : ' (not added yet)'}</summary>
       <p className="note">
         {tools.isOwner
-          ? 'Customers see these when they have to pay. Leave a box empty if you do not use it. Customers who have not paid yet get your changes too.'
+          ? 'Customers see these when they have to pay. Leave a box empty if you do not use it. Customers who have not paid yet get your changes too, and every owner gets an email about them.'
           : 'Customers see these when they have to pay. Only the owner can change them.'}
       </p>
-      <form onSubmit={save}>
+      <form onSubmit={(e) => void save(e)}>
         <div className="two">
           {PAY_FIELDS.map(([key, label]) => (
             <label key={key}>
@@ -90,6 +102,7 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
           </div>
         ) : null}
       </form>
+      {confirmDialog}
     </details>
   );
 }

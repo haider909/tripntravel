@@ -24,7 +24,7 @@ export const NOTICES: Record<string, NoticeInfo> = {
     steps: [
       'We check dates, availability and the best price.',
       'You get a message from us with the options.',
-      'You choose one and pay by bank transfer. Nothing is charged before that.',
+      'You choose one and pay. Nothing is charged before that.',
     ],
     cta: 'account',
   },
@@ -50,7 +50,7 @@ export const NOTICES: Record<string, NoticeInfo> = {
     steps: [
       'Open My account and read the options.',
       'Choose one. The price is fixed once you choose.',
-      'Pay by bank transfer and upload your receipt.',
+      'Pay and upload your receipt.',
     ],
     cta: 'account',
   },
@@ -64,6 +64,19 @@ export const NOTICES: Record<string, NoticeInfo> = {
       'We match your receipt with our bank account.',
       'You get a confirmation message.',
       'Your e-ticket or documents appear in My account.',
+    ],
+    cta: 'account',
+  },
+  payment_problem: {
+    tone: 'alert',
+    icon: 'card',
+    eyebrow: 'Action needed',
+    title: 'We could not confirm your payment',
+    text: 'The reason is on your booking in My account.',
+    steps: [
+      'Open My account and read the reason.',
+      'Check the payment in your bank app.',
+      'Upload a new receipt on the booking.',
     ],
     cta: 'account',
   },

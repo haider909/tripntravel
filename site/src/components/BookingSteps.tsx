@@ -1,10 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { BOOKING_STEPS } from '@/lib/content';
+import { BOOKING_STEPS, WAYS } from '@/lib/content';
+import { waysText } from '@/lib/pay-details';
 import { SITE } from '@/lib/site';
+import { usePayWays } from './PayWays';
 
 export function BookingSteps() {
+  const ways = waysText(usePayWays());
   return (
     <section className="sec ink">
       <div className="wrap">
@@ -13,7 +16,7 @@ export function BookingSteps() {
           {BOOKING_STEPS.map((step) => (
             <li key={step.title}>
               <b>{step.title}</b>
-              {step.text}
+              {step.text.replace(WAYS, ways)}
             </li>
           ))}
         </ol>

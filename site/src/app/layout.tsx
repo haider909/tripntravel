@@ -7,6 +7,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { CookieNotice } from "@/components/CookieNotice";
 import { DragAutoScroll } from "@/components/DragAutoScroll";
 import { SiteChrome } from "@/components/SiteChrome";
+import { savedPayWays } from "@/lib/pay-ways.server";
 import { DEFAULT_PHONE, IS_LOCAL_MODE, rememberPhone, SITE } from "@/lib/site";
 
 // League Spartan everywhere: the variable file from github.com/theleagueof/league-spartan (licence beside it).
@@ -95,7 +96,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const phone = await savedPhone();
+  const [phone, payWays] = await Promise.all([savedPhone(), savedPayWays()]);
   rememberPhone(phone);
 
   return (
@@ -121,7 +122,7 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome payWays={payWays}>{children}</SiteChrome>
         <BackToTop />
         <DragAutoScroll />
         <CookieNotice />

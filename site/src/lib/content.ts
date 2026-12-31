@@ -6,6 +6,9 @@ export interface FaqItem {
   hasAccountLinks?: boolean;
 }
 
+/** Stands in the text below for the ways to pay that are saved, such as "bank transfer or Raast". */
+export const WAYS = '{ways}';
+
 export const FAQ_PAY: FaqItem = {
   q: 'Do I pay before I see the price?',
   a: 'No. You send a request, we confirm the price in My account or by email, and you pay only after you say yes.',
@@ -13,7 +16,7 @@ export const FAQ_PAY: FaqItem = {
 
 export const FAQ_HOW: FaqItem = {
   q: 'How do I pay?',
-  a: 'By bank transfer, Raast, JazzCash or Easypaisa, using the details we send you with your quote. Sign in, then upload the receipt under My account.',
+  a: 'By {ways}, using the details we send you with your quote. Sign in, then upload the receipt under My account.',
 };
 
 export const FAQ_CHANGE: FaqItem = {
@@ -55,7 +58,7 @@ export const BOOKING_STEPS = [
   },
   {
     title: 'Pay and send the receipt',
-    text: 'Pay by bank transfer, Raast, JazzCash or Easypaisa using the details we give you, then upload the receipt in My account.',
+    text: 'Pay by {ways} using the details we give you, then upload the receipt in My account.',
   },
   {
     title: 'Get your documents',

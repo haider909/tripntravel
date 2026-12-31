@@ -40,6 +40,9 @@ export const ROLE_NAMES = ROLES.map((r) => r.name);
 
 const roleOf = (position: string | null | undefined) => ROLES.find((r) => r.name === position?.trim());
 
+/** Whether an owner gave this person a role from the list. */
+export const hasRole = (position: string | null | undefined) => Boolean(roleOf(position));
+
 /** One line for the staff list. A role that is not in the list opens nothing extra. */
 export function roleCan(position: string | null | undefined): string {
   return roleOf(position)?.can ?? 'only tasks and chat until you choose a role';

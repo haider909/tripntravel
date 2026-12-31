@@ -11,6 +11,7 @@ import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { DateField } from './Calendar';
+import { usePayWays } from './PayWays';
 import { CouponBox, type Coupon } from './CouponBox';
 import { AddOns } from './AddOns';
 import { addOnLine, PACKAGE_ADDONS } from '@/lib/addons';
@@ -113,7 +114,8 @@ export function RequestBookingClient() {
     city: '',
   });
   const [picked, setMethod] = useState('');
-  const [payNames, setPayNames] = useState<string[]>([]);
+  // The page may be a minute old, so the saved ways to pay are asked for again.
+  const [payNames, setPayNames] = useState<string[]>(usePayWays());
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [addOns, setAddOns] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -183,7 +185,7 @@ export function RequestBookingClient() {
   useEffect(() => {
     let live = true;
     request<string[]>('/rest/v1/rpc/pay_methods', { method: 'POST', body: {} })
-      .then((names) => live && setPayNames(names || []))
+      .then((names) => live && setPayNames(names?.length ? names : ['Bank transfer']))
       .catch(() => {});
     return () => {
       live = false;
@@ -216,9 +218,9 @@ export function RequestBookingClient() {
   // The database works this out again when the order is saved.
   const couponOff = buying && coupon ? Math.round((fullTotal * coupon.percent) / 100) : 0;
   const orderTotal = fullTotal - couponOff;
-  // Only the ways to pay the agency has saved details for. All of them while none are saved.
+  // Only the ways to pay the agency has saved details for. Bank transfer while none are saved.
   const usable = METHODS.filter((m) => m.covers.some((name) => payNames.includes(name)));
-  const methods = usable.length ? usable : METHODS;
+  const methods = usable.length ? usable : METHODS.slice(0, 1);
   // Until the customer picks, the first method is chosen. Staff check every payment by hand.
   const method = methods.find((m) => m.name === picked)?.name || methods[0].name;
   const setTravellers = (n: number) => setDraft((p) => ({ ...p, travellers: Math.min(50, Math.max(1, n || 1)) }));
@@ -632,7 +634,7 @@ export function RequestBookingClient() {
                           />
                           <b>{m.name}</b>
                           <span className="pay-logos" aria-hidden="true">
-                            {m.logos.map((file) => (
+                            {m.logos.filter((_, i) => payNames.includes(m.covers[i])).map((file) => (
                               <img key={file} src={`/img/pay/${file}.webp`} alt="" />
                             ))}
                           </span>

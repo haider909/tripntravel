@@ -34,6 +34,12 @@ export interface StaffBookingRow {
   status: string;
   receipt_path: string | null;
   payment_method?: string | null;
+  /** The transaction number the customer typed. */
+  payment_ref?: string | null;
+  /** Why the last receipt was refused. */
+  payment_problem?: string | null;
+  /** Another booking with the same receipt file or transaction number. */
+  receipt_twin?: string;
   details: { lines?: string[]; parts?: Array<{ title: string; price: number }>; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
   /** The subject of an email about this booking that did not go out. */

@@ -402,6 +402,10 @@ function initSchema(db: DatabaseSync) {
   addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
   // How many seats this booking took from its group (0 for bookings confirmed before seats were counted).
   addColumn('bookings', 'seats_taken', 'INTEGER NOT NULL DEFAULT 0');
+  // The payment proof: the bank's own number, a fingerprint of the file, and why it was refused.
+  addColumn('bookings', 'payment_ref', 'TEXT');
+  addColumn('bookings', 'receipt_hash', 'TEXT');
+  addColumn('bookings', 'payment_problem', 'TEXT');
   // Every ticket file of a booking, in order. ticket_path stays the first of them.
   addColumn('booking_offers', 'ticket_files', "TEXT NOT NULL DEFAULT '[]'");
   // When this person was last sent the weekly newsletter.

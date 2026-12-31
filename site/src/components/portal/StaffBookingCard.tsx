@@ -14,6 +14,7 @@ import { MailTrouble } from './MailTrouble';
 import { MoneyInput } from './MoneyInput';
 import { BookingReceipt } from '../BookingReceipt';
 import { AirlineLogo } from '../AirlineLogo';
+import { useConfirm } from '../useConfirm';
 import { PayLogo } from './PayLogo';
 import { PaymentCheck } from './PaymentCheck';
 import { bookingEmail, emailLink } from './email-link';
@@ -132,7 +133,11 @@ export function StaffBookingCard({
   // What this person's role allows here. The server refuses the rest too.
   const works = tools.can('bookings');
   const checksPayments = tools.can('payments');
-  const statuses = BOOKING_STATUSES.filter((s) => !statusProblem(tools.person, booking.status, s));
+  // A payment that is not there is refused with its own button, which tells the customer why.
+  const statuses = BOOKING_STATUSES.filter(
+    (s) => !statusProblem(tools.person, booking.status, s) && !(booking.status === 'payment_review' && s === 'pending_payment'),
+  );
+  const [confirm, confirmDialog] = useConfirm();
   const fixedPrice = priceLocked(tools.person, booking.status);
 
   const saveOffer = async (fields: Record<string, unknown>) => {
@@ -175,6 +180,15 @@ export function StaffBookingCard({
   // Stores the ticket files, makes 7 day links for the email, and confirms the booking.
   // Everything is uploaded before anything is saved, so a failed upload never leaves half a ticket.
   const publishTicket = async (files: Array<{ blob: Blob; ext: string }>, images: Blob[] = []) => {
+    if (
+      booking.status === 'payment_review' &&
+      !(await confirm(`Is the payment of ${pkr(booking.amount)} in your account? Sending the ticket also confirms the payment.`, {
+        confirmLabel: 'Yes, send the ticket',
+        danger: false,
+      }))
+    ) {
+      throw new Error('Nothing was sent.');
+    }
     await checkStillSame();
     const stamp = Date.now();
     const put = async (blob: Blob, name: string) => {
@@ -225,6 +239,15 @@ export function StaffBookingCard({
     await tools.log(`booking status: ${next}`, booking.ref);
     await tools.finishTasks(booking.ref, next);
     await tools.redraw();
+  };
+
+  const refusePayment = async (reason: string, note: string) => {
+    // The spare backend does not know the reasons yet, so there only the status changes.
+    if (!IS_LOCAL_MODE) return setPaymentStatus('pending_payment');
+    await tools.db('rpc/refuse_payment', { method: 'POST', body: { p_booking: booking.id, p_reason: reason, p_note: note } });
+    await tools.finishTasks(booking.ref, 'pending_payment');
+    await tools.redraw();
+    tools.saved('The customer is told by email.');
   };
 
   const flight = chosenFlight(booking.details?.lines || []);
@@ -289,10 +312,17 @@ export function StaffBookingCard({
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}
 
-      {booking.payment_method ? (
+      {booking.status === 'pending_payment' && booking.payment_problem ? (
+        <p className="note">
+          <b>Payment not confirmed.</b> The customer was told: {booking.payment_problem}
+        </p>
+      ) : null}
+
+      {booking.payment_method && booking.status !== 'pending_payment' ? (
         <p className="pay-label">
           <PayLogo method={booking.payment_method} />
           Paid by {booking.payment_method}
+          {booking.payment_ref ? ` · transaction ${booking.payment_ref}` : ''}
         </p>
       ) : null}
 
@@ -349,13 +379,8 @@ export function StaffBookingCard({
           booking={booking}
           tools={tools}
           busy={busyAction !== null}
-          askAgainLink={emailLink(
-            customerEmail,
-            mailSubject,
-            `Salam ${booking.lead_name}. TripnTravel here, about booking ${booking.ref}: ${booking.product_title}.\n\nWe have not received the payment of ${pkr(booking.amount)} yet. Please check it${booking.receipt_path ? ' and send the receipt again' : ''}.`,
-          )}
           onConfirm={() => runBtn('confirm-payment', () => setPaymentStatus('confirmed'))}
-          onAskAgain={() => runBtn('ask-again', () => setPaymentStatus('pending_payment'))}
+          onRefuse={(reason, note) => runBtn('refuse', () => refusePayment(reason, note))}
         />
       ) : null}
 
@@ -559,6 +584,15 @@ export function StaffBookingCard({
               if (status === 'pending_payment' && !(amountOf(priceStr) > 0)) {
                 throw new Error('Enter the price first, so the customer can see what to pay.');
               }
+              const tell =
+                status === booking.status
+                  ? ''
+                  : status === 'confirmed'
+                    ? `Confirm ${booking.ref}? The customer gets an email that it is confirmed${amountOf(priceStr) > 0 ? `, with a paid receipt of ${pkr(amountOf(priceStr))}` : ''}.`
+                    : status === 'cancelled'
+                      ? `Cancel ${booking.ref}? The customer gets an email that it is cancelled.`
+                      : '';
+              if (tell && !(await confirm(tell, { confirmLabel: status === 'confirmed' ? 'Yes, confirm it' : 'Yes, cancel it', danger: status === 'cancelled' }))) return;
               await updateBooking(fixedPrice ? { status } : { status, amount: amountOf(priceStr) });
               await tools.log(`booking status: ${status}`, booking.ref);
               await tools.finishTasks(booking.ref, status);
@@ -622,6 +656,7 @@ export function StaffBookingCard({
           </button>
         </details>
       ) : null}
+      {confirmDialog}
     </article>
   );
 }

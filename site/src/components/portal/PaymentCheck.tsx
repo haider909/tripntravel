@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { PAY_PROBLEMS } from '@/lib/pay-details';
 import { downloadFile, signedFileUrl } from '@/lib/files';
 import type { PortalTools, StaffBookingRow } from './types';
 
@@ -9,19 +10,20 @@ export function PaymentCheck({
   booking,
   tools,
   busy,
-  askAgainLink,
   onConfirm,
-  onAskAgain,
+  onRefuse,
 }: {
   booking: StaffBookingRow;
   tools: PortalTools;
   busy: boolean;
-  /** Email asking the customer to send the payment proof again. */
-  askAgainLink: string;
   onConfirm: () => void;
-  onAskAgain: () => void;
+  /** Puts the booking back to waiting for payment and emails the customer the reason. */
+  onRefuse: (reason: string, note: string) => void;
 }) {
   const [url, setUrl] = useState('');
+  const [refusing, setRefusing] = useState(false);
+  const [reason, setReason] = useState<string>(PAY_PROBLEMS[0].value);
+  const [note, setNote] = useState('');
   const path = booking.receipt_path;
   const { token } = tools;
 
@@ -46,20 +48,61 @@ export function PaymentCheck({
         <span>
           {booking.ref} · {booking.lead_name}
         </span>
-        <span>{booking.payment_method || 'Method not given'}</span>
+        <span>
+          {booking.payment_method || 'Method not given'}
+          {booking.payment_ref ? ` · transaction ${booking.payment_ref}` : ''}
+        </span>
+        {booking.receipt_twin ? (
+          <p className="error" role="alert">
+            The same receipt or transaction number was already sent for {booking.receipt_twin}. Check that this money came twice.
+          </p>
+        ) : null}
         <p className="note">
           {path
             ? 'Make sure the money is in your bank or wallet app. A picture alone is not proof.'
             : 'No receipt was uploaded. Check the money in your payment account.'}
         </p>
-        <div className="pay-check-actions">
-          <button type="button" className="btn" disabled={busy} onClick={onConfirm}>
-            Money received: confirm
-          </button>
-          <a className="btn ghost" href={askAgainLink} target="_blank" rel="noopener" onClick={onAskAgain}>
-            Not received: ask again
-          </a>
-        </div>
+        {refusing ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onRefuse(reason, note.trim());
+            }}
+          >
+            <label>
+              What is wrong?
+              <select value={reason} onChange={(e) => setReason(e.target.value)}>
+                {PAY_PROBLEMS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="note">The customer reads: {PAY_PROBLEMS.find((p) => p.value === reason)?.text}</p>
+            <label>
+              Add something (optional)
+              <textarea rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+            </label>
+            <div className="pay-check-actions">
+              <button type="submit" className="btn" disabled={busy}>
+                {busy ? 'Please wait…' : 'Email the customer'}
+              </button>
+              <button type="button" className="btn ghost" disabled={busy} onClick={() => setRefusing(false)}>
+                Back
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="pay-check-actions">
+            <button type="button" className="btn" disabled={busy} onClick={onConfirm}>
+              Money received: confirm
+            </button>
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => setRefusing(true)}>
+              Not received
+            </button>
+          </div>
+        )}
       </div>
       {path ? (
         <div className="pay-check-proof">

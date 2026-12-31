@@ -11,7 +11,7 @@ import {
 } from '@/lib/auth';
 import type { PackageRecord } from '@/lib/packages';
 import { todayIso } from '@/lib/site';
-import { BOOKING_STATUSES, can, REQUEST_STATUSES, requestStatusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
+import { BOOKING_STATUSES, can, hasRole, REQUEST_STATUSES, requestStatusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
 import {
   detailsFrom,
   memberSince,
@@ -1418,7 +1418,7 @@ export function StaffPortal() {
               </div>
 
               <div className="stack">
-                {tab === 'today' && !isOwner && !person.position ? (
+                {tab === 'today' && !isOwner && !hasRole(person.position) ? (
                   <p className="note" role="status">
                     You have no role yet, so you see only tasks and chat. Ask the owner to choose your role in Staff accounts.
                   </p>

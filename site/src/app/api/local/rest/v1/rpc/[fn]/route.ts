@@ -11,7 +11,7 @@ import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { staffAccounts } from '@/lib/staff-accounts.server';
 import { chatAction } from '@/lib/staff-chat.server';
-import { PAY_METHODS, payMethodsIn } from '@/lib/pay-details';
+import { PAY_METHODS, PAY_PROBLEMS, payMethodsIn } from '@/lib/pay-details';
 import { can } from '@/lib/staff-roles';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
@@ -200,17 +200,36 @@ export async function POST(
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file)) {
       return NextResponse.json({ message: 'Booking cannot take a receipt' }, { status: 400 });
     }
-    const stored = await fs.stat(path.join(resolveUploadDir(), 'documents', auth.id, 'receipts', file)).catch(() => null);
-    if (!stored?.isFile() || !stored.size) {
+    const stored = await fs.readFile(path.join(resolveUploadDir(), 'documents', auth.id, 'receipts', file)).catch(() => null);
+    if (!stored?.length) {
       return NextResponse.json({ message: 'The receipt did not arrive. Please upload it again' }, { status: 400 });
     }
 
-    db.prepare(
-      'UPDATE bookings SET receipt_path = ?, payment_method = ?, status = ? WHERE id = ?',
-    ).run(receiptPath, method, 'payment_review', bookingId);
+    const bankNumber = String(body.p_ref || '').replace(/\s+/g, ' ').trim().slice(0, 60) || null;
+    const saved = db.prepare(
+      `UPDATE bookings SET receipt_path = ?, payment_method = ?, payment_ref = ?, receipt_hash = ?, payment_problem = NULL, status = 'payment_review'
+       WHERE id = ? AND status = 'pending_payment'`,
+    ).run(receiptPath, method, bankNumber, crypto.createHash('sha256').update(stored).digest('hex'), bookingId);
+    if (!saved.changes) return NextResponse.json({ message: 'This booking cannot be changed' }, { status: 400 });
     addAutoTask(db, 'receipt', booking.ref);
     void emailCustomer(auth.email, 'payment_received', booking.ref);
     void notifyStaff('Payment receipt', booking.ref);
+    return NextResponse.json(null);
+  }
+
+  // The payment is not in the account: the booking waits for payment again and the customer is told why.
+  if (fn === 'refuse_payment') {
+    if (!can(auth, 'payments')) return NextResponse.json({ message: 'Your role cannot do this' }, { status: 403 });
+    const reason = PAY_PROBLEMS.find((p) => p.value === body.p_reason);
+    if (!reason) return NextResponse.json({ message: 'Choose what is wrong with the payment' }, { status: 400 });
+    const why = [reason.text, String(body.p_note || '').trim().slice(0, 300)].filter(Boolean).join(' ');
+    const id = String(body.p_booking || '');
+    const saved = db.prepare("UPDATE bookings SET status = 'pending_payment', payment_problem = ? WHERE id = ? AND status = 'payment_review'").run(why, id);
+    if (!saved.changes) return NextResponse.json({ message: 'This booking changed a moment ago, so nothing was saved' }, { status: 409 });
+    fillPaymentDetails(db, id);
+    const row = db.prepare('SELECT b.ref, u.email FROM bookings b JOIN users u ON u.id = b.user_id WHERE b.id = ?').get(id) as { ref: string; email: string };
+    db.prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), auth.email, `payment not confirmed: ${reason.label.toLowerCase()}`, row.ref);
+    void emailCustomer(row.email, 'payment_problem', row.ref, why);
     return NextResponse.json(null);
   }
 

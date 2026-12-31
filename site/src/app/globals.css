@@ -1285,6 +1285,18 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .pay-copy{display:flex;flex-wrap:wrap;gap:8px}
 .pay-label{display:flex;align-items:center;gap:8px;min-height:32px}
 .pay-save{justify-content:flex-start}
+/* Paying for a booking: two numbered steps, the account in a box that is easy to compare with a bank app. */
+.pay-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:18px;counter-reset:pay}
+.pay-steps>li{counter-increment:pay;position:relative;padding-inline-start:42px;min-width:0}
+.pay-steps>li::before{content:counter(pay);position:absolute;inset-inline-start:0;top:-3px;width:30px;height:30px;border-radius:50%;background:var(--y);color:#12130F;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pay-box{margin:10px 0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+.pay-box>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 14px}
+.pay-box>div+div{border-top:1px solid var(--line)}
+.pay-box dt{color:var(--muted)}
+.pay-box dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.pay-proof{display:block;max-width:220px;max-height:260px;margin:4px 0 12px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.pay-check form{margin-top:8px}.pay-check form label{margin:0 0 10px}
+@media (max-width:480px){.pay-steps>li{padding-inline-start:0}.pay-steps>li>b:first-child{display:block;padding-inline-start:42px;min-height:30px}}
 body:has(.chat-dock) main{padding-bottom:88px}
 .pay-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:3px 8px;border:1px solid #C8C8C0;border-radius:var(--r-xs);background:#fff}
 .pay-chip img{height:22px;width:auto}.pay-chip img[src*="visa"]{height:12px}.pay-chip img[src*="mastercard"]{height:18px}.pay-chip img[src*="bank"]{height:16px}

@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import type { FaqItem } from '@/lib/content';
+import { WAYS, type FaqItem } from '@/lib/content';
+import { waysText } from '@/lib/pay-details';
+import { savedPayWays } from '@/lib/pay-ways.server';
 import { requestLink } from '@/lib/site';
 import { JsonLd } from './JsonLd';
 
@@ -18,7 +20,9 @@ function faqJson(items: FaqItem[]) {
   }).replace(/</g, '\\u003c');
 }
 
-export function FaqSection({ items, id }: { items: FaqItem[]; id?: string }) {
+export async function FaqSection({ items: questions, id }: { items: FaqItem[]; id?: string }) {
+  const ways = waysText(await savedPayWays());
+  const items = questions.map((item) => ({ ...item, a: item.a.replace(WAYS, ways) }));
   return (
     <section className="sec faq" id={id}>
       <div className="wrap">

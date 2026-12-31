@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/lib/site';
 import { NewsletterForm } from './NewsletterForm';
+import { waysText } from '@/lib/pay-details';
 import { PaymentBadges } from './PaymentBadges';
+import { PayWaysProvider } from './PayWays';
 import { getCustomerSession, loadCustomerName } from '@/lib/auth';
 import { VISA_MENU } from '@/lib/destinations';
 import { LatestNews } from './LatestNews';
@@ -251,7 +253,7 @@ const FOOTER_EXPLORE = [
   ['/packages/', 'All packages'],
 ] as const;
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+export function SiteChrome({ payWays, children }: { payWays: string[]; children: React.ReactNode }) {
   const pathname = usePathname() || '/';
   const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
   const isStaff = normalizedPath.startsWith('/admin/');
@@ -536,7 +538,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main id="main">{children}</main>
+      <main id="main">
+        <PayWaysProvider value={payWays}>{children}</PayWaysProvider>
+      </main>
 
       {!isStaff && (
         <>
@@ -631,10 +635,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <div>
                   <b>How you pay</b>
                   <span>
-                    Bank transfer, Raast, JazzCash or Easypaisa.{' '}
+                    By {waysText(payWays)}.{' '}
                     You pay only after you have seen the price.
                   </span>
-                  <PaymentBadges />
+                  <PaymentBadges ways={payWays} />
                 </div>
                 <Link className="btn" href="/request/">
                   Get a quote

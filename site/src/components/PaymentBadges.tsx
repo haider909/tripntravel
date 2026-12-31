@@ -6,10 +6,11 @@ const WAYS = [
   { name: 'Bank transfer', file: 'bank', width: 136, height: 72, showName: true },
 ];
 
-export function PaymentBadges() {
+/** Only the ways to pay that have saved details. */
+export function PaymentBadges({ ways }: { ways: string[] }) {
   return (
     <ul className="pay-badges notranslate" translate="no" aria-label="Ways to pay">
-      {WAYS.map((way) => (
+      {WAYS.filter((way) => ways.includes(way.name)).map((way) => (
         <li key={way.file}>
           <img
             className={way.onDark ? 'on-light' : undefined}

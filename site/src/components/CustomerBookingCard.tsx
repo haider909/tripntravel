@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
-import { formatPKR, SITE } from '@/lib/site';
+import { formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
 import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
@@ -23,6 +23,10 @@ export interface CustomerBooking {
   lead_name?: string;
   travellers?: number;
   payment_method?: string | null;
+  payment_ref?: string | null;
+  /** Why the last receipt could not be accepted. */
+  payment_problem?: string | null;
+  receipt_path?: string | null;
   phone?: string;
   details: { lines?: string[]; notice?: { kind: string; message: string; at: string }; ticket_link?: { url: string; page?: string; expires: string } } | null;
   created_at: string;
@@ -75,6 +79,12 @@ export function CustomerBookingCard({
   const accountNumber = accountIn(payText);
   const [pickedMethod, setPayMethod] = useState('');
   const payMethod = payMethods.includes(pickedMethod) ? pickedMethod : payMethods[0];
+  // The receipt that was chosen, shown before it is sent, so a wrong picture is noticed in time.
+  const [proof, setProof] = useState<{ name: string; url: string } | null>(null);
+  const [bankNumber, setBankNumber] = useState('');
+  useEffect(() => () => {
+    if (proof?.url) URL.revokeObjectURL(proof.url);
+  }, [proof]);
   const [copied, setCopied] = useState('');
   const copy = (text: string) => void navigator.clipboard.writeText(text).then(() => setCopied(text), () => {});
 
@@ -84,6 +94,22 @@ export function CustomerBookingCard({
     try {
       await action();
       await onReload();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  /** One of the customer's own files. */
+  const download = async (key: string, path: string) => {
+    setError('');
+    setBusyKey(key);
+    try {
+      await asCustomer('/auth/v1/user');
+      const token = getCustomerSession()?.token;
+      if (!token) throw new Error('Please sign in again.');
+      await downloadFile(token, path);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
     } finally {
@@ -226,9 +252,38 @@ export function CustomerBookingCard({
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
           <h4>Pay {formatPKR(booking.amount)}</h4>
+          {booking.payment_problem ? (
+            <div className="flight-notice" role="status">
+              <b>We could not confirm your payment</b>
+              <span className="pre">{booking.payment_problem}</span>
+              <small>Fix this and send a new receipt below, or message us.</small>
+            </div>
+          ) : null}
+          <ol className="pay-steps">
+          <li>
+          <b>Send the money</b>
           {payText ? (
             <>
-              <p className="pre">{payText}</p>
+              <dl className="pay-box">
+                {payText.split('\n').filter((l) => l.trim()).map((line, i) => {
+                  const [, label, value] = /^([^:]{1,40}):\s*(.+)$/.exec(line) || [];
+                  return (
+                    <div key={i}>
+                      {label ? <dt>{label}</dt> : null}
+                      <dd className="notranslate" translate="no">{value || line}</dd>
+                    </div>
+                  );
+                })}
+                <div>
+                  <dt>Amount</dt>
+                  <dd>{formatPKR(booking.amount)}</dd>
+                </div>
+                <div>
+                  <dt>Write in the transfer note</dt>
+                  <dd className="notranslate" translate="no">{booking.ref}</dd>
+                </div>
+              </dl>
+              <p className="note">Pay only into the account shown here. If anyone sends you another account, call us first.</p>
               <p className="pay-copy">
                 {accountNumber ? (
                   <button type="button" className="btn ghost" onClick={() => copy(accountNumber)}>
@@ -257,6 +312,10 @@ export function CustomerBookingCard({
               </p>
             </>
           )}
+          </li>
+          <li>
+          <b>Upload the receipt</b>
+          {payMethods.length > 1 ? (
           <label>
             How did you pay?
             <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
@@ -265,19 +324,35 @@ export function CustomerBookingCard({
               ))}
             </select>
           </label>
-          {payMethod !== 'Bank transfer' ? (
-            <p className="note">
-              Send the money to our {payMethod === 'Raast' ? 'Raast ID' : `${payMethod} number`}, then upload a screenshot of the payment.
-            </p>
           ) : null}
           <label>
-            Upload your payment receipt (PDF or photo, up to 5 MB)
+            Screenshot, photo or PDF of the payment (up to 5 MB)
             <input
               ref={fileRef}
               type="file"
               accept=".pdf,image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                setError('');
+                setProof(file ? { name: file.name, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : '' } : null);
+              }}
             />
           </label>
+          {proof?.url ? (
+            <img className="pay-proof" src={proof.url} alt={`Your receipt: ${proof.name}`} />
+          ) : null}
+          {IS_LOCAL_MODE ? (
+            <label>
+              Transaction number (optional, helps us find it faster)
+              <input
+                type="text"
+                maxLength={60}
+                autoComplete="off"
+                value={bankNumber}
+                onChange={(e) => setBankNumber(e.target.value)}
+              />
+            </label>
+          ) : null}
           <button
             type="button"
             className="btn"
@@ -293,18 +368,33 @@ export function CustomerBookingCard({
                 await uploadFile(token, path, chosenFile!);
                 await asCustomer('/rest/v1/rpc/submit_receipt', {
                   method: 'POST',
-                  body: { p_booking: booking.id, p_path: path, p_method: payMethod },
+                  body: { p_booking: booking.id, p_path: path, p_method: payMethod, ...(IS_LOCAL_MODE ? { p_ref: bankNumber } : {}) },
                 });
               })
             }
           >
             {busyKey === 'receipt' ? 'Sending…' : 'Send receipt'}
           </button>
+          </li>
+          </ol>
         </div>
       ) : null}
 
       {booking.status === 'payment_review' ? (
-        <p>We have your receipt and will confirm once the payment is checked.</p>
+        <p>We have your receipt{booking.payment_ref ? ` (transaction ${booking.payment_ref})` : ''} and will email you once the payment is checked.</p>
+      ) : null}
+
+      {booking.receipt_path && ['payment_review', 'confirmed'].includes(booking.status) ? (
+        <p>
+          <button
+            type="button"
+            className="textlink"
+            disabled={busyKey !== null}
+            onClick={() => void download('sent-receipt', booking.receipt_path!)}
+          >
+            {busyKey === 'sent-receipt' ? 'Downloading…' : 'Open the receipt you sent'}
+          </button>
+        </p>
       ) : null}
 
       {booking.status === 'confirmed' && offer?.ticket_path ? (
@@ -318,20 +408,7 @@ export function CustomerBookingCard({
                 type="button"
                 className="btn"
                 disabled={busyKey !== null}
-                onClick={async () => {
-                  setError('');
-                  setBusyKey(path);
-                  try {
-                    await asCustomer('/auth/v1/user');
-                    const token = getCustomerSession()?.token;
-                    if (!token) throw new Error('Please sign in again.');
-                    await downloadFile(token, path);
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : 'Something went wrong.');
-                  } finally {
-                    setBusyKey(null);
-                  }
-                }}
+                onClick={() => void download(path, path)}
               >
                 {busyKey === path ? 'Downloading…' : flight ? (number ? `Download ticket${number}` : 'Download e-ticket') : number ? `Download document${number}` : 'Download your documents'}
               </button>
