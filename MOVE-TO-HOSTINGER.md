@@ -1,4 +1,4 @@
-# Moving tripntravel.pk from BeeHost to Hostinger (planned for July 2027)
+# Moving tripntravel.pk from BeeHost to Hostinger (planned for early 2027, date to be agreed)
 
 Written for the site owner. Do the steps in order. Nothing here touches `stepforward.pk`: it shares the BeeHost account, so it needs its own plan, and BeeHost must stay until it has moved or been closed on purpose.
 
@@ -36,7 +36,7 @@ Limits to know about:
 
 Buying:
 
-- [ ] Buy about two weeks before the move, not earlier: the 30 days start when you pay.
+- [ ] Agree the move date first, then buy about two weeks before it: the 30 days start when you pay. Avoid the busy Umrah weeks around Ramadan (expected to start about 8 February 2027).
 - [ ] If the client will own the site, use the client's own email and card.
 - [ ] Skip the extras at checkout. Do not move the domain or cancel BeeHost yet.
 - [ ] Save a screenshot of the support chat with the answers above.
