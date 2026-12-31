@@ -308,7 +308,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
                 : ""}{" "}
               <button
                 type="button"
-                className="linklike"
+                className="textlink mini"
                 disabled={busy}
                 onClick={dropAll}
               >
@@ -374,7 +374,7 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
       {lines.length && !busy ? (
         <button
           type="button"
-          className="linklike poster-clear"
+          className="textlink mini poster-clear"
           onClick={() => setLines([])}
         >
           Clear these results

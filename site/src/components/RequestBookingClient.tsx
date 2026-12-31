@@ -601,7 +601,7 @@ export function RequestBookingClient() {
                       <h2>Your details</h2>
                       <button
                         type="button"
-                        className="textlink"
+                        className="textlink mini"
                         onClick={() => {
                           setError('');
                           setStep('form');

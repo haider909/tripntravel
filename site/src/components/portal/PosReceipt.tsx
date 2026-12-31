@@ -195,7 +195,7 @@ export function PosReceipt({ sale, onClose, mayTakePayment, mayCancel, onPayment
             </button>
           </form>
         ) : (
-          <button type="button" className="textlink pos-void" onClick={() => setCancelling(true)}>
+          <button type="button" className="textlink mini pos-void" onClick={() => setCancelling(true)}>
             Cancel this sale
           </button>
         )}

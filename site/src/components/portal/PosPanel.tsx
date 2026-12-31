@@ -441,7 +441,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
                     ariaLabel={`Price each of ${l.title}`}
                   />
                   <b>{l.price ? formatPKR(l.qty * l.price) : '—'}</b>
-                  <button type="button" className="textlink" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
+                  <button type="button" className="textlink mini" aria-label={`Remove ${l.title}`} onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}>
                     Remove
                   </button>
                   {bookedAt(l.key) || !l.price ? (
@@ -476,7 +476,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
               <span>Add another item</span>
               <button
                 type="button"
-                className="textlink"
+                className="textlink mini"
                 onClick={() => {
                   setAdding(false);
                   setCustomTitle('');

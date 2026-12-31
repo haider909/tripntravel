@@ -113,7 +113,7 @@ export function PaymentCheck({
           ) : null}
           <button
             type="button"
-            className="textlink"
+            className="textlink mini"
             onClick={() => void tools.run(async () => downloadFile(await tools.token(), path))}
           >
             Download receipt

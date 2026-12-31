@@ -679,7 +679,7 @@ export function AccountClient() {
                 ) : bookingsError ? (
                   <p className="note">
                     {bookingsError}{' '}
-                    <button type="button" className="textlink" onClick={() => void loadBookings()}>
+                    <button type="button" className="textlink mini" onClick={() => void loadBookings()}>
                       Try again
                     </button>
                   </p>

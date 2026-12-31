@@ -75,12 +75,12 @@ export function OriginalTicket({
               <span>
                 {file.name} <small>{sizeOf(file.size)}</small>
               </span>
-              <button type="button" className="textlink" onClick={() => open(file)} aria-label={`Open ${file.name}`}>
+              <button type="button" className="textlink mini" onClick={() => open(file)} aria-label={`Open ${file.name}`}>
                 Open
               </button>
               <button
                 type="button"
-                className="textlink"
+                className="textlink mini"
                 disabled={working}
                 onClick={() => setFiles(files.filter((_, at) => at !== i))}
                 aria-label={`Remove ${file.name}`}

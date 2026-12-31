@@ -388,7 +388,7 @@ export function CustomerBookingCard({
         <p>
           <button
             type="button"
-            className="textlink"
+            className="textlink mini"
             disabled={busyKey !== null}
             onClick={() => void download('sent-receipt', booking.receipt_path!)}
           >
@@ -474,7 +474,7 @@ export function CustomerBookingCard({
           </form>
         ) : (
           <p>
-            <button type="button" className="textlink" onClick={() => setRefundOpen(true)}>
+            <button type="button" className="textlink mini" onClick={() => setRefundOpen(true)}>
               Request a refund
             </button>
           </p>

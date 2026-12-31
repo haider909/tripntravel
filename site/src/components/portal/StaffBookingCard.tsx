@@ -503,7 +503,7 @@ export function StaffBookingCard({
                 <button
                   key={path}
                   type="button"
-                  className="textlink"
+                  className="textlink mini"
                   disabled={busyAction !== null}
                   onClick={() => runBtn('open-ticket', async () => downloadFile(await tools.token(), path))}
                 >

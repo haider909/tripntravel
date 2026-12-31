@@ -603,7 +603,7 @@ export function PackageSection({
             No package matches.{' '}
             <button
               type="button"
-              className="textlink"
+              className="textlink mini"
               onClick={() => {
                 setQuery('');
                 setFilters(NO_FILTERS);

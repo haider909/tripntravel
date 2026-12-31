@@ -230,7 +230,7 @@ export function LiveFares({
               No flights match.{' '}
               <button
                 type="button"
-                className="textlink"
+                className="textlink mini"
                 onClick={() => {
                   setSearch('');
                   setTime('any');

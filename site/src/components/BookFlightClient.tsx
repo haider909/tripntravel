@@ -773,7 +773,7 @@ export function BookFlightClient() {
                     </small>
                   </span>
                   <b>{formatPKR(fare.price)}</b>
-                  <button type="button" className="textlink" onClick={() => go(2)}>
+                  <button type="button" className="textlink mini" onClick={() => go(2)}>
                     Change flight
                   </button>
                 </div>

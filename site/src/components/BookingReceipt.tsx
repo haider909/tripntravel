@@ -128,7 +128,7 @@ export function BookingReceipt({ booking }: { booking: ReceiptBooking }) {
         <button type="button" className="btn ghost" onClick={() => window.print()}>
           Print / PDF
         </button>
-        <button type="button" className="textlink" onClick={() => setOpen(false)}>
+        <button type="button" className="textlink mini" onClick={() => setOpen(false)}>
           Close
         </button>
       </div>

@@ -269,11 +269,11 @@ export function DateField({
                     </span>
                   ) : null}
                   {!required && current ? (
-                    <button type="button" className="textlink" onClick={() => pick('')}>
+                    <button type="button" className="textlink mini" onClick={() => pick('')}>
                       Clear
                     </button>
                   ) : null}
-                  <button type="button" className="textlink" onClick={() => setMonth('')}>
+                  <button type="button" className="btn cal-done" onClick={() => setMonth('')}>
                     {!onRange || (returning && mustReturn) ? 'Close' : returning ? 'Done, one way' : 'Done'}
                   </button>
                 </div>

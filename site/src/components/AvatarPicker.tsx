@@ -90,7 +90,7 @@ export function AvatarPicker({ userId, name, email, extra, getToken }: AvatarPic
         {photoUrl ? (
           <button
             type="button"
-            className="textlink"
+            className="textlink mini"
             disabled={busy}
             onClick={() => changePhoto(null)}
           >

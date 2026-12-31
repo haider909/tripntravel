@@ -39,7 +39,7 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
   if (signInHref) {
     return (
       <p>
-        <Link className="textlink" href={signInHref}>
+        <Link className="textlink mini" href={signInHref}>
           Too expensive? Sign in and we will tell you if it gets cheaper
         </Link>
       </p>
@@ -49,7 +49,7 @@ export function FareAlert({ trip, price }: { trip: ValidatedTrip; price: number 
   if (!open) {
     return (
       <p>
-        <button type="button" className="textlink" onClick={() => setOpen(true)}>
+        <button type="button" className="textlink mini" onClick={() => setOpen(true)}>
           Too expensive? Tell me if it gets cheaper
         </button>
       </p>

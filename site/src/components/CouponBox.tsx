@@ -20,7 +20,7 @@ export function CouponBox({ coupon, onChange }: { coupon: Coupon | null; onChang
         <span>
           <b>{coupon.code}</b> applied: {coupon.percent}% off
         </span>
-        <button type="button" className="textlink" onClick={() => onChange(null)}>
+        <button type="button" className="textlink mini" onClick={() => onChange(null)}>
           Remove
         </button>
       </p>
