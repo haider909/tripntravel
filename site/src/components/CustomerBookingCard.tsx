@@ -252,6 +252,7 @@ export function CustomerBookingCard({
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
           <h4>Pay {formatPKR(booking.amount)}</h4>
+          <p className="note">Our staff will contact you soon. You can also pay now with the details below.</p>
           {booking.payment_problem ? (
             <div className="flight-notice" role="status">
               <b>We could not confirm your payment</b>
