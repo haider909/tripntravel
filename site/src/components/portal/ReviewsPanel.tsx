@@ -57,7 +57,7 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
   const waiting = rows?.filter((r) => !r.approved).length || 0;
 
   return (
-    <details className="box newsletter-panel">
+    <details className="box newsletter-panel" open={!tools.can('packages') || undefined}>
       <summary>Customer reviews{waiting ? ` (${waiting} waiting for approval)` : ''}</summary>
       {!rows ? (
         <p className="note">Reviews could not be loaded.</p>

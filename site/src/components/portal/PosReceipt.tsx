@@ -51,11 +51,14 @@ function receiptLink(sale: Sale): string {
 interface PosReceiptProps {
   sale: Sale;
   onClose: () => void;
+  /** Later payments and cancelling belong to those who look after the money. */
+  mayTakePayment: boolean;
+  mayCancel: boolean;
   onPayment: (amount: number, method: string) => Promise<boolean>;
   onCancelSale: (reason: string) => void;
 }
 
-export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceiptProps) {
+export function PosReceipt({ sale, onClose, mayTakePayment, mayCancel, onPayment, onCancelSale }: PosReceiptProps) {
   const balance = sale.total - sale.paid;
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<string>(METHODS[0]);
@@ -145,7 +148,11 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
           Done
         </button>
 
-        {!sale.voided && balance > 0 ? (
+        {!sale.voided && !mayCancel ? (
+          <p className="note">Accounts or a Manager adds later payments and cancels a sale.</p>
+        ) : null}
+
+        {mayTakePayment && !sale.voided && balance > 0 ? (
           <div className="pos-custom">
             <label>
               Receive balance
@@ -168,7 +175,7 @@ export function PosReceipt({ sale, onClose, onPayment, onCancelSale }: PosReceip
           </div>
         ) : null}
 
-        {sale.voided ? null : cancelling ? (
+        {sale.voided || !mayCancel ? null : cancelling ? (
           <form
             className="pos-custom"
             onSubmit={(e) => {

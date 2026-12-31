@@ -10,6 +10,7 @@ import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packa
 import { PAY_FIELDS, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
+import { bookingChangeProblem, BOOKING_STATUSES, can, requestStatusProblem, statusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
 
 const ALLOWED_TABLES = new Set([
   'products',
@@ -50,10 +51,25 @@ const JSON_COLS: Record<string, { cols: string[]; fallback: unknown }[]> = {
   pos_sales: [{ cols: ['items', 'payments'], fallback: [] }],
 };
 
+/** The roles that may change a table: any one of these rights is enough. Tables not named here are open to all staff. */
+const WRITE_RIGHTS: Record<string, Right[]> = {
+  products: ['packages'],
+  site_content: ['packages'],
+  coupons: ['coupons'],
+  reviews: ['reviews'],
+  // What exactly each role may change on a booking or request is checked again, field by field, when saving.
+  bookings: ['bookings', 'payments', 'cancel'],
+  quote_requests: ['bookings', 'payments'],
+  booking_offers: ['bookings'],
+};
+const mayWrite = (auth: StaffPerson, table: string) =>
+  auth.isAdmin && (!WRITE_RIGHTS[table] || WRITE_RIGHTS[table].some((right) => can(auth, right)));
+const roleRefusal = (message = 'Your role cannot do this') => NextResponse.json({ message }, { status: 403 });
+
 /** Which rows of a table the signed-in person may change, as the database rules said before. */
 function writeRule(
   table: string,
-  auth: { id: string; isAdmin: boolean; isOwner: boolean } | null,
+  auth: ({ id: string } & StaffPerson) | null,
 ): { ok: true; clauses: string[]; values: string[] } | { ok: false; status: number; message: string } {
   if (!auth) return { ok: false, status: 401, message: 'Unauthorized' };
   // Profiles change only through their own functions, so staff cannot make themselves the owner here.
@@ -67,14 +83,16 @@ function writeRule(
   if (table === 'pos_sales') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the sale functions
   // Saved with POST only, which checks the ticket files and keeps the owner's payment details.
   if (table === 'booking_offers') return { ok: false, status: 403, message: 'Forbidden' };
-  return auth.isAdmin ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
+  if (mayWrite(auth, table)) return { ok: true, clauses: [], values: [] };
+  return { ok: false, status: 403, message: auth.isAdmin ? 'Your role cannot do this' : 'Forbidden' };
 }
 
 /** What the portal deletes. Bookings, requests, reviews and coupons are records: only the owner could remove those. */
 const STAFF_MAY_DELETE = new Set(['products', 'staff_tasks', 'saved_travellers']);
 /** Set once when the row is made. */
 const FIXED_COLS: Record<string, string[]> = {
-  bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken'], // the seats are counted by the server only
+  // The seats are counted by the server only. The receipt and how it was paid come from the customer.
+  bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken', 'receipt_path', 'payment_method'],
   quote_requests: ['id', 'ref', 'created_at'],
   reviews: ['id', 'user_id', 'booking_id', 'rating', 'body', 'created_at'], // staff approve a review, they do not rewrite it
   saved_travellers: ['id', 'user_id'],
@@ -300,6 +318,15 @@ function badNumber(table: string, body: Record<string, unknown>): string | null 
   return null;
 }
 
+/** What a role needs to read a table that only staff read. The chat, tasks and presence are for all staff. */
+const READ_RIGHTS: Record<string, Right> = {
+  quote_requests: 'seeBookings',
+  payment_settings: 'seeBookings',
+  staff_activity: 'seeBookings',
+  coupons: 'coupons',
+  pos_sales: 'makeReceipts',
+};
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ table: string }> },
@@ -319,33 +346,36 @@ export async function GET(
 
   const extraClauses: string[] = [];
   const extraValues: (string | number | null)[] = [];
+  const seesReviews = can(auth, 'reviews');
 
   if (table === 'products') {
-    if (!auth?.isAdmin) {
+    if (!can(auth, 'packages')) {
       extraClauses.push('active = 1');
     }
   } else if (table === 'bookings') {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    if (!auth.isAdmin) {
+    // Staff whose role does not include bookings still see their own trips, as any customer does.
+    if (!can(auth, 'seeBookings')) {
       extraClauses.push('user_id = ?');
       extraValues.push(auth.id);
     }
   } else if (table === 'booking_offers') {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    if (!auth.isAdmin) {
+    if (!can(auth, 'seeBookings')) {
       extraClauses.push('booking_id IN (SELECT id FROM bookings WHERE user_id = ?)');
       extraValues.push(auth.id);
     }
   } else if (table === 'profiles') {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    if (!auth.isAdmin) {
+    // Profiles hold passport numbers: only for those who make the bookings.
+    if (!can(auth, 'bookings')) {
       extraClauses.push('id = ?');
       extraValues.push(auth.id);
     }
   } else if (table === 'reviews') {
-    // Approved reviews are public; a customer also sees their own; staff see all.
+    // Approved reviews are public; a customer also sees their own; staff who handle reviews see all.
     if (!auth) extraClauses.push('approved = 1');
-    else if (!auth.isAdmin) {
+    else if (!seesReviews) {
       extraClauses.push('(approved = 1 OR user_id = ?)');
       extraValues.push(auth.id);
     }
@@ -359,6 +389,12 @@ export async function GET(
     // quote_requests, staff_tasks, staff_messages, staff_presence, staff_activity, coupons, payment_settings, pos_sales
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    const needs = READ_RIGHTS[table];
+    if (needs && !can(auth, needs)) return roleRefusal();
+    if (table === 'pos_sales' && !can(auth, 'receipts')) {
+      extraClauses.push('sold_by = ?');
+      extraValues.push(auth.email);
+    }
     if (table === 'staff_messages') {
       // Direct messages are only for the two people in them.
       const rule = roomRule(auth.email);
@@ -368,7 +404,7 @@ export async function GET(
   }
 
   let readable = columnsOf(db, table);
-  if (table === 'reviews' && !auth?.isAdmin) {
+  if (table === 'reviews' && !seesReviews) {
     readable = new Set(PUBLIC_REVIEW_COLS);
     if (auth) {
       // Which booking a review belongs to is only for the person who wrote it.
@@ -385,9 +421,9 @@ export async function GET(
 
   const { sql, values } = buildWhere(table, params, extraClauses, extraValues);
   let cols = selectColumns(params.get('select'));
-  const wantsBookingRef = table === 'reviews' && Boolean(auth?.isAdmin) && Boolean(params.get('select')?.includes('bookings(ref)'));
+  const wantsBookingRef = table === 'reviews' && seesReviews && Boolean(params.get('select')?.includes('bookings(ref)'));
   if (wantsBookingRef) cols += ', (SELECT ref FROM bookings WHERE bookings.id = reviews.booking_id) AS booking_ref';
-  if (table === 'reviews' && !auth?.isAdmin) {
+  if (table === 'reviews' && !seesReviews) {
     if (cols === '*') cols = PUBLIC_REVIEW_COLS.join(', ');
   }
   const order = orderClause(params.get('order'));
@@ -409,7 +445,7 @@ export async function GET(
   }
 
   // Staff see when an email about a booking or request did not go out.
-  if (auth?.isAdmin && (table === 'bookings' || table === 'quote_requests')) {
+  if (can(auth, 'seeBookings') && (table === 'bookings' || table === 'quote_requests')) {
     const unsent = unsentMail(rows.map((r) => String(r.ref || '')).filter(Boolean));
     for (const row of rows) if (unsent.has(String(row.ref))) row.mail_unsent = unsent.get(String(row.ref));
   }
@@ -524,12 +560,17 @@ export async function POST(
     ) {
       return NextResponse.json({ message: 'That request is too long' }, { status: 400 });
     }
-    const wrong = auth.isAdmin && body.amount ? badNumber('bookings', { amount: body.amount }) : null;
+    // Staff who do not work on bookings order for themselves as any customer does, at the website's price.
+    const works = can(auth, 'bookings');
+    const wrong = works && body.amount ? badNumber('bookings', { amount: body.amount }) : null;
     if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
-    let status = auth.isAdmin && body.status ? String(body.status) : 'quote_requested';
-    let amount = auth.isAdmin && body.amount ? Number(body.amount) : 0;
+    let status = works && body.status ? String(body.status) : 'quote_requested';
+    if (!(BOOKING_STATUSES as readonly string[]).includes(status)) return NextResponse.json({ message: 'Choose a status from the list' }, { status: 400 });
+    const early = works ? statusProblem(auth, 'quote_requested', status) : null;
+    if (early) return roleRefusal(early);
+    let amount = works && body.amount ? Number(body.amount) : 0;
     // Buying a package: the price comes from the package, never from the browser (as in price_booking).
-    const buys = !auth.isAdmin && !['flight', 'hotel', 'transport', 'custom'].includes(String(body.product_type || 'custom'));
+    const buys = !works && !['flight', 'hotel', 'transport', 'custom'].includes(String(body.product_type || 'custom'));
     if (buys) {
       const productId = String((body.details as { product_id?: unknown } | undefined)?.product_id || '');
       const product = db
@@ -602,7 +643,7 @@ export async function POST(
         body.details = details;
       }
     }
-    if (!buys && !auth.isAdmin) {
+    if (!buys && !works) {
       // A coupon only applies to a package order (as price_coupon did): drop any coupon the browser sent.
       const details = (body.details || {}) as { lines?: unknown; coupon?: unknown };
       delete details.coupon;
@@ -610,7 +651,7 @@ export async function POST(
       body.details = details;
     }
     // Every booking emails the customer and the office, so one account cannot send them without end.
-    if (!auth.isAdmin && (!rateLimit(`booking:${auth.id}`, 6, 10 * 60 * 1000).ok || !rateLimit(`booking-day:${auth.id}`, 25, 24 * 60 * 60 * 1000).ok)) {
+    if (!works && (!rateLimit(`booking:${auth.id}`, 6, 10 * 60 * 1000).ok || !rateLimit(`booking-day:${auth.id}`, 25, 24 * 60 * 60 * 1000).ok)) {
       return NextResponse.json({ message: 'Too many requests. Please try again later or message us on WhatsApp' }, { status: 429 });
     }
     const createdAt = new Date().toISOString();
@@ -667,6 +708,7 @@ export async function POST(
   // Remaining inserts/upserts require staff admin
   if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  if (!mayWrite(auth, table)) return roleRefusal();
 
   // Settings and shop-wide content: one row per key, saved with only the columns that were sent.
   const keyed: Record<string, string> = { coupons: 'code', site_content: 'key', business_settings: 'id', payment_settings: 'id' };
@@ -767,10 +809,13 @@ export async function POST(
       'ticket_path' in body
         ? (body.ticket_path ? String(body.ticket_path) : null)
         : (existing?.ticket_path as string | null) ?? null;
-    const customer = db.prepare('SELECT user_id FROM bookings WHERE id = ?').get(bookingId) as { user_id: string } | undefined;
+    const customer = db.prepare('SELECT user_id, status FROM bookings WHERE id = ?').get(bookingId) as { user_id: string; status: string } | undefined;
     if (!customer) return NextResponse.json({ message: 'That booking was not found' }, { status: 404 });
     let ticketFiles = String(existing?.ticket_files || '[]');
     if ('ticket_path' in body || 'ticket_files' in body) {
+      if (customer.status !== 'confirmed' && !can(auth, 'payments')) {
+        return roleRefusal('The payment is not confirmed yet, so the ticket cannot be sent');
+      }
       const files = Array.isArray(body.ticket_files) ? body.ticket_files : ticketPath ? [ticketPath] : [];
       // Only this customer's own ticket files: a wrong path would send one customer's papers to another.
       if (files.length > MAX_TICKET_FILES || files.some((f) => !isTicketPath(f, customer.user_id)) || (files[0] ?? null) !== ticketPath) {
@@ -856,6 +901,12 @@ export async function POST(
   return NextResponse.json({ message: 'Unsupported table' }, { status: 400 });
 }
 
+/** Staff only move a request along: what the customer wrote is never rewritten. */
+function requestChangeProblem(auth: StaffPerson | null, row: Record<string, unknown>, body: Record<string, unknown>): string | null {
+  if (Object.keys(body).some((k) => k !== 'status')) return 'Only the status of a request can be changed';
+  return requestStatusProblem(auth, row.service, row.status, body.status);
+}
+
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ table: string }> },
@@ -890,6 +941,12 @@ export async function PATCH(
 
   const wrong = badNumber(table, body);
   if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
+  if (table === 'bookings' || table === 'quote_requests') {
+    for (const row of existing) {
+      const problem = table === 'bookings' ? bookingChangeProblem(auth, row, body) : requestChangeProblem(auth, row, body);
+      if (problem) return roleRefusal(problem);
+    }
+  }
 
   const sets: string[] = [];
   const setVals: (string | number | null)[] = [];
@@ -988,9 +1045,10 @@ export async function PATCH(
   }
 
   if (!returnRep) return new NextResponse(null, { status: 204 });
-  const updated = db.prepare(`SELECT * FROM ${table} ${sql}`).all(...values) as Array<
-    Record<string, unknown>
-  >;
+  // Found again by id: a filter on the old value (such as the status before this change) no longer matches.
+  const updated = (known.has('id')
+    ? db.prepare(`SELECT * FROM ${table} WHERE id IN (${existing.map(() => '?').join(',')})`).all(...existing.map((r) => String(r.id)))
+    : db.prepare(`SELECT * FROM ${table} ${sql}`).all(...values)) as Array<Record<string, unknown>>;
   return NextResponse.json(updated.map((r) => hydrateRow(table, r)));
 }
 

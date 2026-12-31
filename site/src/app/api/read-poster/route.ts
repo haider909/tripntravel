@@ -9,10 +9,10 @@ export const maxDuration = 60;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BASE64 = 7_000_000;
 
-// Reads a package poster for the staff area. Only a signed-in staff member can use it, because each
+// Reads a package poster for the staff area. Only staff who work on packages can use it, because each
 // reading uses the shared Google key.
 export async function POST(req: NextRequest) {
-  if (!(await isStaffRequest(req))) return NextResponse.json({ ok: false, error: 'Staff only.' }, { status: 403 });
+  if (!(await isStaffRequest(req, 'packages'))) return NextResponse.json({ ok: false, error: 'Your role cannot read posters.' }, { status: 403 });
 
   const limit = rateLimit(`poster:${clientIp(req)}`, 20, 60_000);
   if (!limit.ok) {

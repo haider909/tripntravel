@@ -1,3 +1,4 @@
+import type { Right, StaffPerson } from '@/lib/staff-roles';
 import type { RequestOptions } from '@/lib/supabase';
 
 export type DbFn = <T = unknown>(path: string, options?: RequestOptions) => Promise<T>;
@@ -13,6 +14,10 @@ export interface PortalTools {
   saved: (text?: string) => void;
   /** Only the owner may change the payment details. The database enforces this too. */
   isOwner: boolean;
+  /** Who is signed in, for the rules in staff-roles.ts. */
+  person: StaffPerson;
+  /** What this person's role allows. The server refuses the rest too. */
+  can: (right: Right) => boolean;
 }
 
 export interface StaffBookingRow {

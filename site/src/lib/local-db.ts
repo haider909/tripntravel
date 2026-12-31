@@ -495,7 +495,8 @@ export function getLocalDb(): DatabaseSync {
     const dbPath = resolveDbPath();
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     fs.mkdirSync(resolveUploadDir(), { recursive: true });
-    const db = new DatabaseSync(dbPath);
+    // Another program, such as the backup, may be writing: wait a moment instead of failing the customer's save.
+    const db = new DatabaseSync(dbPath, { timeout: 5000 });
     initSchema(db);
     seedIfNeeded(db);
     globalForDb.__ttLocalDb = db;

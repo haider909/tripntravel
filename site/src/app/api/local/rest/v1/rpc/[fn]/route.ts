@@ -12,6 +12,7 @@ import { todayIso } from '@/lib/site';
 import { staffAccounts } from '@/lib/staff-accounts.server';
 import { chatAction } from '@/lib/staff-chat.server';
 import { PAY_METHODS, payMethodsIn } from '@/lib/pay-details';
+import { can } from '@/lib/staff-roles';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
 export async function POST(
@@ -215,7 +216,7 @@ export async function POST(
 
   // Staff press "Send again" on a booking whose email did not go out. True when nothing is left to send.
   if (fn === 'retry_mail') {
-    if (!auth.isAdmin) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    if (!can(auth, 'bookings') && !can(auth, 'payments')) return NextResponse.json({ message: 'Your role cannot do this' }, { status: 403 });
     const ref = String(body.p_ref || '');
     await retryMail(ref);
     return NextResponse.json(!unsentMail([ref]).size);
@@ -313,7 +314,7 @@ export async function POST(
 
   // Staff: newsletter numbers.
   if (fn === 'newsletter_stats' || fn === 'newsletter_preview' || fn === 'newsletter_top') {
-    if (!auth.isAdmin) return NextResponse.json({ message: 'Not allowed' }, { status: 403 });
+    if (!can(auth, 'packages')) return NextResponse.json({ message: 'Your role cannot do this' }, { status: 403 });
     if (fn === 'newsletter_stats') {
       return NextResponse.json((db.prepare('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE confirmed = 1 AND active = 1').get() as { n: number }).n);
     }
@@ -328,7 +329,8 @@ export async function POST(
   }
 
   if (fn === 'pos_create_sale' || fn === 'pos_receive_payment' || fn === 'pos_void_sale') {
-    if (!auth.isAdmin) return NextResponse.json({ message: 'Not allowed' }, { status: 403 });
+    const right = fn === 'pos_create_sale' ? 'makeReceipts' : fn === 'pos_receive_payment' ? 'receipts' : 'cancel';
+    if (!can(auth, right)) return NextResponse.json({ message: 'Your role cannot do this' }, { status: 403 });
     const METHODS = ['Cash', 'Card', 'Bank transfer', 'JazzCash', 'Easypaisa'];
     const bad = (message: string) => NextResponse.json({ message }, { status: 400 });
     const asSale = (r: Record<string, unknown>) => ({

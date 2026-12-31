@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { checkFileToken, getAuthFromRequest, signFileToken } from '@/lib/local-auth';
 import { resolveUploadDir } from '@/lib/local-db';
+import { can } from '@/lib/staff-roles';
 
 const ALLOWED_BUCKETS = new Set(['documents', 'media', 'staff-chat']);
 
@@ -49,11 +50,10 @@ function canAccessBucketPath(
 ): boolean {
   if (bucket === 'media') return true;
   if (!auth) return false;
-  if (auth.isAdmin) return true;
-  if (bucket === 'documents') {
-    return objectParts[0] === auth.id;
-  }
-  return false;
+  if (bucket === 'staff-chat') return auth.isAdmin;
+  if (objectParts[0] === auth.id || can(auth, 'bookings')) return true;
+  // Those who only check payments open the receipts, not the passports and tickets.
+  return can(auth, 'payments') && objectParts.length === 3 && objectParts[1] === 'receipts';
 }
 
 /**
@@ -186,7 +186,8 @@ export async function POST(
     // Files in direct messages are for the two people in them, so their names are never listed.
     if (bucket === 'staff-chat') return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
-    if (!auth.isAdmin && (bucket !== 'documents' || prefixParts[0] !== auth.id)) {
+    const mayList = bucket === 'documents' ? prefixParts[0] === auth.id || can(auth, 'bookings') : can(auth, 'packages');
+    if (!mayList) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
@@ -214,7 +215,11 @@ export async function POST(
   }
 
   const allowed =
-    auth.isAdmin || (bucket === 'documents' && objectParts[0] === auth.id);
+    bucket === 'staff-chat'
+      ? auth.isAdmin
+      : bucket === 'media'
+        ? can(auth, 'packages')
+        : objectParts[0] === auth.id || can(auth, 'bookings');
   if (!allowed) return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
   // Customers add a profile photo or a receipt. Tickets come from staff only.

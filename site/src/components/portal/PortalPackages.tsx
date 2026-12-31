@@ -12,7 +12,6 @@ import { WasPrice } from '../WasPrice';
 import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
 import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType, isRealDate } from '@/lib/packages';
-import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -489,7 +488,6 @@ export function PortalPackages({
           <img src={peek.src} alt="" />
         </div>
       ) : null}
-      <ReviewsPanel tools={tools} />
       <div className="toolbar">
         <span>
           {loaded ? `${rows.length} package${rows.length === 1 ? '' : 's'} · ${activeCount} showing to customers` : 'Loading packages…'}

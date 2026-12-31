@@ -23,6 +23,8 @@ export interface AuthContext {
   isAdmin: boolean;
   /** The owner can also change the business phone and the payment details. */
   isOwner: boolean;
+  /** The job title an owner gave them. It decides what they may do (see staff-roles.ts). */
+  position: string | null;
   /** Came through an emailed link for choosing a password, not a sign-in. */
   byLink: boolean;
   userMetadata: Record<string, unknown>;
@@ -210,13 +212,13 @@ export function getAuthFromRequest(req: NextRequest, allowResetLink = false): Au
   const db = getLocalDb();
   const row = db
     .prepare(
-      `SELECT u.id, u.email, u.user_metadata, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner
+      `SELECT u.id, u.email, u.user_metadata, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner, p.position
        FROM users u
        LEFT JOIN profiles p ON p.id = u.id
        WHERE u.id = ?`,
     )
     .get(payload.sub) as
-    | { id: string; email: string; user_metadata: string; is_admin: number; is_owner: number }
+    | { id: string; email: string; user_metadata: string; is_admin: number; is_owner: number; position: string | null }
     | undefined;
 
   if (!row) return null;
@@ -231,6 +233,7 @@ export function getAuthFromRequest(req: NextRequest, allowResetLink = false): Au
     email: row.email,
     isAdmin: row.is_admin === 1,
     isOwner: row.is_admin === 1 && row.is_owner === 1,
+    position: row.is_admin === 1 ? row.position : null,
     byLink: Boolean(payload.once),
     userMetadata: meta,
   };

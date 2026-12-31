@@ -5,6 +5,7 @@ import { downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { BOOKING_STATUSES, priceLocked, statusProblem } from '@/lib/staff-roles';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { needsTicket, ticketPaths } from '@/lib/tickets';
 import { ETicketBuilder } from './ETicketBuilder';
@@ -17,14 +18,6 @@ import { PayLogo } from './PayLogo';
 import { PaymentCheck } from './PaymentCheck';
 import { bookingEmail, emailLink } from './email-link';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
-
-const STATUSES = [
-  'quote_requested',
-  'pending_payment',
-  'payment_review',
-  'confirmed',
-  'cancelled',
-] as const;
 
 const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
@@ -136,6 +129,11 @@ export function StaffBookingCard({
   const isFlight = needsTicket(booking.product_type, booking.product_title);
   const [ticketKind, setTicketKind] = useState<'original' | 'ours'>('original');
   const sentFiles = ticketPaths(offer);
+  // What this person's role allows here. The server refuses the rest too.
+  const works = tools.can('bookings');
+  const checksPayments = tools.can('payments');
+  const statuses = BOOKING_STATUSES.filter((s) => !statusProblem(tools.person, booking.status, s));
+  const fixedPrice = priceLocked(tools.person, booking.status);
 
   const saveOffer = async (fields: Record<string, unknown>) => {
     const rows = await tools.db<StaffBookingOffer[]>('booking_offers?on_conflict=booking_id', {
@@ -146,8 +144,24 @@ export function StaffBookingCard({
     if (!rows.length) throw new Error('Nothing was saved. You may not have permission.');
   };
 
-  const updateBooking = (fields: Record<string, unknown>) =>
-    tools.change(`bookings?id=eq.${booking.id}`, 'PATCH', fields);
+  // Saved only while the booking still has the status on this card. Otherwise an old card could undo what the
+  // customer or a colleague did a moment ago, such as a receipt that just arrived.
+  const changedMeanwhile = async () => {
+    await tools.redraw();
+    return new Error('This booking changed a moment ago, so nothing was saved. Check it again and repeat your change.');
+  };
+  const updateBooking = async (fields: Record<string, unknown>) => {
+    const rows = await tools.db<unknown[]>(`bookings?id=eq.${booking.id}&status=eq.${booking.status}`, {
+      method: 'PATCH',
+      prefer: 'return=representation',
+      body: fields,
+    });
+    if (!rows.length) throw await changedMeanwhile();
+  };
+  const checkStillSame = async () => {
+    const rows = await tools.db<unknown[]>(`bookings?select=id&id=eq.${booking.id}&status=eq.${booking.status}`);
+    if (!rows.length) throw await changedMeanwhile();
+  };
 
   // Details can change while this card is open (another staff member may save first), so read them again
   // before saving.
@@ -161,6 +175,7 @@ export function StaffBookingCard({
   // Stores the ticket files, makes 7 day links for the email, and confirms the booking.
   // Everything is uploaded before anything is saved, so a failed upload never leaves half a ticket.
   const publishTicket = async (files: Array<{ blob: Blob; ext: string }>, images: Blob[] = []) => {
+    await checkStillSame();
     const stamp = Date.now();
     const put = async (blob: Blob, name: string) => {
       const path = `${booking.user_id}/tickets/${booking.ref}-${stamp}${name}`;
@@ -315,7 +330,7 @@ export function StaffBookingCard({
         <p className="note">No email is saved on this booking. Type the customer&apos;s address when Gmail opens.</p>
       ) : null}
 
-      {booking.status !== 'cancelled' ? (
+      {booking.status !== 'cancelled' && tools.can('makeReceipts') ? (
         <p>
           <button type="button" className="btn ghost" onClick={() => onMakeReceipt(booking)}>
             Make receipt
@@ -323,7 +338,13 @@ export function StaffBookingCard({
         </p>
       ) : null}
 
-      {booking.status === 'payment_review' ? (
+      {booking.status === 'payment_review' && !checksPayments ? (
+        <p className="note">
+          The customer sent a payment. Accounts, a Manager or an owner confirms it.{works ? ' After that you can send the ticket.' : ''}
+        </p>
+      ) : null}
+
+      {booking.status === 'payment_review' && checksPayments ? (
         <PaymentCheck
           booking={booking}
           tools={tools}
@@ -338,7 +359,7 @@ export function StaffBookingCard({
         />
       ) : null}
 
-      {booking.receipt_path && booking.status !== 'payment_review' ? (
+      {booking.receipt_path && !(booking.status === 'payment_review' && checksPayments) ? (
         <p>
           <button
             type="button"
@@ -355,7 +376,7 @@ export function StaffBookingCard({
         </p>
       ) : null}
 
-      {offersReady && ['quote_requested', 'pending_payment'].includes(booking.status) ? (
+      {offersReady && works && ['quote_requested', 'pending_payment'].includes(booking.status) ? (
         <details className="staff-offer" open={mustSend}>
           <summary>
             {offer && optionsSent
@@ -424,6 +445,7 @@ export function StaffBookingCard({
                 if (!options.length || options.some((o) => !o.text || !(o.price > 0))) {
                   throw new Error('Each option needs a description and a price.');
                 }
+                await checkStillSame();
                 await saveOffer({
                   options,
                   payment_instructions: instructions.trim(),
@@ -444,8 +466,11 @@ export function StaffBookingCard({
         </details>
       ) : null}
 
-      {offersReady && ['payment_review', 'confirmed'].includes(booking.status) ? (
+      {offersReady && works && (booking.status === 'confirmed' || (booking.status === 'payment_review' && checksPayments)) ? (
         <div className="pay">
+          {booking.status === 'payment_review' ? (
+            <p className="note">Sending the ticket also confirms the payment. Check the money first.</p>
+          ) : null}
           {sentFiles.length ? (
             <p className="note">
               Sent to the customer:{' '}
@@ -503,6 +528,7 @@ export function StaffBookingCard({
         </div>
       ) : null}
 
+      {statuses.length > 1 || !fixedPrice ? (
       <div className="row">
         <label>
           Status
@@ -511,17 +537,19 @@ export function StaffBookingCard({
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
-            {STATUSES.map((s) => (
+            {statuses.map((s) => (
               <option key={s} value={s}>
                 {words(s)}
               </option>
             ))}
           </select>
         </label>
-        <label>
-          Price (PKR)
-          <MoneyInput value={priceStr} onChange={setPriceStr} />
-        </label>
+        {fixedPrice ? null : (
+          <label>
+            Price (PKR)
+            <MoneyInput value={priceStr} onChange={setPriceStr} />
+          </label>
+        )}
         <button
           type="button"
           className="btn"
@@ -531,7 +559,7 @@ export function StaffBookingCard({
               if (status === 'pending_payment' && !(amountOf(priceStr) > 0)) {
                 throw new Error('Enter the price first, so the customer can see what to pay.');
               }
-              await updateBooking({ status, amount: amountOf(priceStr) });
+              await updateBooking(fixedPrice ? { status } : { status, amount: amountOf(priceStr) });
               await tools.log(`booking status: ${status}`, booking.ref);
               await tools.finishTasks(booking.ref, status);
               await tools.redraw();
@@ -541,9 +569,10 @@ export function StaffBookingCard({
           {busyAction === 'save' ? 'Please wait…' : 'Save'}
         </button>
       </div>
+      ) : null}
       <p className="note">{perPersonText}</p>
 
-      {booking.product_type === 'flight' && booking.status !== 'quote_requested' ? (
+      {works && booking.product_type === 'flight' && booking.status !== 'quote_requested' ? (
         <details className="staff-offer">
           <summary>
             {booking.details?.notice

@@ -398,6 +398,8 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
             key={receipt.id}
             sale={receipt}
             onClose={() => setReceipt(null)}
+            mayTakePayment={tools.can('receipts')}
+            mayCancel={tools.can('cancel')}
             onPayment={(amount, how) => takePayment(receipt, amount, how)}
             onCancelSale={(reason) => voidSale(receipt, reason)}
           />
@@ -408,7 +410,7 @@ export function PosPanel({ tools }: { tools: PortalTools }) {
       {receipt ? null : view === 'new' ? (
         <section className="box pos-new">
           <p className="note">
-            Received today: <b>{formatPKR(takenToday)}</b>
+            {tools.can('receipts') ? 'Received today' : 'Received today on your receipts'}: <b>{formatPKR(takenToday)}</b>
           </p>
           <h3>1. What is it for?</h3>
           {lines.length ? (

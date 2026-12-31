@@ -11,6 +11,7 @@ import {
 } from '@/lib/auth';
 import type { PackageRecord } from '@/lib/packages';
 import { todayIso } from '@/lib/site';
+import { BOOKING_STATUSES, can, REQUEST_STATUSES, requestStatusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
 import {
   detailsFrom,
   memberSince,
@@ -37,6 +38,7 @@ import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
 import { CouponPanel } from './CouponPanel';
 import { PosterAgentPanel } from './PosterAgentPanel';
+import { ReviewsPanel } from './ReviewsPanel';
 import { PosPanel, DRAFT_KEY, POS_PICK_KEY } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
@@ -59,20 +61,20 @@ import type {
 } from './types';
 
 type TabName = 'today' | 'requests' | 'bookings' | 'pos' | 'packages' | 'tasks' | 'chat' | 'profile';
-// The point of sale needs the cloud database.
 const TAB_NAMES: TabName[] = ['today', 'requests', 'bookings', 'pos', 'packages', 'tasks', 'chat', 'profile'];
+/** A tab opens with any one of these rights. The other tabs are for everyone on the staff. */
+const TAB_RIGHTS: Partial<Record<TabName, Right[]>> = {
+  requests: ['seeBookings'],
+  bookings: ['seeBookings'],
+  pos: ['makeReceipts'],
+  packages: ['packages', 'reviews', 'coupons'],
+};
+const mayOpen = (person: StaffPerson, tab: TabName) => !TAB_RIGHTS[tab] || TAB_RIGHTS[tab].some((r) => can(person, r));
+const NOBODY: StaffPerson = { isAdmin: false, isOwner: false, position: null };
 const TAB_KEY = 'tt-staff-tab';
 // Staff are signed out after this long without touching the portal. The time is stored, so a refresh does not reset it.
 const ACTIVE_KEY = 'tt-staff-active';
 const IDLE_MS = 30 * 60 * 1000;
-const REQUEST_STATUS = ['new', 'quoted', 'paid', 'completed', 'cancelled'] as const;
-const BOOKING_STATUS = [
-  'quote_requested',
-  'pending_payment',
-  'payment_review',
-  'confirmed',
-  'cancelled',
-] as const;
 const TASK_COLUMNS: ReadonlyArray<readonly [StaffTaskRow['status'], string]> = [
   ['todo', 'To do'],
   ['doing', 'Pending'],
@@ -150,6 +152,11 @@ function RequestCard({
 }) {
   const [status, setStatus] = useState(row.status);
   const [busy, setBusy] = useState(false);
+  // Only the steps this person may take. A status from before this list stays selectable while it is the saved one.
+  const choices = [
+    ...((REQUEST_STATUSES as readonly string[]).includes(row.status) ? [] : [row.status]),
+    ...REQUEST_STATUSES.filter((s) => !requestStatusProblem(tools.person, row.service, row.status, s)),
+  ];
 
   return (
     <article className="box req-card">
@@ -187,20 +194,20 @@ function RequestCard({
             Email customer
           </a>
         ) : null}
+        {choices.length > 1 ? (
         <select
           aria-label="Status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          {(!REQUEST_STATUS.includes(row.status as (typeof REQUEST_STATUS)[number])
-            ? [row.status, ...REQUEST_STATUS]
-            : REQUEST_STATUS
-          ).map((s) => (
+          {choices.map((s) => (
             <option key={s} value={s}>
               {words(s)}
             </option>
           ))}
         </select>
+        ) : null}
+        {choices.length > 1 ? (
         <button
           type="button"
           className="btn"
@@ -219,6 +226,7 @@ function RequestCard({
         >
           {busy ? 'Please wait…' : 'Save status'}
         </button>
+        ) : null}
       </div>
     </article>
   );
@@ -228,8 +236,13 @@ export function StaffPortal() {
   const [confirm, confirmDialog] = useConfirm();
   const [session, setSession] = useState<StaffSession | null>(null);
   const [verifiedStaff, setVerifiedStaff] = useState(false);
+  /** Who is signed in and what their role is. Read at sign-in and again every 30 seconds. */
+  const [person, setPerson] = useState<StaffPerson>(NOBODY);
+  const isOwner = person.isOwner;
   const [authView, setAuthView] = useState<'signin' | 'forgot' | 'forgot_sent'>('signin');
-  const [tab, setTab] = useState<TabName>('today');
+  const [chosenTab, setTab] = useState<TabName>('today');
+  // A tab the role does not open, or no longer opens, shows Today instead.
+  const tab = mayOpen(person, chosenTab) ? chosenTab : 'today';
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -447,8 +460,14 @@ export function StaffPortal() {
     }
   }, [db, offersFor]);
 
+  const seesBookings = can(person, 'seeBookings');
   const watch = useCallback(async () => {
     if (!sessionRef.current) return;
+    if (!seesBookings) {
+      setWaiting({ requests: 0, bookings: 0 });
+      document.title = 'Staff portal | TripnTravel';
+      return;
+    }
     const [requests, open] = await Promise.all([
       db<Array<{ id: string }>>('quote_requests?select=id&status=eq.new&limit=200'),
       db<Array<{ id: string; status: string }>>(
@@ -487,12 +506,13 @@ export function StaffPortal() {
         new Notification('TripnTravel', { body: 'New request' });
       }
     }
-  }, [db]);
+  }, [db, seesBookings]);
 
   const chat = useChatOverview(db, verifiedStaff && session ? session.email : null);
 
   /** A booking number clicked in the chat opens that booking or request with its tasks. */
   const openRefFromChat = async (ref: string) => {
+    if (!seesBookings) throw new Error('Your role does not open bookings.');
     const [bookings, requests] = await Promise.all([
       db<Array<{ ref: string }>>(`bookings?select=ref&ref=eq.${ref}`),
       db<Array<{ ref: string }>>(`quote_requests?select=ref&ref=eq.${ref}`),
@@ -523,7 +543,7 @@ export function StaffPortal() {
           db<StaffTaskRow[]>(`staff_tasks?select=*&status=eq.done&order=created_at.desc&limit=${doneLimit}`),
         ]);
         setTaskRows([...openTasks, ...doneTasks]);
-        if (currentOpenedRef) {
+        if (currentOpenedRef && seesBookings) {
           const [[booking], [enquiry]] = await Promise.all([
             db<StaffBookingRow[]>(`bookings?select=*&ref=eq.${currentOpenedRef}`),
             db<QuoteRequestRow[]>(`quote_requests?select=*&ref=eq.${currentOpenedRef}`),
@@ -551,7 +571,7 @@ export function StaffPortal() {
         setProfileData(rows[0] || {});
       }
     },
-    [db, loadOffers, newest, requestLimit, bookingLimit, doneLimit],
+    [db, loadOffers, newest, requestLimit, bookingLimit, doneLimit, seesBookings],
   );
 
   const redraw = useCallback(async () => {
@@ -559,8 +579,6 @@ export function StaffPortal() {
     watch().catch(() => {});
     await loadTab(tab, openedRef);
   }, [loadTab, openedRef, tab, verifiedStaff, watch]);
-
-  const [isOwner, setIsOwner] = useState(false);
 
   const tools: PortalTools = useMemo(
     () => ({
@@ -573,8 +591,10 @@ export function StaffPortal() {
       finishTasks,
       saved: showSaved,
       isOwner,
+      person,
+      can: (right: Right) => can(person, right),
     }),
-    [db, change, log, run, redraw, getToken, finishTasks, showSaved, isOwner],
+    [db, change, log, run, redraw, getToken, finishTasks, showSaved, isOwner, person],
   );
 
   const voice = useVoiceRoom(db, session?.email, verifiedStaff);
@@ -842,8 +862,8 @@ export function StaffPortal() {
   const verifyAndBoot = useCallback(
     async (s: StaffSession) => {
       sessionRef.current = s;
-      const [profile] = await db<Array<{ is_admin?: boolean }>>(
-        `profiles?select=is_admin&id=eq.${s.id}`,
+      const [profile] = await db<Array<{ is_admin?: boolean; is_owner?: boolean; position?: string | null }>>(
+        `profiles?select=is_admin,is_owner,position&id=eq.${s.id}`,
       );
       if (!profile?.is_admin) {
         await request('/auth/v1/logout?scope=local', { method: 'POST', token: s.token }).catch(
@@ -861,6 +881,7 @@ export function StaffPortal() {
       sessionRef.current = live;
       // The profile form must never open with the details of whoever used this tab before.
       setProfileData(null);
+      setPerson({ isAdmin: true, isOwner: profile.is_owner === true, position: profile.position ?? null });
       setSession(live);
       setVerifiedStaff(true);
     },
@@ -1058,7 +1079,7 @@ export function StaffPortal() {
     sessionRef.current = null;
     setSession(null);
     setVerifiedStaff(false);
-    setIsOwner(false);
+    setPerson(NOBODY);
     setOpenedRef(null);
     setAlertToast(null);
     setAuthView('signin');
@@ -1076,12 +1097,16 @@ export function StaffPortal() {
     if (!verifiedStaff || !staffId) return;
     let live = true;
     const check = async () => {
-      const [mine] = await db<Array<{ is_admin?: boolean; is_owner?: boolean }>>(
-        `profiles?select=is_admin,is_owner&id=eq.${staffId}`,
+      const [mine] = await db<Array<{ is_admin?: boolean; is_owner?: boolean; position?: string | null }>>(
+        `profiles?select=is_admin,is_owner,position&id=eq.${staffId}`,
       );
       if (!live) return;
-      setIsOwner(mine?.is_owner === true && mine.is_admin === true);
-      if (mine?.is_admin === true) return;
+      if (mine?.is_admin === true) {
+        const now: StaffPerson = { isAdmin: true, isOwner: mine.is_owner === true, position: mine.position ?? null };
+        // The same object while nothing changed, so the open tab is not read again every 30 seconds.
+        setPerson((was) => (was.isAdmin && was.isOwner === now.isOwner && was.position === now.position ? was : now));
+        return;
+      }
       setAccessEnded(true);
       await signOutRef.current();
     };
@@ -1338,7 +1363,7 @@ export function StaffPortal() {
             <>
               <div className="portal-bar">
                 <nav aria-label="Portal">
-                  {TAB_NAMES.map((name) => {
+                  {TAB_NAMES.filter((name) => mayOpen(person, name)).map((name) => {
                     const badgeCount =
                       name === 'requests'
                         ? waiting.requests
@@ -1360,7 +1385,7 @@ export function StaffPortal() {
                           setOpenedRef(null);
                         }}
                       >
-                        {name === 'pos' ? 'Receipts' : capital(name)}
+                        {name === 'pos' ? 'Receipts' : name === 'packages' && !can(person, 'packages') ? 'Reviews' : capital(name)}
                       </button>
                     );
                   })}
@@ -1393,6 +1418,11 @@ export function StaffPortal() {
               </div>
 
               <div className="stack">
+                {tab === 'today' && !isOwner && !person.position ? (
+                  <p className="note" role="status">
+                    You have no role yet, so you see only tasks and chat. Ask the owner to choose your role in Staff accounts.
+                  </p>
+                ) : null}
                 {tab === 'today' && (
                   <TodayPanel
                     tools={tools}
@@ -1418,7 +1448,7 @@ export function StaffPortal() {
                     {renderFilterBar(
                       requestFilter,
                       setRequestFilter,
-                      REQUEST_STATUS,
+                      REQUEST_STATUSES,
                       requestsRows,
                     )}
                     <div className="portal-search">
@@ -1477,12 +1507,12 @@ export function StaffPortal() {
                     </div>
 
                     <PaymentDetailsPanel tools={tools} />
-                    {isOwner ? <BusinessPhonePanel tools={tools} /> : <OwnerNote tools={tools} />}
+                    {isOwner ? <BusinessPhonePanel tools={tools} /> : can(person, 'bookings') ? <OwnerNote tools={tools} /> : null}
 
                     {renderFilterBar(
                       bookingFilter,
                       setBookingFilter,
-                      BOOKING_STATUS,
+                      BOOKING_STATUSES,
                       bookingRows,
                     )}
                     <div className="portal-search">
@@ -1542,9 +1572,10 @@ export function StaffPortal() {
 
                 {tab === 'packages' && (
                   <>
-                    <CouponPanel tools={tools} />
-                    <PosterAgentPanel tools={tools} />
-                    <PortalPackages rows={packageRows} loaded={packagesLoaded} tools={tools} />
+                    {can(person, 'coupons') ? <CouponPanel tools={tools} /> : null}
+                    {can(person, 'packages') ? <PosterAgentPanel tools={tools} /> : null}
+                    {can(person, 'reviews') ? <ReviewsPanel tools={tools} /> : null}
+                    {can(person, 'packages') ? <PortalPackages rows={packageRows} loaded={packagesLoaded} tools={tools} /> : null}
                   </>
                 )}
 
@@ -1608,7 +1639,7 @@ export function StaffPortal() {
                       </button>
                     </form>
 
-                    {openedRef && openedWorkData?.ref === openedRef ? (
+                    {openedRef && seesBookings && openedWorkData?.ref === openedRef ? (
                       <section ref={openedSectionRef} className="stack opened-work">
                         <div className="toolbar">
                           <b>Working on {openedRef}</b>
@@ -1679,7 +1710,7 @@ export function StaffPortal() {
                                       ) : null}
                                     </div>
                                     <div className="row">
-                                      {refMatch ? (
+                                      {refMatch && seesBookings ? (
                                         <button
                                           type="button"
                                           className="chip"

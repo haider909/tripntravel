@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseError } from '@/lib/supabase';
+import { ROLE_NAMES, roleCan } from '@/lib/staff-roles';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -16,12 +17,9 @@ interface StaffAccount {
   invite: 'open' | 'expired' | null;
 }
 
-/** What the person does here. It is a label for colleagues; what they may do comes from Staff or Owner. */
-const ROLES = ['CEO', 'Manager', 'Operations', 'Sales', 'Accounts', 'Visa', 'Customer support', 'Web developer & graphic designer'];
-
 function RoleOptions({ current }: { current?: string | null }) {
   // A role written before this list existed stays selectable.
-  const roles = current && !ROLES.includes(current) ? [current, ...ROLES] : ROLES;
+  const roles = current && !ROLE_NAMES.includes(current) ? [current, ...ROLE_NAMES] : ROLE_NAMES;
   return (
     <>
       <option value="">No role</option>
@@ -44,6 +42,8 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const [problem, setProblem] = useState('');
   /** The email being saved right now. */
   const [busy, setBusy] = useState('');
+  const [newRole, setNewRole] = useState('');
+  const [newLevel, setNewLevel] = useState<Level>('staff');
   const problemRef = useRef<HTMLParagraphElement>(null);
   const [confirm, confirmDialog] = useConfirm();
 
@@ -129,7 +129,11 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
     const known = rows?.find((r) => r.email.toLowerCase() === email.toLowerCase());
     if (known) return setProblem('This person is already in the list below.');
     if (level === 'owner' && !(await askOwner(email))) return;
-    if (await save(email, level, String(data.get('position') || ''), `${email} now has access`)) form.reset();
+    if (await save(email, level, String(data.get('position') || ''), `${email} now has access`)) {
+      form.reset();
+      setNewRole('');
+      setNewLevel('staff');
+    }
   };
 
   const remove = async (r: StaffAccount) => {
@@ -160,7 +164,8 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
         <summary>Staff accounts{rows ? ` (${rows.length}${waiting ? `, ${waiting} invited` : ''})` : ''}</summary>
         <p className="note">
           We email the person a link to choose their own password. Someone who already has an account gets access at once.
-          Owners can also change the payment details, the business phone and this list. The role is only a label.
+          The role decides what staff can open and change. Everyone has tasks and chat. Only owners change the payment
+          details, the business phone and this list.
         </p>
         <form className="coupon-add" onSubmit={(e) => void add(e)}>
           <label>
@@ -169,13 +174,13 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
           </label>
           <label>
             Role
-            <select name="position" defaultValue="">
+            <select name="position" value={newRole} onChange={(e) => setNewRole(e.target.value)}>
               <RoleOptions />
             </select>
           </label>
           <label>
             Access
-            <select name="level" defaultValue="staff">
+            <select name="level" value={newLevel} onChange={(e) => setNewLevel(e.target.value as Level)}>
               <option value="staff">Staff</option>
               <option value="owner">Owner</option>
             </select>
@@ -184,6 +189,9 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
             {busy && !rows?.some((r) => r.email === busy) ? 'Sending…' : 'Invite'}
           </button>
         </form>
+        <p className="note" role="status">
+          {newLevel === 'owner' ? 'An owner can do everything.' : `${newRole || 'No role'}: ${roleCan(newRole)}.`}
+        </p>
         {problem ? (
           <p className="error" role="alert" ref={problemRef}>
             {problem}
@@ -199,6 +207,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
                   <span className={r.is_owner ? 'badge' : 'badge off'}>{r.is_owner ? 'Owner' : 'Staff'}</span>
                   {r.is_me ? <span className="note">You</span> : null}
                   {r.full_name ? <small>{r.email}</small> : null}
+                  <small>Can use: {r.is_owner ? 'everything' : roleCan(r.position)}</small>
                   {r.invite === 'open' ? <small>Invited, has not chosen a password yet</small> : null}
                   {r.invite === 'expired' ? <small className="expired">This invite no longer works, send it again</small> : null}
                 </span>
