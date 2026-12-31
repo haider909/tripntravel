@@ -6,6 +6,7 @@ import { ReviewsSection } from '@/components/ReviewsSection';
 import { CityPrices } from '@/components/CityPrices';
 import { WasPrice } from '@/components/WasPrice';
 import { PriceCalendar } from '@/components/PriceCalendar';
+import { TripHelp, VisaPackageInfo } from '@/components/PackageHelp';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
 import { cityPricesNow, filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
@@ -242,6 +243,7 @@ export default async function PackagePage({ params }: Props) {
                   </ul>
                 </>
               ) : null}
+              {p.type === 'visa' ? <VisaPackageInfo p={p} /> : null}
               <p className="note">
                 {buyable
                   ? 'Your booking is confirmed after we check your payment and seats.'
@@ -264,6 +266,7 @@ export default async function PackagePage({ params }: Props) {
                   </ul>
                 </>
               ) : null}
+              <TripHelp p={p} />
             </div>
           </div>
         </div>

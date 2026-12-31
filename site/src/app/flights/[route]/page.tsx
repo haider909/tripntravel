@@ -73,8 +73,9 @@ export default async function FlightRoutePage({ params }: Props) {
               <li key={tip}>{tip}</li>
             ))}
           </ul>
-          {visa ? (
-            <p className="row link-grid">
+          <p className="row link-grid">
+            {visa ? (
+              <>
               <Link className="btn ghost" href={visaPath(visa)}>
                 {visa.title}
               </Link>
@@ -87,11 +88,23 @@ export default async function FlightRoutePage({ params }: Props) {
                   Tour packages
                 </Link>
               )}
+              {['Dubai', 'Sharjah'].includes(r.city) ? (
+                <Link className="btn ghost" href="/guides/dubai-trip-from-karachi/">
+                  Planning a Dubai trip
+                </Link>
+              ) : null}
               <Link className="btn ghost" href="/guides/first-international-flight/">
                 First time flying abroad
               </Link>
-            </p>
-          ) : null}
+              </>
+            ) : null}
+            <Link className="btn ghost" href="/hotels/">
+              Hotels in {r.city}
+            </Link>
+            <Link className="btn ghost" href="/transport/">
+              Airport transfers
+            </Link>
+          </p>
         </div>
       </section>
 

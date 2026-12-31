@@ -294,6 +294,28 @@ export const VISA_MENU: ReadonlyArray<readonly [string, string]> = [
   ['All visas and fees →', '/visa-services/'],
 ];
 
+/** Words in a visa package's name or place that point to one of the visa pages. */
+const VISA_WORDS: Record<string, RegExp> = {
+  dubai: /\b(dubai|uae|emirates)\b/i,
+  'saudi-arabia': /\b(saudi|umrah)\b/i,
+  turkey: /\b(turkey|türkiye|turkiye)\b/i,
+  uk: /\b(uk|united kingdom)\b/i,
+  schengen: /\bschengen\b/i,
+  malaysia: /\bmalaysia\b/i,
+  thailand: /\bthailand\b/i,
+  azerbaijan: /\b(azerbaijan|baku)\b/i,
+};
+
+/** The visa pages for the countries named in a package. */
+export const visaPagesIn = (text: string) => VISA_COUNTRIES.filter((v) => VISA_WORDS[v.slug]?.test(text));
+
+/** The papers for these countries together, or the usual ones when a country has no page. */
+export const papersFor = (countries: readonly VisaCountry[]) => {
+  const lines = [...new Set([...BASIC_DOCUMENTS, ...countries.flatMap((v) => v.documents)])];
+  // "Hotel booking" says nothing new beside "Hotel booking and return ticket".
+  return lines.filter((line) => !lines.some((other) => other !== line && other.toLowerCase().includes(line.toLowerCase())));
+};
+
 export const routePath = (r: FlightRoute) => `/flights/${r.slug}/`;
 export const visaPath = (v: VisaCountry) => `/visa-services/${v.slug}/`;
 export const visaFor = (r: FlightRoute) => VISA_COUNTRIES.find((v) => v.slug === r.visa);

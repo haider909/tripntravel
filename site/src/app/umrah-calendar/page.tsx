@@ -26,7 +26,7 @@ export default async function UmrahCalendarPage() {
   return (
     <>
       <JsonLd json={buildPageJsonLd(INFO)} />
-      <HeroSection crumb={INFO.crumb} title="Umrah group dates" intro="Every upcoming departure from Karachi, soonest first." />
+      <HeroSection crumb={INFO.crumb} title="Umrah group dates" intro="Every upcoming departure from Karachi, soonest first, with the price, the seats and how far the hotel is from the Haram." />
       <section className="sec">
         <div className="wrap">
           {months.length ? (
@@ -68,6 +68,40 @@ export default async function UmrahCalendarPage() {
               New group dates are coming. <Link href={requestLink('Umrah dates. Month, travellers')}>Ask us</Link>.
             </p>
           )}
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap prose">
+          <h2>How to pick a date</h2>
+          <ul className="ticks">
+            <li>Leave time for the visa: send your passport copies a few weeks before the departure</li>
+            <li>Ramadan and school holidays fill first and cost the most</li>
+            <li>The months around winter are cooler for walking, which helps parents and children</li>
+            <li>Compare the hotel distance and the number of nights, not only the price</li>
+          </ul>
+          <h2>Travelling on other dates</h2>
+          <p>
+            If none of these dates suit you, we can make a package for your own dates, for a couple, a family or a
+            group. Tell us the month, the number of days and how many people are going.
+          </p>
+          <p className="row link-grid">
+            <Link className="btn" href={requestLink('Umrah on my own dates. Month, days, number of people')}>
+              Ask for my own dates
+            </Link>
+            <Link className="btn ghost" href="/umrah-packages/">
+              All Umrah packages
+            </Link>
+            <Link className="btn ghost" href="/guides/choose-an-umrah-package/">
+              How to choose a package
+            </Link>
+            <Link className="btn ghost" href="/guides/umrah-with-family/">
+              Umrah with children and elders
+            </Link>
+            <Link className="btn ghost" href="/visa-services/saudi-arabia/">
+              Saudi visa papers
+            </Link>
+          </p>
         </div>
       </section>
     </>

@@ -82,6 +82,17 @@ export default async function VisaCountryPage({ params }: Props) {
             <Link className="btn ghost" href={v.slug === 'saudi-arabia' ? '/umrah-packages/' : '/tours/'}>
               {v.slug === 'saudi-arabia' ? 'Umrah packages' : 'Tour packages'}
             </Link>
+            {v.slug === 'dubai' ? (
+              <Link className="btn ghost" href="/guides/dubai-trip-from-karachi/">
+                Planning a Dubai trip
+              </Link>
+            ) : null}
+            <Link className="btn ghost" href="/hotels/">
+              Hotels for your trip
+            </Link>
+            <Link className="btn ghost" href="/contact/">
+              Bring your papers to our office
+            </Link>
           </p>
         </div>
       </section>

@@ -392,6 +392,8 @@ function initSchema(db: DatabaseSync) {
   addColumn('products', 'seats_left', 'INTEGER');
   addColumn('products', 'haram_distance', 'TEXT');
   addColumn('products', 'source', 'TEXT');
+  // When staff last saved the package, for the sitemap.
+  addColumn('products', 'updated_at', 'TEXT');
   addColumn('profiles', 'is_owner', 'INTEGER NOT NULL DEFAULT 0');
   addColumn('staff_messages', 'reply_to', 'TEXT');
   addColumn('staff_messages', 'edited_at', 'TEXT');

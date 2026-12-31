@@ -169,6 +169,20 @@ export default async function UmrahPackagesPage() {
             <li>Triple: three to a room</li>
             <li>Double: two to a room</li>
           </ul>
+          <p className="row link-grid">
+            <Link className="btn ghost" href="/guides/choose-an-umrah-package/">
+              How to choose a package
+            </Link>
+            <Link className="btn ghost" href="/guides/umrah-with-family/">
+              Umrah with children and elders
+            </Link>
+            <Link className="btn ghost" href="/hotels/">
+              Hotels only
+            </Link>
+            <Link className="btn ghost" href="/transport/">
+              Transport only
+            </Link>
+          </p>
         </div>
       </section>
 

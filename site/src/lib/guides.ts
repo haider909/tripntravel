@@ -16,11 +16,16 @@ export interface Guide {
 }
 
 const UMRAH_PAGES = [
+  { href: '/umrah-calendar/', label: 'Umrah group dates' },
+  { href: '/guides/choose-an-umrah-package/', label: 'How to choose an Umrah package' },
+  { href: '/guides/umrah-with-family/', label: 'Umrah with children and elders' },
   { href: '/guides/first-umrah-from-karachi/', label: 'Your first Umrah' },
   { href: '/guides/umrah-packing-list/', label: 'Umrah packing list' },
   { href: '/guides/ziyarat-makkah-madinah/', label: 'Ziyarat places' },
   { href: '/flights/karachi-to-jeddah/', label: 'Karachi to Jeddah flights' },
   { href: '/visa-services/saudi-arabia/', label: 'Saudi Arabia visa' },
+  { href: '/hotels/', label: 'Hotels in Makkah and Madinah' },
+  { href: '/transport/', label: 'Transport between the cities' },
 ] as const;
 
 export const GUIDES: readonly Guide[] = [
@@ -144,6 +149,8 @@ export const GUIDES: readonly Guide[] = [
       { href: '/flights/karachi-to-istanbul/', label: 'Karachi to Istanbul flights' },
       { href: '/guides/prepare-a-visa-file/', label: 'How to prepare a visa file' },
       { href: '/tours/', label: 'Tours' },
+      { href: '/insurance/', label: 'Travel insurance' },
+      { href: '/transport/', label: 'Airport transfers' },
     ],
     updated: '2026-12-17',
     image: 'banner-wing.webp',
@@ -240,6 +247,246 @@ export const GUIDES: readonly Guide[] = [
     related: UMRAH_PAGES,
     updated: '2026-12-17',
     image: 'makkah.webp',
+  },
+  {
+    slug: 'choose-an-umrah-package',
+    title: 'How to choose an Umrah package from Karachi',
+    description: 'What to compare before you book an Umrah package: hotel distance, nights, rooms, transport, visa and what is left out.',
+    intro: 'Two packages with the same number of days can be very different trips. Compare these points before the price.',
+    sections: [
+      {
+        h: 'Hotel distance, in metres and on foot',
+        text: 'You may walk to the Haram and back several times a day. Ask for the distance in metres, whether the road is flat, and whether there is a shuttle and until what hour it runs. A cheaper hotel far away can cost you prayers in the Haram, or taxi money every day.',
+      },
+      {
+        h: 'Nights in each city',
+        list: [
+          'Count the nights, not the days: the first and last day are often spent travelling',
+          'Ask how many nights are in Makkah and how many in Madinah',
+          'Check which city you go to first, because it changes where you put on ihram',
+        ],
+      },
+      {
+        h: 'The room you are paying for',
+        list: [
+          'Sharing: a bed in a room with people from your group',
+          'Quad, triple and double: four, three or two people to a room',
+          'The lowest price in an advertisement is usually for sharing',
+          'Families should ask for one room together, and get it in writing',
+        ],
+      },
+      {
+        h: 'What is inside the price',
+        list: [
+          'Visa',
+          'Return flight, with the airline, the baggage and any change of plane',
+          'Transfers from the airport, and between Makkah and Madinah',
+          'Ziyarat in both cities',
+          'Meals, if any',
+        ],
+      },
+      {
+        h: 'Questions to ask before you pay',
+        list: [
+          'Which hotels exactly, and can they be changed for others?',
+          'Is there a group leader who travels with us?',
+          'What happens to my money if the visa is refused or I have to cancel?',
+          'When will I have the ticket, visa and hotel voucher in my hand?',
+        ],
+      },
+      {
+        h: 'Which one suits you',
+        text: 'With parents or small children, put a near hotel and a direct flight first. On a first Umrah, a group with a leader takes away most of the worry. If you have been before and want your own dates, ask for a package made for you.',
+      },
+    ],
+    more: { href: '/umrah-packages/', label: 'Compare our Umrah packages' },
+    related: UMRAH_PAGES,
+    updated: '2027-01-01',
+    image: 'makkah.webp',
+  },
+  {
+    slug: 'umrah-with-family',
+    title: 'Umrah with children and elderly parents',
+    description: 'How to plan Umrah with children or elderly parents from Karachi: hotel, flight, wheelchairs, safety and a slower plan.',
+    intro: 'It takes a slower plan and a nearer hotel. The rest is small things done early.',
+    sections: [
+      {
+        h: 'Choose the trip around the slowest person',
+        list: [
+          'A hotel close to the Haram, on a flat road and with a lift',
+          'A direct flight if you can, and an arrival that is not in the middle of the night',
+          'One extra night in Makkah, so nobody has to do Umrah tired from the journey',
+          'Cooler months if someone cannot take the heat',
+        ],
+      },
+      {
+        h: 'With elderly parents',
+        list: [
+          'See their doctor before you book, and carry the prescription with the medicine',
+          'Ask the airline for a wheelchair when you buy the ticket, not at the airport',
+          'You may bring your own wheelchair to the Haram and use the entrances marked for wheelchairs',
+          'Go for tawaf at a quieter hour and rest before sa’i: they do not have to be rushed',
+          'Give each parent a card with the hotel name and your phone number',
+        ],
+      },
+      {
+        h: 'With children',
+        list: [
+          'Every child needs their own passport and visa, babies too',
+          'Children may come to the Haram with their parents. Permits depend on age, so check the Nusuk app',
+          'Put a bracelet or card on each child with their name and your phone number',
+          'Leave the stroller at the hotel: the Hajj ministry asks visitors not to bring strollers into the Haram. A baby carrier is easier',
+          'Carry snacks, water, a change of clothes and a small mat',
+        ],
+      },
+      {
+        h: 'If you get separated',
+        text: 'Agree on one meeting point each time, such as a numbered gate, before you go in. Keep a photo of each person taken that day. Staff and security in the Haram help with lost children, so go to them straight away.',
+      },
+      {
+        h: 'Share the work',
+        text: 'Two adults can take turns: one does tawaf while the other sits with the children or parents. Nobody has to do everything together.',
+      },
+    ],
+    more: { href: '/request/', label: 'Ask for a family package' },
+    related: UMRAH_PAGES,
+    updated: '2027-01-01',
+    image: 'makkah.webp',
+  },
+  {
+    slug: 'dubai-trip-from-karachi',
+    title: 'Planning a Dubai trip from Karachi',
+    description: 'Plan a Dubai trip from Karachi: visa first, the best months, where to stay, getting around and what to see in a short visit.',
+    intro: 'A short flight and an easy city for a first trip abroad. Do things in this order.',
+    sections: [
+      {
+        h: '1. The visa first',
+        text: 'Pakistani passport holders need a UAE visa before they fly. Apply before you buy a ticket you cannot change. The name on the visa, ticket and passport must match letter by letter.',
+      },
+      {
+        h: '2. Pick your months',
+        list: [
+          'November to March is the pleasant time to be outside, and the busiest',
+          'June to September is very hot, with cheaper hotels and most things to do indoors',
+          'In Ramadan the city is quieter in the day, and some opening hours change',
+          'The weekend is Saturday and Sunday, and Friday afternoon is slower',
+        ],
+      },
+      {
+        h: '3. Choose the area, then the hotel',
+        list: [
+          'Deira and Bur Dubai: older, lower prices, many Pakistani restaurants, close to the airport',
+          'Downtown: near the Burj Khalifa and Dubai Mall',
+          'Dubai Marina: by the sea, further from the old city',
+          'Look for a hotel within a short walk of a Metro station',
+        ],
+      },
+      {
+        h: '4. Getting around',
+        list: [
+          'One nol card works on the Metro, tram and buses',
+          'The Metro and tram have cabins for women and children only',
+          'Taxis are easy to find, and a car with a driver suits a larger family',
+        ],
+      },
+      {
+        h: 'A simple plan for four days',
+        list: [
+          'Day 1: arrive, rest, evening walk along the Creek and the old markets',
+          'Day 2: Dubai Mall, the fountain and the Burj Khalifa',
+          'Day 3: a morning at the beach, a desert safari in the afternoon',
+          'Day 4: Abu Dhabi and the Sheikh Zayed Grand Mosque, or shopping before the flight',
+        ],
+      },
+      {
+        h: 'Keep in mind',
+        list: [
+          'Some medicines sold freely in Pakistan are controlled in the UAE: check yours and carry the prescription',
+          'A visit visa does not allow work, and staying past its end brings a daily fine',
+          'Book tickets for the Burj Khalifa before you go, because sunset times sell out',
+        ],
+      },
+    ],
+    more: { href: '/tours/', label: 'See Dubai and other tours' },
+    related: [
+      { href: '/flights/karachi-to-dubai/', label: 'Karachi to Dubai flights' },
+      { href: '/flights/karachi-to-sharjah/', label: 'Karachi to Sharjah flights' },
+      { href: '/visa-services/dubai/', label: 'Dubai visa' },
+      { href: '/hotels/', label: 'Hotels' },
+      { href: '/transport/', label: 'Cars and airport transfers' },
+      { href: '/insurance/', label: 'Travel insurance' },
+      { href: '/guides/first-international-flight/', label: 'First time flying abroad' },
+    ],
+    updated: '2027-01-01',
+    image: 'travellers.webp',
+  },
+  {
+    slug: 'group-tour-or-family-trip',
+    title: 'Group tour or private family trip: which one?',
+    description: 'The difference between a group tour and a private family trip from Pakistan: price, dates, pace, food and who each one suits.',
+    intro: 'Both can be good. It depends on who is travelling and how you like your days.',
+    sections: [
+      {
+        h: 'A group tour',
+        list: [
+          'Fixed dates and a fixed plan, with flights, hotels and sightseeing in one price',
+          'Usually costs less per person, because the bus and guide are shared',
+          'Someone else deals with timings, tickets and directions',
+          'You move at the pace of the group, with early mornings',
+        ],
+      },
+      {
+        h: 'A private trip',
+        list: [
+          'Your own dates, hotels and speed',
+          'You can add a rest day, or drop a place the children will not enjoy',
+          'Costs more per person for two people. The gap gets smaller for a larger family',
+          'You make more of the choices, so start planning earlier',
+        ],
+      },
+      {
+        h: 'Take the group tour if',
+        list: [
+          'It is your first trip abroad, or you travel alone',
+          'You want several countries in one trip',
+          'You want to know the full cost before you leave',
+        ],
+      },
+      {
+        h: 'Take the private trip if',
+        list: [
+          'You have small children or parents who tire quickly',
+          'It is a honeymoon or an anniversary',
+          'Your dates are fixed by school or work',
+        ],
+      },
+      {
+        h: 'What to ask before you book either',
+        list: [
+          'Are the visas in the price, and who prepares the papers?',
+          'Which meals are included, and is the food halal?',
+          'How many people are in the group?',
+          'What do children pay?',
+          'What is not included: tips, entry tickets, tourist taxes?',
+        ],
+      },
+      {
+        h: 'Something in between',
+        text: 'You can also take a ready package and change it: the same plan on your dates, with a better hotel or fewer cities. Tell us what to change and we send you a new price.',
+      },
+    ],
+    more: { href: '/tours/', label: 'See tour packages' },
+    related: [
+      { href: '/build-your-package/', label: 'Build your own package' },
+      { href: '/guides/dubai-trip-from-karachi/', label: 'Planning a Dubai trip' },
+      { href: '/guides/prepare-a-visa-file/', label: 'How to prepare a visa file' },
+      { href: '/hotels/', label: 'Hotels' },
+      { href: '/transport/', label: 'Transport' },
+      { href: '/insurance/', label: 'Travel insurance' },
+      { href: '/contact/', label: 'Visit our office' },
+    ],
+    updated: '2027-01-01',
+    image: 'travellers.webp',
   },
 ];
 

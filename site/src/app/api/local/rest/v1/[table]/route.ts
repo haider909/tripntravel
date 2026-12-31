@@ -96,6 +96,7 @@ const FIXED_COLS: Record<string, string[]> = {
   // The seats are counted by the server only. The receipt and how it was paid come from the customer.
   bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken', 'receipt_path', 'payment_method', 'payment_ref', 'receipt_hash', 'payment_problem'],
   quote_requests: ['id', 'ref', 'created_at'],
+  products: ['updated_at'],
   reviews: ['id', 'user_id', 'booking_id', 'rating', 'body', 'created_at'], // staff approve a review, they do not rewrite it
   saved_travellers: ['id', 'user_id'],
 };
@@ -993,6 +994,10 @@ export async function PATCH(
     return NextResponse.json(returnRep ? existing.map((r) => hydrateRow(table, r)) : null);
   }
 
+  if (table === 'products') {
+    sets.push('updated_at = ?');
+    setVals.push(new Date().toISOString());
+  }
   // Why an earlier payment was refused no longer counts once the booking moves on.
   if (table === 'bookings' && 'status' in body && body.status !== 'pending_payment') sets.push('payment_problem = NULL');
   db.prepare(`UPDATE ${table} SET ${sets.join(', ')} ${sql}`).run(...setVals, ...values);

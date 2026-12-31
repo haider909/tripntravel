@@ -20,6 +20,8 @@ export interface PackageRecord {
   image_url: string | null;
   active?: boolean;
   created_at?: string;
+  /** When staff last saved it. Empty for packages that were never changed. */
+  updated_at?: string | null;
   /** 'poster_reader' when the staff poster reader saved it. Empty when added by hand. */
   source?: string | null;
   posterSize?: { width: number; height: number } | null;

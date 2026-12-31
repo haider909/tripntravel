@@ -11,6 +11,8 @@ export interface Policy {
 }
 
 export const POLICY_UPDATED = '27 December 2026';
+/** The same day, for the sitemap. */
+export const POLICY_UPDATED_ISO = '2026-12-27';
 
 export const PRIVACY: Policy = {
   path: '/privacy/',
