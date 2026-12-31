@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { SupabaseError } from '@/lib/supabase';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -35,6 +36,8 @@ function RoleOptions({ current }: { current?: string | null }) {
 
 type Level = 'none' | 'staff' | 'owner';
 
+const levelOf = (r: StaffAccount) => (r.is_owner ? 'owner' : 'staff');
+
 /** The owner invites staff and turns their access on and off here. People always choose their own password. */
 export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const [rows, setRows] = useState<StaffAccount[] | null>(null);
@@ -66,23 +69,37 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   }, [problem]);
 
   /** True when it was saved. */
-  const save = async (email: string, level: Level, position: string | null, done: string, roleOnly = false) => {
+  const save = async (
+    who: StaffAccount | string,
+    level: Level,
+    position: string | null,
+    done: string,
+    roleOnly = false,
+  ) => {
+    const email = typeof who === 'string' ? who : who.email;
+    // What this page shows now. The server saves nothing when that is out of date.
+    const from = typeof who === 'string' ? 'none' : who.invite ? 'invited' : levelOf(who);
     setProblem('');
     setBusy(email);
     try {
       const answer = await tools.db<{ invited: boolean; sent: boolean } | null>('rpc/set_staff', {
         method: 'POST',
-        body: { p_email: email, p_level: level, p_position: position, p_role_only: roleOnly },
+        body: { p_email: email, p_level: level, p_position: position, p_role_only: roleOnly, p_from: from },
       });
       setRows(await load());
-      if (answer?.invited && !answer.sent) {
-        setProblem(`The email to ${email} did not go out. Check the address, then press Send again.`);
+      if (answer && !answer.sent) {
+        setProblem(
+          answer.invited
+            ? `The email to ${email} did not go out. Check the address, then press Send again.`
+            : `${email} now has access, but the email about it did not go out. Tell them yourself.`,
+        );
         return true;
       }
       tools.saved(answer?.invited ? `Invite sent to ${email}` : done);
       return true;
     } catch (e) {
       setProblem((e as Error).message);
+      if ((e as SupabaseError).status === 409) await load().then(setRows, () => {});
       return false;
     } finally {
       setBusy('');
@@ -92,7 +109,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const setRole = async (r: StaffAccount, role: string) => {
     const who = r.full_name || r.email;
     const done = role ? `${who}: ${role}` : `${who}: no role`;
-    const saved = await save(r.email, r.is_owner ? 'owner' : 'staff', role, done, Boolean(r.invite));
+    const saved = await save(r, levelOf(r), role, done, true);
     // Your own role is also shown on your profile below.
     if (saved && r.is_me) await tools.redraw();
   };
@@ -120,19 +137,19 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
       `Remove staff access from ${r.email}? They are out of the staff portal at once. Their own customer account stays.`,
       { confirmLabel: 'Remove access' },
     );
-    if (ok) await save(r.email, 'none', null, 'Access removed');
+    if (ok) await save(r, 'none', null, 'Access removed');
   };
 
   const cancelInvite = async (r: StaffAccount) => {
     const ok = await confirm(`Cancel the invite of ${r.email}? The link in their email stops working.`, {
       confirmLabel: 'Cancel invite',
     });
-    if (ok) await save(r.email, 'none', null, 'Invite cancelled');
+    if (ok) await save(r, 'none', null, 'Invite cancelled');
   };
 
   const switchLevel = async (r: StaffAccount) => {
     if (!r.is_owner && !(await askOwner(r.email))) return;
-    await save(r.email, r.is_owner ? 'staff' : 'owner', r.position, `${r.full_name || r.email} is now ${r.is_owner ? 'staff' : 'an owner'}`);
+    await save(r, r.is_owner ? 'staff' : 'owner', r.position, `${r.full_name || r.email} is now ${r.is_owner ? 'staff' : 'an owner'}`);
   };
 
   const waiting = rows?.filter((r) => r.invite).length || 0;
@@ -200,7 +217,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
                         type="button"
                         className="btn ghost"
                         disabled={Boolean(busy)}
-                        onClick={() => void save(r.email, r.is_owner ? 'owner' : 'staff', r.position, '')}
+                        onClick={() => void save(r, levelOf(r), r.position, '')}
                       >
                         Send again
                       </button>

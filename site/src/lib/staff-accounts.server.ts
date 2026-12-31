@@ -136,6 +136,11 @@ export async function staffAccounts(
   // Nobody can lock themselves out, so there is always at least one owner.
   if (person?.id === auth.id && level !== 'owner') return refuse('You cannot change your own access. Another owner can do it');
   const invite = person && inviteOf(person.id);
+  const before = person?.is_admin ? (person.is_owner ? 'owner' : 'staff') : invite ? 'invited' : 'none';
+  // The owner's page may be older than a change by another owner, or the person just accepted. Then nothing is saved.
+  if (typeof body.p_from === 'string' && body.p_from !== before) {
+    return refuse('Nothing was saved. The access of this person changed a moment ago, and the list now shows it.', 409);
+  }
 
   if (level === 'none' && person && invite) {
     db.prepare('DELETE FROM staff_invites WHERE user_id = ?').run(person.id);
@@ -147,10 +152,12 @@ export async function staffAccounts(
     log(auth.email, `cancelled the invite of ${person.email}`);
     return NextResponse.json(null);
   }
-  // Only the role of someone who has not accepted yet: the email they have stays good.
+  // Only the role: the access stays as it is, and an invite that was already emailed stays good.
   if (body.p_role_only === true) {
-    if (!person || !invite) return refuse('This invite is no longer open. Open this page again');
-    db.prepare('UPDATE staff_invites SET position = ? WHERE user_id = ?').run(position, person.id);
+    if (!person || before === 'none') return refuse('This person has no staff access');
+    db.prepare(
+      before === 'invited' ? 'UPDATE staff_invites SET position = ? WHERE user_id = ?' : 'UPDATE profiles SET position = ? WHERE id = ?',
+    ).run(position, person.id);
     log(auth.email, `set the role of ${person.email} to ${position || 'none'}`);
     return NextResponse.json(null);
   }
@@ -184,7 +191,6 @@ export async function staffAccounts(
     level === 'none' ? null : position,
     person.id,
   );
-  const before = !person.is_admin ? 'none' : person.is_owner ? 'owner' : 'staff';
   log(
     auth.email,
     level === 'none'
