@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { formatDay, formatDayTime } from '@/lib/site';
 import { REQUEST_STATUSES, requestStatusProblem } from '@/lib/staff-roles';
 import { emailLink } from './email-link';
 import { capital, words } from './labels';
@@ -51,8 +52,8 @@ export function RequestCard({
         {row.company ? <span>{row.company}</span> : null}
       </p>
       {row.details ? <p className="pre req-details">{row.details}</p> : null}
-      <p className="note" title={new Date(row.created_at).toLocaleString()}>
-        Received {timeAgo(row.created_at)} · {new Date(row.created_at).toLocaleDateString('en-GB')}
+      <p className="note" title={formatDayTime(row.created_at)}>
+        Received {timeAgo(row.created_at)} · {formatDay(row.created_at)}
       </p>
       <div className="row">
         {row.email ? (

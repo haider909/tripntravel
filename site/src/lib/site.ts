@@ -94,6 +94,12 @@ export function todayIso(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 }
 
+/** A saved moment, always day first and in Karachi time: 1/2/2027 reads as two different days. */
+export const formatDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'Asia/Karachi' });
+export const formatDayTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' });
+
 export function formatShortDate(d: string): string {
   return new Date(d + 'T00:00').toLocaleDateString('en-GB', {
     day: 'numeric',

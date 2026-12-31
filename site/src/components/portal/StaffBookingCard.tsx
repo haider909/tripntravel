@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
-import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { formatDayTime, IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { BOOKING_STATUSES, priceLocked, statusProblem } from '@/lib/staff-roles';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { needsTicket, ticketPaths } from '@/lib/tickets';
@@ -58,7 +58,7 @@ function BookingHistory({ bookingRef, tools }: { bookingRef: string; tools: Port
             <li key={`${r.created_at} ${r.action}`}>
               {r.action.replace(/_/g, ' ')}
               <small>
-                {new Date(r.created_at).toLocaleString()}
+                {formatDayTime(r.created_at)}
                 {r.actor ? ` · ${r.actor}` : ''}
               </small>
             </li>
@@ -307,7 +307,7 @@ export function StaffBookingCard({
       <p className="pre">
         {booking.details?.lines ? booking.details.lines.join('\n') : booking.travel_date || ''}
       </p>
-      <p className="note">Received {new Date(booking.created_at).toLocaleString()}</p>
+      <p className="note">Received {formatDayTime(booking.created_at)}</p>
       <BookingHistory bookingRef={booking.ref} tools={tools} />
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}

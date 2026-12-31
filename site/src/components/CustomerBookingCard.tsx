@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { asCustomer, getCustomerSession } from '@/lib/auth';
 import { checkFile, downloadFile, uploadFile } from '@/lib/files';
-import { formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { formatDay, formatDayTime, formatPKR, IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { BookingTimeline } from './BookingTimeline';
 import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
@@ -206,7 +206,7 @@ export function CustomerBookingCard({
         <div className="flight-notice" role="status">
           <b>{FLIGHT_NOTICE_KINDS.find((k) => k.value === booking.details?.notice?.kind)?.label || 'Update'}</b>
           <span className="pre">{booking.details.notice.message}</span>
-          <small>{new Date(booking.details.notice.at).toLocaleString()}</small>
+          <small>{formatDayTime(booking.details.notice.at)}</small>
         </div>
       ) : null}
       <p className="pre">{(booking.details?.lines || []).join('\n')}</p>
@@ -252,14 +252,17 @@ export function CustomerBookingCard({
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
           <h4>Pay {formatPKR(booking.amount)}</h4>
-          <p className="note">Our staff will contact you soon. You can also pay now with the details below.</p>
           {booking.payment_problem ? (
             <div className="flight-notice" role="status">
               <b>We could not confirm your payment</b>
               <span className="pre">{booking.payment_problem}</span>
-              <small>Fix this and send a new receipt below, or message us.</small>
+              <small>If you have already paid, do not pay the full amount again. Send a new receipt below, or message us.</small>
             </div>
-          ) : null}
+          ) : (
+            <p className="note">
+              Our staff will contact you soon.{payText ? ' You can also pay now with the details below.' : ''}
+            </p>
+          )}
           <ol className="pay-steps">
           <li>
           <b>Send the money</b>
@@ -371,6 +374,9 @@ export function CustomerBookingCard({
                   method: 'POST',
                   body: { p_booking: booking.id, p_path: path, p_method: payMethod, ...(IS_LOCAL_MODE ? { p_ref: bankNumber } : {}) },
                 });
+                // If this one is refused, the form starts empty again.
+                setProof(null);
+                setBankNumber('');
               })
             }
           >
@@ -486,7 +492,7 @@ export function CustomerBookingCard({
         {error}
       </p>
       <p className="note">
-        Reference {booking.ref} · sent {new Date(booking.created_at).toLocaleDateString()}
+        Reference {booking.ref} · sent {formatDay(booking.created_at)}
       </p>
     </article>
   );

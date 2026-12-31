@@ -6,6 +6,13 @@ const DONE_STEPS: Record<string, number> = {
   confirmed: 4,
 };
 
+/** The step being worked on now, named so it does not read as already done. */
+const NOW: Record<string, string> = {
+  quote_requested: 'Getting your price',
+  pending_payment: 'Your payment',
+  payment_review: 'Checking payment',
+};
+
 export function BookingTimeline({
   status,
   hasTicket,
@@ -25,6 +32,8 @@ export function BookingTimeline({
     'Confirmed',
     isFlight ? 'E-ticket ready' : 'Documents ready',
   ];
+  if (status === 'confirmed' && done < steps.length) steps[done] = isFlight ? 'Preparing e-ticket' : 'Preparing documents';
+  else if (NOW[status]) steps[done] = NOW[status];
 
   return (
     <ol className="timeline" aria-label="Booking progress">
