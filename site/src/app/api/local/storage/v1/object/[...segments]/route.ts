@@ -286,7 +286,8 @@ export async function DELETE(
     }
     const target = safeJoin(uploadRoot, bucket, ...parts);
     if (target) {
-      await fs.rm(target, { recursive: true, force: true }).catch(() => {});
+      // Single files only: never a whole folder.
+      await fs.rm(target, { force: true }).catch(() => {});
       if (bucket === 'media') {
         const small = path.join(uploadRoot, 'media-small', path.relative(path.join(uploadRoot, 'media'), target));
         await fs.rm(`${small}.webp`, { force: true }).catch(() => {});

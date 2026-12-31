@@ -97,15 +97,13 @@ export default async function PackagePage({ params }: Props) {
     '@context': 'https://schema.org',
     '@graph': [
       AGENCY_SCHEMA,
-      {
+      // Only with a fixed price: hotels, transport and insurance are priced per night, per trip or on request.
+      ...(hasFixedPrice(p) ? [{
         '@type': 'Product',
         name: p.title,
         description: about || meta || p.title,
         ...(p.image_url ? { image: new URL(p.image_url, SITE.url).href } : {}),
         brand: { '@id': AGENCY_SCHEMA['@id'] },
-        // No price for hotels, transport and insurance: they are priced per night, per trip or on request.
-        ...(hasFixedPrice(p)
-          ? {
               offers: {
                 '@type': 'Offer',
                 price: p.price,
@@ -115,9 +113,7 @@ export default async function PackagePage({ params }: Props) {
                 ...(dates.length ? { priceValidUntil: dates[dates.length - 1] } : {}),
                 seller: { '@id': AGENCY_SCHEMA['@id'] },
               },
-            }
-          : {}),
-      },
+      }] : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [

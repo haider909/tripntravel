@@ -30,6 +30,8 @@ import { useChatOverview } from './useChatOverview';
 import { CallPanel } from './CallPanel';
 import { ChatDock } from './ChatDock';
 import { VoiceAudio, VoicePill } from './VoiceRoom';
+import { pricedBookings } from './pricedBookings';
+import { serverNow } from '@/lib/server-clock';
 import { useVoiceRoom } from './useVoiceRoom';
 import { DateField } from '../Calendar';
 import { PortalPackages } from './PortalPackages';
@@ -288,7 +290,6 @@ export function StaffPortal() {
   const renewingRef = useRef<Promise<AuthTokenResponse> | null>(null);
   const knownAlertsRef = useRef<Set<string> | null>(null);
   const seenCallMsgsRef = useRef<Set<string>>(new Set());
-  const firstCallCheckRef = useRef(true);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedSectionRef = useRef<HTMLElement>(null);
   const signInFormRef = useRef<HTMLFormElement>(null);
@@ -451,16 +452,13 @@ export function StaffPortal() {
 
   const watch = useCallback(async () => {
     if (!sessionRef.current) return;
-    const [requests, open, offers] = await Promise.all([
+    const [requests, open] = await Promise.all([
       db<Array<{ id: string }>>('quote_requests?select=id&status=eq.new&limit=200'),
       db<Array<{ id: string; status: string }>>(
-        'bookings?select=id,status&status=in.(quote_requested,payment_review)&limit=200',
+        'bookings?select=id,status&status=in.(quote_requested,payment_review)&limit=500',
       ),
-      db<Array<{ booking_id: string; options: unknown[] | null }>>(
-        'booking_offers?select=booking_id,options&order=updated_at.desc&limit=500',
-      ).catch(() => []),
     ]);
-    const quoted = new Set(offers.filter((o) => o.options?.length).map((o) => o.booking_id));
+    const quoted = await pricedBookings(db, open.filter((b) => b.status === 'quote_requested').map((b) => b.id));
     const bookings = open.filter(
       (b) => b.status !== 'quote_requested' || !quoted.has(b.id),
     );
@@ -622,6 +620,8 @@ export function StaffPortal() {
         method: 'POST',
         prefer: 'return=minimal',
         body: { room, sender: me, kind: 'call', body: JSON.stringify(data) },
+        // Hanging up still reaches the other person when it happens by closing the page.
+        keepalive: data.t === 'end',
       });
     },
     [db],
@@ -944,7 +944,6 @@ export function StaffPortal() {
   useEffect(() => {
     if (!verifiedStaff || !staffId) return;
     knownAlertsRef.current = null;
-    firstCallCheckRef.current = true;
     seenCallMsgsRef.current.clear();
 
     const checkWatch = () => {
@@ -984,9 +983,10 @@ export function StaffPortal() {
         seenCallMsgsRef.current.add(row.id);
         if (row.sender === me) continue;
         if (data.t === 'offer') {
-          const old = Date.now() - new Date(row.created_at).getTime() > RING_MS;
+          // A call from a while ago (this page just opened, or the laptop was asleep) must not ring now.
+          const old = serverNow() - new Date(row.created_at).getTime() > RING_MS;
           const offerId = String(data.id);
-          if (ended.has(offerId) || (firstCallCheckRef.current && old)) continue;
+          if (ended.has(offerId) || old) continue;
           if (callRef.current) {
             await signalCall(row.room, { t: 'end', id: offerId }).catch(() => {});
           } else {
@@ -1021,7 +1021,6 @@ export function StaffPortal() {
           if (data.t === 'end') closeCall();
         }
       }
-      firstCallCheckRef.current = false;
     };
 
     checkWatch();
@@ -1033,12 +1032,17 @@ export function StaffPortal() {
     const callId = setInterval(() => {
       checkCalls().catch(() => {});
     }, 3000);
+    const onClose = () => {
+      if (callRef.current) hangUp();
+    };
+    window.addEventListener('pagehide', onClose);
 
     return () => {
+      window.removeEventListener('pagehide', onClose);
       clearInterval(watchId);
       clearInterval(beatId);
       clearInterval(callId);
-      if (callRef.current) hangUp();
+      onClose();
       document.title = 'Staff portal | TripnTravel';
     };
   }, [verifiedStaff, staffId, db, watch, signalCall, updateCall, closeCall, hangUp]);

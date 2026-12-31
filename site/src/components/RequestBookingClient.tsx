@@ -5,7 +5,7 @@ import { useRevealOnChange } from './useReveal';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
-import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { asCustomer, getCustomerSession, myContact } from '@/lib/auth';
 import { canBuy, cityPricesNow, isGroupPrice, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
@@ -148,18 +148,7 @@ export function RequestBookingClient() {
         }
       }
 
-      let me: { full_name?: string; phone?: string } = {};
-      if (session) {
-        try {
-          const user = await asCustomer<{ id: string }>('/auth/v1/user');
-          const rows = await asCustomer<Array<{ full_name?: string; phone?: string }>>(
-            `/rest/v1/profiles?select=full_name,phone&id=eq.${user.id}`,
-          );
-          me = rows[0] || {};
-        } catch {
-          // form still works
-        }
-      }
+      const me = session ? await myContact() : {};
 
       if (!active) return;
       const openDates = (loadedItem?.departures || []).filter((d) => d >= todayIso()).sort();

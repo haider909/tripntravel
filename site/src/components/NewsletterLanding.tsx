@@ -107,7 +107,7 @@ function FeaturedPackages({ ids }: { ids: string[] }) {
                   </h2>
                   <p className="note">{[p.location, p.duration].filter(Boolean).join(' · ')}</p>
                   <p>
-                    <strong>{formatPKR(p.price)}</strong>
+                    <strong>{p.price > 0 ? `From ${formatPKR(p.price)}` : 'Price on request'}</strong>
                   </p>
                   <Link className="btn" href={`/request/?package=${p.id}`}>
                     Request this package

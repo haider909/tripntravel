@@ -85,7 +85,8 @@ function buildPackageItemList(
   const pageConfig = PACKAGE_PAGES[pagePath];
   if (!pageConfig) return null;
   const open = filterOpenPackages(packages, today).filter(
-    (p) => pageConfig.type === 'all' || p.type === pageConfig.type,
+    // Hotels, transport and insurance have no fixed price, and Google reports a product without one as an error.
+    (p) => hasFixedPrice(p) && (pageConfig.type === 'all' || p.type === pageConfig.type),
   );
   if (!open.length) return null;
   return {
@@ -105,10 +106,7 @@ function buildPackageItemList(
           : {}),
         url: `${SITE.url}${packageHref(p)}`,
         brand: { '@type': 'Brand', name: SITE.name },
-        // Hotels, transport and insurance are priced per night, per trip or on request, so Google gets no price for them.
-        ...(hasFixedPrice(p)
-          ? {
-              offers: {
+        offers: {
                 '@type': 'Offer',
                 priceCurrency: 'PKR',
                 price: Number(p.price),
@@ -116,8 +114,6 @@ function buildPackageItemList(
                 url: `${SITE.url}${packageHref(p)}`,
                 seller: { '@id': AGENCY_SCHEMA['@id'] },
               },
-            }
-          : {}),
       },
     })),
   };

@@ -11,7 +11,7 @@ import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
 import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
-import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType } from '@/lib/packages';
+import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType, isRealDate } from '@/lib/packages';
 import { ReviewsPanel } from './ReviewsPanel';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
@@ -20,6 +20,10 @@ const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'transpo
 // What a price is for. Everything not listed is per person.
 const PRICE_UNIT: Partial<Record<PackageType, string>> = { hotel: 'per night', transport: 'per trip or day' };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** What staff can change in the form, to see whether someone else changed it meanwhile. Seats also change by themselves. */
+const contentOf = (p: Partial<PackageRecord>) =>
+  JSON.stringify([p.type, p.title, p.location, p.duration, p.price, p.old_price, p.departures, p.includes, p.highlights, p.image_url, p.haram_distance, p.active]);
 
 function PackageForm({
   pkg,
@@ -58,6 +62,7 @@ function PackageForm({
   const [distance, setDistance] = useState(pkg.haram_distance || '');
   const [previewSrc, setPreviewSrc] = useState(pkg.image_url || '');
   const [busy, setBusy] = useState(false);
+  const [openedAs] = useState(() => contentOf(pkg));
 
   const fileRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -87,11 +92,7 @@ function PackageForm({
             .map((s) => s.trim())
             .filter(Boolean),
           active,
-          departures: departures
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .sort(),
+          departures: [...new Set(departures.split(',').map((s) => s.trim()).filter(Boolean))].sort(),
           highlights: [
             ...cities
               .filter((c) => c.city.trim() && amountOf(c.price) > 0)
@@ -124,8 +125,15 @@ function PackageForm({
         body.haram_distance = type === 'umrah' ? distance.trim() || null : null;
         body.old_price = off ? body.price : null;
         body.price = off ? salePrice : body.price;
-        if ((body.departures as string[]).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) {
-          throw new Error('Write each date as year-month-day, like 2027-01-23.');
+        const wrongDate = (body.departures as string[]).find((d) => !isRealDate(d));
+        if (wrongDate) throw new Error(`"${wrongDate}" is not a real date. Write each date as year-month-day, like 2027-01-23.`);
+        if (pkg.id) {
+          const [now] = await tools.db<PackageRecord[]>(`products?select=*&id=eq.${pkg.id}`);
+          if (!now) throw new Error('This package was deleted by someone else.');
+          if (contentOf(now) !== openedAs) {
+            await tools.redraw();
+            throw new Error('Someone else changed this package while you had it open. Nothing was saved. Press Cancel, open it again and make your change.');
+          }
         }
         if (!pkg.id) {
           // A new package that matches one already in the list is not saved a second time.
@@ -361,7 +369,12 @@ function PackageForm({
           <input
             type="checkbox"
             checked={removePic}
-            onChange={(e) => setRemovePic(e.target.checked)}
+            onChange={(e) => {
+              // The last choice counts: removing also drops a new file chosen before.
+              setRemovePic(e.target.checked);
+              if (fileRef.current) fileRef.current.value = '';
+              setPreviewSrc(e.target.checked ? '' : pkg.image_url || '');
+            }}
           />
           Remove this picture
         </label>
@@ -552,6 +565,7 @@ export function PortalPackages({
                           await tools.log(
                             `package ${p.active ? 'hidden' : 'shown'}: ${p.title}`,
                           );
+                          await refreshSite(tools);
                           await tools.redraw();
                         })
                       }
@@ -598,6 +612,7 @@ export function PortalPackages({
                         void tools.run(async () => {
                           await tools.change(`products?id=eq.${p.id}`, 'DELETE');
                           await tools.log(`package deleted: ${p.title}`);
+                          await refreshSite(tools);
                           await tools.redraw();
                         });
                       }}

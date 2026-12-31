@@ -260,6 +260,8 @@ button.badge.toggle:hover,button.badge.toggle:focus-visible{background:var(--y);
 @media (max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.task-add{grid-template-columns:repeat(2,minmax(0,1fr))}.task-add label:first-child{grid-column:1/-1}.task-add .btn{grid-column:1/-1}}
 .portal-tab[data-count]::after{content:attr(data-count);display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:var(--r-pill);background:#C62828;color:#fff;font-size:var(--fs-xs);line-height:20px}
 .alert-toast{position:fixed;right:16px;bottom:16px;z-index:55;background:var(--y);color:#12130F;border:0;border-radius:var(--r-sm);padding:14px 18px;font:700 var(--fs-md) var(--font-body),sans-serif;box-shadow:var(--shadow-2);cursor:pointer}
+/* Above the Chat button, which sits in the same corner. */
+body:has(.chat-dock) .alert-toast{bottom:64px}
 /* Footer extras, floating WhatsApp, language button */
 .social{display:flex;gap:8px;margin:14px 0 0}.foot .social a{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border:1px solid #333;border-radius:var(--r-sm);color:#fff}.foot .social a:hover{border-color:var(--y);color:var(--y)}
 .foot-pay{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#12130F;border-radius:var(--r-md);padding:22px 26px;margin-bottom:22px}.foot-pay b{margin:0 0 4px;font-size:var(--fs-lg)}.foot .foot-pay a.btn{display:inline-flex;margin:0;color:#12130F}.foot .foot-pay a.btn:hover{color:#12130F}
@@ -782,6 +784,8 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .notice-card{width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px 30px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.16);border:2px solid var(--y)}
 .notice-card h1{margin:4px 0 10px;font-size:clamp(28px,5vw,38px)}
 .notice-card .eyebrow{margin:10px 0 0}
+/* Yellow words cannot be read on a white card. */
+.notice-card .eyebrow,.newsletter-cards .eyebrow{color:var(--muted)}
 .notice-icon{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--y);color:#12130F}
 .notice-icon svg{width:32px;height:32px}
 .notice-text{margin:0 auto 14px;max-width:46ch;color:var(--muted);font-size:var(--fs-lg)}
@@ -814,6 +818,17 @@ html[dir=rtl] .wa-float{left:18px;right:auto}
 .eticket-builder textarea{line-height:1.5}
 
 /* E-ticket landing page (/ticket/) */
+.ticket-kind{border:0;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ticket-kind legend{font-weight:700;padding:0;margin-bottom:6px}
+.pay .ticket-kind label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
+.pay .ticket-kind label:has(:checked){border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
+.ticket-kind input{width:auto;margin:0}
+.ticket-files{list-style:none;margin:10px 0;padding:0}
+.ticket-files li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ticket-files span{flex:1;min-width:0;overflow-wrap:anywhere}
+.original-ticket>.note:first-child{margin-top:12px}
+.notice-card .actions+.notice-text{margin-top:14px}
+.pay .note .textlink{margin-right:10px}
 .ticket-card{max-width:760px}
 .ticket-view{display:block;margin:6px auto 22px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff;box-shadow:var(--shadow-1)}
 .ticket-view img{display:block;width:100%;height:auto}

@@ -3,7 +3,7 @@ import { endOtherSessions, getAuthFromRequest } from '@/lib/local-auth';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
 
 export async function GET(req: NextRequest) {
-  const auth = getAuthFromRequest(req);
+  const auth = getAuthFromRequest(req, true);
   if (!auth) {
     return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
   }
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const auth = getAuthFromRequest(req);
+  const auth = getAuthFromRequest(req, true);
   if (!auth) {
     return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
   }

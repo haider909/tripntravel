@@ -9,6 +9,7 @@ import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { newRef, request } from '@/lib/supabase';
+import { needsTicket, ticketPaths } from '@/lib/tickets';
 
 export interface CustomerBooking {
   id: string;
@@ -45,6 +46,7 @@ export interface BookingOffer {
   payment_instructions: string | null;
   chosen: number | null;
   ticket_path: string | null;
+  ticket_files?: string[] | null;
 }
 
 const BOOKING_STATUS_LABELS: Record<string, string> = {
@@ -166,7 +168,7 @@ export function CustomerBookingCard({
       <BookingTimeline
         status={booking.status}
         hasTicket={Boolean(offer?.ticket_path)}
-        isFlight={booking.product_type === 'flight'}
+        isFlight={needsTicket(booking.product_type, booking.product_title)}
       />
       {booking.details?.notice ? (
         <div className="flight-notice" role="status">
@@ -301,33 +303,36 @@ export function CustomerBookingCard({
       ) : null}
 
       {booking.status === 'confirmed' && offer?.ticket_path ? (
-        <p>
-          <button
-            type="button"
-            className="btn"
-            disabled={busyKey !== null}
-            onClick={async () => {
-              setError('');
-              setBusyKey('ticket');
-              try {
-                await asCustomer('/auth/v1/user');
-                const token = getCustomerSession()?.token;
-                if (!token) throw new Error('Please sign in again.');
-                await downloadFile(token, offer.ticket_path!);
-              } catch (e) {
-                setError(e instanceof Error ? e.message : 'Something went wrong.');
-              } finally {
-                setBusyKey(null);
-              }
-            }}
-          >
-            {busyKey === 'ticket'
-              ? 'Downloading…'
-              : booking.product_type === 'flight'
-                ? 'Download e-ticket'
-                : 'Download your documents'}
-          </button>
-        </p>
+        <div className="actions">
+          {ticketPaths(offer).map((path, i, all) => {
+            const flight = needsTicket(booking.product_type, booking.product_title);
+            const number = all.length > 1 ? ` ${i + 1}` : '';
+            return (
+              <button
+                key={path}
+                type="button"
+                className="btn"
+                disabled={busyKey !== null}
+                onClick={async () => {
+                  setError('');
+                  setBusyKey(path);
+                  try {
+                    await asCustomer('/auth/v1/user');
+                    const token = getCustomerSession()?.token;
+                    if (!token) throw new Error('Please sign in again.');
+                    await downloadFile(token, path);
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : 'Something went wrong.');
+                  } finally {
+                    setBusyKey(null);
+                  }
+                }}
+              >
+                {busyKey === path ? 'Downloading…' : flight ? (number ? `Download ticket${number}` : 'Download e-ticket') : number ? `Download document${number}` : 'Download your documents'}
+              </button>
+            );
+          })}
+        </div>
       ) : null}
 
       {booking.status === 'confirmed' && booking.amount > 0 ? <BookingReceipt booking={booking} /> : null}

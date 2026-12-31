@@ -28,9 +28,13 @@ function safePath(path: string): string {
 
 export function checkFile(file: File | null | undefined): string {
   if (!file) throw new Error('Choose a file first.');
-  if (!DOC_TYPES[file.type]) throw new Error('Use a PDF, JPG, PNG or WebP file.');
+  // Some computers do not say what kind of file it is; then its name does.
+  const named = file.type ? '' : /\.(pdf|jpe?g|png|webp)$/i.exec(file.name)?.[1].toLowerCase().replace('jpeg', 'jpg');
+  const ext = DOC_TYPES[file.type] || named;
+  if (!ext) throw new Error('Use a PDF, JPG, PNG or WebP file.');
+  if (!file.size) throw new Error('That file is empty. Choose it again.');
   if (file.size > MAX_DOC_BYTES) throw new Error('The file must be 5 MB or smaller.');
-  return DOC_TYPES[file.type];
+  return ext;
 }
 
 export async function uploadFile(

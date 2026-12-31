@@ -4,6 +4,7 @@ import path from 'node:path';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { getLocalDb, resolveUploadDir } from './local-db';
 import { inMaintenance } from './maintenance.server';
+import { needsTicket, ticketPaths } from './tickets';
 
 /**
  * Emails sent by the site itself (own-server mode). It replaces the mail functions that ran inside Supabase,
@@ -83,8 +84,8 @@ export interface MailParts {
   footer?: string;
   /** Newsletter only: the address mail apps call when someone presses their own Unsubscribe button, and the link people can press. */
   unsubscribe?: { oneClick: string; page: string };
-  /** A file from the private customer folder, like "<user id>/tickets/TT-….pdf". */
-  attach?: string;
+  /** Files from the private customer folder, like "<user id>/tickets/TT-….pdf". */
+  attach?: string[];
 }
 
 const html = (parts: Array<string | false | undefined>) => parts.filter(Boolean).join('\n');
@@ -187,20 +188,33 @@ interface Letter {
   html: string;
   text: string;
   headers?: Record<string, string>;
-  attach?: string;
+  /** One path in emails kept from before several files were possible. */
+  attach?: string | string[];
 }
 
-/** The file on disk behind a private customer path, or null when it is not there or lies outside that folder. */
-function attachmentOf(rel: string | undefined): { filename: string; path: string } | null {
-  if (!rel) return null;
+/** Mail servers refuse very large emails, so the files of one email stay under this together. */
+const MAX_ATTACHED = 15 * 1024 * 1024;
+
+/** The files on disk behind private customer paths. One that is missing, outside that folder or too much for an email is left out. */
+function attachmentsOf(attach: string | string[] | undefined): Array<{ filename: string; path: string }> {
+  const list = typeof attach === 'string' ? [attach] : attach || [];
   const root = path.join(resolveUploadDir(), 'documents');
-  const file = path.resolve(root, rel);
-  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).size > 8 * 1024 * 1024) return null;
-  return { filename: `e-ticket-${/TT-[A-Z0-9]{6}/.exec(rel)?.[0] || 'tripntravel'}${path.extname(file)}`, path: file };
+  const out: Array<{ filename: string; path: string }> = [];
+  let total = 0;
+  list.forEach((rel, i) => {
+    const file = path.resolve(root, rel);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return;
+    const { size } = fs.statSync(file);
+    if (total + size > MAX_ATTACHED) return;
+    total += size;
+    const name = /TT-[A-Z0-9]{6}/.exec(rel)?.[0] || 'tripntravel';
+    out.push({ filename: `ticket-${name}${list.length > 1 ? `-${i + 1}` : ''}${path.extname(file)}`, path: file });
+  });
+  return out;
 }
 
 async function post(l: Letter): Promise<void> {
-  const file = attachmentOf(l.attach);
+  const files = attachmentsOf(l.attach);
   await getTransport().sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: l.to,
@@ -208,7 +222,7 @@ async function post(l: Letter): Promise<void> {
     html: l.html,
     text: l.text,
     headers: l.headers,
-    ...(file ? { attachments: [file] } : {}),
+    ...(files.length ? { attachments: files } : {}),
   });
 }
 
@@ -346,12 +360,17 @@ function tripRows(ref: string, event: string): Array<[string, string]> {
   return rows.filter(([, v]) => v);
 }
 
-/** The ticket file staff last saved for this booking. */
-function ticketFile(ref: string): string | undefined {
-  const row = getLocalDb().prepare('SELECT o.ticket_path FROM booking_offers o JOIN bookings b ON b.id = o.booking_id WHERE b.ref = ?').get(ref) as
-    | { ticket_path: string | null }
-    | undefined;
-  return row?.ticket_path || undefined;
+/** The ticket files staff last saved for this booking, and whether they are flight tickets or other documents. */
+function ticketOf(ref: string): { files: string[]; flight: boolean } {
+  const row = getLocalDb()
+    .prepare('SELECT o.ticket_path, o.ticket_files, b.product_type, b.product_title FROM bookings b LEFT JOIN booking_offers o ON b.id = o.booking_id WHERE b.ref = ?')
+    .get(ref) as { ticket_path: string | null; ticket_files: string | null; product_type: string; product_title: string } | undefined;
+  if (!row) return { files: [], flight: true };
+  let files: string[] = [];
+  try {
+    files = JSON.parse(row.ticket_files || '[]') as string[];
+  } catch { /* the first file is in ticket_path */ }
+  return { files: ticketPaths({ ticket_path: row.ticket_path, ticket_files: files }), flight: needsTicket(row.product_type, row.product_title) };
 }
 
 export type CustomerEvent =
@@ -366,7 +385,11 @@ export async function emailCustomer(to: string | null | undefined, event: string
   let head: string;
   let msg: string;
   let btn = 'Open My account';
-  let attach: string | undefined;
+  let attach: string[] = [];
+  const ticket = event === 'confirmed' || event === 'ticket_ready' ? ticketOf(ref) : { files: [], flight: true };
+  const several = ticket.files.length > 1;
+  const paper = ticket.flight ? (several ? 'tickets' : 'e-ticket') : 'documents';
+  const are = several || !ticket.flight ? 'are' : 'is';
   let url = `${SITE_URL}/notice/?e=${encodeURIComponent(event)}&ref=${encodeURIComponent(ref)}`;
   switch (event) {
     case 'received':
@@ -388,14 +411,14 @@ export async function emailCustomer(to: string | null | undefined, event: string
     case 'confirmed':
       subject = `Booking confirmed ${ref}`; head = 'Your booking is confirmed';
       msg = link
-        ? 'Everything is booked. Your e-ticket is ready. The button opens it for 7 days, and you can always download it again in My account.'
-        : 'Everything is booked. We will email you again as soon as your e-ticket is ready. It will also appear in My account.';
-      if (link) { btn = 'View your e-ticket'; url = link; attach = ticketFile(ref); }
+        ? `Everything is booked. Your ${paper} ${are} ready. The button works for 7 days, and you can always download everything again in My account.`
+        : `Everything is booked. We will email you again as soon as your ${paper} ${are} ready. You will also find everything in My account.`;
+      if (link) { btn = `View your ${paper}`; url = link; attach = ticket.files; }
       break;
     case 'ticket_ready':
-      subject = `Your e-ticket is ready ${ref}`; head = 'Your e-ticket is ready';
-      msg = 'Check the names and flight times once more. The button opens it for 7 days, and you can always download it again in My account.';
-      if (link) { btn = 'View your e-ticket'; url = link; attach = ticketFile(ref); }
+      subject = `Your ${paper} ${are} ready ${ref}`; head = `Your ${paper} ${are} ready`;
+      msg = `Check the names and ${ticket.flight ? 'flight times' : 'dates'} once more. The button works for 7 days, and you can always download everything again in My account.`;
+      if (link) { btn = `View your ${paper}`; url = link; attach = ticket.files; }
       break;
     case 'cancelled':
       subject = `Booking cancelled ${ref}`; head = 'Your booking was cancelled';
@@ -433,7 +456,9 @@ export async function emailCustomer(to: string | null | undefined, event: string
   }
   const alert = ['cancelled', 'refund_declined', 'flight_delayed', 'flight_cancelled', 'flight_changed'].includes(event);
   try {
-    if (attachmentOf(attach)) msg += ' It is also attached to this email.';
+    const attached = attachmentsOf(attach).length;
+    if (attached && attached < attach.length) msg += ' Some files were too large to attach, so open those with the button or in My account.';
+    else if (attached) msg += ` ${are === 'are' ? 'They are' : 'It is'} also attached to this email.`;
     await sendMail({ to, subject, headline: head, message: msg, button: btn, url, ref, alert, rows: tripRows(ref, event), attach });
   } catch (err) {
     console.error('mail failed:', reason(err));

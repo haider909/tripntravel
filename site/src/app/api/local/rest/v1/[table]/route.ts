@@ -2,10 +2,11 @@ import { addMessage, roomRule } from '@/lib/staff-chat.server';
 import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
+import { isTicketPath, MAX_TICKET_FILES } from '@/lib/tickets';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
-import { canBuy, cityPricesNow, type PackageType } from '@/lib/packages';
+import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
@@ -41,7 +42,7 @@ const JSON_COLS: Record<string, { cols: string[]; fallback: unknown }[]> = {
   products: [{ cols: ['departures', 'highlights', 'includes'], fallback: [] }],
   profiles: [{ cols: ['details'], fallback: {} }],
   bookings: [{ cols: ['details'], fallback: {} }],
-  booking_offers: [{ cols: ['options'], fallback: [] }],
+  booking_offers: [{ cols: ['options', 'ticket_files'], fallback: [] }],
   payment_settings: [{ cols: ['fields'], fallback: {} }],
   site_content: [{ cols: ['value'], fallback: null }],
   staff_messages: [{ cols: ['reactions'], fallback: {} }],
@@ -63,6 +64,8 @@ function writeRule(
   }
   if (table === 'staff_messages') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the chat functions
   if (table === 'pos_sales') return { ok: false, status: 403, message: 'Forbidden' }; // changed only through the sale functions
+  // Saved with POST only, which checks the ticket files and keeps the owner's payment details.
+  if (table === 'booking_offers') return { ok: false, status: 403, message: 'Forbidden' };
   return auth.isAdmin ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
 }
 
@@ -273,6 +276,11 @@ function badNumber(table: string, body: Record<string, unknown>): string | null 
   if (table === 'products') {
     if (!inRange('price', 0, MAX_PRICE) || !orEmpty('old_price', 0, MAX_PRICE)) return 'Enter a correct price';
     if (!orEmpty('seats_left', 0, 100_000, true)) return 'Enter a correct number of seats';
+    if ('departures' in body) {
+      const dates = body.departures || [];
+      if (!Array.isArray(dates) || dates.some((d) => !isRealDate(d))) return 'One of the departure dates is not a real date';
+      body.departures = [...new Set(dates as string[])].sort();
+    }
   }
   if (table === 'bookings') {
     if (!inRange('amount', 0, MAX_PRICE, true)) return 'Enter a correct amount';
@@ -730,18 +738,30 @@ export async function POST(
       'ticket_path' in body
         ? (body.ticket_path ? String(body.ticket_path) : null)
         : (existing?.ticket_path as string | null) ?? null;
+    const customer = db.prepare('SELECT user_id FROM bookings WHERE id = ?').get(bookingId) as { user_id: string } | undefined;
+    if (!customer) return NextResponse.json({ message: 'That booking was not found' }, { status: 404 });
+    let ticketFiles = String(existing?.ticket_files || '[]');
+    if ('ticket_path' in body || 'ticket_files' in body) {
+      const files = Array.isArray(body.ticket_files) ? body.ticket_files : ticketPath ? [ticketPath] : [];
+      // Only this customer's own ticket files: a wrong path would send one customer's papers to another.
+      if (files.length > MAX_TICKET_FILES || files.some((f) => !isTicketPath(f, customer.user_id)) || (files[0] ?? null) !== ticketPath) {
+        return NextResponse.json({ message: 'Those ticket files are not valid' }, { status: 400 });
+      }
+      ticketFiles = JSON.stringify(files);
+    }
     const updatedAt = String(body.updated_at || new Date().toISOString());
 
     db.prepare(
-      `INSERT INTO booking_offers (booking_id, options, payment_instructions, chosen, ticket_path, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO booking_offers (booking_id, options, payment_instructions, chosen, ticket_path, ticket_files, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(booking_id) DO UPDATE SET
          options = excluded.options,
          payment_instructions = excluded.payment_instructions,
          chosen = excluded.chosen,
          ticket_path = excluded.ticket_path,
+         ticket_files = excluded.ticket_files,
          updated_at = excluded.updated_at`,
-    ).run(bookingId, optionsJson, instructions, chosen, ticketPath, updatedAt);
+    ).run(bookingId, optionsJson, instructions, chosen, ticketPath, ticketFiles, updatedAt);
 
     if (Array.isArray(body.options) && body.options.length > 0 && chosen === null && optionsJson !== String(existing?.options ?? '')) {
       const owner = db.prepare('SELECT user_id, ref FROM bookings WHERE id = ?').get(bookingId) as { user_id: string; ref: string } | undefined;

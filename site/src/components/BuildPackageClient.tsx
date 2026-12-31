@@ -9,7 +9,7 @@ import { AddOns } from './AddOns';
 import { PlacesInput } from './PlacesInput';
 import { DateField } from './Calendar';
 import { addOnLine, PACKAGE_ADDONS } from '@/lib/addons';
-import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { asCustomer, getCustomerSession, myContact } from '@/lib/auth';
 import { formatPKR, formatWeekdayDate, todayIso } from '@/lib/site';
 import { newRef, type SupabaseError } from '@/lib/supabase';
 import { PLACE_LISTS } from '@/lib/places';
@@ -183,6 +183,14 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
     };
   }, []);
 
+  // Their saved name and number, unless something is typed already.
+  useEffect(() => {
+    if (!signedInEmail) return;
+    void myContact().then((me) =>
+      setD((prev) => ({ ...prev, leadName: prev.leadName || me.full_name || '', phone: prev.phone || me.phone || '' })),
+    );
+  }, [signedInEmail]);
+
   // Keep the half-built package for this tab, so a refresh does not lose it.
   const draftRestored = useRef(false);
   useEffect(() => {
@@ -217,6 +225,8 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
     const onPopState = (e: PopStateEvent) => {
       setError('');
       const target = Number(e.state?.packageStep);
+      // Back after sending starts a new package, which must be kept like any other.
+      if (!tripRef.current) setSentRef('');
       setStep(tripRef.current && target >= 1 && target <= 6 ? target : 1);
     };
     window.addEventListener('popstate', onPopState);

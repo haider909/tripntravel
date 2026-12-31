@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { refreshSite } from './refreshSite';
 import type { PortalTools } from './types';
 
@@ -16,13 +16,20 @@ interface Row {
   bookings: { ref: string } | null;
 }
 
+const PAGE = 50;
+
 export function ReviewsPanel({ tools }: { tools: PortalTools }) {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [more, setMore] = useState(false);
+  const shown = useRef(PAGE);
 
   const load = () =>
     tools
-      .db<Row[]>('reviews?select=id,name,product_title,rating,body,photo,show_photo,approved,bookings(ref)&order=approved,created_at.desc&limit=50')
-      .then(setRows)
+      .db<Row[]>(`reviews?select=id,name,product_title,rating,body,photo,show_photo,approved,bookings(ref)&order=approved,created_at.desc&limit=${shown.current + 1}`)
+      .then((all) => {
+        setMore(all.length > shown.current);
+        setRows(all.slice(0, shown.current));
+      })
       .catch(() => setRows(null));
 
   useEffect(() => {
@@ -77,6 +84,18 @@ export function ReviewsPanel({ tools }: { tools: PortalTools }) {
           </div>
         ))
       )}
+      {rows && more ? (
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => {
+            shown.current += PAGE;
+            void load();
+          }}
+        >
+          Show more reviews
+        </button>
+      ) : null}
     </details>
   );
 }

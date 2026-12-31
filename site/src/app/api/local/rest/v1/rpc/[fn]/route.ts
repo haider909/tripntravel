@@ -226,9 +226,10 @@ export async function POST(
     }
     const today = todayIso();
     const open = db
-      .prepare("SELECT status, travel_date, details FROM bookings WHERE user_id = ? AND status IN ('payment_review', 'confirmed')")
-      .all(auth.id) as Array<{ status: string; travel_date: string | null; details: string }>;
-    // A confirmed trip counts until its last day, not only until the day it starts.
+      .prepare("SELECT status, travel_date, details, created_at FROM bookings WHERE user_id = ? AND status IN ('payment_review', 'confirmed')")
+      .all(auth.id) as Array<{ status: string; travel_date: string | null; details: string; created_at: string }>;
+    const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    // A confirmed trip counts until its last day, not only until the day it starts. One without a date counts for 90 days.
     const busy = open.some((b) => {
       if (b.status === 'payment_review' || (b.travel_date || '') >= today) return true;
       let details: Record<string, unknown> = {};
@@ -237,10 +238,10 @@ export async function POST(
       } catch {
         details = {};
       }
-      return (tripEndDate(details, b.travel_date) || '') >= today;
+      const end = tripEndDate(details, b.travel_date);
+      return end ? end >= today : b.created_at > ninetyDaysAgo;
     });
     if (busy) return NextResponse.json({ message: 'You have a booking in progress' }, { status: 400 });
-    db.prepare('DELETE FROM documents WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM review_mails WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)').run(auth.id);

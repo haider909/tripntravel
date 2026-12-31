@@ -1,3 +1,4 @@
+import { noteServerTime } from './server-clock';
 import { IS_LOCAL_MODE, localApiUrl, SITE } from './site';
 
 export interface SupabaseError extends Error {
@@ -11,11 +12,13 @@ export interface RequestOptions {
   token?: string;
   prefer?: string;
   signal?: AbortSignal;
+  /** Still sent when the page is being closed. For small messages only. */
+  keepalive?: boolean;
 }
 
 export async function request<T = unknown>(
   path: string,
-  { method = 'GET', body, token, prefer, signal }: RequestOptions = {},
+  { method = 'GET', body, token, prefer, signal, keepalive }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { apikey: SITE.supabaseKey };
   if (token) headers.Authorization = 'Bearer ' + token;
@@ -28,7 +31,9 @@ export async function request<T = unknown>(
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal,
+    keepalive,
   });
+  if (IS_LOCAL_MODE) noteServerTime(res);
 
   const text = await res.text();
   let data: Record<string, unknown> | null = null;

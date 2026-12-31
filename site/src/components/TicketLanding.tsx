@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';
+import { isPicture, MAX_TICKET_FILES } from '@/lib/tickets';
 
 // Only our own private storage may be linked from here, so this page cannot be used to point
 // customers at someone else's file.
@@ -24,10 +25,16 @@ export function TicketLanding() {
   const params = useSearchParams();
   const rawRef = (params.get('ref') || '').toUpperCase();
   const ref = /^TT-[A-Z0-9]{6}$/.test(rawRef) ? rawRef : '';
-  const pdf = ownSignedUrl(params.get('p'));
+  const files = params.getAll('p').map(ownSignedUrl).filter(Boolean).slice(0, MAX_TICKET_FILES);
+  // Hotel vouchers, visas and other papers, instead of a flight ticket.
+  const docs = params.get('docs') === '1';
+  const several = files.length > 1;
+  const word = docs ? 'document' : 'ticket';
   const images = params.getAll('i').map(ownSignedUrl).filter(Boolean);
+  // Our own ticket comes with pictures of its pages; an original that is a picture is shown as it is.
+  const pictures = [...images, ...files.filter((file) => isPicture(new URL(file).pathname))];
 
-  if (!pdf) {
+  if (!files.length) {
     return (
       <section className="sec notice-page tone-alert">
         <div className="wrap">
@@ -66,7 +73,7 @@ export function TicketLanding() {
             </svg>
           </span>
           <p className="eyebrow">Booking confirmed</p>
-          <h1>Your e-ticket is ready</h1>
+          <h1>{docs ? 'Your documents are ready' : several ? 'Your tickets are ready' : 'Your e-ticket is ready'}</h1>
           {ref ? (
             <p className="notice-ref">
               Reference <b>{ref}</b>
@@ -74,28 +81,32 @@ export function TicketLanding() {
           ) : null}
 
           <div className="actions middle no-print">
-            <a className="btn" href={pdf} target="_blank" rel="noopener">
-              Download PDF
-            </a>
-            <button type="button" className="btn ghost" onClick={() => window.print()}>
-              Print
-            </button>
+            {files.map((file, i) => (
+              <a key={file} className="btn" href={file} target="_blank" rel="noopener">
+                Open {word}{several ? ` ${i + 1}` : ''}{isPicture(new URL(file).pathname) ? '' : ' (PDF)'}
+              </a>
+            ))}
+            {pictures.length ? (
+              <button type="button" className="btn ghost" onClick={() => window.print()}>
+                Print
+              </button>
+            ) : null}
           </div>
 
-          {images.length ? (
-            images.map((image, i) => (
+          {pictures.length ? (
+            pictures.map((image, i) => (
               <a key={image} className="ticket-view" href={image} target="_blank" rel="noopener">
-                <img src={image} alt={images.length > 1 ? `E-ticket ${ref}, page ${i + 1}` : `E-ticket ${ref}`} />
+                <img src={image} alt={pictures.length > 1 ? `Your ${word} ${ref}, picture ${i + 1}` : `Your ${word} ${ref}`} />
               </a>
             ))
           ) : (
-            <p className="notice-text">Use the button above to open your ticket.</p>
+            <p className="notice-text">Use the {several ? 'buttons' : 'button'} above to open, save or print your {word}{several ? 's' : ''}.</p>
           )}
 
           <ol className="notice-steps no-print">
-            <li>Check the names and flight times once more.</li>
-            <li>Carry your original passport or CNIC and show it with this ticket.</li>
-            <li>This link works for 7 days. You can always download it again in My account.</li>
+            <li>Check the names and {docs ? 'dates' : 'flight times'} once more.</li>
+            <li>Carry your original passport or CNIC and show it with {docs || several ? `these ${word}s` : 'this ticket'}.</li>
+            <li>This link works for 7 days. You can always download everything again in My account.</li>
           </ol>
 
           <p className="notice-help no-print">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { serverNow } from '@/lib/server-clock';
 import type { DbFn } from './types';
 
 // Team voice room: everyone who joins hears everyone else (a WebRTC mesh, fine for a small office team).
@@ -85,11 +86,12 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
   const deafRef = useRef(false);
 
   const send = useCallback(
-    (data: Record<string, unknown>) => {
+    (data: Record<string, unknown>, keepalive = false) => {
       if (!me) return Promise.resolve();
       return db('staff_messages', {
         method: 'POST',
         prefer: 'return=minimal',
+        keepalive,
         body: { room: ROOM, sender: me, kind: 'call', body: JSON.stringify(data) },
       });
     },
@@ -164,7 +166,7 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
     const rows = await db<Row[]>(
       `staff_messages?select=id,sender,body,created_at&kind=eq.call&room=eq.${ROOM}&order=created_at.desc&limit=80`,
     );
-    const now = Date.now();
+    const now = serverNow();
     const byPeer = new Map<string, VoiceMember & { last: number; left: boolean }>();
     const ordered = [...rows].reverse();
     for (const row of ordered) {
@@ -217,7 +219,7 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
       const entry = pcsRef.current.get(m.peerId);
       if (entry) {
         // An offer nobody answered: try again.
-        if (entry.offerer && entry.pc.signalingState === 'have-local-offer' && now - entry.at > OFFER_TIMEOUT_MS) {
+        if (entry.offerer && entry.pc.signalingState === 'have-local-offer' && Date.now() - entry.at > OFFER_TIMEOUT_MS) {
           dropPeer(m.peerId);
         } else continue;
       }
@@ -231,7 +233,7 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
 
   const leave = useCallback(() => {
     const mine = peerIdRef.current;
-    if (mine) void send({ t: 'v-leave', p: mine }).catch(() => {});
+    if (mine) void send({ t: 'v-leave', p: mine }, true).catch(() => {});
     for (const peerId of [...pcsRef.current.keys()]) dropPeer(peerId);
     localRef.current?.getTracks().forEach((t) => t.stop());
     localRef.current = null;
@@ -263,7 +265,7 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
       const peerId = crypto.randomUUID();
       peerIdRef.current = peerId;
       setMyPeerId(peerId);
-      joinedAtRef.current = Date.now();
+      joinedAtRef.current = serverNow();
       seenRef.current = new Set();
       await send({ t: 'v-join', p: peerId });
       setJoined(true);
@@ -296,8 +298,13 @@ export function useVoiceRoom(db: DbFn, me: string | undefined, enabled: boolean)
 
   // Leave when the portal closes or the staff member signs out.
   useEffect(() => {
-    return () => {
+    const onClose = () => {
       if (peerIdRef.current) leave();
+    };
+    window.addEventListener('pagehide', onClose);
+    return () => {
+      window.removeEventListener('pagehide', onClose);
+      onClose();
     };
   }, [leave]);
 

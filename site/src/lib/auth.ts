@@ -212,3 +212,16 @@ export function keepStaffSession(data: AuthTokenResponse | null): StaffSession |
   else clearStored(STAFF_KEY);
   return session;
 }
+
+/** The name and mobile saved in the customer's profile, to fill in a form for them. Empty when they cannot be read. */
+export async function myContact(): Promise<{ full_name?: string; phone?: string }> {
+  try {
+    const user = await asCustomer<{ id: string }>('/auth/v1/user');
+    const rows = await asCustomer<Array<{ full_name?: string; phone?: string }>>(
+      `/rest/v1/profiles?select=full_name,phone&id=eq.${user.id}`,
+    );
+    return rows[0] || {};
+  } catch {
+    return {};
+  }
+}

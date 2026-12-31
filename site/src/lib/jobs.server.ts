@@ -26,6 +26,19 @@ export function hideExpiredPackages(): number {
   return n;
 }
 
+/**
+ * Calls and the voice room pass their messages through hidden chat rows. A day later they are of no use, so they go.
+ * The offer of a call between two people stays, because the chat shows it as "Voice call", but without its connection details.
+ */
+export function cleanCallRows(): number {
+  const db = getLocalDb();
+  const before = new Date(Date.now() - dayMs).toISOString();
+  const isCall = "json_valid(body) AND json_extract(body, '$.t') = 'offer'";
+  const gone = db.prepare(`DELETE FROM staff_messages WHERE kind = 'call' AND created_at < ? AND NOT (${isCall})`).run(before);
+  db.prepare(`UPDATE staff_messages SET body = json_remove(body, '$.sdp') WHERE kind = 'call' AND created_at < ? AND ${isCall} AND json_extract(body, '$.sdp') IS NOT NULL`).run(before);
+  return Number(gone.changes);
+}
+
 /** The last day of a trip: the return or end date written in the booking lines, else the start plus the package length. */
 export function tripEndDate(details: Record<string, unknown>, travelDate: string | null): string | null {
   const lines = Array.isArray(details.lines) ? details.lines.map(String) : [];

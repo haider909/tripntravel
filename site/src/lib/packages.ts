@@ -258,3 +258,10 @@ export function packageIdFromSlug(segment: string): string {
   const at = raw.lastIndexOf('--');
   return at >= 0 ? raw.slice(at + 2) : raw;
 }
+
+/** True for a day that exists, written as 2027-01-23. (31 February does not.) */
+export function isRealDate(text: unknown): boolean {
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const at = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text;
+}

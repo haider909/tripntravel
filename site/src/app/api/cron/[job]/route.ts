@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { after, NextRequest, NextResponse } from 'next/server';
-import { continueNewsletter, hideExpiredPackages, sendDueReviewMails, startWeeklyNewsletter } from '@/lib/jobs.server';
+import { cleanCallRows, continueNewsletter, hideExpiredPackages, sendDueReviewMails, startWeeklyNewsletter } from '@/lib/jobs.server';
 import { retryMail } from '@/lib/mail.server';
 import { IS_LOCAL_MODE } from '@/lib/site';
 
@@ -32,7 +32,10 @@ export async function GET(req: NextRequest, context: { params: Promise<{ job: st
     return NextResponse.json({ started });
   }
   if (job === 'hide-expired-packages' || job === 'review-after-trip') sendRest();
-  if (job === 'hide-expired-packages') return NextResponse.json({ hidden: hideExpiredPackages() });
+  if (job === 'hide-expired-packages') {
+    cleanCallRows();
+    return NextResponse.json({ hidden: hideExpiredPackages() });
+  }
   if (job === 'review-after-trip') return NextResponse.json({ sent: await sendDueReviewMails() });
   return NextResponse.json({ message: 'Not found' }, { status: 404 });
 }

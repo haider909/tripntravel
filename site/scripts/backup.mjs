@@ -29,14 +29,17 @@ if (process.argv.includes('--local')) {
   src.close();
   if (fs.existsSync(uploads)) {
     try {
-      execFileSync('tar', ['-czf', path.join(out, 'uploads.tar.gz'), '-C', uploads, '.']);
+      // The file name is relative, because tar reads the "C:" of a Windows path as another computer.
+      execFileSync('tar', ['-czf', 'uploads.tar.gz', '-C', uploads, '.'], { cwd: out });
     } catch (e) {
       console.error('Could not pack the uploads folder:', e.message);
       process.exit(1);
     }
   }
   const keep = Number(process.env.BACKUP_KEEP || 14);
-  const old = fs.readdirSync('backups').sort().slice(0, -keep);
+  // Only folders named like ours, so anything else kept in backups/ is left alone.
+  const ours = fs.readdirSync('backups').filter((d) => /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}$/.test(d)).sort();
+  const old = keep > 0 ? ours.slice(0, -keep) : [];
   for (const d of old) fs.rmSync(path.join('backups', d), { recursive: true, force: true });
   console.log(`Backup written to ${out} (removed ${old.length} old)`);
   process.exit(0);

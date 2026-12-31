@@ -86,11 +86,25 @@ export function ETicketBuilder({
     setError('');
     const problem = check();
     if (problem) return setError(problem);
+    // The tab opens on the tap itself: iPads and iPhones refuse one that opens after the ticket is drawn.
+    const tab = window.open('', '_blank');
     setWorking('preview');
     try {
       const { pdf } = await build();
-      window.open(URL.createObjectURL(pdf), '_blank', 'noopener');
+      const address = URL.createObjectURL(pdf);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = address;
+      } else {
+        // No new tab allowed: save the file instead.
+        const link = document.createElement('a');
+        link.href = address;
+        link.download = `${data.ref || 'ticket'}-preview.pdf`;
+        link.click();
+      }
+      setTimeout(() => URL.revokeObjectURL(address), 60000);
     } catch {
+      tab?.close();
       setError('The preview could not be made.');
     } finally {
       setWorking('');
@@ -116,8 +130,7 @@ export function ETicketBuilder({
   const prefilled = Boolean(chosenFlight(booking.details?.lines || []));
 
   return (
-    <details className="staff-offer eticket-builder">
-      <summary>Create the branded e-ticket</summary>
+    <div className="eticket-builder">
       <label>
         Airline booking code (PNR)
         <input
@@ -228,6 +241,6 @@ export function ETicketBuilder({
           {working === 'publish' ? 'Please wait…' : 'Create ticket, send and confirm'}
         </button>
       </div>
-    </details>
+    </div>
   );
 }

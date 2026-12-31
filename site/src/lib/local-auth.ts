@@ -197,12 +197,13 @@ export function endSession(token: string): void {
   );
 }
 
-export function getAuthFromRequest(req: NextRequest): AuthContext | null {
+/** Who is asking. A password reset link counts only where a new password is chosen (allowResetLink), never as a sign-in. */
+export function getAuthFromRequest(req: NextRequest, allowResetLink = false): AuthContext | null {
   const authHeader = req.headers.get('authorization') || '';
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
   const payload = verifyJwt(match[1], 'access');
-  if (!payload) return null;
+  if (!payload || (payload.once && !allowResetLink)) return null;
 
   const db = getLocalDb();
   const row = db

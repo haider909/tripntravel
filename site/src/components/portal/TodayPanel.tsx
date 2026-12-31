@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { pricedBookings } from './pricedBookings';
 import type { PortalTools } from './types';
 
 export type TodayTarget = { tab: 'requests' | 'bookings' | 'tasks'; filter?: string };
@@ -30,19 +31,16 @@ export function TodayPanel({
   useEffect(() => {
     let live = true;
     void run(async () => {
-      const [requests, bookings, offers, tasks] = await Promise.all([
+      const [requests, bookings, tasks] = await Promise.all([
         db<Array<{ id: string }>>('quote_requests?select=id&status=eq.new&limit=200'),
         db<Array<{ id: string; status: string }>>(
           'bookings?select=id,status&status=in.(quote_requested,pending_payment,payment_review)&limit=500',
         ),
-        db<Array<{ booking_id: string; options: unknown[] | null }>>(
-          'booking_offers?select=booking_id,options&order=updated_at.desc&limit=500',
-        ).catch(() => []),
         db<Array<{ assignee: string | null; status: string }>>('staff_tasks?select=assignee,status&status=neq.done&limit=500'),
       ]);
-      if (!live) return;
       // A booking with options already sent is waiting on the customer, not on us.
-      const priced = new Set(offers.filter((o) => o.options?.length).map((o) => o.booking_id));
+      const priced = await pricedBookings(db, bookings.filter((b) => b.status === 'quote_requested').map((b) => b.id));
+      if (!live) return;
       const inStatus = (status: string) => bookings.filter((b) => b.status === status);
       setCounts([
         { label: 'New requests', value: requests.length, target: { tab: 'requests', filter: 'new' } },

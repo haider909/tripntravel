@@ -394,6 +394,8 @@ function initSchema(db: DatabaseSync) {
   addColumn('staff_tasks', 'position', 'REAL NOT NULL DEFAULT 0');
   // How many seats this booking took from its group (0 for bookings confirmed before seats were counted).
   addColumn('bookings', 'seats_taken', 'INTEGER NOT NULL DEFAULT 0');
+  // Every ticket file of a booking, in order. ticket_path stays the first of them.
+  addColumn('booking_offers', 'ticket_files', "TEXT NOT NULL DEFAULT '[]'");
   // When this person was last sent the weekly newsletter.
   addColumn('newsletter_subscribers', 'last_sent', 'TEXT');
   indexRefs(db, 'bookings');

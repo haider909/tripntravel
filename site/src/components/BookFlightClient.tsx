@@ -9,7 +9,7 @@ import { ArrivalTime, LiveFares } from './LiveFares';
 import { AirlineLogo } from './AirlineLogo';
 import { AddOns } from './AddOns';
 import { addOnLine, FLIGHT_ADDONS } from '@/lib/addons';
-import { asCustomer, getCustomerSession } from '@/lib/auth';
+import { asCustomer, getCustomerSession, myContact } from '@/lib/auth';
 import { formatPKR, formatWeekdayDate, SITE, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
 import { CABINS, readTrip, travellerText, type ValidatedTrip } from '@/lib/trip';
@@ -98,6 +98,14 @@ export function BookFlightClient() {
       window.removeEventListener('storage', syncAuth);
     };
   }, []);
+
+  // Their saved number, unless one is typed already.
+  useEffect(() => {
+    if (!signedInEmail) return;
+    void myContact().then((me) => {
+      if (me.phone) setDetails((prev) => (prev.phone ? prev : { ...prev, phone: me.phone! }));
+    });
+  }, [signedInEmail]);
 
   useEffect(() => {
     const qTrip = searchParams.get('trip');

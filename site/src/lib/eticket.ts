@@ -495,10 +495,6 @@ export function pagesToPdf(pages: TicketPage[]): Blob {
   return new Blob(parts as BlobPart[], { type: 'application/pdf' });
 }
 
-/** True for a booking that needs flight tickets: a flight, or a multi-city trip sent from the request page. */
-export const needsTicket = (productType: string, title: string) =>
-  productType === 'flight' || /^multi-city flight/i.test(title);
-
 export const blankSegment = (label: string): TicketSegment => ({
   label, from: '', to: '', date: '', departs: '', arrives: '', airline: '', flightNo: '',
 });

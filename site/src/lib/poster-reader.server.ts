@@ -1,4 +1,4 @@
-import type { PackageType } from './packages';
+import { isRealDate, type PackageType } from './packages';
 
 // Reads a package poster with Google Gemini's free tier. Server only: the key never reaches the browser.
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -96,7 +96,7 @@ export function sanitizeReading(raw: unknown): PosterReading {
     location: clean(r.location, 160),
     duration: clean(r.duration, 60),
     price: price !== null && price < 100_000_000 ? price : null,
-    departures: cleanList(r.departures, 12, 10).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort(),
+    departures: cleanList(r.departures, 12, 10).filter(isRealDate).sort(),
     highlights: cleanList(r.highlights, 12, 140),
     includes: cleanList(r.includes, 12, 120),
     notes: clean(r.notes, 200),

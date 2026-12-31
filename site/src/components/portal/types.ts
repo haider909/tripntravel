@@ -40,7 +40,9 @@ export interface StaffBookingOffer {
   options: Array<{ text: string; price: number }> | null;
   payment_instructions: string | null;
   chosen: number | null;
+  /** The first ticket file; all of them are in ticket_files. */
   ticket_path: string | null;
+  ticket_files?: string[] | null;
   updated_at?: string;
 }
 

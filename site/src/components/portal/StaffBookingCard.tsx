@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { checkFile, downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
+import React, { useState } from 'react';
+import { downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
-import { SITE } from '@/lib/site';
+import { IS_LOCAL_MODE, SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
-import { needsTicket } from '@/lib/eticket';
+import { needsTicket, ticketPaths } from '@/lib/tickets';
 import { ETicketBuilder } from './ETicketBuilder';
+import { OriginalTicket } from './OriginalTicket';
 import { MailTrouble } from './MailTrouble';
 import { MoneyInput } from './MoneyInput';
 import { BookingReceipt } from '../BookingReceipt';
@@ -132,7 +133,9 @@ export function StaffBookingCard({
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [noticeKind, setNoticeKind] = useState<string>(FLIGHT_NOTICE_KINDS[0].value);
   const [noticeText, setNoticeText] = useState('');
-  const ticketFileRef = useRef<HTMLInputElement>(null);
+  const isFlight = needsTicket(booking.product_type, booking.product_title);
+  const [ticketKind, setTicketKind] = useState<'original' | 'ours'>('original');
+  const sentFiles = ticketPaths(offer);
 
   const saveOffer = async (fields: Record<string, unknown>) => {
     const rows = await tools.db<StaffBookingOffer[]>('booking_offers?on_conflict=booking_id', {
@@ -155,44 +158,39 @@ export function StaffBookingCard({
     return rows[0]?.details || {};
   };
 
-  // Stores the ticket, makes a 7 day download link for the email, and confirms the booking.
-  const publishTicket = async (file: Blob, ext: string, images: Blob[] = []) => {
-    const path = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}.${ext}`;
-    await uploadFile(await tools.token(), path, file);
-    await saveOffer({ ticket_path: path });
-    const link = await signedFileUrl(await tools.token(), path);
-    // Without the link the customer's email would go out with no ticket, so stop before confirming.
-    if (!link) {
-      throw new Error('The ticket was saved but could not be sent. The booking is not confirmed yet. Please try again.');
-    }
-    // Pictures of the ticket for the landing page (only when staff made the ticket here).
-    let pictures = '';
-    for (const [i, image] of images.entries()) {
-      const imagePath = `${booking.user_id}/tickets/${booking.ref}-${Date.now()}-view${i + 1}.jpg`;
-      await uploadFile(await tools.token(), imagePath, image);
-      const imageLink = await signedFileUrl(await tools.token(), imagePath);
-      if (imageLink) pictures += `&i=${encodeURIComponent(imageLink)}`;
-    }
-    const page = link
-      ? `${SITE.url}/ticket/?ref=${encodeURIComponent(booking.ref)}&p=${encodeURIComponent(link)}${pictures}`
-      : '';
+  // Stores the ticket files, makes 7 day links for the email, and confirms the booking.
+  // Everything is uploaded before anything is saved, so a failed upload never leaves half a ticket.
+  const publishTicket = async (files: Array<{ blob: Blob; ext: string }>, images: Blob[] = []) => {
+    const stamp = Date.now();
+    const put = async (blob: Blob, name: string) => {
+      const path = `${booking.user_id}/tickets/${booking.ref}-${stamp}${name}`;
+      await uploadFile(await tools.token(), path, blob);
+      const url = await signedFileUrl(await tools.token(), path);
+      // Without the link the customer's email would go out with no ticket.
+      if (!url) throw new Error('The ticket could not be sent and nothing was changed. Please try again.');
+      return { path, url };
+    };
+    const saved: Array<{ path: string; url: string }> = [];
+    for (const [i, file] of files.entries()) saved.push(await put(file.blob, `${files.length > 1 ? `-${i + 1}` : ''}.${file.ext}`));
+    // Pictures of the ticket for the ticket page (only when staff made the ticket here).
+    let query = `ref=${encodeURIComponent(booking.ref)}${isFlight ? '' : '&docs=1'}`;
+    for (const file of saved) query += `&p=${encodeURIComponent(file.url)}`;
+    for (const [i, image] of images.entries()) query += `&i=${encodeURIComponent((await put(image, `-view${i + 1}.jpg`)).url)}`;
+    const link = saved[0].url;
+    const page = `${SITE.url}/ticket/?${query}`;
+    await saveOffer({
+      ticket_path: saved[0].path,
+      ...(IS_LOCAL_MODE ? { ticket_files: saved.map((file) => file.path) } : {}),
+    });
     const details = await latestDetails();
     await updateBooking({
       status: 'confirmed',
-      ...(link
-        ? {
-            details: {
-              ...details,
-              ticket_link: {
-                url: link,
-                ...(page ? { page } : {}),
-                expires: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
-              },
-            },
-          }
-        : {}),
+      details: {
+        ...details,
+        ticket_link: { url: link, page, expires: new Date(stamp + 7 * 24 * 3600 * 1000).toISOString() },
+      },
     });
-    await tools.log('e-ticket uploaded', booking.ref);
+    await tools.log(images.length ? 'e-ticket sent' : isFlight ? 'original ticket sent' : 'documents sent', booking.ref);
     await tools.finishTasks(booking.ref, 'confirmed');
     await tools.redraw();
   };
@@ -448,37 +446,60 @@ export function StaffBookingCard({
 
       {offersReady && ['payment_review', 'confirmed'].includes(booking.status) ? (
         <div className="pay">
-          {needsTicket(booking.product_type, booking.product_title) ? (
-            <ETicketBuilder
-              booking={booking}
-              busy={busyAction !== null}
-              onPublish={(pdf, images) => publishTicket(pdf, 'pdf', images)}
-            />
+          {sentFiles.length ? (
+            <p className="note">
+              Sent to the customer:{' '}
+              {sentFiles.map((path, i) => (
+                <button
+                  key={path}
+                  type="button"
+                  className="textlink"
+                  disabled={busyAction !== null}
+                  onClick={() => runBtn('open-ticket', async () => downloadFile(await tools.token(), path))}
+                >
+                  {sentFiles.length > 1 ? `file ${i + 1}` : isFlight ? 'ticket' : 'document'}
+                </button>
+              ))}
+            </p>
           ) : null}
-          <label>
-            {offer?.ticket_path
-              ? 'Or replace it with your own file'
-              : 'Or upload your own e-ticket file (after you have checked the payment)'}
-            <input
-              ref={ticketFileRef}
-              type="file"
-              accept=".pdf,image/jpeg,image/png,image/webp"
-            />
-          </label>
-          <button
-            type="button"
-            className="btn"
-            disabled={busyAction !== null}
-            onClick={() =>
-              runBtn('upload-ticket', async () => {
-                const file = ticketFileRef.current?.files?.[0];
-                const ext = checkFile(file);
-                await publishTicket(file!, ext);
-              })
-            }
-          >
-            {busyAction === 'upload-ticket' ? 'Please wait…' : 'Upload ticket and confirm'}
-          </button>
+          {isFlight ? (
+            <fieldset className="ticket-kind">
+              <legend>Which ticket do you want to send?</legend>
+              <label>
+                <input
+                  type="radio"
+                  name={`ticket-${booking.id}`}
+                  checked={ticketKind === 'original'}
+                  onChange={() => setTicketKind('original')}
+                />
+                Airline&apos;s original ticket
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name={`ticket-${booking.id}`}
+                  checked={ticketKind === 'ours'}
+                  onChange={() => setTicketKind('ours')}
+                />
+                TripnTravel ticket
+              </label>
+            </fieldset>
+          ) : (
+            <b>Send the customer&apos;s documents</b>
+          )}
+          {/* Both stay on the page, so nothing typed or chosen is lost when staff switch. */}
+          <div hidden={isFlight && ticketKind !== 'original'}>
+            <OriginalTicket flight={isFlight} replacing={booking.status === 'confirmed' && sentFiles.length > 0} busy={busyAction !== null} onSend={publishTicket} />
+          </div>
+          {isFlight ? (
+            <div hidden={ticketKind !== 'ours'}>
+              <ETicketBuilder
+                booking={booking}
+                busy={busyAction !== null}
+                onPublish={(pdf, images) => publishTicket([{ blob: pdf, ext: 'pdf' }], images)}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 
