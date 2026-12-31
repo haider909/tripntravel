@@ -1,14 +1,92 @@
 import crypto from 'node:crypto';
-import { NextResponse } from 'next/server';
-import type { AuthContext } from './local-auth';
+import { NextResponse, type NextRequest } from 'next/server';
+import { safeRedirect } from './auth-links.server';
+import { endEarlierLinks, issueLinkToken, type AuthContext } from './local-auth';
 import { getLocalDb } from './local-db';
+import { mailReady, sendMail } from './mail.server';
 
 const refuse = (message: string, status = 400) => NextResponse.json({ message }, { status });
 
 const LEVELS = ['none', 'staff', 'owner'];
+const INVITE_DAYS = 7;
+/** Stands where a password would be. No typed password can match it. */
+const NO_PASSWORD = '!';
+
+interface Invite {
+  user_id: string;
+  level: string;
+  position: string | null;
+  invited_by: string;
+  expires: number;
+}
+
+function log(actor: string, action: string) {
+  getLocalDb()
+    .prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, NULL)')
+    .run(crypto.randomUUID(), actor, action);
+}
+
+const inviteOf = (userId: string) =>
+  getLocalDb().prepare('SELECT * FROM staff_invites WHERE user_id = ?').get(userId) as Invite | undefined;
+
+/** Emails the link where the person chooses a password. Only the newest link works. */
+function sendInvite(req: NextRequest, user: { id: string; email: string }, invite: Pick<Invite, 'level' | 'position'>) {
+  endEarlierLinks(user.id);
+  const token = issueLinkToken(user, INVITE_DAYS * 24 * 60 * 60, true);
+  return sendMail({
+    to: user.email,
+    subject: 'Your TripnTravel staff account',
+    headline: 'You are invited to the staff portal',
+    message: `Tap the button to choose your own password. After that you can sign in to the TripnTravel staff portal. The link works once, for ${INVITE_DAYS} days.`,
+    button: 'Choose my password',
+    url: `${safeRedirect(req)}#access_token=${token}&type=invite`,
+    rows: [
+      ['Email', user.email],
+      ['Role', invite.position || ''],
+      ['Access', invite.level === 'owner' ? 'Owner' : 'Staff'],
+    ].filter(([, v]) => v) as Array<[string, string]>,
+    footer: 'You got this email because the owner of tripntravel.pk invited this address. If you do not work there, ignore it.',
+  });
+}
+
+/**
+ * Someone signs up with an address that has an open invite: they get the invite again, and the password typed in the
+ * form is not used. Otherwise a stranger could choose the password of a future staff account. True when that happened.
+ */
+export function resendOpenInvite(req: NextRequest, user: { id: string; email: string }): boolean {
+  const invite = inviteOf(user.id);
+  if (!invite || invite.expires < Date.now()) return false;
+  void sendInvite(req, user, invite);
+  return true;
+}
+
+/** Call after a password was chosen through an emailed link: that proves the address, so an open invite now counts. */
+export function acceptInvite(user: { id: string; email: string }): boolean {
+  const db = getLocalDb();
+  const invite = inviteOf(user.id);
+  if (!invite || invite.expires < Date.now()) return false;
+  db.prepare('DELETE FROM staff_invites WHERE user_id = ?').run(user.id);
+  // Whoever sent it must still be an owner.
+  const by = db.prepare('SELECT 1 FROM profiles WHERE id = ? AND is_admin = 1 AND is_owner = 1').get(invite.invited_by);
+  if (!by) return false;
+  db.prepare('INSERT OR IGNORE INTO profiles (id) VALUES (?)').run(user.id);
+  db.prepare('UPDATE profiles SET is_admin = 1, is_owner = ?, position = ? WHERE id = ?').run(
+    invite.level === 'owner' ? 1 : 0,
+    invite.position,
+    user.id,
+  );
+  db.prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND confirmed_at IS NULL").run(user.id);
+  log(user.email, `accepted the invite (${invite.level})`);
+  return true;
+}
 
 /** The owner sees who has staff access and turns it on or off. Every request reads it again, so a change counts at once. */
-export function staffAccounts(fn: string, body: Record<string, unknown>, auth: AuthContext): NextResponse {
+export async function staffAccounts(
+  req: NextRequest,
+  fn: string,
+  body: Record<string, unknown>,
+  auth: AuthContext,
+): Promise<NextResponse> {
   if (!auth.isOwner) return refuse('Only the owner can do this', 403);
   const db = getLocalDb();
 
@@ -19,30 +97,76 @@ export function staffAccounts(fn: string, body: Record<string, unknown>, auth: A
          WHERE p.is_admin = 1 ORDER BY p.is_owner DESC, lower(u.email)`,
       )
       .all() as Array<{ id: string; email: string; full_name: string | null; position: string | null; is_owner: number }>;
-    return NextResponse.json(rows.map((r) => ({ ...r, is_owner: r.is_owner === 1, is_me: r.id === auth.id })));
+    const invites = db
+      .prepare(
+        `SELECT u.id, u.email, i.position, i.level, i.expires FROM staff_invites i JOIN users u ON u.id = i.user_id
+         ORDER BY lower(u.email)`,
+      )
+      .all() as Array<{ id: string; email: string; position: string | null; level: string; expires: number }>;
+    return NextResponse.json([
+      ...rows.map((r) => ({ ...r, is_owner: r.is_owner === 1, is_me: r.id === auth.id, invite: null })),
+      ...invites.map((i) => ({
+        id: i.id,
+        email: i.email,
+        full_name: null,
+        position: i.position,
+        is_owner: i.level === 'owner',
+        is_me: false,
+        invite: i.expires < Date.now() ? 'expired' : 'open',
+      })),
+    ]);
   }
 
   const email = String(body.p_email || '').trim().toLowerCase();
   const level = String(body.p_level || '');
   const position = String(body.p_position ?? '').trim().slice(0, 60) || null;
-  if (!email || !LEVELS.includes(level)) return refuse('Write the email and choose the access');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254 || !LEVELS.includes(level)) {
+    return refuse('Write the email and choose the access');
+  }
   const person = db
     .prepare(
-      `SELECT u.id, u.email, u.confirmed_at, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner
+      `SELECT u.id, u.email, u.password_hash, u.confirmed_at, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner
        FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE lower(u.email) = ?`,
     )
-    .get(email) as { id: string; email: string; confirmed_at: string | null; is_admin: number; is_owner: number } | undefined;
-  if (!person) return refuse('No account uses this email yet. The person has to create one at tripntravel.pk/account first');
+    .get(email) as
+    | { id: string; email: string; password_hash: string; confirmed_at: string | null; is_admin: number; is_owner: number }
+    | undefined;
   // Nobody can lock themselves out, so there is always at least one owner.
-  if (person.id === auth.id && level !== 'owner') return refuse('You cannot change your own access. Another owner can do it');
-  // Anyone can type a colleague's address at sign-up; opening the emailed link proves it is theirs.
-  // Existing staff were let in before, so this is only asked of new ones.
-  if (level !== 'none' && !person.is_admin && !person.confirmed_at) {
-    return refuse('This email is not confirmed yet. The person has to open the link in the email we sent them first');
-  }
-  if (level === 'none' && !person.is_admin) return refuse('This person has no staff access');
+  if (person?.id === auth.id && level !== 'owner') return refuse('You cannot change your own access. Another owner can do it');
+  const invite = person && inviteOf(person.id);
 
-  db.prepare('INSERT OR IGNORE INTO profiles (id) VALUES (?)').run(person.id);
+  if (level === 'none' && person && invite) {
+    db.prepare('DELETE FROM staff_invites WHERE user_id = ?').run(person.id);
+    endEarlierLinks(person.id);
+    // The account was made only for this invite.
+    if (person.password_hash === NO_PASSWORD) db.prepare('DELETE FROM users WHERE id = ?').run(person.id);
+    log(auth.email, `cancelled the invite of ${person.email}`);
+    return NextResponse.json(null);
+  }
+  if (level === 'none' && !person?.is_admin) return refuse('This person has no staff access');
+
+  // Someone new, or an address nobody has proved to be theirs yet: they get in through the link we email.
+  if (!person || (!person.is_admin && (invite || !person.confirmed_at || person.password_hash === NO_PASSWORD))) {
+    if (!mailReady()) return refuse('Emails are not set up on this server, so nobody can be invited');
+    const user = { id: person?.id || crypto.randomUUID(), email: person?.email || email };
+    if (!person) {
+      db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)').run(user.id, email, NO_PASSWORD);
+    } else if (!person.confirmed_at) {
+      // Whoever typed this address at sign-up may be a stranger, so that password stops working.
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(NO_PASSWORD, user.id);
+    }
+    db.prepare('INSERT OR IGNORE INTO profiles (id) VALUES (?)').run(user.id);
+    db.prepare('INSERT OR REPLACE INTO staff_invites (user_id, level, position, invited_by, expires) VALUES (?, ?, ?, ?, ?)').run(
+      user.id,
+      level,
+      position,
+      auth.id,
+      Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000,
+    );
+    log(auth.email, `invited ${user.email} as ${level}${position ? ` (${position})` : ''}`);
+    return NextResponse.json({ invited: true, sent: await sendInvite(req, user, { level, position }) });
+  }
+
   db.prepare('UPDATE profiles SET is_admin = ?, is_owner = ?, position = ? WHERE id = ?').run(
     level === 'none' ? 0 : 1,
     level === 'owner' ? 1 : 0,
@@ -50,16 +174,13 @@ export function staffAccounts(fn: string, body: Record<string, unknown>, auth: A
     person.id,
   );
   const before = !person.is_admin ? 'none' : person.is_owner ? 'owner' : 'staff';
-  const action =
+  log(
+    auth.email,
     level === 'none'
       ? `removed staff access from ${person.email}`
       : level === before
         ? `set the role of ${person.email} to ${position || 'none'}`
-        : `gave ${level} access to ${person.email}${position ? ` (${position})` : ''}`;
-  db.prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, NULL)').run(
-    crypto.randomUUID(),
-    auth.email,
-    action,
+        : `gave ${level} access to ${person.email}${position ? ` (${position})` : ''}`,
   );
   return NextResponse.json(null);
 }

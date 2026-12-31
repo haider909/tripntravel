@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { endOtherSessions, getAuthFromRequest } from '@/lib/local-auth';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
+import { acceptInvite } from '@/lib/staff-accounts.server';
 
 export async function GET(req: NextRequest) {
   const auth = getAuthFromRequest(req, true);
@@ -44,6 +45,7 @@ export async function PUT(req: NextRequest) {
   );
   endOtherSessions(auth.id, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
   return NextResponse.json({
+    staff: auth.byLink && acceptInvite(auth),
     id: auth.id,
     email: auth.email,
     user_metadata: auth.userMetadata,

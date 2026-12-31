@@ -265,7 +265,7 @@ export async function POST(
     return NextResponse.json(auth.isOwner);
   }
 
-  if (fn === 'staff_list' || fn === 'set_staff') return staffAccounts(fn, body, auth);
+  if (fn === 'staff_list' || fn === 'set_staff') return staffAccounts(req, fn, body, auth);
 
   if (fn === 'check_coupon') {
     const code = String(body.p_code || '').trim().toUpperCase();

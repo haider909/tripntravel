@@ -5,6 +5,7 @@ import { safeRedirect } from '@/lib/auth-links.server';
 import { endEarlierLinks, issueLinkToken, issueSessionTokens } from '@/lib/local-auth';
 import { sendMail } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
+import { resendOpenInvite } from '@/lib/staff-accounts.server';
 
 function sendConfirmLink(req: NextRequest, user: { id: string; email: string }) {
   const token = issueLinkToken(user, 60 * 60 * 24);
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
 
   if (existing) {
     // Never confirmed (the email was lost or its link ran out): what was typed now counts, and a new link is sent.
-    if (!existing.confirmed_at && rateLimit(`confirm:${email}`, 4, 60 * 60 * 1000).ok) {
+    if (!existing.confirmed_at && rateLimit(`confirm:${email}`, 4, 60 * 60 * 1000).ok && !resendOpenInvite(req, { id: existing.id, email })) {
       db.prepare('UPDATE users SET password_hash = ?, user_metadata = ? WHERE id = ?').run(hashPassword(password), metaJson, existing.id);
       db.prepare('UPDATE profiles SET full_name = ?, phone = ? WHERE id = ?').run(fullName, phone, existing.id);
       endEarlierLinks(existing.id);

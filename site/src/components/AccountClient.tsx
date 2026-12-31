@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useConfirm } from './useConfirm';
 import { useRevealOnChange } from './useReveal';
 import {
@@ -79,6 +79,7 @@ const checkPhone = (phone: string) => {
 
 export function AccountClient() {
   const [confirm, confirmDialog] = useConfirm();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '';
   const safeNext = /^\/(?!\/)[\w\-/]*(\?[\w\-=&%.+*]*)?$/.test(rawNext) ? rawNext : '';
@@ -183,6 +184,7 @@ export function AccountClient() {
   const emailLink = useRef<Promise<{ view?: ViewMode }> | null>(null);
   // A reset link's token only allows choosing the new password. It is never stored as a sign-in.
   const recoveryToken = useRef('');
+  const [invited, setInvited] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -200,8 +202,9 @@ export function AccountClient() {
       } catch {
         return { view: 'link_failed' };
       }
-      if (hash.get('type') === 'recovery') {
+      if (hash.get('type') === 'recovery' || hash.get('type') === 'invite') {
         recoveryToken.current = accessToken;
+        setInvited(hash.get('type') === 'invite');
         return { view: 'new_password' };
       }
       // Any other link only confirms something: the person still presses Sign in themselves.
@@ -593,7 +596,7 @@ export function AccountClient() {
               onSubmit={(e) =>
                 void runFormAction(e, async (v) => {
                   const token = recoveryToken.current;
-                  await request('/auth/v1/user', {
+                  const saved = await request<{ staff?: boolean }>('/auth/v1/user', {
                     method: 'PUT',
                     token,
                     body: { password: v.get('password') },
@@ -601,12 +604,19 @@ export function AccountClient() {
                   recoveryToken.current = '';
                   void request('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
                   keepCustomerSession(null);
+                  if (saved?.staff) {
+                    router.push('/admin/');
+                    return;
+                  }
                   switchView('signin');
                   setSuccess('Password saved. Sign in with your new password.');
                 })
               }
             >
-              <h2>Choose a new password</h2>
+              <h2>{invited ? 'Set up your staff account' : 'Choose a new password'}</h2>
+              {invited ? (
+                <p className="note">Choose your own password and do not share it. Next you sign in to the staff portal.</p>
+              ) : null}
               <RevealablePassword
                 label="New password (at least 8 characters)"
                 name="password"

@@ -165,7 +165,7 @@ npm run db:init
 
 #### Staff accounts
 
-The person creates an account at `/account/` and opens the link in the email. Then the owner opens **Staff portal > Profile > Staff accounts**, types that email, picks a role (Operations, Sales and so on; a label only) and chooses Staff or Owner. The role can be changed later in the list. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
+The owner opens **Staff portal > Profile > Staff accounts**, types the person's email, picks a role (Operations, Sales and so on; a label only) and chooses Staff or Owner. The role can be changed later in the list. The site emails a link (7 days, works once) where the person chooses their own password; then they are in. Someone with a confirmed customer account gets access at once. The box can send an invite again or cancel it. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
 
 The first owner has to be set in the database, because the box only shows for an owner:
 

@@ -251,6 +251,14 @@ function initSchema(db: DatabaseSync) {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
 
+    CREATE TABLE IF NOT EXISTS staff_invites (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      level TEXT NOT NULL,
+      position TEXT,
+      invited_by TEXT NOT NULL,
+      expires INTEGER NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY,
       percent INTEGER NOT NULL,

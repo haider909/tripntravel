@@ -23,6 +23,8 @@ export interface AuthContext {
   isAdmin: boolean;
   /** The owner can also change the business phone and the payment details. */
   isOwner: boolean;
+  /** Came through an emailed link for choosing a password, not a sign-in. */
+  byLink: boolean;
   userMetadata: Record<string, unknown>;
 }
 
@@ -229,6 +231,7 @@ export function getAuthFromRequest(req: NextRequest, allowResetLink = false): Au
     email: row.email,
     isAdmin: row.is_admin === 1,
     isOwner: row.is_admin === 1 && row.is_owner === 1,
+    byLink: Boolean(payload.once),
     userMetadata: meta,
   };
 }
