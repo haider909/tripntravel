@@ -192,6 +192,7 @@ export function AccountClient() {
     const readEmailLink = async (): Promise<{ view?: ViewMode }> => {
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const accessToken = hash.get('access_token');
+      setInvited(hash.get('type') === 'invite');
       if (accessToken || hash.get('error_description')) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -204,7 +205,6 @@ export function AccountClient() {
       }
       if (hash.get('type') === 'recovery' || hash.get('type') === 'invite') {
         recoveryToken.current = accessToken;
-        setInvited(hash.get('type') === 'invite');
         return { view: 'new_password' };
       }
       // Any other link only confirms something: the person still presses Sign in themselves.
@@ -406,11 +406,21 @@ export function AccountClient() {
         icon="alert"
         eyebrow="Email link"
         title="That link did not work"
-        text="It has expired or was already used. If you were confirming your email, try signing in: it may already be done. If not, create the account again and we will send a new link."
+        text={
+          invited
+            ? 'This staff invite has expired or was already used. If you chose a password already, sign in to the staff portal. If not, ask the owner to send the invite again.'
+            : 'It has expired or was already used. If you were confirming your email, try signing in: it may already be done. If not, create the account again and we will send a new link.'
+        }
       >
-        <button type="button" className="btn" onClick={() => switchView('signin')}>
-          Go to sign in
-        </button>
+        {invited ? (
+          <Link className="btn" href="/admin/">
+            Staff sign in
+          </Link>
+        ) : (
+          <button type="button" className="btn" onClick={() => switchView('signin')}>
+            Go to sign in
+          </button>
+        )}
         <button type="button" className="btn ghost" onClick={() => switchView('forgot')}>
           Reset my password
         </button>

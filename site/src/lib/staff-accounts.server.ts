@@ -29,6 +29,14 @@ function log(actor: string, action: string) {
 const inviteOf = (userId: string) =>
   getLocalDb().prepare('SELECT * FROM staff_invites WHERE user_id = ?').get(userId) as Invite | undefined;
 
+function accessRows(email: string, level: string, position: string | null): Array<[string, string]> {
+  return [
+    ['Email', email],
+    ...(position ? [['Role', position] as [string, string]] : []),
+    ['Access', level === 'owner' ? 'Owner' : 'Staff'],
+  ];
+}
+
 /** Emails the link where the person chooses a password. Only the newest link works. */
 function sendInvite(req: NextRequest, user: { id: string; email: string }, invite: Pick<Invite, 'level' | 'position'>) {
   endEarlierLinks(user.id);
@@ -40,11 +48,7 @@ function sendInvite(req: NextRequest, user: { id: string; email: string }, invit
     message: `Tap the button to choose your own password. After that you can sign in to the TripnTravel staff portal. The link works once, for ${INVITE_DAYS} days.`,
     button: 'Choose my password',
     url: `${safeRedirect(req)}#access_token=${token}&type=invite`,
-    rows: [
-      ['Email', user.email],
-      ['Role', invite.position || ''],
-      ['Access', invite.level === 'owner' ? 'Owner' : 'Staff'],
-    ].filter(([, v]) => v) as Array<[string, string]>,
+    rows: accessRows(user.email, invite.level, invite.position),
     footer: 'You got this email because the owner of tripntravel.pk invited this address. If you do not work there, ignore it.',
   });
 }
@@ -182,5 +186,20 @@ export async function staffAccounts(
         ? `set the role of ${person.email} to ${position || 'none'}`
         : `gave ${level} access to ${person.email}${position ? ` (${position})` : ''}`,
   );
+  // They had an account already, so no invite tells them about it.
+  if (before === 'none') {
+    const sent = await sendMail({
+      to: person.email,
+      subject: 'You now have TripnTravel staff access',
+      headline: 'Welcome to the staff portal',
+      message:
+        'Your TripnTravel account can now open the staff portal. Sign in with this email and the password you already use. If you forgot it, choose "Forgot password" on the My account page.',
+      button: 'Open the staff portal',
+      url: new URL('/admin/', safeRedirect(req)).href,
+      rows: accessRows(person.email, level, position),
+      footer: 'You got this email because the owner of tripntravel.pk gave this address staff access.',
+    });
+    return NextResponse.json({ invited: false, sent });
+  }
   return NextResponse.json(null);
 }

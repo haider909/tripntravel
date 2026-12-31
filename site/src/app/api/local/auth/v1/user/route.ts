@@ -45,7 +45,8 @@ export async function PUT(req: NextRequest) {
   );
   endOtherSessions(auth.id, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
   return NextResponse.json({
-    staff: auth.byLink && acceptInvite(auth),
+    // Staff go on to the staff sign-in, also after an ordinary password reset.
+    staff: auth.byLink && (acceptInvite(auth) || auth.isAdmin),
     id: auth.id,
     email: auth.email,
     user_metadata: auth.userMetadata,
