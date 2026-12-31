@@ -3,15 +3,19 @@ import { endOtherSessions, getAuthFromRequest } from '@/lib/local-auth';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
 import { acceptInvite } from '@/lib/staff-accounts.server';
 
+function confirmAddress(userId: string) {
+  getLocalDb()
+    .prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND confirmed_at IS NULL")
+    .run(userId);
+}
+
 export async function GET(req: NextRequest) {
   const auth = getAuthFromRequest(req, true);
   if (!auth) {
     return NextResponse.json({ error_code: 'bad_jwt', msg: 'Please sign in again.' }, { status: 401 });
   }
-  // Opening the link from the confirmation email is what confirms the address.
-  getLocalDb()
-    .prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND confirmed_at IS NULL")
-    .run(auth.id);
+  // Opening the link from the confirmation email confirms the address. A link for choosing a password does it on saving.
+  if (!auth.byLink) confirmAddress(auth.id);
   return NextResponse.json({
     id: auth.id,
     email: auth.email,
@@ -43,6 +47,7 @@ export async function PUT(req: NextRequest) {
     hashPassword(password),
     auth.id,
   );
+  if (auth.byLink) confirmAddress(auth.id);
   endOtherSessions(auth.id, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
   return NextResponse.json({
     // Staff go on to the staff sign-in, also after an ordinary password reset.

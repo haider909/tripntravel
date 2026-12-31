@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useConfirm } from '../useConfirm';
 import type { PortalTools } from './types';
 
@@ -39,7 +39,9 @@ type Level = 'none' | 'staff' | 'owner';
 export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const [rows, setRows] = useState<StaffAccount[] | null>(null);
   const [problem, setProblem] = useState('');
-  const [busy, setBusy] = useState(false);
+  /** The email being saved right now. */
+  const [busy, setBusy] = useState('');
+  const problemRef = useRef<HTMLParagraphElement>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(
@@ -58,28 +60,41 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
+  // The message sits above the list, so on a phone it can be off the screen.
+  useEffect(() => {
+    if (problem) problemRef.current?.scrollIntoView({ block: 'center' });
+  }, [problem]);
+
   /** True when it was saved. */
-  const save = async (email: string, level: Level, position: string | null, done: string) => {
+  const save = async (email: string, level: Level, position: string | null, done: string, roleOnly = false) => {
     setProblem('');
-    setBusy(true);
+    setBusy(email);
     try {
       const answer = await tools.db<{ invited: boolean; sent: boolean } | null>('rpc/set_staff', {
         method: 'POST',
-        body: { p_email: email, p_level: level, p_position: position },
+        body: { p_email: email, p_level: level, p_position: position, p_role_only: roleOnly },
       });
       setRows(await load());
       if (answer?.invited && !answer.sent) {
         setProblem(`The email to ${email} did not go out. Check the address, then press Send again.`);
         return true;
       }
-      tools.saved(answer?.invited ? 'Invite sent' : done);
+      tools.saved(answer?.invited ? `Invite sent to ${email}` : done);
       return true;
     } catch (e) {
       setProblem((e as Error).message);
       return false;
     } finally {
-      setBusy(false);
+      setBusy('');
     }
+  };
+
+  const setRole = async (r: StaffAccount, role: string) => {
+    const who = r.full_name || r.email;
+    const done = role ? `${who}: ${role}` : `${who}: no role`;
+    const saved = await save(r.email, r.is_owner ? 'owner' : 'staff', role, done, Boolean(r.invite));
+    // Your own role is also shown on your profile below.
+    if (saved && r.is_me) await tools.redraw();
   };
 
   const askOwner = (email: string) =>
@@ -97,7 +112,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
     const known = rows?.find((r) => r.email.toLowerCase() === email.toLowerCase());
     if (known) return setProblem('This person is already in the list below.');
     if (level === 'owner' && !(await askOwner(email))) return;
-    if (await save(email, level, String(data.get('position') || ''), 'Access given')) form.reset();
+    if (await save(email, level, String(data.get('position') || ''), `${email} now has access`)) form.reset();
   };
 
   const remove = async (r: StaffAccount) => {
@@ -117,16 +132,18 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
 
   const switchLevel = async (r: StaffAccount) => {
     if (!r.is_owner && !(await askOwner(r.email))) return;
-    await save(r.email, r.is_owner ? 'staff' : 'owner', r.position, 'Access changed');
+    await save(r.email, r.is_owner ? 'staff' : 'owner', r.position, `${r.full_name || r.email} is now ${r.is_owner ? 'staff' : 'an owner'}`);
   };
+
+  const waiting = rows?.filter((r) => r.invite).length || 0;
 
   return (
     <>
       <details className="box coupon-panel">
-        <summary>Staff accounts{rows ? ` (${rows.length})` : ''}</summary>
+        <summary>Staff accounts{rows ? ` (${rows.length}${waiting ? `, ${waiting} invited` : ''})` : ''}</summary>
         <p className="note">
-          We email the person a link to choose their own password, and then they are in. Someone who already has a
-          customer account gets access at once.
+          We email the person a link to choose their own password. Someone who already has an account gets access at once.
+          Owners can also change the payment details, the business phone and this list. The role is only a label.
         </p>
         <form className="coupon-add" onSubmit={(e) => void add(e)}>
           <label>
@@ -146,67 +163,63 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
               <option value="owner">Owner</option>
             </select>
           </label>
-          <button type="submit" className="btn" disabled={busy}>
-            Invite
+          <button type="submit" className="btn" disabled={Boolean(busy)}>
+            {busy && !rows?.some((r) => r.email === busy) ? 'Sending…' : 'Invite'}
           </button>
         </form>
         {problem ? (
-          <p className="error" role="alert">
+          <p className="error" role="alert" ref={problemRef}>
             {problem}
           </p>
         ) : null}
+        {!rows && !problem ? <p className="note">Loading…</p> : null}
         {rows?.length ? (
           <ul className="coupon-list staff-accounts">
             {rows.map((r) => (
-              <li key={r.id}>
-                <span>
-                  <b>{r.full_name || r.email}</b> {r.is_owner ? 'Owner' : 'Staff'}
+              <li key={r.id} aria-busy={busy === r.email}>
+                <span className="staff-accounts-who">
+                  <b>{r.full_name || r.email}</b>
+                  <span className={r.is_owner ? 'badge' : 'badge off'}>{r.is_owner ? 'Owner' : 'Staff'}</span>
+                  {r.is_me ? <span className="note">You</span> : null}
                   {r.full_name ? <small>{r.email}</small> : null}
+                  {r.invite === 'open' ? <small>Invited, has not chosen a password yet</small> : null}
+                  {r.invite === 'expired' ? <small className="expired">This invite no longer works, send it again</small> : null}
+                </span>
+                <span className="staff-accounts-actions">
+                  <select
+                    aria-label={`Role of ${r.full_name || r.email}`}
+                    value={r.position || ''}
+                    disabled={Boolean(busy)}
+                    onChange={(e) => void setRole(r, e.target.value)}
+                  >
+                    <RoleOptions current={r.position} />
+                  </select>
                   {r.invite ? (
-                    <small>
-                      {r.position ? `${r.position} · ` : ''}
-                      {r.invite === 'open' ? 'Invited, has not chosen a password yet' : 'The invite ran out, send it again'}
-                    </small>
+                    <>
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        disabled={Boolean(busy)}
+                        onClick={() => void save(r.email, r.is_owner ? 'owner' : 'staff', r.position, '')}
+                      >
+                        Send again
+                      </button>
+                      <button type="button" className="btn ghost" disabled={Boolean(busy)} onClick={() => void cancelInvite(r)}>
+                        Cancel invite
+                      </button>
+                    </>
+                  ) : null}
+                  {!r.invite && !r.is_me ? (
+                    <>
+                      <button type="button" className="btn ghost" disabled={Boolean(busy)} onClick={() => void switchLevel(r)}>
+                        {r.is_owner ? 'Make staff' : 'Make owner'}
+                      </button>
+                      <button type="button" className="btn ghost" disabled={Boolean(busy)} onClick={() => void remove(r)}>
+                        Remove
+                      </button>
+                    </>
                   ) : null}
                 </span>
-                {r.invite ? (
-                  <span className="staff-accounts-actions">
-                    <button
-                      type="button"
-                      className="btn ghost"
-                      disabled={busy}
-                      onClick={() => void save(r.email, r.is_owner ? 'owner' : 'staff', r.position, 'Invite sent')}
-                    >
-                      Send again
-                    </button>
-                    <button type="button" className="btn ghost" disabled={busy} onClick={() => void cancelInvite(r)}>
-                      Cancel invite
-                    </button>
-                  </span>
-                ) : (
-                  <span className="staff-accounts-actions">
-                    <select
-                      aria-label={`Role of ${r.full_name || r.email}`}
-                      value={r.position || ''}
-                      disabled={busy}
-                      onChange={(e) => void save(r.email, r.is_owner ? 'owner' : 'staff', e.target.value, 'Role saved')}
-                    >
-                      <RoleOptions current={r.position} />
-                    </select>
-                    {r.is_me ? (
-                      <span className="note">You</span>
-                    ) : (
-                      <>
-                        <button type="button" className="btn ghost" disabled={busy} onClick={() => void switchLevel(r)}>
-                          {r.is_owner ? 'Make staff' : 'Make owner'}
-                        </button>
-                        <button type="button" className="btn ghost" disabled={busy} onClick={() => void remove(r)}>
-                          Remove
-                        </button>
-                      </>
-                    )}
-                  </span>
-                )}
               </li>
             ))}
           </ul>

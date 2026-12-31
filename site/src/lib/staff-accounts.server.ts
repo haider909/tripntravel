@@ -16,9 +16,11 @@ interface Invite {
   user_id: string;
   level: string;
   position: string | null;
-  invited_by: string;
-  expires: number;
+  /** 1 while it can be accepted: not run out, and whoever sent it is still an owner. */
+  open: number;
 }
+
+const OPEN = `(i.expires > ? AND EXISTS (SELECT 1 FROM profiles b WHERE b.id = i.invited_by AND b.is_admin = 1 AND b.is_owner = 1))`;
 
 function log(actor: string, action: string) {
   getLocalDb()
@@ -27,7 +29,7 @@ function log(actor: string, action: string) {
 }
 
 const inviteOf = (userId: string) =>
-  getLocalDb().prepare('SELECT * FROM staff_invites WHERE user_id = ?').get(userId) as Invite | undefined;
+  getLocalDb().prepare(`SELECT i.user_id, i.level, i.position, ${OPEN} AS open FROM staff_invites i WHERE i.user_id = ?`).get(Date.now(), userId) as Invite | undefined;
 
 function accessRows(email: string, level: string, position: string | null): Array<[string, string]> {
   return [
@@ -59,7 +61,7 @@ function sendInvite(req: NextRequest, user: { id: string; email: string }, invit
  */
 export function resendOpenInvite(req: NextRequest, user: { id: string; email: string }): boolean {
   const invite = inviteOf(user.id);
-  if (!invite || invite.expires < Date.now()) return false;
+  if (!invite?.open) return false;
   void sendInvite(req, user, invite);
   return true;
 }
@@ -68,18 +70,14 @@ export function resendOpenInvite(req: NextRequest, user: { id: string; email: st
 export function acceptInvite(user: { id: string; email: string }): boolean {
   const db = getLocalDb();
   const invite = inviteOf(user.id);
-  if (!invite || invite.expires < Date.now()) return false;
+  if (!invite?.open) return false;
   db.prepare('DELETE FROM staff_invites WHERE user_id = ?').run(user.id);
-  // Whoever sent it must still be an owner.
-  const by = db.prepare('SELECT 1 FROM profiles WHERE id = ? AND is_admin = 1 AND is_owner = 1').get(invite.invited_by);
-  if (!by) return false;
   db.prepare('INSERT OR IGNORE INTO profiles (id) VALUES (?)').run(user.id);
   db.prepare('UPDATE profiles SET is_admin = 1, is_owner = ?, position = ? WHERE id = ?').run(
     invite.level === 'owner' ? 1 : 0,
     invite.position,
     user.id,
   );
-  db.prepare("UPDATE users SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND confirmed_at IS NULL").run(user.id);
   log(user.email, `accepted the invite (${invite.level})`);
   return true;
 }
@@ -103,10 +101,10 @@ export async function staffAccounts(
       .all() as Array<{ id: string; email: string; full_name: string | null; position: string | null; is_owner: number }>;
     const invites = db
       .prepare(
-        `SELECT u.id, u.email, i.position, i.level, i.expires FROM staff_invites i JOIN users u ON u.id = i.user_id
+        `SELECT u.id, u.email, i.position, i.level, ${OPEN} AS open FROM staff_invites i JOIN users u ON u.id = i.user_id
          ORDER BY lower(u.email)`,
       )
-      .all() as Array<{ id: string; email: string; position: string | null; level: string; expires: number }>;
+      .all(Date.now()) as Array<{ id: string; email: string; position: string | null; level: string; open: number }>;
     return NextResponse.json([
       ...rows.map((r) => ({ ...r, is_owner: r.is_owner === 1, is_me: r.id === auth.id, invite: null })),
       ...invites.map((i) => ({
@@ -116,7 +114,7 @@ export async function staffAccounts(
         position: i.position,
         is_owner: i.level === 'owner',
         is_me: false,
-        invite: i.expires < Date.now() ? 'expired' : 'open',
+        invite: i.open ? 'open' : 'expired',
       })),
     ]);
   }
@@ -142,9 +140,18 @@ export async function staffAccounts(
   if (level === 'none' && person && invite) {
     db.prepare('DELETE FROM staff_invites WHERE user_id = ?').run(person.id);
     endEarlierLinks(person.id);
-    // The account was made only for this invite.
-    if (person.password_hash === NO_PASSWORD) db.prepare('DELETE FROM users WHERE id = ?').run(person.id);
+    // Only an account made for this invite goes. An older customer without a password keeps theirs, with the bookings.
+    if (person.password_hash === NO_PASSWORD && !person.confirmed_at) {
+      db.prepare('DELETE FROM users WHERE id = ? AND NOT EXISTS (SELECT 1 FROM bookings WHERE user_id = users.id)').run(person.id);
+    }
     log(auth.email, `cancelled the invite of ${person.email}`);
+    return NextResponse.json(null);
+  }
+  // Only the role of someone who has not accepted yet: the email they have stays good.
+  if (body.p_role_only === true) {
+    if (!person || !invite) return refuse('This invite is no longer open. Open this page again');
+    db.prepare('UPDATE staff_invites SET position = ? WHERE user_id = ?').run(position, person.id);
+    log(auth.email, `set the role of ${person.email} to ${position || 'none'}`);
     return NextResponse.json(null);
   }
   if (level === 'none' && !person?.is_admin) return refuse('This person has no staff access');
