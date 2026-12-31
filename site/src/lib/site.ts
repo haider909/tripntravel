@@ -47,18 +47,6 @@ export function localApiUrl(base: string, relPath: string): string {
   return `${base}${withSlash}${search ? `?${search}` : ''}`;
 }
 
-export const NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/book/', 'Book flights'],
-  ['/air-tickets/', 'Air tickets'],
-  ['/umrah-packages/', 'Umrah & Hajj'],
-  ['/visa-services/', 'Visas'],
-  ['/tours/', 'Tours'],
-  ['/packages/', 'All packages'],
-  ['/corporate-travel/', 'Company travel'],
-  ['/about/', 'About'],
-  ['/contact/', 'Contact'],
-];
-
 export const AIRLINES: ReadonlyArray<readonly [string, string, string]> = [
   ['PK', 'PIA', 'PIA'],
   ['PA', 'Airblue', 'ABQ'],

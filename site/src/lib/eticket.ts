@@ -1,6 +1,7 @@
 // Branded e-ticket: drawn on a canvas in the staff's browser, then wrapped in an A4 PDF.
 // No libraries: each PDF page is one JPEG picture with the same words behind it, so they can be copied and searched.
 
+import { loadImage } from './load-image';
 import { chosenFlight } from './flights';
 import { CANVAS_FONT, loadCanvasFont } from './canvas-font';
 import { SITE } from './site';
@@ -65,15 +66,6 @@ export function splitArrival(arrives: string): [string, number] {
 }
 
 const cityOf = (place: string) => place.replace(/\s*\([A-Za-z]{3}\)\s*/, '').trim();
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();

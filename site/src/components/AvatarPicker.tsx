@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { deleteAvatars, fetchFileBlob, listAvatars, prepareAvatarBlob, uploadFile } from '@/lib/files';
 import { initialsFor, plainError } from '@/lib/supabase';
 

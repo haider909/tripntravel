@@ -66,30 +66,6 @@ export const BOOKING_STEPS = [
   },
 ] as const;
 
-export const WHY_BOOK_CARDS = [
-  {
-    glyph: 'wallet',
-    title: 'Ask first, pay later',
-    text: 'A request costs nothing. You pay after you approve the quote.',
-  },
-  {
-    glyph: 'chat',
-    title: 'English or Urdu',
-    hasUrdu: true,
-    text: 'Call, WhatsApp, or come to the office.',
-  },
-  {
-    glyph: 'pin',
-    title: 'Walk-in office',
-    text: 'Plot 68E, Block 2, PECHS, Kashmir Road, Karachi.',
-  },
-  {
-    glyph: 'group',
-    title: 'Groups of 10 or more',
-    text: 'Umrah groups, students, delegations and company teams.',
-  },
-] as const;
-
 export const SERVICE_CARDS = [
   {
     glyph: 'plane',

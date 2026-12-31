@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { IS_LOCAL_MODE, SITE } from '@/lib/site';

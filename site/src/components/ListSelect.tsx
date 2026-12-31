@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 // A drop-down that looks like the airport list, for a short set of fixed choices.
 export function ListSelect({

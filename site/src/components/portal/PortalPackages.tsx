@@ -13,12 +13,12 @@ import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
 import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType, isRealDate } from '@/lib/packages';
 import { useConfirm } from '../useConfirm';
+import { capital } from './labels';
 import type { PortalTools } from './types';
 
 const PACKAGE_TYPES: PackageType[] = ['umrah', 'tour', 'visa', 'hotel', 'transport', 'insurance'];
 // What a price is for. Everything not listed is per person.
 const PRICE_UNIT: Partial<Record<PackageType, string>> = { hotel: 'per night', transport: 'per trip or day' };
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** What staff can change in the form, to see whether someone else changed it meanwhile. Seats also change by themselves. */
 const contentOf = (p: Partial<PackageRecord>) =>

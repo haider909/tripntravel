@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { downloadFile, signedFileUrl, uploadFile } from '@/lib/files';
 import { chosenFlight } from '@/lib/flights';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
@@ -18,9 +18,9 @@ import { useConfirm } from '../useConfirm';
 import { PayLogo } from './PayLogo';
 import { PaymentCheck } from './PaymentCheck';
 import { bookingEmail, emailLink } from './email-link';
+import { capital, words } from './labels';
 import type { PortalTools, StaffBookingOffer, StaffBookingRow } from './types';
 
-const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const pkr = (n: number) => 'PKR ' + Math.round(n).toLocaleString('en-PK');
 
 interface Activity {
@@ -564,7 +564,7 @@ export function StaffBookingCard({
           >
             {statuses.map((s) => (
               <option key={s} value={s}>
-                {words(s)}
+                {capital(words(s))}
               </option>
             ))}
           </select>

@@ -379,7 +379,7 @@ export type CustomerEvent =
   | 'flight_delayed' | 'flight_cancelled' | 'flight_changed' | 'review_request';
 
 /** The emails customers get about their request or booking (same wording as before). */
-export async function emailCustomer(to: string | null | undefined, event: string, ref: string, note?: string | null, link?: string | null): Promise<void> {
+export async function emailCustomer(to: string | null | undefined, event: CustomerEvent, ref: string, note?: string | null, link?: string | null): Promise<void> {
   if (!to) return;
   let subject: string;
   let head: string;

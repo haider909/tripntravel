@@ -1,5 +1,6 @@
 // Draws a receipt as a picture, so a customer can keep it in their gallery or send it to someone.
 
+import { loadImage } from './load-image';
 import { CANVAS_FONT, loadCanvasFont } from './canvas-font';
 
 export interface ReceiptContent {
@@ -13,15 +14,6 @@ export interface ReceiptContent {
 const W = 1080;
 const PAD = 80;
 const FONT = CANVAS_FONT;
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
 
 // Breaks text into lines that fit the width.
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {

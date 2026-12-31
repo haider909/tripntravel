@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { PortalTools } from './types';
 
 /** Shown on a booking or request when an email about it did not go out. The site also tries again by itself. */

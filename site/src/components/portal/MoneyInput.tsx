@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { withCommas } from '@/lib/supabase';
 
 interface MoneyInputProps {

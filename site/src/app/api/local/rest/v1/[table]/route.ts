@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isTicketPath, MAX_TICKET_FILES } from '@/lib/tickets';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
-import { emailCustomer, notifyBankChange, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
+import { emailCustomer, notifyBankChange, notifyStaff, sendReceipt, sendTasksDigest, unsentMail, type CustomerEvent } from '@/lib/mail.server';
 import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
 import { PAY_FIELDS, payEndings, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -1055,7 +1055,7 @@ export async function PATCH(
       }
       const notice = d.notice as { kind?: string; message?: string } | undefined;
       if (notice && JSON.stringify(notice) !== JSON.stringify(prev.notice)) {
-        void emailCustomer(to, String(notice.kind || ''), ref, notice.message ?? null);
+        void emailCustomer(to, String(notice.kind || '') as CustomerEvent, ref, notice.message ?? null);
       }
     }
   }

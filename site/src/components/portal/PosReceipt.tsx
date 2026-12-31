@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { formatPKR, SITE } from '@/lib/site';
 import { amountOf, withCommas } from '@/lib/supabase';
 import { MoneyInput } from './MoneyInput';

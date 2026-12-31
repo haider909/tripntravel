@@ -3,9 +3,9 @@
 import React, { useEffect, useRef } from 'react';
 import { ChatIcon } from './ChatIcons';
 import { RoundButton, useSpeaking } from './CallPanel';
+import { shortName } from './chat-shared';
 import type { VoiceApi, VoiceMember } from './useVoiceRoom';
 
-const shortName = (email: string) => email.split('@')[0];
 
 function PeerAudio({ stream, deafened }: { stream: MediaStream; deafened: boolean }) {
   const ref = useRef<HTMLAudioElement>(null);
