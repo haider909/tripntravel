@@ -183,6 +183,8 @@ export async function POST(
     const body = (await req.json().catch(() => ({}))) as { prefix?: string };
     const prefix = String(body.prefix || '');
     const prefixParts = prefix.split('/').filter(Boolean);
+    // Files in direct messages are for the two people in them, so their names are never listed.
+    if (bucket === 'staff-chat') return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
     if (!auth.isAdmin && (bucket !== 'documents' || prefixParts[0] !== auth.id)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
@@ -217,6 +219,11 @@ export async function POST(
 
   // Customers add a profile photo or a receipt. Tickets come from staff only.
   if (!auth.isAdmin && (objectParts.length !== 3 || !['avatar', 'receipts'].includes(objectParts[1]))) {
+    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  }
+
+  // In a customer's folder staff add tickets only. The receipts and the photo there are the customer's own.
+  if (bucket === 'documents' && objectParts[0] !== auth.id && objectParts[1] !== 'tickets') {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -277,11 +284,11 @@ export async function DELETE(
   for (const p of prefixes) {
     const parts = String(p).split('/').filter(Boolean);
     if (!parts.length) continue;
-    if (!auth.isAdmin && (bucket !== 'documents' || parts[0] !== auth.id)) {
+    if (!auth.isOwner && (bucket !== 'documents' || parts[0] !== auth.id)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
-    // Receipts and tickets are records of a booking: a customer can only remove their profile photo.
-    if (!auth.isAdmin && (parts.length !== 3 || parts[1] !== 'avatar')) {
+    // Receipts and tickets are records of a booking: customers and staff can only remove their own profile photo.
+    if (!auth.isOwner && (parts.length !== 3 || parts[1] !== 'avatar')) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
     const target = safeJoin(uploadRoot, bucket, ...parts);

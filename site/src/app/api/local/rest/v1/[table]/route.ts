@@ -69,6 +69,16 @@ function writeRule(
   return auth.isAdmin ? { ok: true, clauses: [], values: [] } : { ok: false, status: 403, message: 'Forbidden' };
 }
 
+/** What the portal deletes. Bookings, requests, reviews and coupons are records: only the owner could remove those. */
+const STAFF_MAY_DELETE = new Set(['products', 'staff_tasks', 'saved_travellers']);
+/** Set once when the row is made. */
+const FIXED_COLS: Record<string, string[]> = {
+  bookings: ['id', 'user_id', 'ref', 'created_at', 'seats_taken'], // the seats are counted by the server only
+  quote_requests: ['id', 'ref', 'created_at'],
+  reviews: ['id', 'user_id', 'booking_id', 'rating', 'body', 'created_at'], // staff approve a review, they do not rewrite it
+  saved_travellers: ['id', 'user_id'],
+};
+
 const columnCache = new Map<string, Set<string>>();
 function columnsOf(db: ReturnType<typeof getLocalDb>, table: string): Set<string> {
   let cols = columnCache.get(table);
@@ -787,7 +797,7 @@ export async function POST(
       body.assignee ? String(body.assignee) : null,
       body.due ? String(body.due) : null,
       body.ref ? String(body.ref) : null,
-      body.created_by ? String(body.created_by) : auth.email,
+      auth.email,
     );
     if (!returnRep) return new NextResponse(null, { status: 201 });
     const row = db.prepare('SELECT * FROM staff_tasks WHERE id = ?').get(id) as Record<
@@ -817,7 +827,7 @@ export async function POST(
     const id = crypto.randomUUID();
     db.prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, ?)').run(
       id,
-      String(body.actor || auth.email),
+      auth.email, // never a name from the browser: nobody can write as somebody else
       String(body.action || ''),
       body.ref ? String(body.ref) : null,
     );
@@ -868,8 +878,7 @@ export async function PATCH(
   for (const [k, v] of Object.entries(body)) {
     // A field the table does not have is ignored, so a save never fails on it.
     if (!/^[a-z_]+$/.test(k) || !known.has(k)) continue;
-    if (table === 'saved_travellers' && k === 'user_id') continue;
-    if (table === 'bookings' && k === 'seats_taken') continue; // counted by the server only
+    if (FIXED_COLS[table]?.includes(k)) continue;
     sets.push(`${k} = ?`);
     if (table === 'products' && ['departures', 'highlights', 'includes'].includes(k)) {
       setVals.push(JSON.stringify(v || []));
@@ -977,6 +986,7 @@ export async function DELETE(
   const auth = getAuthFromRequest(req);
   const rule = writeRule(table, auth);
   if (!rule.ok) return NextResponse.json({ message: rule.message }, { status: rule.status });
+  if (!STAFF_MAY_DELETE.has(table) && !auth?.isOwner) return NextResponse.json({ message: 'Only the owner can delete this' }, { status: 403 });
 
   const db = getLocalDb();
   const params = req.nextUrl.searchParams;
