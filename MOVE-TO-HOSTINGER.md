@@ -1,4 +1,4 @@
-# Moving tripntravel.pk from BeeHost to Hostinger (planned for early 2027, date to be agreed)
+# Moving tripntravel.pk from BeeHost to Hostinger (on hold: no date, the site stays on BeeHost for now)
 
 Written for the site owner. Do the steps in order. Nothing here touches `stepforward.pk`: it shares the BeeHost account, so it needs its own plan, and BeeHost must stay until it has moved or been closed on purpose.
 
