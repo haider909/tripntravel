@@ -3,6 +3,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { registerHooks } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+// Lets this file load the site's own code, which leaves out ".ts" and writes "@/" for the src folder.
+registerHooks({
+  resolve(name, context, next) {
+    const full = name.startsWith('@/') ? pathToFileURL(path.resolve('src', name.slice(2))).href : name;
+    const ours = name.startsWith('@/') || (name.startsWith('.') && !context.parentURL?.includes('node_modules'));
+    return next(ours && !/\.[a-z]+$/.test(full.replace('.server', '')) ? `${full}.ts` : full, context);
+  },
+});
+const { MAX_TICKET_FILES, isTicketPath, ticketPaths } = await import('./src/lib/tickets.ts');
+const { isRealDate } = await import('./src/lib/packages.ts');
+
 import { readTrip, samePlace } from './src/lib/trip.ts';
 import { SITE } from './src/lib/site.ts';
 import { aboutTrip, searchTitle, sortDetails, tripPlaces } from './src/lib/tour-facts.ts';
@@ -46,6 +60,22 @@ assert.equal(readTrip({ ...good, infants: 3 }).field, 'travellers');
 assert.ok(samePlace('Lahore (LHE)', 'lahore') && samePlace('LHE', 'Lahore (LHE)'), 'same city however it is typed');
 assert.ok(!samePlace('Lahore (LHE)', 'Karachi (KHI)'));
 
+// Ticket files: only the customer's own tickets folder, five at most.
+{
+  const me = '11111111-1111-4111-8111-111111111111';
+  assert.ok(isTicketPath(`${me}/tickets/TT-ABC123-1.pdf`, me));
+  for (const bad of [`22222222-2222-4222-8222-222222222222/tickets/x.pdf`, `${me}/receipts/x.pdf`, `${me}/tickets/../receipts/x.pdf`, `${me}/tickets/x.html`, '', null]) {
+    assert.ok(!isTicketPath(bad, me), `refused as a ticket: ${bad}`);
+  }
+  assert.equal(MAX_TICKET_FILES, 5);
+  assert.deepEqual(ticketPaths({ ticket_path: 'a.pdf' }), ['a.pdf'], 'older bookings have one file');
+  assert.deepEqual(ticketPaths({ ticket_path: 'a.pdf', ticket_files: ['a.pdf', 'b.jpg'] }), ['a.pdf', 'b.jpg']);
+}
+
+// Package dates must exist in the calendar.
+assert.ok(isRealDate('2028-02-29'));
+for (const bad of ['2027-02-29', '2027-02-31', '2027-13-01', '2027-1-1', '', null]) assert.ok(!isRealDate(bad), `not a real date: ${bad}`);
+
 const mode = process.env.NEXT_PUBLIC_APP_MODE || 'local';
 
 if (mode === 'local' && !process.env.TEST_BASE_URL) {
@@ -56,6 +86,24 @@ if (mode === 'local' && !process.env.TEST_BASE_URL) {
   assert.ok(activeProducts.every((p) => p.active === 1), 'active packages flag valid');
   const staff = db.prepare('SELECT is_admin FROM profiles JOIN users ON users.id = profiles.id WHERE email = ?').get('staff@tripntravel.pk');
   assert.equal(staff?.is_admin, 1, 'seeded staff account has admin access');
+
+  // Old call messages go, the note that there was a call stays, chats are never touched. Undone at the end.
+  const { cleanCallRows } = await import('./src/lib/jobs.server.ts');
+  const add = db.prepare("INSERT INTO staff_messages (id, room, sender, body, kind, created_at) VALUES (?, 'team', 'test', ?, ?, ?)");
+  const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  db.exec('BEGIN');
+  try {
+    add.run('test-ice', '{"t":"ice"}', 'call', old);
+    add.run('test-offer', '{"t":"offer","sdp":"secret"}', 'call', old);
+    add.run('test-new', '{"t":"ice"}', 'call', new Date().toISOString());
+    add.run('test-chat', 'hello', 'text', old);
+    cleanCallRows();
+    const left = db.prepare("SELECT id, body FROM staff_messages WHERE id LIKE 'test-%' ORDER BY id").all();
+    assert.deepEqual(left.map((r) => r.id), ['test-chat', 'test-new', 'test-offer']);
+    assert.ok(!left[2].body.includes('secret'), 'connection details are removed');
+  } finally {
+    db.exec('ROLLBACK');
+  }
   console.log('All local tests passed');
 } else {
   const baseUrl = process.env.TEST_BASE_URL || SITE.supabaseUrl;

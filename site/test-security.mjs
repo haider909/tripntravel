@@ -68,19 +68,19 @@ check('Customer cannot PATCH quote_requests', patch.status === 401 || patch.stat
 
 // 4. Uploads
 const auth = { Authorization: `Bearer ${token}` };
-const okUpload = await call(`/api/local/storage/v1/object/documents/${userId}/ok.pdf`, {
+const okUpload = await call(`/api/local/storage/v1/object/documents/${userId}/receipts/ok.pdf`, {
   method: 'POST',
   headers: { ...auth, 'Content-Type': 'application/pdf' },
   body: Buffer.from('%PDF-1.4 test'),
 });
-check('Customer can upload a PDF to their own folder', okUpload.status === 200, `status ${okUpload.status}`);
-const badExt = await call(`/api/local/storage/v1/object/documents/${userId}/evil.html`, {
+check('Customer can upload a receipt to their own folder', okUpload.status === 200, `status ${okUpload.status}`);
+const badExt = await call(`/api/local/storage/v1/object/documents/${userId}/receipts/evil.html`, {
   method: 'POST',
   headers: auth,
   body: '<script>alert(1)</script>',
 });
 check('HTML upload refused (415)', badExt.status === 415, `status ${badExt.status}`);
-const big = await call(`/api/local/storage/v1/object/documents/${userId}/big.pdf`, {
+const big = await call(`/api/local/storage/v1/object/documents/${userId}/receipts/big.pdf`, {
   method: 'POST',
   headers: auth,
   body: Buffer.alloc(11 * 1024 * 1024, 1),
@@ -100,10 +100,16 @@ const traversal = await call(`/api/local/storage/v1/object/documents/${userId}/.
 check('Path traversal refused', traversal.status === 400 || traversal.status === 403, `status ${traversal.status}`);
 const readOther = await call('/api/local/storage/v1/object/authenticated/documents/someone-else/x.pdf', { headers: auth });
 check("Cannot read another user's document", readOther.status === 403, `status ${readOther.status}`);
-const readNoAuth = await call(`/api/local/storage/v1/object/authenticated/documents/${userId}/ok.pdf`);
+const readNoAuth = await call(`/api/local/storage/v1/object/authenticated/documents/${userId}/receipts/ok.pdf`);
 check('Documents need sign-in to read', readNoAuth.status === 401, `status ${readNoAuth.status}`);
 
-// 5. Brute-force limiter (last, because it locks this address+email out for ten minutes)
+// 5. The customer removes the account: everything of theirs goes and the sign-in ends.
+const gone = await call('/api/local/rest/v1/rpc/delete_my_account/', json({}, auth));
+check('Customer can delete their own account', gone.status === 200, `status ${gone.status} ${gone.text.slice(0, 120)}`);
+const after = await call('/api/local/rest/v1/bookings/?select=*', { headers: auth });
+check('A deleted account is signed out', after.status === 401, `status ${after.status}`);
+
+// 6. Brute-force limiter (last, because it locks this address+email out for ten minutes)
 const target = `brute-${Date.now()}@example.com`;
 let limited = 0;
 for (let i = 0; i < 12; i++) {
