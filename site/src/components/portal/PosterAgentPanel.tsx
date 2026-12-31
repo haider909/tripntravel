@@ -34,7 +34,12 @@ async function pictureForReader(file: File): Promise<string> {
     width: Math.round(image.width * scale),
     height: Math.round(image.height * scale),
   });
-  canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("That picture could not be prepared.");
+  // JPEG has no see-through areas; without this they turn black and the words cannot be read.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
   const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
   return dataUrl.slice(dataUrl.indexOf(",") + 1);
 }
@@ -230,18 +235,17 @@ export function PosterAgentPanel({ tools }: { tools: PortalTools }) {
             await readOne(files[i], i, known);
             finished.add(files[i]);
           } catch (err) {
-            setLine(i, {
-              state: "error",
-              text:
-                err instanceof Error
-                  ? err.message
-                  : "Could not read this picture.",
-            });
-            if (
-              err instanceof Error &&
-              err.message.startsWith("The poster reader is not switched on")
-            )
-              break;
+            const text =
+              err instanceof Error
+                ? err.message
+                : "Could not read this picture.";
+            setLine(i, { state: "error", text });
+            if (text.startsWith("The poster reader is not switched on")) {
+              // None of the others can be read either, so they must not stay "waiting".
+              for (let n = i + 1; n < files.length; n++)
+                setLine(n, { state: "skipped", text: "Not read." });
+              return;
+            }
           }
         }
         await refreshSite(tools);

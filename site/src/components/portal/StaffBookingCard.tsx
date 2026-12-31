@@ -489,6 +489,9 @@ export function StaffBookingCard({
           disabled={busyAction !== null}
           onClick={() =>
             runBtn('save', async () => {
+              if (status === 'pending_payment' && !(amountOf(priceStr) > 0)) {
+                throw new Error('Enter the price first, so the customer can see what to pay.');
+              }
               await updateBooking({ status, amount: amountOf(priceStr) });
               await tools.log(`booking status: ${status}`, booking.ref);
               await tools.finishTasks(booking.ref, status);

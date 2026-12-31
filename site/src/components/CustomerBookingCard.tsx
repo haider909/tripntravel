@@ -94,8 +94,12 @@ export function CustomerBookingCard({
   const [refundError, setRefundError] = useState('');
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved refund reference is only readable in the browser, after hydration
-    setRefundRef(localStorage.getItem(refundKey(booking.ref)) || '');
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved refund reference is only readable in the browser, after hydration
+      setRefundRef(localStorage.getItem(refundKey(booking.ref)) || '');
+    } catch {
+      // Storage can be blocked, and then there is nothing saved.
+    }
   }, [booking.ref]);
 
   const sendRefund = async (e: React.FormEvent) => {
@@ -134,7 +138,11 @@ export function CustomerBookingCard({
             .join('\n'),
         },
       });
-      localStorage.setItem(refundKey(booking.ref), ref);
+      try {
+        localStorage.setItem(refundKey(booking.ref), ref);
+      } catch {
+        // The request was sent; only the reminder on this browser is not kept.
+      }
       setRefundRef(ref);
       setRefundOpen(false);
     } catch (err) {

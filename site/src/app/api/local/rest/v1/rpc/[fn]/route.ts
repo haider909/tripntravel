@@ -3,7 +3,7 @@ import { getAuthFromRequest } from '@/lib/local-auth';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { addAutoTask, getLocalDb, resolveUploadDir } from '@/lib/local-db';
+import { addAutoTask, fillPaymentDetails, getLocalDb, resolveUploadDir } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -166,6 +166,7 @@ export async function POST(
     db.prepare(
       'UPDATE booking_offers SET chosen = ?, updated_at = ? WHERE booking_id = ?',
     ).run(index, new Date().toISOString(), bookingId);
+    fillPaymentDetails(db, bookingId);
 
     return NextResponse.json(null);
   }

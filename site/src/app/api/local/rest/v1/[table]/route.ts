@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthFromRequest } from '@/lib/local-auth';
-import { addAutoTask, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
+import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
 import { canBuy, cityPricesNow, type PackageType } from '@/lib/packages';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -616,14 +616,7 @@ export async function POST(
     );
     addAutoTask(db, 'booking', ref, status);
     if (status === 'confirmed' && syncSeats(db, id)) revalidatePath('/', 'layout');
-    if (status === 'pending_payment') {
-      // Bank details for paying: the saved ones, or the ones used last (as add_payment_details did).
-      const saved = (db.prepare("SELECT details FROM payment_settings WHERE details <> ''").get() as { details: string } | undefined)?.details
-        ?? (db.prepare("SELECT payment_instructions AS details FROM booking_offers WHERE payment_instructions <> '' ORDER BY updated_at DESC LIMIT 1").get() as { details: string } | undefined)?.details;
-      if (saved) {
-        db.prepare('INSERT INTO booking_offers (booking_id, payment_instructions) VALUES (?, ?) ON CONFLICT(booking_id) DO NOTHING').run(id, saved);
-      }
-    }
+    if (status === 'pending_payment') fillPaymentDetails(db, id);
     void emailCustomer(auth.email, status === 'pending_payment' ? 'order_placed' : 'received', ref);
     void notifyStaff('New booking', ref);
 
@@ -669,6 +662,11 @@ export async function POST(
       upsertRow(db, table, keyed[table], row);
     } catch {
       return NextResponse.json({ message: 'Missing value' }, { status: 400 });
+    }
+    if (table === 'payment_settings') {
+      // Customers already waiting to pay, with nowhere to pay into, get the details as soon as they are saved.
+      const waiting = db.prepare("SELECT id FROM bookings WHERE status = 'pending_payment'").all() as Array<{ id: string }>;
+      for (const b of waiting) fillPaymentDetails(db, b.id);
     }
     const where = table === 'coupons' ? ['code', row.code] : table === 'site_content' ? ['key', row.key] : ['id', 1];
     if (!returnRep) return new NextResponse(null, { status: 201 });
@@ -877,6 +875,9 @@ export async function PATCH(
     if (seatsChanged) revalidatePath('/', 'layout');
   }
 
+  if (table === 'bookings' && body.status === 'pending_payment') {
+    for (const row of existing) fillPaymentDetails(db, String(row.id));
+  }
   if (table === 'bookings' && body.status === 'payment_review') {
     for (const row of existing) {
       if (row.status !== 'payment_review' && typeof row.ref === 'string') {

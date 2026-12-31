@@ -493,6 +493,19 @@ export function getLocalDb(): DatabaseSync {
   return globalForDb.__ttLocalDb;
 }
 
+/** Gives a booking that has to be paid the bank details to pay into (the saved ones, or the ones used last), unless it has some already. */
+export function fillPaymentDetails(db: DatabaseSync, bookingId: string) {
+  const row = (db.prepare("SELECT details FROM payment_settings WHERE details <> ''").get()
+    ?? db.prepare("SELECT payment_instructions AS details FROM booking_offers WHERE payment_instructions <> '' ORDER BY updated_at DESC LIMIT 1").get()) as
+    | { details: string }
+    | undefined;
+  if (!row) return;
+  db.prepare(
+    `INSERT INTO booking_offers (booking_id, payment_instructions) VALUES (?, ?)
+     ON CONFLICT(booking_id) DO UPDATE SET payment_instructions = excluded.payment_instructions WHERE payment_instructions = ''`,
+  ).run(bookingId, row.details);
+}
+
 export function addAutoTask(
   db: DatabaseSync,
   kind: 'enquiry' | 'booking' | 'receipt',

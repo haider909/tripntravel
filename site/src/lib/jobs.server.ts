@@ -104,7 +104,7 @@ export async function continueNewsletter(maxMs = 10 * 60 * 1000): Promise<number
     const cards = picks.map((p) => ({
       title: p.title,
       line: [p.location, p.duration, `departs ${nice(p.next_departure)}`].filter(Boolean).join(' | '),
-      price: p.price > 0 ? `From PKR ${p.price.toLocaleString('en-US')} per person` : 'Price on request',
+      price: p.price > 0 ? `From PKR ${p.price.toLocaleString('en-US')}${p.group ? '' : ' per person'}` : 'Price on request',
       url: site + packageHref(p),
       image: p.image_url ? full(smallPicture(p.image_url)) : undefined,
     }));
