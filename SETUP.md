@@ -30,8 +30,8 @@ How the own server behaves:
 - **New packages** stay hidden until **Show to customers** is ticked.
 - **Staff chat files:** up to 50 MB. Files over 10 MB sent before 24 December 2026 may have been cut off and should be sent again.
 - **Live flight prices:** every search sent to SerpApi counts towards the 25 a day.
-- **Staff roles:** each role opens only its own work, checked on the server too. The list is in `site/src/lib/staff-roles.ts`; an owner chooses the role in Staff accounts. Staff without a role see only tasks and chat. Check it on a test copy, never on the live site: `TEST_BASE_URL=... TEST_DB=... node test-roles.mjs`.
-- **Payments:** a refused payment needs a reason, which is emailed to the customer. Every owner is emailed when the bank details change. The site names only the ways to pay that are saved.
+- **Staff roles:** each role opens only its own work, checked on the server too. The list is in `site/src/lib/staff-roles.ts`; an owner chooses the role in Staff accounts. Staff without a role see only tasks and chat. Check it on a test copy, never on the live site: `TEST_BASE_URL=... TEST_DB=... npm run test:roles`.
+- **Payments:** a refused payment needs a reason, which is emailed to the customer. Every owner is emailed when the bank details change. The site names only the ways to pay that are saved. On My account, a customer waiting to pay reads "Our staff will contact you soon", with the bank details below once they are saved; after a refused payment it says not to pay the full amount again.
 - **Owner:** payment details and the business phone can only be saved by the owner account. If no account is marked as owner, the Staff portal says so.
 
 The header logo picture has the letters exactly in its middle (768x317) and is pulled up with a negative margin so the header stays slim; the logo size per screen is set by `--lh` in `globals.css`.
@@ -276,6 +276,10 @@ Run inside `site/`:
 | `npm run db:init` | Initialize and seed local SQLite database (`site/data/tripntravel.db`) |
 | `npm run assets` | Regenerate optimized images into `site/public/img/` and airline sprite CSS (`src/app/marquee.css`) from `../assets/`. Logo and icon files are not built here |
 | `npm test` | Run `test-app.mjs` (trip validation + local DB checks; pass `TEST_BASE_URL=http://127.0.0.1:3000/api/local` to test live HTTP endpoints) |
+| `npm run test:security` | Access and privacy checks on a running test copy (`TEST_BASE_URL=http://localhost:3000`). Never on the live site |
+| `npm run test:roles` | What each staff role may open and change, on a running test copy (`TEST_BASE_URL` and `TEST_DB`). Never on the live site |
+
+The staff portal is in `site/src/components/portal/`. `StaffPortal.tsx` holds the page and its tabs; the sign-in form, request card, task board, profile form, list filters (`ListTools.tsx`) and one-to-one calls (`useStaffCalls.ts`) each have their own file. The typecheck also reports unused code.
 
 ---
 

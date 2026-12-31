@@ -11,6 +11,8 @@ Run from the `site` folder using the system Node version (`nvm deactivate && nvm
     npm run typecheck    run TypeScript checks
     npm run assets       regenerate optimised images in public/img and marquee CSS from ../assets
     npm test             trip rules and database checks (writes nothing)
+    npm run test:security   access checks, on a running test copy only
+    npm run test:roles      staff role checks, on a running test copy only
 
 Flight bookings are requests: staff reply with the fare.
 
@@ -24,6 +26,8 @@ Flight bookings are requests: staff reply with the fare.
 - Packages: add or edit them in `/admin/`, and live pages load active packages directly from SQLite.
 
 ## Give someone staff access
+
+On the live site (own-server database) an owner does this in **Staff portal > Profile > Staff accounts**. The steps below are only for the Supabase fallback.
 
 1. Supabase dashboard > Authentication > Users > Add user (set a password, auto confirm).
 2. SQL Editor:
@@ -83,7 +87,7 @@ Build a second Krosyn connector "Customer emails" > Resend, send the fields `to,
 and use `email/customer-notification.html` as the email body (the colours and the short `label` come from the same message).
 Every email links to the themed page `/notice/?e=<event>&ref=<ref>`, which shows no personal data.
 The e-ticket link is a signed link that works for 7 days without signing in, and is created when staff upload the ticket. Anyone holding the link can open the ticket until it expires; customers can always download it from My account.
-Guests only get emails if they typed an email address. Local mode sends no emails.
+Guests only get emails if they typed an email address. Local mode, which the live site uses, sends its own emails once the `SMTP_` settings in `.env.example` are filled in.
 
 ## E-tickets
 
