@@ -28,13 +28,13 @@ export function staffAccounts(fn: string, body: Record<string, unknown>, auth: A
   if (!email || !LEVELS.includes(level)) return refuse('Write the email and choose the access');
   const person = db
     .prepare(
-      `SELECT u.id, u.email, u.confirmed_at, COALESCE(p.is_admin, 0) AS is_admin
+      `SELECT u.id, u.email, u.confirmed_at, COALESCE(p.is_admin, 0) AS is_admin, COALESCE(p.is_owner, 0) AS is_owner
        FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE lower(u.email) = ?`,
     )
-    .get(email) as { id: string; email: string; confirmed_at: string | null; is_admin: number } | undefined;
+    .get(email) as { id: string; email: string; confirmed_at: string | null; is_admin: number; is_owner: number } | undefined;
   if (!person) return refuse('No account uses this email yet. The person has to create one at tripntravel.pk/account first');
   // Nobody can lock themselves out, so there is always at least one owner.
-  if (person.id === auth.id) return refuse('You cannot change your own access. Another owner can do it');
+  if (person.id === auth.id && level !== 'owner') return refuse('You cannot change your own access. Another owner can do it');
   // Anyone can type a colleague's address at sign-up; opening the emailed link proves it is theirs.
   // Existing staff were let in before, so this is only asked of new ones.
   if (level !== 'none' && !person.is_admin && !person.confirmed_at) {
@@ -49,12 +49,17 @@ export function staffAccounts(fn: string, body: Record<string, unknown>, auth: A
     level === 'none' ? null : position,
     person.id,
   );
+  const before = !person.is_admin ? 'none' : person.is_owner ? 'owner' : 'staff';
   const action =
-    level === 'none' ? 'removed staff access from' : level === 'owner' ? 'gave owner access to' : 'gave staff access to';
+    level === 'none'
+      ? `removed staff access from ${person.email}`
+      : level === before
+        ? `set the role of ${person.email} to ${position || 'none'}`
+        : `gave ${level} access to ${person.email}${position ? ` (${position})` : ''}`;
   db.prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, NULL)').run(
     crypto.randomUUID(),
     auth.email,
-    `${action} ${person.email}`,
+    action,
   );
   return NextResponse.json(null);
 }

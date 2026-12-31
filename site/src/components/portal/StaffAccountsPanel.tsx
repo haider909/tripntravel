@@ -13,6 +13,24 @@ interface StaffAccount {
   is_me: boolean;
 }
 
+/** What the person does here. It is a label for colleagues; what they may do comes from Staff or Owner. */
+const ROLES = ['CEO', 'Manager', 'Operations', 'Sales', 'Accounts', 'Visa', 'Customer support'];
+
+function RoleOptions({ current }: { current?: string | null }) {
+  // A role written before this list existed stays selectable.
+  const roles = current && !ROLES.includes(current) ? [current, ...ROLES] : ROLES;
+  return (
+    <>
+      <option value="">No role</option>
+      {roles.map((r) => (
+        <option key={r} value={r}>
+          {r}
+        </option>
+      ))}
+    </>
+  );
+}
+
 type Level = 'none' | 'staff' | 'owner';
 
 /** The owner turns staff access on and off here. People make their own account and password first. */
@@ -100,8 +118,10 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
             <input name="email" type="email" required maxLength={254} autoComplete="off" placeholder="name@example.com" />
           </label>
           <label>
-            Job (optional)
-            <input name="position" maxLength={60} autoComplete="off" placeholder="Sales" />
+            Role
+            <select name="position" defaultValue="">
+              <RoleOptions />
+            </select>
           </label>
           <label>
             Access
@@ -125,21 +145,30 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
               <li key={r.id}>
                 <span>
                   <b>{r.full_name || r.email}</b> {r.is_owner ? 'Owner' : 'Staff'}
-                  {r.position ? ` · ${r.position}` : ''}
                   {r.full_name ? <small>{r.email}</small> : null}
                 </span>
-                {r.is_me ? (
-                  <span className="note">You</span>
-                ) : (
-                  <span className="staff-accounts-actions">
-                    <button type="button" className="btn ghost" disabled={busy} onClick={() => void switchLevel(r)}>
-                      {r.is_owner ? 'Make staff' : 'Make owner'}
-                    </button>
-                    <button type="button" className="btn ghost" disabled={busy} onClick={() => void remove(r)}>
-                      Remove
-                    </button>
-                  </span>
-                )}
+                <span className="staff-accounts-actions">
+                  <select
+                    aria-label={`Role of ${r.full_name || r.email}`}
+                    value={r.position || ''}
+                    disabled={busy}
+                    onChange={(e) => void save(r.email, r.is_owner ? 'owner' : 'staff', e.target.value, 'Role saved')}
+                  >
+                    <RoleOptions current={r.position} />
+                  </select>
+                  {r.is_me ? (
+                    <span className="note">You</span>
+                  ) : (
+                    <>
+                      <button type="button" className="btn ghost" disabled={busy} onClick={() => void switchLevel(r)}>
+                        {r.is_owner ? 'Make staff' : 'Make owner'}
+                      </button>
+                      <button type="button" className="btn ghost" disabled={busy} onClick={() => void remove(r)}>
+                        Remove
+                      </button>
+                    </>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
