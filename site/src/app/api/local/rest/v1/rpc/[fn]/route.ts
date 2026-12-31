@@ -11,6 +11,7 @@ import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { staffAccounts } from '@/lib/staff-accounts.server';
 import { chatAction } from '@/lib/staff-chat.server';
+import { PAY_METHODS, payMethodsIn } from '@/lib/pay-details';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
 export async function POST(
@@ -40,6 +41,12 @@ export async function POST(
     return NextResponse.json(
       matched.slice(0, 1).map((r) => ({ ref: r.ref, status: r.status, created_at: r.created_at })),
     );
+  }
+
+  // Open to everyone: only the names of the ways to pay, never the account itself.
+  if (fn === 'pay_methods') {
+    const row = db.prepare("SELECT details FROM payment_settings WHERE details <> ''").get() as { details: string } | undefined;
+    return NextResponse.json(row ? payMethodsIn(row.details, PAY_METHODS) : []);
   }
 
   // Newsletter: open to everyone (the person is not signed in).
@@ -177,7 +184,7 @@ export async function POST(
     const bookingId = String(body.p_booking || '');
     const receiptPath = String(body.p_path || '').trim();
     const method = String(body.p_method || '').trim();
-    if (!['Bank transfer', 'JazzCash', 'Easypaisa', 'Raast'].includes(method)) {
+    if (!(PAY_METHODS as readonly string[]).includes(method)) {
       return NextResponse.json({ message: 'Choose a way to pay from the list' }, { status: 400 });
     }
     const booking = db

@@ -20,18 +20,21 @@ const METHODS = [
     name: 'Online bank transfer',
     text: 'Pay from your banking app after we confirm the total, then upload the receipt in My account.',
     ready: true,
+    covers: ['Bank transfer', 'Raast'],
     logos: ['bank', 'raast'],
   },
   {
     name: 'JazzCash',
     text: 'Send to our JazzCash number after we confirm the total, then upload a screenshot in My account.',
     ready: true,
+    covers: ['JazzCash'],
     logos: ['jazzcash'],
   },
   {
     name: 'Easypaisa',
     text: 'Send to our Easypaisa number after we confirm the total, then upload a screenshot in My account.',
     ready: true,
+    covers: ['Easypaisa'],
     logos: ['easypaisa'],
   },
 ] as const;
@@ -110,6 +113,7 @@ export function RequestBookingClient() {
     city: '',
   });
   const [picked, setMethod] = useState('');
+  const [payNames, setPayNames] = useState<string[]>([]);
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [addOns, setAddOns] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -177,6 +181,16 @@ export function RequestBookingClient() {
   }, [packageId, askedDate, askedPeople, about]);
 
   useEffect(() => {
+    let live = true;
+    request<string[]>('/rest/v1/rpc/pay_methods', { method: 'POST', body: {} })
+      .then((names) => live && setPayNames(names || []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (loading) return;
     try {
       if (step === 'done') sessionStorage.removeItem(DRAFT_KEY);
@@ -202,8 +216,11 @@ export function RequestBookingClient() {
   // The database works this out again when the order is saved.
   const couponOff = buying && coupon ? Math.round((fullTotal * coupon.percent) / 100) : 0;
   const orderTotal = fullTotal - couponOff;
+  // Only the ways to pay the agency has saved details for. All of them while none are saved.
+  const usable = METHODS.filter((m) => m.covers.some((name) => payNames.includes(name)));
+  const methods = usable.length ? usable : METHODS;
   // Until the customer picks, the first method is chosen. Staff check every payment by hand.
-  const method = picked || METHODS[0].name;
+  const method = methods.find((m) => m.name === picked)?.name || methods[0].name;
   const setTravellers = (n: number) => setDraft((p) => ({ ...p, travellers: Math.min(50, Math.max(1, n || 1)) }));
   const headingText = notFoundPkg
     ? 'Package not available'
@@ -599,7 +616,7 @@ export function RequestBookingClient() {
 
                   <h2>{buying ? 'How would you like to pay?' : 'How will you pay later?'}</h2>
                   <div className="pay-list" role="radiogroup" aria-label="Payment method">
-                    {METHODS.map((m) => {
+                    {methods.map((m) => {
                       const ready = m.ready;
                       const chosen = method === m.name;
                       const text = buying ? m.text.replace(' after we confirm the total', '') : m.text;

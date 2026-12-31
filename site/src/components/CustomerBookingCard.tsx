@@ -9,6 +9,7 @@ import { ReviewForm } from './ReviewForm';
 import { BookingReceipt } from './BookingReceipt';
 import { FLIGHT_NOTICE_KINDS } from '@/lib/notices';
 import { newRef, request } from '@/lib/supabase';
+import { accountIn, PAY_METHODS, payMethodsIn } from '@/lib/pay-details';
 import { needsTicket, ticketPaths } from '@/lib/tickets';
 
 export interface CustomerBooking {
@@ -36,7 +37,6 @@ const REFUND_REASONS = [
   'Other',
 ] as const;
 
-const PAY_METHODS = ['Bank transfer', 'JazzCash', 'Easypaisa'] as const;
 
 const refundKey = (ref: string) => `tt-refund:${ref}`;
 
@@ -69,8 +69,14 @@ export function CustomerBookingCard({
   const fileRef = useRef<HTMLInputElement>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [payMethod, setPayMethod] = useState<string>(PAY_METHODS[0]);
-  const [copied, setCopied] = useState(false);
+  // Only the ways to pay we gave details for, so nobody looks for a JazzCash number that is not there.
+  const payText = offer?.payment_instructions || '';
+  const payMethods = payMethodsIn(payText, PAY_METHODS);
+  const accountNumber = accountIn(payText);
+  const [pickedMethod, setPayMethod] = useState('');
+  const payMethod = payMethods.includes(pickedMethod) ? pickedMethod : payMethods[0];
+  const [copied, setCopied] = useState('');
+  const copy = (text: string) => void navigator.clipboard.writeText(text).then(() => setCopied(text), () => {});
 
   const runAction = async (key: string, action: () => Promise<void>) => {
     setError('');
@@ -220,18 +226,17 @@ export function CustomerBookingCard({
       {booking.status === 'pending_payment' && booking.amount > 0 ? (
         <div className="pay">
           <h4>Pay {formatPKR(booking.amount)}</h4>
-          {offer?.payment_instructions ? (
+          {payText ? (
             <>
-              <p className="pre">{offer.payment_instructions}</p>
-              <p>
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(offer.payment_instructions!).then(() => setCopied(true));
-                  }}
-                >
-                  {copied ? 'Copied' : 'Copy payment details'}
+              <p className="pre">{payText}</p>
+              <p className="pay-copy">
+                {accountNumber ? (
+                  <button type="button" className="btn ghost" onClick={() => copy(accountNumber)}>
+                    {copied === accountNumber ? 'Copied' : 'Copy account number'}
+                  </button>
+                ) : null}
+                <button type="button" className="btn ghost" onClick={() => copy(payText)}>
+                  {copied === payText ? 'Copied' : 'Copy all details'}
                 </button>
               </p>
             </>
@@ -255,14 +260,14 @@ export function CustomerBookingCard({
           <label>
             How did you pay?
             <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
-              {PAY_METHODS.map((m) => (
+              {payMethods.map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
           </label>
           {payMethod !== 'Bank transfer' ? (
             <p className="note">
-              Send the money to our {payMethod} number, then upload a screenshot of the payment.
+              Send the money to our {payMethod === 'Raast' ? 'Raast ID' : `${payMethod} number`}, then upload a screenshot of the payment.
             </p>
           ) : null}
           <label>

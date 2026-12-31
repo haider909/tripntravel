@@ -505,11 +505,12 @@ export function getLocalDb(): DatabaseSync {
 
 /** Gives a booking that has to be paid the bank details to pay into (the saved ones, or the ones used last), unless it has some already. */
 export function fillPaymentDetails(db: DatabaseSync, bookingId: string) {
-  const row = (db.prepare("SELECT details FROM payment_settings WHERE details <> ''").get()
+  // Details the owner has emptied stay empty: an old account must not come back from an earlier order.
+  const row = (db.prepare('SELECT details FROM payment_settings').get()
     ?? db.prepare("SELECT payment_instructions AS details FROM booking_offers WHERE payment_instructions <> '' ORDER BY updated_at DESC LIMIT 1").get()) as
     | { details: string }
     | undefined;
-  if (!row) return;
+  if (!row?.details) return;
   db.prepare(
     `INSERT INTO booking_offers (booking_id, payment_instructions) VALUES (?, ?)
      ON CONFLICT(booking_id) DO UPDATE SET payment_instructions = excluded.payment_instructions WHERE payment_instructions = ''`,

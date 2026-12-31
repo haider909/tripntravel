@@ -1282,7 +1282,10 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 /* An error under one search box must not push that box out of line with the others. */
 @media (min-width:1180px){.quote .fields:has(.field-error)>*{align-self:start}.quote .fields:has(.field-error)>.btn{margin-top:25px}}
 /* Staff portal: payment logos and the flight a customer chose. */
-.pay-label{display:flex;align-items:center;gap:8px}
+.pay-copy{display:flex;flex-wrap:wrap;gap:8px}
+.pay-label{display:flex;align-items:center;gap:8px;min-height:32px}
+.pay-save{justify-content:flex-start}
+body:has(.chat-dock) main{padding-bottom:88px}
 .pay-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:3px 8px;border:1px solid #C8C8C0;border-radius:var(--r-xs);background:#fff}
 .pay-chip img{height:22px;width:auto}.pay-chip img[src*="visa"]{height:12px}.pay-chip img[src*="mastercard"]{height:18px}.pay-chip img[src*="bank"]{height:16px}
 .staff-flight{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:10px 0;padding:12px 14px;border:2px solid var(--y);border-radius:var(--r-md)}

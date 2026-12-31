@@ -1,34 +1,24 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { PAY_FIELDS, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { PayLogo } from './PayLogo';
 import type { PortalTools } from './types';
 
-const FIELDS = [
-  ['bank', 'Bank name'],
-  ['title', 'Account title'],
-  ['account', 'Account number or IBAN'],
-  ['jazzcash', 'JazzCash number'],
-  ['easypaisa', 'Easypaisa number'],
-  ['raast', 'Raast ID'],
-] as const;
-
-type Fields = Partial<Record<(typeof FIELDS)[number][0], string>>;
-
-// The text customers see: one line for each box that is filled in.
-const asText = (fields: Fields) =>
-  FIELDS.filter(([key]) => fields[key]?.trim())
-    .map(([key, label]) => `${label}: ${fields[key]!.trim()}`)
-    .join('\n');
-
 export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
-  const [fields, setFields] = useState<Fields | null>(null);
+  const [fields, setFields] = useState<PayFields | null>(null);
+  const [savedText, setSavedText] = useState('');
+  const [problem, setProblem] = useState('');
 
   useEffect(() => {
     let live = true;
     tools
-      .db<Array<{ fields: Fields }>>('payment_settings?select=fields')
-      .then((rows) => live && setFields(rows[0]?.fields || {}))
+      .db<Array<{ fields: PayFields }>>('payment_settings?select=fields')
+      .then((rows) => {
+        if (!live) return;
+        setFields(rows[0]?.fields || {});
+        setSavedText(payText(rows[0]?.fields || {}));
+      })
       .catch(() => live && setFields(null));
     return () => {
       live = false;
@@ -40,12 +30,16 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
+    const wrong = payProblem(fields);
+    setProblem(wrong || '');
+    if (wrong) return;
     void tools.run(async () => {
       await tools.db('payment_settings?on_conflict=id', {
         method: 'POST',
         prefer: 'resolution=merge-duplicates,return=minimal',
-        body: { id: true, fields, details: asText(fields), updated_at: new Date().toISOString() },
+        body: { id: true, fields, details: payText(fields), updated_at: new Date().toISOString() },
       });
+      setSavedText(payText(fields));
       await tools.log('payment details updated');
       await tools.redraw();
       tools.saved('Payment details saved.');
@@ -54,15 +48,15 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
 
   return (
     <details className="box newsletter-panel">
-      <summary>Payment details{asText(fields) ? '' : ' (not added yet)'}</summary>
+      <summary>Payment details{savedText ? '' : ' (not added yet)'}</summary>
       <p className="note">
         {tools.isOwner
-          ? 'Customers see these when they have to pay. Leave a box empty if you do not use it. Orders already sent keep the details they had.'
+          ? 'Customers see these when they have to pay. Leave a box empty if you do not use it. Customers who have not paid yet get your changes too.'
           : 'Customers see these when they have to pay. Only the owner can change them.'}
       </p>
       <form onSubmit={save}>
         <div className="two">
-          {FIELDS.map(([key, label]) => (
+          {PAY_FIELDS.map(([key, label]) => (
             <label key={key}>
               <span className="pay-label">
                 {key === 'bank' || key === 'jazzcash' || key === 'easypaisa' || key === 'raast' ? <PayLogo method={key} /> : null}
@@ -77,8 +71,19 @@ export function PaymentDetailsPanel({ tools }: { tools: PortalTools }) {
             </label>
           ))}
         </div>
+        {payText(fields) ? (
+          <>
+            <p className="note">{payText(fields) === savedText ? 'Customers see this:' : 'Customers will see this. Compare it with your bank app, then save:'}</p>
+            <p className="pre">{payText(fields)}</p>
+          </>
+        ) : null}
+        {problem ? (
+          <p className="error" role="alert">
+            {problem}
+          </p>
+        ) : null}
         {tools.isOwner ? (
-          <div className="actions">
+          <div className="actions pay-save">
             <button type="submit" className="btn">
               Save payment details
             </button>

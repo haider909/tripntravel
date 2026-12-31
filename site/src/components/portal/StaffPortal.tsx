@@ -438,9 +438,7 @@ export function StaffPortal() {
         offers,
         offersReady: true,
         lastInstructions:
-          saved[0]?.details ||
-          offers.find((o) => o.payment_instructions)?.payment_instructions ||
-          '',
+          saved[0]?.details ?? offers.find((o) => o.payment_instructions)?.payment_instructions ?? '',
       };
     } catch (e) {
       const err = e as SupabaseError;

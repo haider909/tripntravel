@@ -7,6 +7,7 @@ import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, sendReceipt, sendTasksDigest, unsentMail } from '@/lib/mail.server';
 import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
+import { PAY_FIELDS, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 
@@ -676,6 +677,17 @@ export async function POST(
     const row: Record<string, unknown> = { ...body };
     if (table === 'business_settings' || table === 'payment_settings') row.id = 1;
     if (table === 'coupons') row.code = String(row.code || '').trim().toUpperCase();
+    let payBefore = '';
+    if (table === 'payment_settings') {
+      const sent = (body.fields && typeof body.fields === 'object' ? body.fields : {}) as Record<string, unknown>;
+      const fields: PayFields = {};
+      for (const [key] of PAY_FIELDS) if (sent[key]) fields[key] = String(sent[key]).trim().slice(0, 80);
+      const problem = payProblem(fields);
+      if (problem) return NextResponse.json({ message: problem }, { status: 400 });
+      row.fields = fields;
+      row.details = payText(fields);
+      payBefore = (db.prepare('SELECT details FROM payment_settings').get() as { details: string } | undefined)?.details || '';
+    }
     const wrong = badNumber(table, row);
     if (wrong) return NextResponse.json({ message: wrong }, { status: 400 });
     try {
@@ -684,6 +696,13 @@ export async function POST(
       return NextResponse.json({ message: 'Missing value' }, { status: 400 });
     }
     if (table === 'payment_settings') {
+      // A corrected account also reaches customers who have not paid yet: nobody may pay into the old one.
+      if (payBefore) {
+        db.prepare(
+          `UPDATE booking_offers SET payment_instructions = ? WHERE payment_instructions = ?
+           AND booking_id IN (SELECT id FROM bookings WHERE status IN ('quote_requested', 'pending_payment'))`,
+        ).run(String(row.details), payBefore);
+      }
       // Customers already waiting to pay, with nowhere to pay into, get the details as soon as they are saved.
       const waiting = db.prepare("SELECT id FROM bookings WHERE status = 'pending_payment'").all() as Array<{ id: string }>;
       for (const b of waiting) fillPaymentDetails(db, b.id);
