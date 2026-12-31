@@ -6,6 +6,7 @@ import path from 'node:path';
 import { addAutoTask, fillPaymentDetails, getLocalDb, resolveUploadDir } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
+import { tripEndDate } from '@/lib/jobs.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
 import { chatAction } from '@/lib/staff-chat.server';
@@ -223,9 +224,21 @@ export async function POST(
         { status: 403 },
       );
     }
-    const busy = db
-      .prepare("SELECT 1 FROM bookings WHERE user_id = ? AND (status = 'payment_review' OR (status = 'confirmed' AND travel_date >= ?)) LIMIT 1")
-      .get(auth.id, todayIso());
+    const today = todayIso();
+    const open = db
+      .prepare("SELECT status, travel_date, details FROM bookings WHERE user_id = ? AND status IN ('payment_review', 'confirmed')")
+      .all(auth.id) as Array<{ status: string; travel_date: string | null; details: string }>;
+    // A confirmed trip counts until its last day, not only until the day it starts.
+    const busy = open.some((b) => {
+      if (b.status === 'payment_review' || (b.travel_date || '') >= today) return true;
+      let details: Record<string, unknown> = {};
+      try {
+        details = (JSON.parse(b.details || '{}') as Record<string, unknown> | null) || {};
+      } catch {
+        details = {};
+      }
+      return (tripEndDate(details, b.travel_date) || '') >= today;
+    });
     if (busy) return NextResponse.json({ message: 'You have a booking in progress' }, { status: 400 });
     db.prepare('DELETE FROM documents WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
@@ -328,8 +341,9 @@ export async function POST(
         clean.push({ title: title.slice(0, 150), qty, price });
       }
       const subtotal = clean.reduce((n, i) => n + i.qty * i.price, 0);
-      const discount = Number(body.p_discount) || 0;
-      const paid = Number(body.p_paid) || 0;
+      const discount = Number(body.p_discount ?? 0);
+      const paid = Number(body.p_paid ?? 0);
+      if (!Number.isInteger(discount) || !Number.isInteger(paid)) return bad('Enter whole rupees, without paisa');
       if (discount < 0 || discount > subtotal) return bad('The discount cannot be more than the subtotal');
       if (paid < 0 || paid > subtotal - discount) return bad('The amount received cannot be more than the total');
       const method = String(body.p_method || '');

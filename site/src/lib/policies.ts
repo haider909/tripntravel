@@ -51,7 +51,7 @@ export const PRIVACY: Policy = {
     },
     {
       h: 'See, change or delete your details',
-      text: 'Open My account to change your details or delete your account. An account cannot be deleted while a payment is being checked or a confirmed trip is still to come. You can also ask us.',
+      text: 'Open My account to change your details or delete your account. An account cannot be deleted while a payment is being checked or until a confirmed trip has ended. You can also ask us.',
     },
   ],
 };

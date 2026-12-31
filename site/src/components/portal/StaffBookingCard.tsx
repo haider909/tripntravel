@@ -74,6 +74,21 @@ function BookingHistory({ bookingRef, tools }: { bookingRef: string; tools: Port
   );
 }
 
+interface OptionRow {
+  text: string;
+  price: string;
+}
+
+const rowsOf = (offer: StaffBookingOffer | null): OptionRow[] =>
+  [0, 1, 2].map((i) => ({
+    text: offer?.options?.[i]?.text || '',
+    price: withCommas(offer?.options?.[i]?.price || ''),
+  }));
+
+/** The filled-in options as they are saved. */
+const optionsOf = (rows: OptionRow[]) =>
+  rows.filter((r) => r.text.trim() || r.price).map((r) => ({ text: r.text.trim(), price: amountOf(r.price) }));
+
 export function StaffBookingCard({
   booking,
   offer,
@@ -100,15 +115,20 @@ export function StaffBookingCard({
     setStatus(booking.status);
     setPriceStr(withCommas(booking.amount));
   }
-  const [optionRows, setOptionRows] = useState(() =>
-    [0, 1, 2].map((i) => ({
-      text: offer?.options?.[i]?.text || '',
-      price: withCommas(offer?.options?.[i]?.price || ''),
-    })),
-  );
-  const [instructions, setInstructions] = useState(
-    offer?.payment_instructions || lastInstructions,
-  );
+  const [optionRows, setOptionRows] = useState(() => rowsOf(offer));
+  const savedPay = offer?.payment_instructions || lastInstructions;
+  const [instructions, setInstructions] = useState(savedPay);
+  // The same for the options and payment details: show what is saved now, but never over something being typed.
+  const savedOptions = JSON.stringify(optionsOf(rowsOf(offer)));
+  const [offerFrom, setOfferFrom] = useState({ options: savedOptions, pay: savedPay });
+  if (offerFrom.options !== savedOptions || offerFrom.pay !== savedPay) {
+    setOfferFrom({ options: savedOptions, pay: savedPay });
+    if (JSON.stringify(optionsOf(optionRows)) === offerFrom.options) setOptionRows(rowsOf(offer));
+    if (instructions.trim() === offerFrom.pay.trim()) setInstructions(savedPay);
+  }
+  const optionsSent = Boolean(offer?.options?.length);
+  // Payment details fill in by themselves, so this form only opens when staff still have something to send.
+  const mustSend = !optionsSent && (booking.status === 'quote_requested' || !savedPay.trim());
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [noticeKind, setNoticeKind] = useState<string>(FLIGHT_NOTICE_KINDS[0].value);
   const [noticeText, setNoticeText] = useState('');
@@ -338,9 +358,9 @@ export function StaffBookingCard({
       ) : null}
 
       {offersReady && ['quote_requested', 'pending_payment'].includes(booking.status) ? (
-        <details className="staff-offer" open={!offer}>
+        <details className="staff-offer" open={mustSend}>
           <summary>
-            {offer
+            {offer && optionsSent
               ? `${booking.product_type === 'flight' ? 'Flight options' : 'Price'} sent${
                   offer.chosen === null ? '' : ` · customer chose option ${offer.chosen + 1}`
                 }`
@@ -402,9 +422,7 @@ export function StaffBookingCard({
             disabled={busyAction !== null}
             onClick={() =>
               runBtn('send-options', async () => {
-                const options = optionRows
-                  .filter((r) => r.text.trim() || r.price)
-                  .map((r) => ({ text: r.text.trim(), price: amountOf(r.price) }));
+                const options = optionsOf(optionRows);
                 if (!options.length || options.some((o) => !o.text || !(o.price > 0))) {
                   throw new Error('Each option needs a description and a price.');
                 }

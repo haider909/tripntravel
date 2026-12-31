@@ -194,6 +194,11 @@ export function BookFlightClient() {
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {
       setError('');
+      // Back from the "sent" page starts a new request, which is kept as a draft again.
+      if (!tripRef.current) {
+        setSentRef(null);
+        setFare(null);
+      }
       const target = e.state?.step;
       if (tripRef.current && (target === 1 || target === 2 || target === 3 || target === 4)) {
         setStep(target);

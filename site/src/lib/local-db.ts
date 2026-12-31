@@ -504,6 +504,11 @@ export function fillPaymentDetails(db: DatabaseSync, bookingId: string) {
     `INSERT INTO booking_offers (booking_id, payment_instructions) VALUES (?, ?)
      ON CONFLICT(booking_id) DO UPDATE SET payment_instructions = excluded.payment_instructions WHERE payment_instructions = ''`,
   ).run(bookingId, row.details);
+  // The customer sees the details on the booking now, so nobody has to send them by hand.
+  db.prepare(
+    `UPDATE staff_tasks SET status = 'done' WHERE status <> 'done' AND created_by = 'automatic'
+     AND title = (SELECT 'Send bank details: ' || ref FROM bookings WHERE id = ?)`,
+  ).run(bookingId);
 }
 
 export function addAutoTask(
@@ -513,10 +518,13 @@ export function addAutoTask(
   status?: string,
 ) {
   if (!ref) return;
-  let what = 'Send bank details';
+  let what = '';
   if (kind === 'enquiry') what = 'Contact customer';
-  else if (kind === 'receipt') what = 'Check payment';
+  else if (kind === 'receipt' || status === 'payment_review') what = 'Check payment';
   else if (status === 'quote_requested') what = 'Send price';
+  else if (status === 'pending_payment') what = 'Send bank details';
+  // A confirmed or cancelled booking has nothing waiting for staff.
+  if (!what) return;
 
   db.prepare(
     'INSERT INTO staff_tasks (id, title, ref, priority, created_by) VALUES (?, ?, ?, ?, ?)',
@@ -524,7 +532,7 @@ export function addAutoTask(
     crypto.randomUUID(),
     `${what}: ${ref}`,
     ref,
-    kind === 'receipt' ? 'high' : 'normal',
+    what === 'Check payment' ? 'high' : 'normal',
     'automatic',
   );
 }

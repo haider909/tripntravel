@@ -275,7 +275,7 @@ function badNumber(table: string, body: Record<string, unknown>): string | null 
     if (!orEmpty('seats_left', 0, 100_000, true)) return 'Enter a correct number of seats';
   }
   if (table === 'bookings') {
-    if (!inRange('amount', 0, MAX_PRICE)) return 'Enter a correct amount';
+    if (!inRange('amount', 0, MAX_PRICE, true)) return 'Enter a correct amount';
     if (!inRange('travellers', 1, 1000, true)) return 'Enter a correct number of travellers';
   }
   return null;
@@ -614,9 +614,11 @@ export async function POST(
       JSON.stringify(body.details || {}),
       createdAt,
     );
-    addAutoTask(db, 'booking', ref, status);
-    if (status === 'confirmed' && syncSeats(db, id)) revalidatePath('/', 'layout');
     if (status === 'pending_payment') fillPaymentDetails(db, id);
+    // No reminder to send the bank details when the booking already shows them.
+    const canPay = db.prepare("SELECT 1 FROM booking_offers WHERE booking_id = ? AND payment_instructions <> ''").get(id);
+    if (!canPay) addAutoTask(db, 'booking', ref, status);
+    if (status === 'confirmed' && syncSeats(db, id)) revalidatePath('/', 'layout');
     void emailCustomer(auth.email, status === 'pending_payment' ? 'order_placed' : 'received', ref);
     void notifyStaff('New booking', ref);
 

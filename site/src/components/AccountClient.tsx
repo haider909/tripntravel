@@ -321,8 +321,13 @@ export function AccountClient() {
       setView('signin');
       setMessage('');
       setSuccess('Your account has been deleted.');
-    } catch {
-      setMessage('We could not delete the account. Please email us and we will do it.');
+    } catch (e) {
+      // The server also counts the days of a trip that has already started.
+      setMessage(
+        /booking in progress/i.test((e as SupabaseError).message || '')
+          ? 'You have a booking in progress, so the account cannot be deleted yet. Please message us.'
+          : 'We could not delete the account. Please email us and we will do it.',
+      );
     }
   };
 
