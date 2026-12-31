@@ -91,7 +91,7 @@ Without a domain yet, use the address the host gives you for both site address s
 - [ ] "Forgot password" works.
 - [ ] Make a booking, upload a payment receipt in My account, and confirm it in the staff portal (`/admin/`).
 - [ ] Send a package from `/build-your-package/`: it appears in **Bookings**, and **Make receipt** lists each part on its own line.
-- [ ] Upload or create an e-ticket on a paid booking: the customer gets an email with the ticket attached.
+- [ ] On a paid booking send the airline's original ticket, or create ours: the customer gets an email with the ticket attached.
 - [ ] Staff receive the email alert.
 
 ## 7. Google (free)
