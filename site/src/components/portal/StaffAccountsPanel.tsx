@@ -16,7 +16,7 @@ interface StaffAccount {
 }
 
 /** What the person does here. It is a label for colleagues; what they may do comes from Staff or Owner. */
-const ROLES = ['CEO', 'Manager', 'Operations', 'Sales', 'Accounts', 'Visa', 'Customer support'];
+const ROLES = ['CEO', 'Manager', 'Operations', 'Sales', 'Accounts', 'Visa', 'Customer support', 'Web developer & graphic designer'];
 
 function RoleOptions({ current }: { current?: string | null }) {
   // A role written before this list existed stays selectable.
