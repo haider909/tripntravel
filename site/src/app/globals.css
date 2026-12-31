@@ -1227,6 +1227,10 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .coupon-add label{margin:0}
 .coupon-list{list-style:none;padding:0;margin:14px 0 0}
 .coupon-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.coupon-add+.error{margin-top:10px}
+.staff-accounts li{flex-wrap:wrap}
+.staff-accounts small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.staff-accounts-actions{display:flex;gap:8px}
 
 /* a round trip has one field more; narrow them a little so the button stays on the same row */
 @media (min-width:1180px){

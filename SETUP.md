@@ -163,10 +163,14 @@ rm -rf data
 npm run db:init
 ```
 
-#### Promoting a Registered User to Staff in Local SQLite
+#### Staff accounts
+
+The person creates an account at `/account/` and opens the link in the email. Then the owner opens **Staff portal > Profile > Staff accounts**, types that email and chooses Staff or Owner. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
+
+The first owner has to be set in the database, because the box only shows for an owner:
 
 ```bash
-sqlite3 site/data/tripntravel.db "UPDATE profiles SET is_admin = 1, position = 'Staff' WHERE id = (SELECT id FROM users WHERE email = 'someone@example.com');"
+sqlite3 site/data/tripntravel.db "UPDATE profiles SET is_admin = 1, is_owner = 1, position = 'Owner' WHERE id = (SELECT id FROM users WHERE email = 'someone@example.com');"
 ```
 
 ---

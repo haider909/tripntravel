@@ -103,6 +103,17 @@ check("Cannot read another user's document", readOther.status === 403, `status $
 const readNoAuth = await call(`/api/local/storage/v1/object/authenticated/documents/${userId}/receipts/ok.pdf`);
 check('Documents need sign-in to read', readNoAuth.status === 401, `status ${readNoAuth.status}`);
 
+// Only the owner sees and changes staff access.
+for (const fn of ['staff_list', 'set_staff']) {
+  const body = { p_email: email, p_level: 'owner' };
+  const visitor = await call(`/api/local/rest/v1/rpc/${fn}/`, json(body));
+  check(`Visitor cannot use ${fn}`, visitor.status === 401, `status ${visitor.status}`);
+  const customer = await call(`/api/local/rest/v1/rpc/${fn}/`, json(body, auth));
+  check(`Customer cannot use ${fn}`, customer.status === 403, `status ${customer.status}`);
+}
+const still = await call('/api/local/rest/v1/rpc/is_admin/', json({}, auth));
+check('Customer is still not staff', still.data === false, `answer ${still.text.slice(0, 80)}`);
+
 // 5. The customer removes the account: everything of theirs goes and the sign-in ends.
 const gone = await call('/api/local/rest/v1/rpc/delete_my_account/', json({}, auth));
 check('Customer can delete their own account', gone.status === 200, `status ${gone.status} ${gone.text.slice(0, 120)}`);

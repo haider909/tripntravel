@@ -40,6 +40,7 @@ import { PosterAgentPanel } from './PosterAgentPanel';
 import { PosPanel, DRAFT_KEY, POS_PICK_KEY } from './PosPanel';
 import { TodayPanel } from './TodayPanel';
 import { ExportPanel } from './ExportPanel';
+import { StaffAccountsPanel } from './StaffAccountsPanel';
 import { BusinessPhonePanel } from './BusinessPhonePanel';
 import { OwnerNote } from './OwnerNote';
 import { PaymentDetailsPanel } from './PaymentDetailsPanel';
@@ -1784,6 +1785,7 @@ export function StaffPortal() {
                   />
                 )}
 
+                {tab === 'profile' && isOwner ? <StaffAccountsPanel tools={tools} /> : null}
                 {tab === 'profile' && isOwner ? <ExportPanel tools={tools} /> : null}
 
                 {tab === 'profile' && profileData && (

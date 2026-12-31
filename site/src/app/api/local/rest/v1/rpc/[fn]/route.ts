@@ -9,6 +9,7 @@ import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { tripEndDate } from '@/lib/jobs.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
+import { staffAccounts } from '@/lib/staff-accounts.server';
 import { chatAction } from '@/lib/staff-chat.server';
 import { DETAIL_KEYS } from '@/lib/supabase';
 
@@ -220,7 +221,7 @@ export async function POST(
   if (fn === 'delete_my_account') {
     if (auth.isAdmin) {
       return NextResponse.json(
-        { message: 'Staff accounts are removed in the database.' },
+        { message: 'Staff accounts cannot be deleted here. Ask the owner to remove your staff access first.' },
         { status: 403 },
       );
     }
@@ -263,6 +264,8 @@ export async function POST(
   if (fn === 'is_owner') {
     return NextResponse.json(auth.isOwner);
   }
+
+  if (fn === 'staff_list' || fn === 'set_staff') return staffAccounts(fn, body, auth);
 
   if (fn === 'check_coupon') {
     const code = String(body.p_code || '').trim().toUpperCase();
