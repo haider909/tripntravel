@@ -44,6 +44,9 @@ export function addMessage(db: DatabaseSync, me: string, body: Record<string, un
   const kind = String(body.kind || 'text');
   if (!['text', 'image', 'video', 'file', 'call'].includes(kind)) return bad('Unknown kind of message');
   const text = String(body.body || '');
+  // A call message holds the connection details, which are long.
+  if (kind === 'call' && text.length > 100_000) return bad('That call could not be started');
+  if (kind !== 'call' && kind !== 'text' && text.length > MAX_TEXT) return bad(`Keep a message under ${MAX_TEXT} letters`);
   if (kind === 'text' && (!text.trim() || text.length > MAX_TEXT)) {
     return bad(text.trim() ? `Keep a message under ${MAX_TEXT} letters` : 'Write a message first');
   }

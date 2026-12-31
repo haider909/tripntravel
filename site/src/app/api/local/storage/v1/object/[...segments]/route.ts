@@ -32,7 +32,7 @@ function safeJoin(root: string, ...parts: string[]): string | null {
   } catch {
     return null;
   }
-  if (cleaned.some((p) => !p || p === '.' || p === '..' || p.includes('..') || p.includes('\\'))) {
+  if (cleaned.some((p) => !p || p === '.' || p === '..' || p.includes('..') || p.includes('/') || p.includes('\\'))) {
     return null;
   }
   const resolved = path.resolve(root, ...cleaned);

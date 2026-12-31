@@ -72,7 +72,3 @@ export interface StaffTaskRow {
   created_at: string;
 }
 
-export interface StaffPresenceRow {
-  email: string;
-  last_seen: string;
-}

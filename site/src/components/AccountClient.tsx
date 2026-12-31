@@ -10,6 +10,7 @@ import {
   forgetDrafts,
   getCustomerSession,
   keepCustomerSession,
+  keepStaffSession,
   offerToSavePassword,
   rememberCustomerName,
   signOutCustomer,
@@ -615,6 +616,8 @@ export function AccountClient() {
                   void request('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
                   keepCustomerSession(null);
                   if (saved?.staff) {
+                    // Someone else may still be signed in to the portal in this tab.
+                    keepStaffSession(null);
                     router.push('/admin/');
                     return;
                   }

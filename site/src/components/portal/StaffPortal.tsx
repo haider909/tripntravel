@@ -55,7 +55,6 @@ import type {
   QuoteRequestRow,
   StaffBookingOffer,
   StaffBookingRow,
-  StaffPresenceRow,
   StaffTaskRow,
 } from './types';
 
@@ -259,7 +258,6 @@ export function StaffPortal() {
   const [packagesLoaded, setPackagesLoaded] = useState(false);
 
   const [taskRows, setTaskRows] = useState<StaffTaskRow[]>([]);
-  const [staffPeople, setStaffPeople] = useState<StaffPresenceRow[]>([]);
   const [openedRef, setOpenedRef] = useState<string | null>(null);
   const [openedWorkData, setOpenedWorkData] = useState<{
     /** The reference these belong to, so an earlier booking never shows under a new one. */
@@ -522,13 +520,11 @@ export function StaffPortal() {
         setPackageRows(rows);
         setPackagesLoaded(true);
       } else if (targetTab === 'tasks') {
-        const [openTasks, doneTasks, people] = await Promise.all([
+        const [openTasks, doneTasks] = await Promise.all([
           db<StaffTaskRow[]>('staff_tasks?select=*&status=neq.done&order=created_at.desc'),
           db<StaffTaskRow[]>(`staff_tasks?select=*&status=eq.done&order=created_at.desc&limit=${doneLimit}`),
-          db<StaffPresenceRow[]>('staff_presence?select=email,last_seen'),
         ]);
         setTaskRows([...openTasks, ...doneTasks]);
-        setStaffPeople(people);
         if (currentOpenedRef) {
           const [[booking], [enquiry]] = await Promise.all([
             db<StaffBookingRow[]>(`bookings?select=*&ref=eq.${currentOpenedRef}`),
@@ -567,16 +563,6 @@ export function StaffPortal() {
   }, [loadTab, openedRef, tab, verifiedStaff, watch]);
 
   const [isOwner, setIsOwner] = useState(false);
-  useEffect(() => {
-    if (!verifiedStaff) return;
-    let live = true;
-    db<boolean>('rpc/is_owner', { method: 'POST', body: {} })
-      .then((yes) => live && setIsOwner(yes === true))
-      .catch(() => live && setIsOwner(false));
-    return () => {
-      live = false;
-    };
-  }, [db, verifiedStaff, session?.id]);
 
   const tools: PortalTools = useMemo(
     () => ({
@@ -1074,16 +1060,41 @@ export function StaffPortal() {
     sessionRef.current = null;
     setSession(null);
     setVerifiedStaff(false);
+    setIsOwner(false);
     setOpenedRef(null);
     setAlertToast(null);
     setAuthView('signin');
   };
 
   const [timedOut, setTimedOut] = useState(false);
+  const [accessEnded, setAccessEnded] = useState(false);
   const signOutRef = useRef(handleSignOut);
   useEffect(() => {
     signOutRef.current = handleSignOut;
   });
+  // The owner can change or remove this person's access while the page is open: the page follows, so no customer
+  // details stay on the screen of someone who has left.
+  useEffect(() => {
+    if (!verifiedStaff || !staffId) return;
+    let live = true;
+    const check = async () => {
+      const [mine] = await db<Array<{ is_admin?: boolean; is_owner?: boolean }>>(
+        `profiles?select=is_admin,is_owner&id=eq.${staffId}`,
+      );
+      if (!live) return;
+      setIsOwner(mine?.is_owner === true && mine.is_admin === true);
+      if (mine?.is_admin === true) return;
+      setAccessEnded(true);
+      await signOutRef.current();
+    };
+    const tick = () => void check().catch(() => {});
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [db, staffId, verifiedStaff]);
   const inVoice = voice.joined;
   useEffect(() => {
     if (!verifiedStaff) return;
@@ -1186,12 +1197,13 @@ export function StaffPortal() {
         foundBookings?.rows.some((f) => f.id === b.id) ||
         [b.ref, b.lead_name, b.phone, b.product_title].filter(Boolean).join(' ').toLowerCase().includes(bookingTerm)),
   );
+  // Tasks go to people who work here now, also to someone who has not been online yet.
   const staffEmails = useMemo(
     () =>
       session
-        ? [...new Set([session.email, ...staffPeople.map((p) => p.email)])]
+        ? [...new Set([session.email, ...chat.people.filter((p) => !p.gone).map((p) => p.email)])]
         : [],
-    [session, staffPeople],
+    [session, chat.people],
   );
   const today = todayIso();
 
@@ -1222,6 +1234,7 @@ export function StaffPortal() {
                     );
                     offerToSavePassword(String(data.get('email') || ''), String(data.get('password') || ''));
                     sessionStorage.removeItem(ACTIVE_KEY);
+                    setAccessEnded(false);
                     const nextSession = keepStaffSession(authData);
                     if (nextSession) await verifyAndBoot(nextSession);
                   }).finally(() => setBusy(false));
@@ -1229,7 +1242,7 @@ export function StaffPortal() {
               >
                 <h3>Staff sign in</h3>
                 <p className="note" role="status">
-                  {timedOut ? 'You were signed out after 30 minutes without use.' : 'For TripnTravel staff only.'}
+                  {accessEnded ? 'Your staff access has ended. Ask the owner if this is a mistake.' : timedOut ? 'You were signed out after 30 minutes without use.' : 'For TripnTravel staff only.'}
                 </p>
                 <label>
                   Staff email
