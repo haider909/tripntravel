@@ -167,7 +167,7 @@ npm run db:init
 
 #### Staff accounts
 
-The owner opens **Staff portal > Profile > Staff accounts**, types the person's email, picks a role (Operations, Sales and so on; a label only) and chooses Staff or Owner. The role can be changed later in the list. The site emails a link (7 days, works once) where the person chooses their own password; then they are in. Someone with a confirmed customer account gets access at once. The box can send an invite again or cancel it. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
+The owner opens **Staff portal > Profile > Staff accounts**, types the person's email, picks a role (Operations, Sales and so on; it decides what the person can open and change) and chooses Staff or Owner. The role can be changed later in the list. The site emails a link (7 days, works once) where the person chooses their own password; then they are in. Someone with a confirmed customer account gets access at once. The box can send an invite again or cancel it. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
 
 The first owner has to be set in the database, because the box only shows for an owner:
 
@@ -300,7 +300,7 @@ python3 .agents/skills/ui-ux-pro-max/scripts/search.py "travel booking" --domain
 - Site icon (browser tab, Google results, iPhone home screen, installed app): the yellow circle with the tick and plane, files `site/public/favicon.ico` and `site/public/img/tt-icon-*.png`; the links in `site/src/app/layout.tsx` and `manifest.ts` end in `?v=7`: raise it when you replace the icons.
 - Sitemap: `https://tripntravel.pk/sitemap.xml`, built by `site/src/app/sitemap.ts`. It lists the main pages, flight routes, visa countries, guides and every package that is showing and not past its dates, so new packages appear on their own within a minute. `/build-your-package/` is left out because it needs sign-in; `/book/` is in, as the flight search is open to everyone. After a big change, resubmit it in Google Search Console > Sitemaps.
 - Keep the home description (PAGE_META.home) under about 110 characters: WhatsApp cuts longer ones off.
-- Google Search Console: choose the HTML tag check and add its code as verification.google in the root metadata (site/src/app/layout.tsx), then submit /sitemap.xml.
+- Google Search Console: tripntravel.pk is verified under the agency Gmail with a DNS record (do not delete it, see HOSTING-CHECKLIST.md) and /sitemap.xml is submitted. For a new page, paste its address in the box at the top and press Request indexing; once is enough.
 - Search Console Shopping reports (Product snippets, Merchant listings) show warnings only, no errors. Package pages send a Product with a price and the brand as TripnTravel.pk. Reviews, ratings, shipping and return policy are left out on purpose: they do not suit tours, and fake reviews can get the site penalised.
 - Trust strip under the home banner: FACTS in site/src/components/TrustStrip.tsx (office, how you pay, tracking, email updates).
-- Off-site: Google Business Profile for the PECHS office, Google Search Console (submit /sitemap.xml), and the website link in the Facebook and Instagram bios.
+- Off-site: Google Business Profile for the PECHS office, and the website link in the Facebook and Instagram bios.

@@ -78,9 +78,10 @@ Without a domain yet, use the address the host gives you for both site address s
 
 - [ ] Phone, WhatsApp, office address and hours are correct.
 - [ ] `info@tripntravel.pk` forwards to the agency Gmail (set up 17 December 2026). Send it one email from another address to confirm someone receives it.
-- [ ] Google Business Profile: the office is already on Google Maps as "Tripntravel.pk", managed by someone else's Gmail (checked 31 December 2026). Get owner access for the agency Gmail: the current manager adds it under People and access, or approves the request from Google. Then correct the phone number, and make the address and map pin match the website. Do not create a second profile.
+- [ ] Google Business Profile: the office is already on Google Maps as "Tripntravel.pk", managed by someone else's Gmail (checked 31 December 2026). Get owner access for the agency Gmail: the current manager adds it under People and access, or approves the request from Google. Then correct the phone number, and make the address and map pin match the website. Not approved yet on 1 January 2027. Do not create a second profile.
 - [ ] Phone number: the client's numbers are 0325 9900339 (WhatsApp, changed in the Staff portal) and 0325 9900559 (calls, `callPhone` in `site/src/lib/site.ts`). Google Maps still shows 0336 0088811; change it there once we have access to the profile.
-- [ ] Bank, JazzCash, Easypaisa and Raast details are correct. Remove the Raast logo if you do not accept Raast.
+- [x] The bank account is saved (Staff portal > Bookings > Payment details, 1 January 2027). JazzCash, Easypaisa and Raast are empty, so the site offers bank transfer only; their names and logos appear by themselves once a number is saved.
+- [ ] Send a small test payment to the saved account and check that the right name comes up and the money arrives.
 - [ ] Package prices and dates are current.
 - [ ] Delete leftover test requests and accounts.
 
@@ -96,8 +97,8 @@ Without a domain yet, use the address the host gives you for both site address s
 
 ## 7. Google (free)
 
-- [ ] Google Search Console: add the domain and submit `/sitemap.xml`.
-- [ ] Google Business Profile: claim the office with the same name, address and phone.
+- [x] Google Search Console: the domain is verified and `/sitemap.xml` is submitted. On 28 December 2026 Google had 75 pages indexed. The others were kept out on purpose (`/request/` and `/account/` pages), redirects or old hosting addresses. The 4 guides added on 1 January 2027 were sent for indexing the same day.
+- [ ] Google Business Profile: see section 5.
 - [ ] Put the website link on Facebook and Instagram.
 - [ ] Supabase dashboard, Authentication, Passwords: turn on "Leaked password protection".
 
