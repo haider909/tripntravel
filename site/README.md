@@ -117,7 +117,7 @@ the customer cannot pay a listed price directly.
 
 ## Payments
 
-Customers can always pay by bank transfer, Raast, JazzCash or Easypaisa: staff enter the account details under
+Customers pay by bank transfer, Raast, JazzCash or Easypaisa, whichever are saved: an owner enters the account details under
 **Bookings > Payment details**, the customer uploads a receipt, and staff confirm after checking the money in the bank app.
 The site takes no card payments.
 

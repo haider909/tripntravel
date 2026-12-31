@@ -30,6 +30,8 @@ How the own server behaves:
 - **New packages** stay hidden until **Show to customers** is ticked.
 - **Staff chat files:** up to 50 MB. Files over 10 MB sent before 24 December 2026 may have been cut off and should be sent again.
 - **Live flight prices:** every search sent to SerpApi counts towards the 25 a day.
+- **Staff roles:** each role opens only its own work, checked on the server too. The list is in `site/src/lib/staff-roles.ts`; an owner chooses the role in Staff accounts. Staff without a role see only tasks and chat. Check it on a test copy, never on the live site: `TEST_BASE_URL=... TEST_DB=... node test-roles.mjs`.
+- **Payments:** a refused payment needs a reason, which is emailed to the customer. Every owner is emailed when the bank details change. The site names only the ways to pay that are saved.
 - **Owner:** payment details and the business phone can only be saved by the owner account. If no account is marked as owner, the Staff portal says so.
 
 The header logo picture has the letters exactly in its middle (768x317) and is pulled up with a negative margin so the header stays slim; the logo size per screen is set by `--lh` in `globals.css`.
