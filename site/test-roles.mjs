@@ -300,5 +300,30 @@ const after = booking('payment_review');
 await call(people.Manager, `/rest/v1/bookings/?id=eq.${after.id}`, 'PATCH', { status: 'confirmed' });
 check('a changed role counts at once', read('bookings', after.id).status === 'payment_review');
 
+// A package needs a name and a price in whole rupees.
+const plain = hiddenPackage();
+for (const [label, body] of [['no name', { title: null }], ['an empty name', { title: ' ' }], ['no price', { price: null }], ['a price with paisa', { price: 99.5 }]]) {
+  const r = await call(people.owner, `/rest/v1/products/?id=eq.${plain}`, 'PATCH', body);
+  check(`a package with ${label} is refused`, r.status === 400, JSON.stringify(r));
+}
+
+// A customer cannot delete the account while staff still work on a refund. Afterwards everything goes, its tasks too.
+const leaver = await person('customer', 99);
+const askDelete = () => call(leaver, '/rest/v1/rpc/delete_my_account/', 'POST', {});
+const refundRef = ref();
+// Straight into the database: the site takes only so many requests an hour from one address.
+db.prepare("INSERT INTO quote_requests (id, ref, status, service, name, email, phone, details, created_at) VALUES (?, ?, 'new', 'Refund', 'L', ?, '03001112233', 'x', ?)").run(
+  crypto.randomUUID(), refundRef, leaver.email, new Date().toISOString(),
+);
+db.prepare("INSERT INTO staff_tasks (id, title, ref, created_by) VALUES (?, ?, ?, 'automatic')").run(crypto.randomUUID(), `Contact customer: ${refundRef}`, refundRef);
+const tasks = () => db.prepare('SELECT COUNT(*) AS n FROM staff_tasks WHERE ref = ?').get(refundRef).n;
+const early = await askDelete();
+check('an open refund stops account deletion', early.status === 400 && /refund request in progress/.test(early.data?.message), JSON.stringify(early));
+check('the refund request is still there', Boolean(db.prepare('SELECT 1 FROM quote_requests WHERE ref = ?').get(refundRef)));
+db.prepare("UPDATE quote_requests SET status = 'completed' WHERE ref = ?").run(refundRef);
+const gone = await askDelete();
+check('the account can be deleted after the refund', gone.status === 200 && !read('users', leaver.id), JSON.stringify(gone));
+check('its tasks are gone too', tasks() === 0);
+
 console.log(failed ? `\n${failed} role check(s) failed, ${passed} passed` : `\nAll ${passed} role checks passed`);
 process.exit(failed ? 1 : 0);

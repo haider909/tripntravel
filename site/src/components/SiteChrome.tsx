@@ -504,7 +504,13 @@ export function SiteChrome({ payWays, children }: { payWays: string[]; children:
                 <Link className="account-link staff-link" href="/admin/" rel="nofollow">
                   Staff portal
                 </Link>
-                <Link className="account-link" href="/account/" rel="nofollow">
+                {/* Phones show only the icon, so the link carries its name itself. */}
+                <Link
+                  className="account-link"
+                  href="/account/"
+                  rel="nofollow"
+                  aria-label={signedIn ? (firstName ? `Hi, ${firstName}: my account` : 'My account') : 'Sign in'}
+                >
                   <NavIcon name="account" />
                   <span data-account="">{signedIn ? (firstName ? `Hi, ${firstName}` : 'My account') : 'Sign in'}</span>
                 </Link>

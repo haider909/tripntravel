@@ -411,7 +411,7 @@ export function BookFlightClient() {
       if (signedIn && err.status === 401) {
         setSignedInEmail(null);
         say('Your sign-in expired. Sign in again from My account to send this.');
-      } else if (/^(Too many requests|That request is too long)/.test(err.message)) {
+      } else if (/^(Too many requests|That request is too long|Please press send again)/.test(err.message)) {
         say(`Your request was not sent. ${err.message}.`);
       } else {
         say('Your request was not sent. Check your connection and try again, or call us.');

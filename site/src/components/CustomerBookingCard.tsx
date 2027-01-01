@@ -182,7 +182,7 @@ export function CustomerBookingCard({
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       setRefundError(
-        /^Too many requests/.test(msg)
+        /^(Too many requests|Please press send again)/.test(msg)
           ? `Not sent. ${msg}.`
           : 'Not sent. Check your connection and try again, or call us.',
       );

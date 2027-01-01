@@ -202,6 +202,16 @@ export function RequestBookingClient() {
     }
   }, [loading, step, draft, packageId, about]);
 
+  // The phone's or browser's Back button goes from the checkout to the form instead of leaving the page.
+  useEffect(() => {
+    const onPopState = () => {
+      setError('');
+      setStep((now) => (now === 'checkout' ? 'form' : now));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const futureDates = useMemo(
     () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
     [item, today],
@@ -347,6 +357,7 @@ export function RequestBookingClient() {
     }
     setDraft(cleaned);
     if (item) {
+      window.history.pushState({ checkout: true }, '');
       setStep('checkout');
       requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: 'start' }));
     } else {
@@ -602,10 +613,7 @@ export function RequestBookingClient() {
                       <button
                         type="button"
                         className="textlink mini"
-                        onClick={() => {
-                          setError('');
-                          setStep('form');
-                        }}
+                        onClick={() => window.history.back()}
                       >
                         Edit
                       </button>

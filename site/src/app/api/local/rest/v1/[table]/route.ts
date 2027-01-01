@@ -306,7 +306,8 @@ function badNumber(table: string, body: Record<string, unknown>): string | null 
     body[key] === null || body[key] === undefined || inRange(key, min, max, whole);
   if (table === 'coupons' && !inRange('percent', 1, 90, true)) return 'Enter a discount from 1 to 90 percent';
   if (table === 'products') {
-    if (!inRange('price', 0, MAX_PRICE) || !orEmpty('old_price', 0, MAX_PRICE)) return 'Enter a correct price';
+    if (!inRange('price', 0, MAX_PRICE, true) || !orEmpty('old_price', 0, MAX_PRICE, true)) return 'Enter a correct price';
+    if ('title' in body && !String(body.title ?? '').trim()) return 'Enter the name of the package';
     if (!orEmpty('seats_left', 0, 100_000, true)) return 'Enter a correct number of seats';
     if ('departures' in body) {
       const dates = body.departures || [];

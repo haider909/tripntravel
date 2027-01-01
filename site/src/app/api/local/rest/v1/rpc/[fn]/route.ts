@@ -270,6 +270,16 @@ export async function POST(
       return end ? end >= today : b.created_at > ninetyDaysAgo;
     });
     if (busy) return NextResponse.json({ message: 'You have a booking in progress' }, { status: 400 });
+    // Deleting the account also deletes its requests, so a refund staff are still working on would be lost.
+    const refund = db
+      .prepare("SELECT 1 FROM quote_requests WHERE lower(email) = ? AND service = 'Refund' AND status NOT IN ('completed', 'cancelled')")
+      .get(auth.email.toLowerCase());
+    if (refund) return NextResponse.json({ message: 'You have a refund request in progress' }, { status: 400 });
+    // The tasks the site made for these bookings and requests have nothing left to open.
+    db.prepare(
+      `DELETE FROM staff_tasks WHERE created_by = 'automatic' AND ref IN (
+         SELECT ref FROM bookings WHERE user_id = ? UNION SELECT ref FROM quote_requests WHERE lower(email) = ?)`,
+    ).run(auth.id, auth.email.toLowerCase());
     db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
     db.prepare('DELETE FROM review_mails WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)').run(auth.id);

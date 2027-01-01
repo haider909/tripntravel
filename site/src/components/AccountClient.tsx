@@ -326,10 +326,11 @@ export function AccountClient() {
       setMessage('');
       setSuccess('Your account has been deleted.');
     } catch (e) {
-      // The server also counts the days of a trip that has already started.
+      // The server also counts the days of a trip that has already started, and refunds still being worked on.
+      const busy = /(booking|refund request) in progress/i.exec((e as SupabaseError).message || '')?.[1].toLowerCase();
       setMessage(
-        /booking in progress/i.test((e as SupabaseError).message || '')
-          ? 'You have a booking in progress, so the account cannot be deleted yet. Please message us.'
+        busy
+          ? `You have a ${busy} in progress, so the account cannot be deleted yet. Please message us.`
           : 'We could not delete the account. Please email us and we will do it.',
       );
     }

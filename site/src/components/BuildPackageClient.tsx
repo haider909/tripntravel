@@ -461,7 +461,7 @@ export function BuildPackageClient({ options }: { options: PackageOptions }) {
       if (e2.status === 401) {
         setSignedInEmail(null);
         say('Your sign-in expired. Sign in again; your package is kept on this page.');
-      } else if (/^(Too many requests|That request is too long)/.test(e2.message)) {
+      } else if (/^(Too many requests|That request is too long|Please press send again)/.test(e2.message)) {
         say(`Your package was not sent. ${e2.message}.`);
       } else {
         say('Your package was not sent. Check your connection and try again, or call us.');
