@@ -20,9 +20,9 @@ function readRights(text: string): Right[] {
   }
 }
 
-/** What a role that an owner added opens. Null for the built-in roles and for a role that does not exist. */
+/** What a role that an owner added opens. Null when there is no such role. */
 export function customRoleRights(position: string | null): Right[] | null {
-  if (!position || isBuiltInRole(position)) return null;
+  if (!position) return null;
   const row = getLocalDb().prepare('SELECT rights FROM staff_roles WHERE name = ?').get(position) as { rights: string } | undefined;
   return row ? readRights(row.rights) : null;
 }
@@ -60,7 +60,9 @@ export function staffRoles(fn: string, body: Record<string, unknown>, actor: str
   if (name.length < 2 || name.length > 40 || !/^[\p{L}\p{N}][\p{L}\p{N} &/().'-]*$/u.test(name)) {
     return refuse('Write a role name of 2 to 40 letters');
   }
-  if (isBuiltInRole(name) || /^no role$/i.test(name)) return refuse('There is already a role with this name');
+  // A role made before the built-in one of that name existed keeps its name.
+  const keepsName = name.toLowerCase() === existing?.name.toLowerCase();
+  if ((isBuiltInRole(name) && !keepsName) || /^no role$/i.test(name)) return refuse('There is already a role with this name');
   const rights = cleanRights(body.p_rights);
   if (!rights.length) return refuse('Tick at least one thing this role can do');
   const taken = db.prepare('SELECT name FROM staff_roles WHERE name = ?').get(name) as { name: string } | undefined;

@@ -64,9 +64,14 @@ const ROLES: Array<{ name: string; rights: Right[]; can: string }> = [
   { name: 'Operations', rights: ['seeBookings', 'bookings', 'packages'], can: 'bookings, requests, tickets and packages' },
   { name: 'Sales', rights: ['seeBookings', 'bookings', 'makeReceipts'], can: 'bookings, requests and tickets, and makes receipts' },
   { name: 'Accounts', rights: ['seeBookings', 'payments', 'cancel', 'makeReceipts', 'receipts'], can: 'confirms payments, cancels bookings and sales, all receipts' },
+  { name: 'Ticketing', rights: ['seeBookings', 'bookings'], can: 'bookings, requests and tickets' },
   { name: 'Visa', rights: ['seeBookings', 'bookings'], can: 'bookings, requests and documents' },
+  { name: 'Umrah & tours', rights: ['seeBookings', 'bookings'], can: 'bookings, requests and documents' },
+  { name: 'Front desk', rights: ['seeBookings', 'makeReceipts'], can: 'sees bookings and makes receipts, changes nothing' },
   { name: 'Customer support', rights: ['seeBookings', 'bookings', 'reviews'], can: 'bookings, requests, tickets and reviews' },
+  { name: 'Marketing', rights: ['packages', 'reviews', 'coupons'], can: 'packages, reviews and coupons, no bookings' },
   { name: 'Web developer & graphic designer', rights: ['packages', 'reviews'], can: 'packages and reviews, no bookings' },
+  { name: 'Trainee', rights: ['seeBookings'], can: 'sees bookings and requests, changes nothing' },
 ];
 
 export const ROLE_NAMES = ROLES.map((r) => r.name);
@@ -94,13 +99,13 @@ export interface StaffPerson {
   isAdmin: boolean;
   isOwner: boolean;
   position: string | null;
-  /** What their role opens when it is one an owner added. The server fills this in. */
+  /** What their role opens when it is one an owner added, which counts before a built-in role of that name. The server fills this in. */
   roleRights?: Right[] | null;
 }
 
 export function can(person: StaffPerson | null | undefined, right: Right): boolean {
   if (!person?.isAdmin) return false;
-  return person.isOwner || Boolean((roleOf(person.position)?.rights ?? person.roleRights)?.includes(right));
+  return person.isOwner || Boolean((person.roleRights ?? roleOf(person.position)?.rights)?.includes(right));
 }
 
 export const BOOKING_STATUSES = ['quote_requested', 'pending_payment', 'payment_review', 'confirmed', 'cancelled'] as const;

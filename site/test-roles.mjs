@@ -49,7 +49,12 @@ const T = {
   Accounts: 'see pay cancel make all',
   Sales: 'see work make',
   Operations: 'see work packages',
+  Ticketing: 'see work',
   Visa: 'see work',
+  'Umrah & tours': 'see work',
+  'Front desk': 'see make',
+  Marketing: 'packages reviews coupons',
+  Trainee: 'see',
   'Customer support': 'see work reviews',
   'Web developer & graphic designer': 'packages reviews',
   'No role': '',
@@ -290,7 +295,7 @@ async function tryAll(name) {
     may('add a booking that is already confirmed', has.has('work') && has.has('pay'), row?.status === 'confirmed', r);
   }
 }
-for (const group of [['owner', 'CEO', 'Manager', 'Accounts', 'Sales'], ['Operations', 'Visa', 'Customer support', 'Web developer & graphic designer', 'No role'], ['Made-up role', 'constructor', 'customer', 'visitor']]) {
+for (const group of [['owner', 'CEO', 'Manager', 'Accounts', 'Sales'], ['Operations', 'Visa', 'Customer support', 'Web developer & graphic designer', 'No role'], ['Ticketing', 'Umrah & tours', 'Front desk', 'Marketing', 'Trainee'], ['Made-up role', 'constructor', 'customer', 'visitor']]) {
   await Promise.all(group.map((n) => tryAll(n).catch((e) => check(`${n}: the test itself`, false, e.stack))));
 }
 
@@ -299,6 +304,14 @@ db.prepare("UPDATE profiles SET position = 'Visa' WHERE id = ?").run(people.Mana
 const after = booking('payment_review');
 await call(people.Manager, `/rest/v1/bookings/?id=eq.${after.id}`, 'PATCH', { status: 'confirmed' });
 check('a changed role counts at once', read('bookings', after.id).status === 'payment_review');
+
+// A role the owner made before a built-in one of that name existed still opens only what the owner ticked.
+db.prepare("INSERT INTO staff_roles (name, rights) VALUES ('Trainee', '[\"packages\"]')").run();
+const traineeSees = async () => (await call(people.Trainee, `/rest/v1/bookings/?select=id&id=eq.${after.id}`)).data?.length === 1;
+check('the role of the owner counts before the built-in one', !(await traineeSees()));
+const kept = await call(people.owner, '/rest/v1/rpc/save_staff_role/', 'POST', { p_old: 'Trainee', p_name: 'Trainee', p_rights: ['seeBookings', 'packages'] });
+check('the owner can still change that role', kept.status === 200 && (await traineeSees()), JSON.stringify(kept));
+db.prepare("DELETE FROM staff_roles WHERE name = 'Trainee'").run();
 
 // An owner adds a role. Nobody else can, and it opens exactly what was ticked.
 const rpc = (who, fn, body = {}) => call(who, `/rest/v1/rpc/${fn}/`, 'POST', body);

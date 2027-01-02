@@ -42,7 +42,7 @@ function RoleOptions({ current, added }: { current?: string | null; added: Custo
     <>
       <option value="">No role</option>
       {unknown ? option(unknown) : null}
-      {ROLE_NAMES.map(option)}
+      {ROLE_NAMES.filter((r) => !names.some((n) => n.toLowerCase() === r.toLowerCase())).map(option)}
       {names.map(option)}
       <option value={NEW_ROLE}>+ New role…</option>
     </>
