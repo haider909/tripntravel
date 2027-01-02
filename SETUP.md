@@ -30,7 +30,7 @@ How the own server behaves:
 - **New packages** stay hidden until **Show to customers** is ticked.
 - **Staff chat files:** up to 50 MB. Files over 10 MB sent before 24 December 2026 may have been cut off and should be sent again.
 - **Live flight prices:** every search sent to SerpApi counts towards the 25 a day.
-- **Staff roles:** each role opens only its own work, checked on the server too. The list is in `site/src/lib/staff-roles.ts`; an owner chooses the role in Staff accounts. Staff without a role see only tasks and chat. Check it on a test copy, never on the live site: `TEST_BASE_URL=... TEST_DB=... npm run test:roles`.
+- **Staff roles:** each role opens only its own work, checked on the server too. The list is in `site/src/lib/staff-roles.ts`; an owner chooses the role in Staff accounts and can add roles there with **+ Add a role** (saved in the `staff_roles` table). Staff without a role see only tasks and chat. Check it on a test copy, never on the live site: `TEST_BASE_URL=... TEST_DB=... npm run test:roles`.
 - **Payments:** a refused payment needs a reason, which is emailed to the customer. Every owner is emailed when the bank details change. The site names only the ways to pay that are saved. On My account, a customer waiting to pay reads "Our staff will contact you soon", with the bank details below once they are saved; after a refused payment it says not to pay the full amount again.
 - **Owner:** payment details and the business phone can only be saved by the owner account. If no account is marked as owner, the Staff portal says so.
 
@@ -167,7 +167,7 @@ npm run db:init
 
 #### Staff accounts
 
-The owner opens **Staff portal > Profile > Staff accounts**, types the person's email, picks a role (Operations, Sales and so on; it decides what the person can open and change) and chooses Staff or Owner. The role can be changed later in the list. The site emails a link (7 days, works once) where the person chooses their own password; then they are in. Someone with a confirmed customer account gets access at once. The box can send an invite again or cancel it. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
+The owner opens **Staff portal > Profile > Staff accounts**, types the person's email, picks a role (Operations, Sales and so on; it decides what the person can open and change) and chooses Staff or Owner. **Edit** changes the name, phone, role and access later; the email stays, because it is the sign-in. A green label means the person accepted, yellow means waiting, red means the invite ended. The site emails a link (7 days, works once) where the person chooses their own password; then they are in. Someone with a confirmed customer account gets access at once. The box can send an invite again or cancel it. The same box removes access, which counts at once. Owners can change the payment details, the business phone and staff access; nobody can change their own access. Each change is written to the staff activity log.
 
 The first owner has to be set in the database, because the box only shows for an owner:
 

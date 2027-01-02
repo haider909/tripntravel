@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import { getLocalDb } from './local-db';
+import { customRoleRights } from './staff-role-store.server';
+import type { Right } from './staff-roles';
 
 interface TokenPayload {
   sub: string;
@@ -25,6 +27,8 @@ export interface AuthContext {
   isOwner: boolean;
   /** The job title an owner gave them. It decides what they may do (see staff-roles.ts). */
   position: string | null;
+  /** What a role that an owner added opens. Null for the built-in roles. */
+  roleRights: Right[] | null;
   /** Came through an emailed link for choosing a password, not a sign-in. */
   byLink: boolean;
   userMetadata: Record<string, unknown>;
@@ -234,6 +238,7 @@ export function getAuthFromRequest(req: NextRequest, allowResetLink = false): Au
     isAdmin: row.is_admin === 1,
     isOwner: row.is_admin === 1 && row.is_owner === 1,
     position: row.is_admin === 1 ? row.position : null,
+    roleRights: row.is_admin === 1 ? customRoleRights(row.position) : null,
     byLink: Boolean(payload.once),
     userMetadata: meta,
   };

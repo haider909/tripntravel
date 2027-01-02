@@ -9,6 +9,7 @@ import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
 import { tripEndDate } from '@/lib/jobs.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { todayIso } from '@/lib/site';
+import { staffRoles } from '@/lib/staff-role-store.server';
 import { staffAccounts } from '@/lib/staff-accounts.server';
 import { chatAction } from '@/lib/staff-chat.server';
 import { PAY_METHODS, PAY_PROBLEMS, payMethodsIn } from '@/lib/pay-details';
@@ -302,7 +303,11 @@ export async function POST(
     return NextResponse.json(auth.isOwner);
   }
 
-  if (fn === 'staff_list' || fn === 'set_staff') return staffAccounts(req, fn, body, auth);
+  if (fn === 'staff_list' || fn === 'set_staff' || fn === 'edit_staff') return staffAccounts(req, fn, body, auth);
+  if (fn === 'staff_roles' || fn === 'save_staff_role' || fn === 'delete_staff_role') {
+    if (!auth.isOwner) return NextResponse.json({ message: 'Only the owner can do this' }, { status: 403 });
+    return staffRoles(fn, body, auth.email);
+  }
 
   if (fn === 'check_coupon') {
     const code = String(body.p_code || '').trim().toUpperCase();

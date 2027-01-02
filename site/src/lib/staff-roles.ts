@@ -24,6 +24,39 @@ const EVERYTHING: Right[] = [
   'seeBookings', 'bookings', 'payments', 'cancel', 'makeReceipts', 'receipts', 'packages', 'reviews', 'coupons',
 ];
 
+/** What an owner can tick for a role of their own, in the order shown. */
+export const RIGHT_LABELS: Array<{ right: Right; label: string; short: string }> = [
+  { right: 'seeBookings', label: 'See bookings and requests', short: 'sees bookings' },
+  { right: 'bookings', label: 'Work on bookings: prices, tickets, customer papers', short: 'works on bookings' },
+  { right: 'payments', label: 'Confirm payments and refunds', short: 'confirms payments' },
+  { right: 'cancel', label: 'Cancel bookings and sales', short: 'cancels bookings' },
+  { right: 'makeReceipts', label: 'Make receipts', short: 'makes receipts' },
+  { right: 'receipts', label: 'See all receipts', short: 'makes and sees all receipts' },
+  { right: 'packages', label: 'Add and change packages', short: 'packages' },
+  { right: 'reviews', label: 'Approve reviews', short: 'reviews' },
+  { right: 'coupons', label: 'Coupon codes', short: 'coupons' },
+];
+
+/** Some work cannot be done without seeing the list it is about. */
+const NEEDS: Partial<Record<Right, Right>> = {
+  bookings: 'seeBookings',
+  payments: 'seeBookings',
+  cancel: 'seeBookings',
+  receipts: 'makeReceipts',
+};
+
+/** Only real rights, each once, together with the ones they need. */
+export function cleanRights(value: unknown): Right[] {
+  const wanted = new Set(Array.isArray(value) ? value : []);
+  return EVERYTHING.filter((r) => wanted.has(r) || EVERYTHING.some((other) => wanted.has(other) && NEEDS[other] === r));
+}
+
+/** A role an owner added. */
+export interface CustomRole {
+  name: string;
+  rights: Right[];
+}
+
 /** The roles an owner can choose, with a line for the owner that says what each one opens. */
 const ROLES: Array<{ name: string; rights: Right[]; can: string }> = [
   { name: 'CEO', rights: EVERYTHING, can: 'everything except what only owners change' },
@@ -40,11 +73,20 @@ export const ROLE_NAMES = ROLES.map((r) => r.name);
 
 const roleOf = (position: string | null | undefined) => ROLES.find((r) => r.name === position?.trim());
 
-/** Whether an owner gave this person a role from the list. */
-export const hasRole = (position: string | null | undefined) => Boolean(roleOf(position));
+/** The built-in names cannot be used again for a role of the owner's own. */
+export const isBuiltInRole = (name: string) => ROLES.some((r) => r.name.toLowerCase() === name.trim().toLowerCase());
+
+/** Whether an owner gave this person a role that exists. */
+export const hasRole = (person: StaffPerson) => Boolean(roleOf(person.position) || person.roleRights?.length);
 
 /** One line for the staff list. A role that is not in the list opens nothing extra. */
-export function roleCan(position: string | null | undefined): string {
+export function roleCan(position: string | null | undefined, added: CustomRole[] = []): string {
+  const own = added.find((r) => r.name === position);
+  if (own) {
+    // "Works on bookings" already says that they see them.
+    const shown = own.rights.filter((r) => !(r === 'seeBookings' && own.rights.includes('bookings')) && !(r === 'makeReceipts' && own.rights.includes('receipts')));
+    return RIGHT_LABELS.filter((l) => shown.includes(l.right)).map((l) => l.short).join(', ');
+  }
   return roleOf(position)?.can ?? 'only tasks and chat until you choose a role';
 }
 
@@ -52,11 +94,13 @@ export interface StaffPerson {
   isAdmin: boolean;
   isOwner: boolean;
   position: string | null;
+  /** What their role opens when it is one an owner added. The server fills this in. */
+  roleRights?: Right[] | null;
 }
 
 export function can(person: StaffPerson | null | undefined, right: Right): boolean {
   if (!person?.isAdmin) return false;
-  return person.isOwner || Boolean(roleOf(person.position)?.rights.includes(right));
+  return person.isOwner || Boolean((roleOf(person.position)?.rights ?? person.roleRights)?.includes(right));
 }
 
 export const BOOKING_STATUSES = ['quote_requested', 'pending_payment', 'payment_review', 'confirmed', 'cancelled'] as const;

@@ -4,11 +4,13 @@ import { safeRedirect } from './auth-links.server';
 import { endEarlierLinks, issueLinkToken, type AuthContext } from './local-auth';
 import { getLocalDb } from './local-db';
 import { mailReady, sendMail } from './mail.server';
+import { logStaffChange as log } from './staff-role-store.server';
 
 const refuse = (message: string, status = 400) => NextResponse.json({ message }, { status });
 
 const LEVELS = ['none', 'staff', 'owner'];
 const INVITE_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 /** Stands where a password would be. No typed password can match it. */
 const NO_PASSWORD = '!';
 
@@ -22,11 +24,8 @@ interface Invite {
 
 const OPEN = `(i.expires > ? AND EXISTS (SELECT 1 FROM profiles b WHERE b.id = i.invited_by AND b.is_admin = 1 AND b.is_owner = 1))`;
 
-function log(actor: string, action: string) {
-  getLocalDb()
-    .prepare('INSERT INTO staff_activity (id, actor, action, ref) VALUES (?, ?, ?, NULL)')
-    .run(crypto.randomUUID(), actor, action);
-}
+/** The account was made for the invite, so it holds nothing a customer wrote. */
+const INVITE_ONLY = '(u.password_hash = ? AND u.confirmed_at IS NULL)';
 
 const inviteOf = (userId: string) =>
   getLocalDb().prepare(`SELECT i.user_id, i.level, i.position, ${OPEN} AS open FROM staff_invites i WHERE i.user_id = ?`).get(Date.now(), userId) as Invite | undefined;
@@ -95,28 +94,73 @@ export async function staffAccounts(
   if (fn === 'staff_list') {
     const rows = db
       .prepare(
-        `SELECT u.id, u.email, p.full_name, p.position, p.is_owner FROM profiles p JOIN users u ON u.id = p.id
+        `SELECT u.id, u.email, p.full_name, p.phone, p.position, p.is_owner,
+                (SELECT MAX(a.created_at) FROM staff_activity a WHERE a.actor = u.email AND a.action LIKE 'accepted the invite%') AS accepted_at
+         FROM profiles p JOIN users u ON u.id = p.id
          WHERE p.is_admin = 1 ORDER BY p.is_owner DESC, lower(u.email)`,
       )
-      .all() as Array<{ id: string; email: string; full_name: string | null; position: string | null; is_owner: number }>;
+      .all() as Array<{
+      id: string;
+      email: string;
+      full_name: string | null;
+      phone: string | null;
+      position: string | null;
+      is_owner: number;
+      accepted_at: string | null;
+    }>;
     const invites = db
       .prepare(
-        `SELECT u.id, u.email, i.position, i.level, ${OPEN} AS open FROM staff_invites i JOIN users u ON u.id = i.user_id
+        `SELECT u.id, u.email, p.full_name, p.phone, i.position, i.level, i.expires, ${OPEN} AS open, ${INVITE_ONLY} AS invite_only
+         FROM staff_invites i JOIN users u ON u.id = i.user_id LEFT JOIN profiles p ON p.id = u.id
          ORDER BY lower(u.email)`,
       )
-      .all(Date.now()) as Array<{ id: string; email: string; position: string | null; level: string; open: number }>;
+      .all(Date.now(), NO_PASSWORD) as Array<{
+      id: string;
+      email: string;
+      full_name: string | null;
+      phone: string | null;
+      position: string | null;
+      level: string;
+      expires: number;
+      open: number;
+      invite_only: number;
+    }>;
     return NextResponse.json([
-      ...rows.map((r) => ({ ...r, is_owner: r.is_owner === 1, is_me: r.id === auth.id, invite: null })),
+      ...rows.map((r) => ({ ...r, is_owner: r.is_owner === 1, is_me: r.id === auth.id, invite: null, sent_at: null, expires_at: null, can_edit: true })),
       ...invites.map((i) => ({
         id: i.id,
         email: i.email,
-        full_name: null,
+        // A customer who has not accepted yet is still only a customer: their own details are not shown here.
+        full_name: i.invite_only ? i.full_name : null,
+        phone: i.invite_only ? i.phone : null,
         position: i.position,
         is_owner: i.level === 'owner',
         is_me: false,
         invite: i.open ? 'open' : 'expired',
+        accepted_at: null,
+        sent_at: new Date(i.expires - INVITE_DAYS * DAY_MS).toISOString(),
+        expires_at: new Date(i.expires).toISOString(),
+        can_edit: i.invite_only === 1,
       })),
     ]);
+  }
+
+  if (fn === 'edit_staff') {
+    const name = String(body.p_name ?? '').replace(/\s+/g, ' ').trim();
+    const phone = String(body.p_phone ?? '').trim();
+    if (name.length > 100) return refuse('The name is too long');
+    if (phone && !/^\+?[\d\s()-]{7,30}$/.test(phone)) return refuse('Write the phone number with digits only');
+    const who = db
+      .prepare(
+        `SELECT u.id, u.email, p.full_name, p.phone FROM users u JOIN profiles p ON p.id = u.id
+         WHERE u.id = ? AND (p.is_admin = 1 OR (${INVITE_ONLY} AND EXISTS (SELECT 1 FROM staff_invites i WHERE i.user_id = u.id)))`,
+      )
+      .get(String(body.p_id || ''), NO_PASSWORD) as { id: string; email: string; full_name: string | null; phone: string | null } | undefined;
+    if (!who) return refuse('This person is not in the staff list anymore', 409);
+    if ((who.full_name || '') === name && (who.phone || '') === phone) return NextResponse.json(null);
+    db.prepare('UPDATE profiles SET full_name = ?, phone = ? WHERE id = ?').run(name || null, phone || null, who.id);
+    log(auth.email, `changed the name or phone of ${who.email}`);
+    return NextResponse.json(null);
   }
 
   const email = String(body.p_email || '').trim().toLowerCase();
@@ -179,7 +223,7 @@ export async function staffAccounts(
       level,
       position,
       auth.id,
-      Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000,
+      Date.now() + INVITE_DAYS * DAY_MS,
     );
     log(auth.email, `invited ${user.email} as ${level}${position ? ` (${position})` : ''}`);
     return NextResponse.json({ invited: true, sent: await sendInvite(req, user, { level, position }) });

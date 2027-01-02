@@ -259,6 +259,11 @@ function initSchema(db: DatabaseSync) {
       expires INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS staff_roles (
+      name TEXT PRIMARY KEY COLLATE NOCASE,
+      rights TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY,
       percent INTEGER NOT NULL,

@@ -448,6 +448,9 @@ export async function GET(
     }
   }
 
+  // The portal asks who is signed in: a role the owner added brings along what it opens.
+  if (table === 'profiles' && auth?.roleRights && params.get('id') === `eq.${auth.id}` && rows[0]) rows[0].role_rights = auth.roleRights;
+
   // Staff see when an email about a booking or request did not go out.
   if (can(auth, 'seeBookings') && (table === 'bookings' || table === 'quote_requests')) {
     const unsent = unsentMail(rows.map((r) => String(r.ref || '')).filter(Boolean));

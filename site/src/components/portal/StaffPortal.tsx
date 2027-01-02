@@ -63,6 +63,19 @@ const TAB_RIGHTS: Partial<Record<TabName, Right[]>> = {
 };
 const mayOpen = (person: StaffPerson, tab: TabName) => !TAB_RIGHTS[tab] || TAB_RIGHTS[tab].some((r) => can(person, r));
 const NOBODY: StaffPerson = { isAdmin: false, isOwner: false, position: null };
+/** What the server says about the person who is signed in. */
+interface OwnAccess {
+  is_admin?: boolean;
+  is_owner?: boolean;
+  position?: string | null;
+  role_rights?: Right[];
+}
+const staffPerson = (p: OwnAccess): StaffPerson => ({
+  isAdmin: true,
+  isOwner: p.is_owner === true,
+  position: p.position ?? null,
+  roleRights: p.role_rights ?? null,
+});
 const TAB_KEY = 'tt-staff-tab';
 // Staff are signed out after this long without touching the portal. The time is stored, so a refresh does not reset it.
 const ACTIVE_KEY = 'tt-staff-active';
@@ -450,7 +463,7 @@ export function StaffPortal() {
   const verifyAndBoot = useCallback(
     async (s: StaffSession) => {
       sessionRef.current = s;
-      const [profile] = await db<Array<{ is_admin?: boolean; is_owner?: boolean; position?: string | null }>>(
+      const [profile] = await db<OwnAccess[]>(
         `profiles?select=is_admin,is_owner,position&id=eq.${s.id}`,
       );
       if (!profile?.is_admin) {
@@ -469,7 +482,7 @@ export function StaffPortal() {
       sessionRef.current = live;
       // The profile form must never open with the details of whoever used this tab before.
       setProfileData(null);
-      setPerson({ isAdmin: true, isOwner: profile.is_owner === true, position: profile.position ?? null });
+      setPerson(staffPerson(profile));
       setSession(live);
       setVerifiedStaff(true);
     },
@@ -592,14 +605,14 @@ export function StaffPortal() {
     if (!staffId) return;
     let live = true;
     const check = async () => {
-      const [mine] = await db<Array<{ is_admin?: boolean; is_owner?: boolean; position?: string | null }>>(
+      const [mine] = await db<OwnAccess[]>(
         `profiles?select=is_admin,is_owner,position&id=eq.${staffId}`,
       );
       if (!live) return;
       if (mine?.is_admin === true) {
-        const now: StaffPerson = { isAdmin: true, isOwner: mine.is_owner === true, position: mine.position ?? null };
+        const now = staffPerson(mine);
         // The same object while nothing changed, so the open tab is not read again every 30 seconds.
-        setPerson((was) => (was.isAdmin && was.isOwner === now.isOwner && was.position === now.position ? was : now));
+        setPerson((was) => (JSON.stringify(was) === JSON.stringify(now) ? was : now));
         return;
       }
       setAccessEnded(true);
@@ -784,7 +797,7 @@ export function StaffPortal() {
               </div>
 
               <div className="stack">
-                {tab === 'today' && !isOwner && !hasRole(person.position) ? (
+                {tab === 'today' && !isOwner && !hasRole(person) ? (
                   <p className="note" role="status">
                     You have no role yet, so you see only tasks and chat. Ask the owner to choose your role in Staff accounts.
                   </p>

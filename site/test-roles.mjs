@@ -300,6 +300,85 @@ const after = booking('payment_review');
 await call(people.Manager, `/rest/v1/bookings/?id=eq.${after.id}`, 'PATCH', { status: 'confirmed' });
 check('a changed role counts at once', read('bookings', after.id).status === 'payment_review');
 
+// An owner adds a role. Nobody else can, and it opens exactly what was ticked.
+const rpc = (who, fn, body = {}) => call(who, `/rest/v1/rpc/${fn}/`, 'POST', body);
+const roleName = `Ticketing ${stamp}`;
+for (const n of ['CEO', 'Manager', 'customer', 'visitor']) {
+  for (const [fn, body] of [
+    ['staff_roles', {}],
+    ['save_staff_role', { p_name: 'Sneaky', p_rights: ['payments'] }],
+    ['delete_staff_role', { p_old: 'Sneaky' }],
+    ['edit_staff', { p_id: people.Visa.id, p_name: 'Changed' }],
+  ]) {
+    const r = await rpc(people[n], fn, body);
+    check(`${n} cannot use ${fn}`, r.status === 401 || r.status === 403, JSON.stringify(r));
+  }
+}
+check('no role was added by them', !db.prepare("SELECT 1 FROM staff_roles WHERE name = 'Sneaky'").get());
+check('no name was changed by them', read('profiles', people.Visa.id).full_name === 'Visa');
+for (const [label, body] of [
+  ['a built-in name', { p_name: 'manager', p_rights: ['packages'] }],
+  ['no name', { p_name: ' ', p_rights: ['packages'] }],
+  ['nothing ticked', { p_name: 'Empty', p_rights: [] }],
+  ['only made-up rights', { p_name: 'Empty', p_rights: ['owner', 'constructor'] }],
+  ['markup in the name', { p_name: '<b>x</b>', p_rights: ['packages'] }],
+]) {
+  const r = await rpc(people.owner, 'save_staff_role', body);
+  check(`a role with ${label} is refused`, r.status === 400, JSON.stringify(r));
+}
+const made = await rpc(people.owner, 'save_staff_role', { p_name: roleName, p_rights: ['bookings'] });
+check('an owner adds a role', made.status === 200, JSON.stringify(made));
+const again = await rpc(people.owner, 'save_staff_role', { p_name: roleName.toUpperCase(), p_rights: ['payments'] });
+check('the same name twice is refused', again.status === 400, JSON.stringify(again));
+const holder = people['Made-up role'];
+const given = await rpc(people.owner, 'set_staff', { p_email: holder.email, p_level: 'staff', p_position: roleName, p_role_only: true, p_from: 'staff' });
+check('an owner gives the new role', given.status === 200, JSON.stringify(given));
+const ownProfile = async () => (await call(holder, `/rest/v1/profiles/?select=is_admin,position&id=eq.${holder.id}`)).data?.[0];
+check('the portal hears what the role opens', JSON.stringify((await ownProfile())?.role_rights) === '["seeBookings","bookings"]', JSON.stringify(await ownProfile()));
+const seen = booking('payment_review');
+const sees = async () => (await call(holder, `/rest/v1/bookings/?select=id&id=eq.${seen.id}`)).data?.length === 1;
+const confirmIt = () => call(holder, `/rest/v1/bookings/?id=eq.${seen.id}`, 'PATCH', { status: 'confirmed' });
+check('the new role sees bookings', await sees());
+await confirmIt();
+check('the new role cannot confirm a payment', read('bookings', seen.id).status === 'payment_review');
+const newName = `Money ${stamp}`;
+const renamed = await rpc(people.owner, 'save_staff_role', { p_old: roleName, p_name: newName, p_rights: ['payments'] });
+check('an owner renames and changes the role', renamed.status === 200, JSON.stringify(renamed));
+check('the person keeps the renamed role', read('profiles', holder.id).position === newName);
+await confirmIt();
+check('the changed role counts at once', read('bookings', seen.id).status === 'confirmed');
+const used = await rpc(people.owner, 'delete_staff_role', { p_old: newName });
+check('a role in use is not deleted', used.status === 409 && used.data?.message.includes(holder.email), JSON.stringify(used));
+await rpc(people.owner, 'set_staff', { p_email: holder.email, p_level: 'staff', p_position: '', p_role_only: true, p_from: 'staff' });
+check('without the role nothing is open', !(await sees()));
+const dropped = await rpc(people.owner, 'delete_staff_role', { p_old: newName });
+check('an unused role is deleted', dropped.status === 200 && !db.prepare('SELECT 1 FROM staff_roles WHERE name = ?').get(newName), JSON.stringify(dropped));
+
+// The owner edits a name and phone, sees who accepted, and cannot touch a customer's own details.
+const edited = await rpc(people.owner, 'edit_staff', { p_id: people.Visa.id, p_name: ' Ayesha  Khan ', p_phone: '0300 1112233' });
+const visaNow = read('profiles', people.Visa.id);
+check('an owner edits name and phone', edited.status === 200 && visaNow.full_name === 'Ayesha Khan' && visaNow.phone === '0300 1112233', JSON.stringify(visaNow));
+const badPhone = await rpc(people.owner, 'edit_staff', { p_id: people.Visa.id, p_name: 'A', p_phone: 'call me' });
+check('a phone with letters is refused', badPhone.status === 400, JSON.stringify(badPhone));
+const notStaff = await rpc(people.owner, 'edit_staff', { p_id: customer.id, p_name: 'X', p_phone: '' });
+check('a customer cannot be edited as staff', notStaff.status === 409 && read('profiles', customer.id).full_name === 'customer', JSON.stringify(notStaff));
+const guest = { id: crypto.randomUUID(), email: `guest-${stamp}@example.test` };
+db.prepare("INSERT INTO users (id, email, password_hash) VALUES (?, ?, '!')").run(guest.id, guest.email);
+db.prepare('INSERT INTO profiles (id) VALUES (?)').run(guest.id);
+const invite = db.prepare('INSERT OR REPLACE INTO staff_invites (user_id, level, position, invited_by, expires) VALUES (?, ?, ?, ?, ?)');
+invite.run(guest.id, 'staff', 'Visa', people.owner.id, Date.now() + 86400000);
+invite.run(customer.id, 'staff', 'Visa', people.owner.id, Date.now() - 1000);
+await rpc(people.owner, 'edit_staff', { p_id: guest.id, p_name: 'Guest Name', p_phone: '' });
+await rpc(people.owner, 'edit_staff', { p_id: customer.id, p_name: 'Taken', p_phone: '' });
+check('an invited customer keeps their own name', read('profiles', customer.id).full_name === 'customer');
+db.prepare("INSERT INTO staff_activity (id, actor, action) VALUES (?, ?, 'accepted the invite (staff)')").run(crypto.randomUUID(), people.Visa.email);
+const list = (await rpc(people.owner, 'staff_list')).data;
+const inList = (id) => list.find((r) => r.id === id) || {};
+check('an open invite shows as waiting, with its name', inList(guest.id).invite === 'open' && inList(guest.id).full_name === 'Guest Name' && Boolean(inList(guest.id).sent_at), JSON.stringify(inList(guest.id)));
+check('an old invite shows as ended, without the customer name', inList(customer.id).invite === 'expired' && inList(customer.id).full_name === null && !inList(customer.id).can_edit, JSON.stringify(inList(customer.id)));
+check('an accepted invite shows its day', inList(people.Visa.id).invite === null && Boolean(inList(people.Visa.id).accepted_at), JSON.stringify(inList(people.Visa.id)));
+db.prepare('DELETE FROM staff_invites WHERE user_id IN (?, ?)').run(guest.id, customer.id);
+
 // A package needs a name and a price in whole rupees.
 const plain = hiddenPackage();
 for (const [label, body] of [['no name', { title: null }], ['an empty name', { title: ' ' }], ['no price', { price: null }], ['a price with paisa', { price: 99.5 }]]) {
