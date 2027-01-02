@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Shows the package poster when the link is shared on WhatsApp.
   if (p.image_url) {
     const image = new URL(p.image_url, SITE.url).href;
-    meta.openGraph = { ...meta.openGraph, images: [{ url: image, alt: p.title }] };
+    meta.openGraph = { ...meta.openGraph, images: [{ url: image, ...p.posterSize, alt: p.title }] };
     meta.twitter = { ...meta.twitter, images: [image] };
   }
   return meta;

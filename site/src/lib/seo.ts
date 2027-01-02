@@ -201,6 +201,14 @@ export function buildPageJsonLd(opts: {
   );
 }
 
+/** Sizes of the /img/ pictures used for link previews, so apps can show the picture on the first share. */
+const PREVIEW_SIZES: Record<string, { width: number; height: number }> = {
+  'travellers.webp': { width: 800, height: 533 },
+  'banner-wing.webp': { width: 1920, height: 1275 },
+  'makkah.webp': { width: 800, height: 500 },
+  'istanbul.webp': { width: 800, height: 500 },
+};
+
 export function buildPageMetadata(opts: {
   title: string;
   description: string;
@@ -222,7 +230,7 @@ export function buildPageMetadata(opts: {
   }
   const url = SITE.url + opts.path;
   const picture = opts.image
-    ? { url: `${SITE.url}/img/${opts.image}`, alt: opts.title }
+    ? { url: `${SITE.url}/img/${opts.image}`, ...PREVIEW_SIZES[opts.image], alt: opts.title }
     : { url: `${SITE.url}/img/og-image.jpg?v=10`, width: 1200, height: 1200, alt: opts.title };
   return {
     title: opts.title,
