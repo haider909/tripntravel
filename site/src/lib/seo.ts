@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE } from './site';
-import { filterOpenPackages, packageHref, PACKAGE_PAGES, type PackageRecord } from './packages';
+import { bookableDates, filterOpenPackages, packageHref, PACKAGE_PAGES, type PackageRecord } from './packages';
 
 export const SERVICES: Record<
   string,
@@ -130,9 +130,9 @@ export function hasFixedPrice(p: { type: string; price: number | string }): bool
   return Number(p.price) > 0 && !['hotel', 'transport', 'insurance'].includes(p.type);
 }
 
-/** Sold out when no seats are left, or every listed date has passed. */
+/** Sold out when no seats are left, or no date is left to book. */
 export function stockOf(p: Pick<PackageRecord, 'seats_left' | 'departures'>, today: string): string {
-  const over = Boolean(p.departures?.length) && !p.departures?.some((d) => d >= today);
+  const over = Boolean(p.departures?.length) && !bookableDates(p.departures, today).length;
   return `https://schema.org/${p.seats_left === 0 || over ? 'SoldOut' : 'InStock'}`;
 }
 

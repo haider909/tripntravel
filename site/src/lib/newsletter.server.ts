@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { getLocalDb } from './local-db';
-import { isGroupPrice } from './packages';
+import { bookableDates, isGroupPrice } from './packages';
 import { todayIso } from './site';
 
 /** Stops the newsletter for the person this link belongs to. The link itself stops working too. */
@@ -43,7 +43,7 @@ export function newsletterTop(db: DatabaseSync): NewsletterPick[] {
   const popular = db.prepare("SELECT COUNT(*) AS n FROM bookings WHERE product_title = ? AND status <> 'cancelled' AND created_at > ?");
   const picks: Array<NewsletterPick & { booked: number }> = [];
   for (const p of rows) {
-    const next = (JSON.parse(p.departures || '[]') as string[]).filter((d) => d > today).sort()[0];
+    const next = bookableDates(JSON.parse(p.departures || '[]') as string[], today)[0];
     if (!next) continue;
     picks.push({
       id: p.id, title: p.title, location: p.location, duration: p.duration, price: p.price,

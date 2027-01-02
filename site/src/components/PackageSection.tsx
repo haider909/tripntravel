@@ -13,6 +13,7 @@ import {
   todayIso,
 } from '@/lib/site';
 import { isGroupPrice, startsFrom,
+  bookableDates,
   filterOpenPackages,
   matchesFilters,
   monthLabel,
@@ -271,7 +272,7 @@ export function PackageSection({
   }
 
   const hasAnyDaysLeft = baseList.some((p) =>
-    (p.departures || []).some((d) => d >= today),
+    bookableDates(p.departures, today).length > 0,
   );
 
   const chooseType = (type: string) => {
@@ -479,7 +480,7 @@ export function PackageSection({
 
         <div className="grid packages">
           {filtered.map((p, at) => {
-            const dates = (p.departures || []).filter((d) => d >= today).sort();
+            const dates = bookableDates(p.departures, today);
             const meta = [p.location, p.duration].filter(Boolean).join(' · ');
             const hasLines = Boolean(p.includes?.length || p.highlights?.length);
             const nextDate = dates[0];
@@ -550,9 +551,7 @@ export function PackageSection({
                 ) : null}
                 {daysLeftCount !== null ? (
                   <p className={daysLeftCount <= 14 ? 'days-left soon' : 'days-left'}>
-                    {daysLeftCount === 0
-                      ? 'Departs today'
-                      : `${daysLeftCount} ${daysLeftCount === 1 ? 'day' : 'days'} left to departure`}
+                    {`${daysLeftCount} ${daysLeftCount === 1 ? 'day' : 'days'} left to departure`}
                     {daysLeftCount <= 14 ? ' · book soon' : ''}
                   </p>
                 ) : null}
@@ -677,25 +676,21 @@ export function PackageSection({
                   {[infoPkg.location, infoPkg.duration].filter(Boolean).join(' · ')}
                 </p>
               ) : null}
-              {(infoPkg.departures || []).filter((d) => d >= today).length > 0 ? (
+              {bookableDates(infoPkg.departures, today).length > 0 ? (
                 <p className="departs">
                   Departs{' '}
-                  {(infoPkg.departures || [])
-                    .filter((d) => d >= today)
-                    .sort()
+                  {bookableDates(infoPkg.departures, today)
                     .map(formatShortDate)
                     .join(', ')}
                 </p>
               ) : null}
               {(() => {
-                const next = (infoPkg.departures || []).filter((d) => d >= today).sort()[0];
+                const next = bookableDates(infoPkg.departures, today)[0];
                 if (!next) return null;
                 const d = daysUntil(next, today);
                 return (
                   <p className={d <= 14 ? 'days-left soon' : 'days-left'}>
-                    {d === 0
-                      ? 'Departs today'
-                      : `${d} ${d === 1 ? 'day' : 'days'} left to departure`}
+                    {`${d} ${d === 1 ? 'day' : 'days'} left to departure`}
                   </p>
                 );
               })()}

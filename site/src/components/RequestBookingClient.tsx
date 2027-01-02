@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flagField } from '@/lib/form';
 import { asCustomer, getCustomerSession, myContact } from '@/lib/auth';
-import { canBuy, cityPricesNow, isGroupPrice, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
+import { bookableDates, canBuy, cityPricesNow, isGroupPrice, seatsText, smallPicture, tripDays, type PackageRecord } from '@/lib/packages';
 import { WasPrice } from './WasPrice';
 import { formatPKR, formatShortDate, todayIso } from '@/lib/site';
 import { newRef, request, type SupabaseError } from '@/lib/supabase';
@@ -157,7 +157,7 @@ export function RequestBookingClient() {
       const me = session ? await myContact() : {};
 
       if (!active) return;
-      const openDates = (loadedItem?.departures || []).filter((d) => d >= todayIso()).sort();
+      const openDates = bookableDates(loadedItem?.departures, todayIso());
       setItem(loadedItem);
       const cities = loadedItem ? cityPricesNow(loadedItem) : [];
       const kept = savedDraft(packageId || about);
@@ -213,7 +213,7 @@ export function RequestBookingClient() {
   }, []);
 
   const futureDates = useMemo(
-    () => (item?.departures || []).filter((d) => !today || d >= today).sort(),
+    () => bookableDates(item?.departures, today),
     [item, today],
   );
 

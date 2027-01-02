@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroSection } from '@/components/HeroSection';
 import { JsonLd } from '@/components/JsonLd';
-import { departureMonths, monthLabel, orderLink, packageHref, seatsText } from '@/lib/packages';
+import { bookableDates, departureMonths, monthLabel, orderLink, packageHref, seatsText } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { buildPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { formatPKR, formatWeekdayDate, requestLink, todayIso } from '@/lib/site';
@@ -35,7 +35,7 @@ export default async function UmrahCalendarPage() {
                 <h2>{monthLabel(month)}</h2>
                 <ul className="departures">
                   {umrah
-                    .flatMap((p) => (p.departures || []).filter((d) => d >= today && d.startsWith(month)).map((d) => ({ p, d })))
+                    .flatMap((p) => bookableDates(p.departures, today).filter((d) => d.startsWith(month)).map((d) => ({ p, d })))
                     .sort((a, b) => a.d.localeCompare(b.d) || a.p.price - b.p.price)
                     .map(({ p, d }) => (
                       <li key={`${p.id} ${d}`}>

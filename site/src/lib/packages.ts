@@ -112,10 +112,13 @@ export interface PackageFilters {
 
 export const NO_FILTERS: PackageFilters = { price: '', month: '', length: '' };
 
+/** The departure dates that can still be booked, soonest first. Booking closes the day before the group leaves. */
+export const bookableDates = (departures: string[] | null | undefined, today: string): string[] => (departures || []).filter((d) => d > today).sort();
+
 /** "2027-01" values for every month that has an upcoming departure. */
 export function departureMonths(packages: PackageRecord[], today: string): string[] {
   const months = packages.flatMap((p) =>
-    (p.departures || []).filter((d) => d >= today).map((d) => d.slice(0, 7)),
+    bookableDates(p.departures, today).map((d) => d.slice(0, 7)),
   );
   return [...new Set(months)].sort();
 }
@@ -147,7 +150,7 @@ export function matchesFilters(
   if (f.price === 'low' && price >= lo) return false;
   if (f.price === 'mid' && (price < lo || price > hi)) return false;
   if (f.price === 'high' && price <= hi) return false;
-  if (f.month && !(p.departures || []).some((d) => d >= today && d.startsWith(f.month))) return false;
+  if (f.month && !bookableDates(p.departures, today).some((d) => d.startsWith(f.month))) return false;
   if (f.length) {
     const days = tripDays(p.duration);
     if (days === null) return false;
@@ -164,7 +167,7 @@ export const isGroupPrice = (p: Pick<PackageRecord, 'highlights'>): boolean =>
 
 /**
  * Can be bought straight away at the listed price. Family or group pricing, minimum numbers and
- * "ask us" details need a quote first, and so does a package whose dates have all passed.
+ * "ask us" details need a quote first, and so does a package with no date left to book.
  */
 export function canBuy(
   p: Pick<PackageRecord, 'type' | 'price' | 'seats_left' | 'highlights' | 'departures'>,
@@ -173,7 +176,7 @@ export function canBuy(
   // Hotel prices depend on dates and rooms, and the database always quotes them first.
   if (p.type === 'hotel' || p.type === 'transport' || !(p.price > 0) || p.seats_left === 0) return false;
   if (isGroupPrice(p) || (p.highlights || []).some((h) => /^minimum \d|ask us whether/i.test(h))) return false;
-  return !p.departures?.length || p.departures.some((d) => d >= today);
+  return !p.departures?.length || bookableDates(p.departures, today).length > 0;
 }
 
 /** True for quote-only packages, where the listed price is just the starting point. A full group still has a fixed price. */
@@ -190,16 +193,16 @@ export function orderLink(p: PackageRecord, today: string): { href: string; labe
 
 export function filterOpenPackages(packages: PackageRecord[], today: string): PackageRecord[] {
   return packages.filter(
-    (p) => !p.departures?.length || p.departures.some((d) => d >= today),
+    (p) => !p.departures?.length || bookableDates(p.departures, today).length > 0,
   );
 }
 
 export function soonestDeparture(p: PackageRecord, today: string): string {
-  return (p.departures || []).filter((d) => d >= today).sort()[0] || '9999';
+  return bookableDates(p.departures, today)[0] || '9999';
 }
 
 export function pickFeaturedPackages(packages: PackageRecord[], today: string): PackageRecord[] {
-  const next = (p: PackageRecord) => (p.departures || []).filter((d) => d >= today).sort()[0];
+  const next = (p: PackageRecord) => bookableDates(p.departures, today)[0];
   const open = filterOpenPackages(packages, today).filter((p) => p.type !== 'visa');
   const dated = open.filter(next).sort((a, b) => next(a).localeCompare(next(b)));
   const undatedTours = open.filter((p) => !next(p) && p.type === 'tour');

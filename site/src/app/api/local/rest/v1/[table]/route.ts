@@ -6,7 +6,7 @@ import { isTicketPath, MAX_TICKET_FILES } from '@/lib/tickets';
 import { getAuthFromRequest } from '@/lib/local-auth';
 import { addAutoTask, fillPaymentDetails, getLocalDb, syncPublicPhotos, syncSeats } from '@/lib/local-db';
 import { emailCustomer, notifyBankChange, notifyStaff, sendReceipt, sendTasksDigest, unsentMail, type CustomerEvent } from '@/lib/mail.server';
-import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
+import { bookableDates, canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
 import { PAY_FIELDS, payEndings, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { isEmail } from '@/lib/email';
@@ -613,7 +613,7 @@ export async function POST(
       } else {
         const departures = JSON.parse(product.departures || '[]') as string[];
         const date = String(body.travel_date || '');
-        if (departures.length && (!departures.includes(date) || date < todayIso())) {
+        if (departures.length && !bookableDates(departures, todayIso()).includes(date)) {
           return NextResponse.json({ message: 'That departure date is not available' }, { status: 400 });
         }
         const people = travellers;

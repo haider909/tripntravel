@@ -9,7 +9,7 @@ import { PriceCalendar } from '@/components/PriceCalendar';
 import { TripHelp, VisaPackageInfo } from '@/components/PackageHelp';
 import { ShareButton } from '@/components/ShareButton';
 import { SavingsPlan } from '@/components/SavingsPlan';
-import { cityPricesNow, filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
+import { bookableDates, cityPricesNow, filterOpenPackages, startsFrom, orderLink, otherDetails, packageHref, packageIdFromSlug, pictureSet, seatsText, tripDays, type PackageRecord } from '@/lib/packages';
 import { fetchActivePackages } from '@/lib/packages.server';
 import { AGENCY_SCHEMA, brandTitle, buildPageMetadata, clip, hasFixedPrice, stockOf } from '@/lib/seo';
 import { formatPKR, formatShortDate, SITE, todayIso } from '@/lib/site';
@@ -32,7 +32,7 @@ async function findPackage(id: string) {
 /** The trip in a sentence or two, for tours only. */
 function aboutText(p: PackageRecord, today: string, withPrice = true): string {
   if (p.type !== 'tour') return '';
-  const next = (p.departures || []).filter((d) => d >= today).sort()[0];
+  const next = bookableDates(p.departures, today)[0];
   const cities = cityPricesNow(p).map((c) => `${formatPKR(c.price)} from ${c.city}`);
   const price = cities.length ? `${inWords(cities)},` : formatPKR(p.price);
   return aboutTrip(p, { price: withPrice ? price : undefined, date: next ? formatShortDate(next) : undefined });
@@ -81,7 +81,7 @@ export default async function PackagePage({ params }: Props) {
   if (`/packages/${segment}/` !== packageHref(p)) permanentRedirect(packageHref(p));
 
   const today = todayIso();
-  const dates = (p.departures || []).filter((d) => d >= today).sort();
+  const dates = bookableDates(p.departures, today);
   const meta = [p.location, p.duration].filter(Boolean).join(' · ');
   const url = `${SITE.url}${packageHref(p)}`;
   const order = orderLink(p, today);
@@ -169,7 +169,7 @@ export default async function PackagePage({ params }: Props) {
               {dates.length ? (
                 <PriceCalendar dates={dates} price={p.price} href={order.href} label={order.label} days={tripDays(p.duration)} />
               ) : p.departures?.length ? (
-                <p>The listed dates have passed. Ask us for new ones.</p>
+                <p>Booking for the listed dates has closed. Ask us for new ones.</p>
               ) : null}
 
               {p.type === 'umrah' && dates.length ? <SavingsPlan title={p.title} price={p.price} departure={dates[0]} /> : null}

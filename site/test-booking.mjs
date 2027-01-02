@@ -27,7 +27,8 @@ const call = async (token, path, method = 'GET', body = undefined) => {
   return { status: res.status, data: await res.json().catch(() => null) };
 };
 const ref = () => `TT-${Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join('')}`;
-const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+// The date in Pakistan, as on the site.
+const day = (n) => new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 const stamp = Date.now();
 const password = crypto.randomBytes(12).toString('base64url');
 
@@ -46,7 +47,7 @@ check('test people sign in', [buyer, buyer2, other, owner].every((p) => p.token)
 const good = day(30);
 const past = day(-3);
 const pack = (extra = {}) => {
-  const p = { id: `test-${crypto.randomUUID()}`, type: 'tour', title: 'Test trip', price: 1000, departures: [past, good], highlights: [], active: 1, seats: null, old: null, ...extra };
+  const p = { id: `test-${crypto.randomUUID()}`, type: 'tour', title: 'Test trip', price: 1000, departures: [past, day(0), day(1), good], highlights: [], active: 1, seats: null, old: null, ...extra };
   db.prepare('INSERT INTO products (id, type, title, price, departures, highlights, active, seats_left, old_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
     p.id, p.type, p.title, p.price, JSON.stringify(p.departures), JSON.stringify(p.highlights), p.active, p.seats, p.old,
   );
@@ -76,6 +77,9 @@ check('another customer cannot see the booking', (await call(other.token, `/rest
 
 // Dates, numbers and hidden packages.
 await refused('a date that has passed', buyer, trip, { travel_date: past });
+await refused('a group that leaves today', buyer, trip, { travel_date: day(0) });
+const tomorrow = await buy(other, trip, { travel_date: day(1) });
+check('a group that leaves tomorrow can still be booked', tomorrow.data?.[0]?.amount === 2000, tomorrow);
 await refused('a date the group does not have', buyer, trip, { travel_date: day(31) });
 for (const travellers of [0, -2, 1.5, 51]) await refused(`${travellers} travellers`, buyer, trip, { travellers });
 await refused('a hidden package', buyer, pack({ active: 0 }));

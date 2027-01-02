@@ -11,7 +11,7 @@ import { MoneyInput } from './MoneyInput';
 import { WasPrice } from '../WasPrice';
 import { CityPrices } from '../CityPrices';
 import { refreshSite } from './refreshSite';
-import { CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType, isRealDate } from '@/lib/packages';
+import { bookableDates, CITY_PRICE_LINE, cityPrices, discountPercent, guessPackageType, isRealDate } from '@/lib/packages';
 import { useConfirm } from '../useConfirm';
 import { capital } from './labels';
 import type { PortalTools } from './types';
@@ -465,8 +465,8 @@ export function PortalPackages({
   const isRecent = (p: PackageRecord) => Boolean(p.created_at) && new Date(p.created_at as string).getTime() >= recentSince;
   // Only packages the poster reader saved get a tag.
   const readerTag = (p: PackageRecord) => (p.source !== 'poster_reader' ? null : isRecent(p) ? 'Recent' : 'Poster reader');
-  // Expired: the package has dates and every one of them has passed.
-  const isExpired = (p: PackageRecord) => Boolean(p.departures?.length) && (p.departures || []).every((d) => d < today);
+  // Expired: the package has dates and none of them can be booked any more.
+  const isExpired = (p: PackageRecord) => Boolean(p.departures?.length) && !bookableDates(p.departures, today).length;
   const counts = {
     all: rows.length,
     shown: rows.filter((p) => p.active && !isExpired(p)).length,
@@ -584,7 +584,7 @@ export function PortalPackages({
                   {p.departures?.length ? (
                     <p className="note">
                       {allPassed
-                        ? 'Dates passed (not shown on the website): '
+                        ? 'Booking closed (not shown on the website): '
                         : 'Departs: '}
                       {p.departures.join(', ')}
                     </p>

@@ -1,7 +1,7 @@
 import { getLocalDb } from './local-db';
 import { emailCustomer, mailReady, sendMail } from './mail.server';
 import { newsletterRoom, newsletterTop } from './newsletter.server';
-import { packageHref, smallPicture, tripDays } from './packages';
+import { bookableDates, packageHref, smallPicture, tripDays } from './packages';
 import { todayIso } from './site';
 
 const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -9,7 +9,7 @@ const dayMs = 24 * 60 * 60 * 1000;
 const asIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const isoMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 
-/** Packages whose departure dates have all passed stop showing (every evening). */
+/** Packages with no departure date left to book stop showing (every evening). */
 export function hideExpiredPackages(): number {
   const db = getLocalDb();
   const today = todayIso();
@@ -18,7 +18,7 @@ export function hideExpiredPackages(): number {
   let n = 0;
   for (const r of rows) {
     const dates = JSON.parse(r.departures || '[]') as string[];
-    if (dates.length > 0 && !dates.some((d) => d >= today)) {
+    if (dates.length > 0 && !bookableDates(dates, today).length) {
       hide.run(r.id);
       n += 1;
     }
