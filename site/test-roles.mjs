@@ -252,9 +252,9 @@ async function tryAll(name) {
   may('add a coupon', has.has('coupons'), Boolean(db.prepare('SELECT 1 FROM coupons WHERE code = ?').get(code)));
   const review = crypto.randomUUID();
   db.prepare("INSERT INTO reviews (id, user_id, booking_id, name, rating, body, approved) VALUES (?, ?, ?, 'T', 5, 'Role test', 0)").run(review, customer.id, booking('confirmed').id);
+  may('see waiting reviews', has.has('reviews') || mine, (await list(`reviews/?select=id&approved=eq.false`)).length > 0);
   await call(who, `/rest/v1/reviews/?id=eq.${review}&select=id`, 'PATCH', { approved: true });
   may('publish a review', has.has('reviews'), read('reviews', review).approved === 1);
-  may('see waiting reviews', has.has('reviews') || mine, (await list(`reviews/?select=id&approved=eq.false`)).length > 0);
   const poster = await fetch(`${base}/api/read-poster/`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(who ? { Authorization: `Bearer ${who.token}` } : {}) }, body: '{}' });
   may('use the poster reader', has.has('packages'), poster.status !== 403, poster.status);
   const refresh = await fetch(`${base}/api/refresh/`, { method: 'POST', headers: who ? { Authorization: `Bearer ${who.token}` } : {} });

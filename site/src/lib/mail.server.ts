@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { isEmail } from './email';
 import { getLocalDb, resolveUploadDir } from './local-db';
 import { inMaintenance } from './maintenance.server';
 import { needsTicket, ticketPaths } from './tickets';
@@ -14,7 +15,6 @@ import { needsTicket, ticketPaths } from './tickets';
  */
 
 const SITE_URL = (process.env.SITE_URL || 'https://tripntravel.pk').replace(/\/$/, '');
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function mailReady(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
@@ -326,7 +326,7 @@ const letterOf = (m: MailParts): Letter => ({
  */
 export async function sendMail(m: MailParts): Promise<boolean> {
   try {
-    if (!mailReady() || !m.to || !EMAIL_RE.test(m.to)) return false;
+    if (!mailReady() || !isEmail(m.to)) return false;
     if (m.ref) return await deliver(letterOf(m), m.ref);
     await post(letterOf(m));
     return true;
@@ -512,7 +512,7 @@ function longDate(iso: string | null): string {
 /** The "Paid" receipt email sent when a booking with a price becomes confirmed. */
 export async function sendReceipt(to: string | null | undefined, b: ReceiptBooking): Promise<void> {
   try {
-    if (!mailReady() || !to || !EMAIL_RE.test(to)) return;
+    if (!mailReady() || !to || !isEmail(to)) return;
     const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' });
     const rows: Array<[string, string]> = [
       ['Name', b.lead_name], ['Mobile', b.phone], ['Travel date', longDate(b.travel_date)], ['Travellers', String(b.travellers)],

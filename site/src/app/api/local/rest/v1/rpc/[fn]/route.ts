@@ -3,6 +3,7 @@ import { getAuthFromRequest } from '@/lib/local-auth';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { isEmail } from '@/lib/email';
 import { addAutoTask, fillPaymentDetails, getLocalDb, resolveUploadDir } from '@/lib/local-db';
 import { emailCustomer, notifyStaff, retryMail, sendMail, unsentMail } from '@/lib/mail.server';
 import { newsletterTop, stopNewsletter } from '@/lib/newsletter.server';
@@ -54,7 +55,7 @@ export async function POST(
   // Newsletter: open to everyone (the person is not signed in).
   if (fn === 'subscribe_newsletter') {
     const email = String(body.p_email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) {
+    if (!isEmail(email) || email.length > 200) {
       return NextResponse.json({ message: 'Enter a valid email address' }, { status: 400 });
     }
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
@@ -276,20 +277,28 @@ export async function POST(
       .prepare("SELECT 1 FROM quote_requests WHERE lower(email) = ? AND service = 'Refund' AND status NOT IN ('completed', 'cancelled')")
       .get(auth.email.toLowerCase());
     if (refund) return NextResponse.json({ message: 'You have a refund request in progress' }, { status: 400 });
-    // The tasks the site made for these bookings and requests have nothing left to open.
-    db.prepare(
-      `DELETE FROM staff_tasks WHERE created_by = 'automatic' AND ref IN (
-         SELECT ref FROM bookings WHERE user_id = ? UNION SELECT ref FROM quote_requests WHERE lower(email) = ?)`,
-    ).run(auth.id, auth.email.toLowerCase());
-    db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
-    db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
-    db.prepare('DELETE FROM review_mails WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)').run(auth.id);
-    db.prepare('DELETE FROM bookings WHERE user_id = ?').run(auth.id);
-    db.prepare('DELETE FROM newsletter_subscribers WHERE lower(email) = ?').run(auth.email.toLowerCase());
-    db.prepare('DELETE FROM quote_requests WHERE lower(email) = ?').run(auth.email.toLowerCase());
-    db.prepare('DELETE FROM mail_log WHERE lower(email) = ?').run(auth.email.toLowerCase());
-    db.prepare('DELETE FROM users WHERE id = ?').run(auth.id);
-    db.prepare('DELETE FROM password_changes WHERE user_id = ?').run(auth.id);
+    // All of it goes or none of it: an account must never be left half deleted.
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      // The tasks the site made for these bookings and requests have nothing left to open.
+      db.prepare(
+        `DELETE FROM staff_tasks WHERE created_by = 'automatic' AND ref IN (
+           SELECT ref FROM bookings WHERE user_id = ? UNION SELECT ref FROM quote_requests WHERE lower(email) = ?)`,
+      ).run(auth.id, auth.email.toLowerCase());
+      db.prepare('DELETE FROM saved_travellers WHERE user_id = ?').run(auth.id);
+      db.prepare('DELETE FROM reviews WHERE user_id = ?').run(auth.id);
+      db.prepare('DELETE FROM review_mails WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)').run(auth.id);
+      db.prepare('DELETE FROM bookings WHERE user_id = ?').run(auth.id);
+      db.prepare('DELETE FROM newsletter_subscribers WHERE lower(email) = ?').run(auth.email.toLowerCase());
+      db.prepare('DELETE FROM quote_requests WHERE lower(email) = ?').run(auth.email.toLowerCase());
+      db.prepare('DELETE FROM mail_log WHERE lower(email) = ?').run(auth.email.toLowerCase());
+      db.prepare('DELETE FROM users WHERE id = ?').run(auth.id);
+      db.prepare('DELETE FROM password_changes WHERE user_id = ?').run(auth.id);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
     // Their uploaded files (photo, receipts, tickets). The id is one of our own, never text from the browser.
     if (/^[0-9a-f-]{36}$/i.test(auth.id)) {
       await fs

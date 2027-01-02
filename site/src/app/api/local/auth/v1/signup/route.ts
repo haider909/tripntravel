@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getLocalDb, hashPassword } from '@/lib/local-db';
 import { safeRedirect } from '@/lib/auth-links.server';
+import { isEmail } from '@/lib/email';
 import { endEarlierLinks, issueLinkToken, issueSessionTokens } from '@/lib/local-auth';
 import { sendMail } from '@/lib/mail.server';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
@@ -39,10 +40,7 @@ export async function POST(req: NextRequest) {
   if (typeof given.full_name === 'string') meta.full_name = given.full_name.slice(0, 100);
   if (typeof given.phone === 'string') meta.phone = given.phone.slice(0, 30);
 
-  if (!email || !email.includes('@')) {
-    return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });
-  }
-  if (email.length > 254) {
+  if (!isEmail(email) || email.length > 254) {
     return NextResponse.json({ msg: 'Enter a valid email address.' }, { status: 400 });
   }
   if (password.length < 8) {

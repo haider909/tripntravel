@@ -11,6 +11,7 @@
     "assets": "node scripts/prepare-assets.mjs",
     "db:init": "node scripts/init-db.mjs",
     "test": "node test-app.mjs",
+    "test:server": "node test-server.mjs",
     "test:security": "node test-security.mjs",
     "test:roles": "node test-roles.mjs",
     "seed:chat-demo": "node seed-chat-demo.mjs",

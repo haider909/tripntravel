@@ -9,6 +9,7 @@ import { emailCustomer, notifyBankChange, notifyStaff, sendReceipt, sendTasksDig
 import { canBuy, cityPricesNow, isRealDate, type PackageType } from '@/lib/packages';
 import { PAY_FIELDS, payEndings, payProblem, payText, type PayFields } from '@/lib/pay-details';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
+import { isEmail } from '@/lib/email';
 import { todayIso } from '@/lib/site';
 import { bookingChangeProblem, BOOKING_STATUSES, can, requestStatusProblem, statusProblem, type Right, type StaffPerson } from '@/lib/staff-roles';
 
@@ -502,6 +503,10 @@ export async function POST(
     if (details.length > 4000 || phone.length > 30 || (company && company.length > 200)) {
       return NextResponse.json({ message: 'That request is too long' }, { status: 400 });
     }
+    const email = String(body.email || '').trim();
+    if (email && (!isEmail(email) || email.length > 200)) {
+      return NextResponse.json({ message: 'Enter a valid email address' }, { status: 400 });
+    }
     if (!auth?.isAdmin) {
       const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
       const recentRows = db
@@ -536,13 +541,13 @@ export async function POST(
       body.service ? String(body.service).slice(0, 40) : null,
       body.name ? String(body.name).slice(0, 100) : null,
       phone,
-      body.email ? String(body.email).slice(0, 200) : null,
+      email || null,
       company,
       details,
       createdAt,
     );
     addAutoTask(db, 'enquiry', ref);
-    if (body.email) void emailCustomer(String(body.email).slice(0, 200), body.service === 'Refund' ? 'refund_received' : 'received', ref);
+    if (email) void emailCustomer(email, body.service === 'Refund' ? 'refund_received' : 'received', ref);
     void notifyStaff('New request', ref);
 
     if (!returnRep) return new NextResponse(null, { status: 201 });

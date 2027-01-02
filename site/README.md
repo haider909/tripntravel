@@ -11,7 +11,7 @@ Run from the `site` folder using the system Node version (`nvm deactivate && nvm
     npm run typecheck    run TypeScript checks
     npm run assets       regenerate optimised images in public/img and marquee CSS from ../assets
     npm test             trip rules and database checks (writes nothing)
-    npm run test:security   access checks, on a running test copy only
+    npm run test:server     security, staff role and booking tests, after a build, in a copy without .env
     npm run test:roles      staff role checks, on a running test copy only
 
 Flight bookings are requests: staff reply with the fare.

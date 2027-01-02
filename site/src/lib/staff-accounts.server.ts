@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeRedirect } from './auth-links.server';
+import { isEmail } from './email';
 import { endEarlierLinks, issueLinkToken, type AuthContext } from './local-auth';
 import { getLocalDb } from './local-db';
 import { mailReady, sendMail } from './mail.server';
@@ -166,7 +167,7 @@ export async function staffAccounts(
   const email = String(body.p_email || '').trim().toLowerCase();
   const level = String(body.p_level || '');
   const position = String(body.p_position ?? '').trim().slice(0, 60) || null;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254 || !LEVELS.includes(level)) {
+  if (!isEmail(email) || email.length > 254 || !LEVELS.includes(level)) {
     return refuse('Write the email and choose the access');
   }
   const person = db

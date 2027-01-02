@@ -276,7 +276,7 @@ Run inside `site/`:
 | `npm run db:init` | Initialize and seed local SQLite database (`site/data/tripntravel.db`) |
 | `npm run assets` | Regenerate optimized images into `site/public/img/` and airline sprite CSS (`src/app/marquee.css`) from `../assets/`. Logo and icon files are not built here |
 | `npm test` | Run `test-app.mjs` (trip validation + local DB checks; pass `TEST_BASE_URL=http://127.0.0.1:3000/api/local` to test live HTTP endpoints) |
-| `npm run test:security` | Access and privacy checks on a running test copy (`TEST_BASE_URL=http://localhost:3000`). Never on the live site |
+| `npm run test:server` | Security, staff role and booking tests. Starts its own servers with empty databases. Needs `npm run build` first and a copy without `.env`. GitHub runs it on every push |
 | `npm run test:roles` | What each staff role may open and change, on a running test copy (`TEST_BASE_URL` and `TEST_DB`). Never on the live site |
 
 The staff portal is in `site/src/components/portal/`. `StaffPortal.tsx` holds the page and its tabs; the sign-in form, request card, task board, profile form, list filters (`ListTools.tsx`) and one-to-one calls (`useStaffCalls.ts`) each have their own file. The typecheck also reports unused code.
