@@ -341,6 +341,15 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
         <p className="note" role="status">
           {newLevel === 'owner' ? 'An owner can do everything.' : `${newRole || 'No role'}: ${roleCan(newRole, added)}.`}
         </p>
+        {rows ? (
+          <StaffRoles
+            tools={tools}
+            roles={added}
+            holders={(role) => rows.filter((r) => r.position === role).length}
+            onChanged={refresh}
+          />
+        ) : null}
+        {rows?.length ? <h3 className="staff-list-title">People</h3> : null}
         {problem ? (
           <p className="error" role="alert" ref={problemRef}>
             {problem}
@@ -350,14 +359,6 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
         {rows?.length ? (
           // Whoever has not accepted yet comes first.
           <ul className="coupon-list staff-accounts">{[...rows].sort((a, b) => Number(Boolean(b.invite)) - Number(Boolean(a.invite))).map(person)}</ul>
-        ) : null}
-        {rows ? (
-          <StaffRoles
-            tools={tools}
-            roles={added}
-            holders={(role) => rows.filter((r) => r.position === role).length}
-            onChanged={refresh}
-          />
         ) : null}
       </details>
       {confirmDialog}

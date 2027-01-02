@@ -1240,7 +1240,9 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .staff-rights input{flex:none}
 .staff-roles{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .staff-roles-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.staff-roles-head h3{margin:0;font-size:var(--fs-md)}
+.staff-roles-head h3,.staff-list-title{margin:0;font-size:var(--fs-md)}
+.staff-list-title{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+details.box.coupon-panel>.staff-list-title+.coupon-list{margin-top:6px}
 @media (max-width:700px){.staff-accounts-who,.staff-accounts-actions{flex-basis:100%}.staff-accounts-actions .btn{flex:1}}
 
 /* a round trip has one field more; narrow them a little so the button stays on the same row */

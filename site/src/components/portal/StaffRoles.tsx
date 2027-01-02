@@ -60,9 +60,9 @@ export function StaffRoles({
   return (
     <div className="staff-roles">
       <div className="staff-roles-head">
-        <h3>Your own roles</h3>
+        <h3>Roles you added</h3>
         {editing === null ? (
-          <button type="button" className="btn ghost" onClick={() => open()}>
+          <button type="button" className="btn" onClick={() => open()}>
             + Add a role
           </button>
         ) : null}
@@ -136,7 +136,7 @@ export function StaffRoles({
           ))}
         </ul>
       ) : editing === null ? (
-        <p className="note">None yet. Add one when the ready-made roles do not fit.</p>
+        <p className="note">None yet. Make your own role, such as Ticketing, and choose what it can do. It then shows in the Role list.</p>
       ) : null}
       {confirmDialog}
     </div>
