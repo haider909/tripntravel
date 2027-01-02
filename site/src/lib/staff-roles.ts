@@ -27,13 +27,13 @@ const EVERYTHING: Right[] = [
 /** What an owner can tick for a role of their own, in the order shown. */
 export const RIGHT_LABELS: Array<{ right: Right; label: string; short: string }> = [
   { right: 'seeBookings', label: 'See bookings and requests', short: 'sees bookings' },
-  { right: 'bookings', label: 'Work on bookings: prices, tickets, customer papers', short: 'works on bookings' },
-  { right: 'payments', label: 'Confirm payments and refunds', short: 'confirms payments' },
-  { right: 'cancel', label: 'Cancel bookings and sales', short: 'cancels bookings' },
+  { right: 'bookings', label: 'Work on bookings and send tickets', short: 'works on bookings' },
+  { right: 'payments', label: 'Confirm payments', short: 'confirms payments' },
+  { right: 'cancel', label: 'Cancel bookings', short: 'cancels bookings' },
   { right: 'makeReceipts', label: 'Make receipts', short: 'makes receipts' },
   { right: 'receipts', label: 'See all receipts', short: 'makes and sees all receipts' },
-  { right: 'packages', label: 'Add and change packages', short: 'packages' },
-  { right: 'reviews', label: 'Approve reviews', short: 'reviews' },
+  { right: 'packages', label: 'Packages', short: 'packages' },
+  { right: 'reviews', label: 'Reviews', short: 'reviews' },
   { right: 'coupons', label: 'Coupon codes', short: 'coupons' },
 ];
 

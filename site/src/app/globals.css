@@ -1228,8 +1228,8 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .staff-accounts-who .note{margin:0;font-size:var(--fs-xs)}
 .staff-accounts small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .staff-accounts-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.staff-accounts-actions select{width:220px;margin:0;text-overflow:ellipsis}
 .staff-accounts-actions .btn{padding-inline:14px}
-.staff-accounts small b{color:var(--text)}
 .staff-form{flex-basis:100%;padding:14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
 .staff-form .coupon-add{margin-top:0}
 .staff-form .note{margin:12px 0}
@@ -1239,11 +1239,11 @@ button.textlink,a.textlink{display:inline-flex;align-items:center;min-height:44p
 .staff-rights label.check{min-height:44px;color:var(--text);font-size:var(--fs-sm)}
 .staff-rights input{flex:none}
 .staff-roles{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.staff-roles-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.staff-roles-head h3,.staff-list-title{margin:0;font-size:var(--fs-md)}
+.staff-form>b{display:block;margin-bottom:10px}
+.staff-list-title{margin:0;font-size:var(--fs-md)}
 .staff-list-title{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
 details.box.coupon-panel>.staff-list-title+.coupon-list{margin-top:6px}
-@media (max-width:700px){.staff-accounts-who,.staff-accounts-actions{flex-basis:100%}.staff-accounts-actions .btn{flex:1}}
+@media (max-width:700px){.staff-accounts-who,.staff-accounts-actions{flex-basis:100%}.staff-accounts-actions select{width:100%}.staff-accounts-actions .btn{flex:1}}
 
 /* a round trip has one field more; narrow them a little so the button stays on the same row */
 @media (min-width:1180px){

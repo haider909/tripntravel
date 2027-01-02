@@ -26,6 +26,9 @@ interface StaffAccount {
   can_edit: boolean;
 }
 
+/** Stands in the role list for "make a new one". No role can have this name. */
+const NEW_ROLE = '+new';
+
 function RoleOptions({ current, added }: { current?: string | null; added: CustomRole[] }) {
   const names = added.map((r) => r.name);
   // A role written before this list existed stays selectable.
@@ -40,7 +43,8 @@ function RoleOptions({ current, added }: { current?: string | null; added: Custo
       <option value="">No role</option>
       {unknown ? option(unknown) : null}
       {ROLE_NAMES.map(option)}
-      {names.length ? <optgroup label="Your own roles">{names.map(option)}</optgroup> : null}
+      {names.map(option)}
+      <option value={NEW_ROLE}>+ New role…</option>
     </>
   );
 }
@@ -48,7 +52,7 @@ function RoleOptions({ current, added }: { current?: string | null; added: Custo
 type Level = 'none' | 'staff' | 'owner';
 
 const levelOf = (r: StaffAccount) => (r.is_owner ? 'owner' : 'staff');
-const nameOf = (r: StaffAccount) => r.full_name || r.email;
+const nameOf = (r: Pick<StaffAccount, 'full_name' | 'email'>) => r.full_name || r.email;
 /** The day in Karachi, wherever the browser is. */
 const day = (iso: string) => formatShortDate(new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }));
 
@@ -68,6 +72,9 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const [busy, setBusy] = useState('');
   /** The id of the person whose edit form is open. */
   const [editing, setEditing] = useState('');
+  /** The own role whose form is open ('' for a new one), and who gets a new one: the id of a person, or 'invite'. */
+  const [roleForm, setRoleForm] = useState<string | null>(null);
+  const [roleFor, setRoleFor] = useState('');
   const [newRole, setNewRole] = useState('');
   const [newLevel, setNewLevel] = useState<Level>('staff');
   const problemRef = useRef<HTMLParagraphElement>(null);
@@ -148,6 +155,25 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
     }
   };
 
+  const openRoleForm = (role: string | null, forWhom = '') => {
+    setRoleForm(role);
+    setRoleFor(forWhom);
+  };
+
+  const setRole = async (r: StaffAccount, role: string) => {
+    const saved = await save(r, levelOf(r), role, role ? `${nameOf(r)}: ${role}` : `${nameOf(r)}: no role`, true);
+    // Your own role is also shown on your profile below.
+    if (saved && r.is_me) await tools.redraw();
+  };
+
+  /** A new role goes straight to the person it was made for. */
+  const roleSaved = async (name?: string) => {
+    await refresh();
+    const person = rows?.find((r) => r.id === roleFor);
+    if (name && roleFor === 'invite') setNewRole(name);
+    else if (name && person) await setRole(person, name);
+  };
+
   const askOwner = (email: string) =>
     confirm(
       `Make ${email} an owner? Owners can change the payment details, the business phone and everyone's staff access, including yours.`,
@@ -173,12 +199,9 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
   const edit = async (e: React.FormEvent<HTMLFormElement>, r: StaffAccount) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const role = String(data.get('position') || '');
     const level = (data.get('level') as Level | null) ?? levelOf(r);
     if (level === 'owner' && !r.is_owner && !(await askOwner(r.email))) return;
-    if (level !== levelOf(r) || role !== (r.position || '')) {
-      if (!(await save(r, level, role, '', level === levelOf(r)))) return;
-    }
+    if (level !== levelOf(r) && !(await save(r, level, r.position, ''))) return;
     setBusy(r.email);
     try {
       if (r.can_edit) {
@@ -190,7 +213,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
       setEditing('');
       tools.saved('Changes saved');
       await refresh();
-      // Your own name and role are also shown on your profile below.
+      // Your own name is also shown on your profile below.
       if (r.is_me) await tools.redraw();
     } catch (err) {
       setProblem((err as Error).message);
@@ -221,10 +244,7 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
         <InviteStatus row={r} />
         {r.is_me ? <span className="note">You</span> : null}
         {r.full_name ? <small>{r.email}</small> : null}
-        <small>
-          <b>{r.is_owner ? 'Owner' : r.position || 'No role'}</b>
-          {r.is_owner && r.position ? `, ${r.position}` : ''}: {r.is_owner ? 'can use everything' : roleCan(r.position, added)}
-        </small>
+        <small>{r.is_owner ? 'Owner: can use everything' : `Can use: ${roleCan(r.position, added)}`}</small>
         {r.invite === 'open' && r.sent_at && r.expires_at ? (
           <small>
             Invite sent {day(r.sent_at)}. The link works until {day(r.expires_at)}.
@@ -233,6 +253,14 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
         {r.invite === 'expired' ? <small>The link in the email no longer works. Press Send again.</small> : null}
       </span>
       <span className="staff-accounts-actions">
+        <select
+          aria-label={`Role of ${nameOf(r)}`}
+          value={r.position || ''}
+          disabled={Boolean(busy)}
+          onChange={(e) => (e.target.value === NEW_ROLE ? openRoleForm('', r.id) : void setRole(r, e.target.value))}
+        >
+          <RoleOptions current={r.position} added={added} />
+        </select>
         {r.invite ? (
           <button type="button" className="btn ghost" disabled={Boolean(busy)} onClick={() => void save(r, levelOf(r), r.position, '')}>
             {busy === r.email ? 'Sending…' : 'Send again'}
@@ -275,12 +303,6 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
                 </label>
               </>
             ) : null}
-            <label>
-              Role
-              <select name="position" defaultValue={r.position || ''}>
-                <RoleOptions current={r.position} added={added} />
-              </select>
-            </label>
             {r.is_me || r.invite ? null : (
               <label>
                 Access
@@ -312,9 +334,8 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
           Staff accounts{rows ? ` (${rows.length - waiting} accepted${waiting ? `, ${waiting} waiting` : ''})` : ''}
         </summary>
         <p className="note">
-          We email the person a link to choose their own password. Someone who already has an account gets access at once.
-          The role decides what staff can open and change. Everyone has tasks and chat. Only owners change the payment
-          details, the business phone and this list.
+          Type an email, choose a role and press Invite. The person gets a link to choose their own password. The role
+          decides what they can open.
         </p>
         <form className="coupon-add" onSubmit={(e) => void add(e)}>
           <label>
@@ -323,7 +344,11 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
           </label>
           <label>
             Role
-            <select name="position" value={newRole} onChange={(e) => setNewRole(e.target.value)}>
+            <select
+              name="position"
+              value={newRole}
+              onChange={(e) => (e.target.value === NEW_ROLE ? openRoleForm('', 'invite') : setNewRole(e.target.value))}
+            >
               <RoleOptions added={added} />
             </select>
           </label>
@@ -345,8 +370,10 @@ export function StaffAccountsPanel({ tools }: { tools: PortalTools }) {
           <StaffRoles
             tools={tools}
             roles={added}
-            holders={(role) => rows.filter((r) => r.position === role).length}
-            onChanged={refresh}
+            editing={roleForm}
+            newFor={roleFor === 'invite' ? 'the person you invite' : nameOf(rows.find((r) => r.id === roleFor) ?? { full_name: '', email: '' })}
+            onEdit={(role) => openRoleForm(role)}
+            onSaved={roleSaved}
           />
         ) : null}
         {rows?.length ? <h3 className="staff-list-title">People</h3> : null}
